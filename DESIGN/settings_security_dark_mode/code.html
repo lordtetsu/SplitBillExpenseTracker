@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "inverse-surface": "#dae2fd", "background": "#0b1326", "on-primary-fixed-variant": "#005049", "on-secondary": "#003824", "error-container": "#93000a", "surface-bright": "#31394d", "on-error-container": "#ffdad6", "primary-fixed-dim": "#6bd8cb", "on-tertiary-container": "#3e2400", "outline-variant": "#3d4947", "primary-container": "#29a195", "secondary": "#4edea3", "on-tertiary-fixed": "#2a1700", "on-surface-variant": "#bcc9c6", "surface-tint": "#6bd8cb", "on-surface": "#dae2fd", "tertiary-fixed": "#ffddb8", "on-tertiary-fixed-variant": "#653e00", "on-error": "#690005", "inverse-primary": "#006a61", "on-secondary-fixed": "#002113", "surface-container-low": "#131b2e", "secondary-container": "#00a572", "surface-container": "#171f33", "tertiary-container": "#ca8100", "on-primary": "#003732", "surface-container-highest": "#2d3449", "error": "#ffb4ab", "surface-variant": "#2d3449", "surface-container-lowest": "#060e20", "surface": "#0b1326", "secondary-fixed-dim": "#4edea3", "outline": "#879391", "surface-dim": "#0b1326", "primary": "#6bd8cb", "on-primary-fixed": "#00201d", "on-secondary-fixed-variant": "#005236", "tertiary": "#ffb95f", "tertiary-fixed-dim": "#ffb95f", "on-background": "#dae2fd", "surface-container-high": "#222a3d", "on-tertiary": "#472a00", "on-secondary-container": "#00311f", "inverse-on-surface": "#283044", "secondary-fixed": "#6ffbbe", "on-primary-container": "#00302b", "primary-fixed": "#89f5e7" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "margin": "1rem", "space-2xl": "2rem", "space-xs": "0.25rem", "space-xl": "1.5rem", "space-sm": "0.5rem", "gutter-sm": "0.75rem", "gutter": "1rem", "space-lg": "1rem", "space-md": "0.75rem", "margin-tablet": "1.5rem" }, fontFamily: { "display-lg": ["Space Grotesk"], "currency-numeral-md": ["JetBrains Mono"], "display-lg-mobile": ["Space Grotesk"], "body-md": ["Geist"], "currency-numeral-sm": ["JetBrains Mono"], "headline-sm": ["Space Grotesk"], "label-badge": ["JetBrains Mono"], "currency-numeral-lg": ["JetBrains Mono"], "body-lg": ["Geist"], "caption": ["Geist"], "headline-md": ["Space Grotesk"], "body-sm": ["Geist"] }, fontSize: { "display-lg": ["36px", { lineHeight: "44px", letterSpacing: "-0.03em", fontWeight: "700" }], "currency-numeral-md": ["20px", { lineHeight: "26px", letterSpacing: "-0.02em", fontWeight: "600" }], "display-lg-mobile": ["28px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "currency-numeral-sm": ["14px", { lineHeight: "18px", letterSpacing: "-0.01em", fontWeight: "500" }], "headline-sm": ["18px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }], "label-badge": ["11px", { lineHeight: "14px", letterSpacing: "0.06em", fontWeight: "600" }], "currency-numeral-lg": ["32px", { lineHeight: "38px", letterSpacing: "-0.04em", fontWeight: "700" }], "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "caption": ["11px", { lineHeight: "14px", fontWeight: "500" }], "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.02em", fontWeight: "600" }], "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#0b1326;color:#dae2fd;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.25)]"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><img alt="SplitLedger Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCEZpw62Si9V-sAYAFjKWLwK7WE6WC30NyxIR1A7-AVgXsGGMLp4mZ2o-8yu4UJqoXkVZ5A7VN7PmYvl-JxR5U5BtNIua3YbKGlPLNq5CSSZ73xKe8uikQG7AdpYM41UNSgX-kQhmdWlnLrN69RBtIKrViW-b_duMvSA954AalTYNik_b6xkVN6iwsdF6BYTRo_OyqkgWdU0FwrdcdqBIfZ8TjXuuPAO0bvl0GRCVJu"/><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate">SplitLedger</span><span class="font-caption text-caption text-on-surface-variant truncate">Settings</span></div></div><div class="flex items-center gap-space-sm shrink-0"><div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-surface-container-high"><span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span><span class="font-label-badge text-label-badge uppercase tracking-wider text-secondary">Synced</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full pb-12">
+<!-- Top Ambient Assurance Glow -->
+<div class="relative w-full px-margin pt-4 pb-2">
+<div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low p-space-lg shadow-sm">
+<div class="flex items-start justify-between gap-space-md">
+<div class="space-y-1">
+<div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-secondary/15 text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-badge text-label-badge uppercase tracking-wider">Zero-Knowledge Guard</span>
+</div>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Pengaturan &amp; Keamanan</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-[280px]">Data keuangan dienkripsi lokal dengan kunci privat milikmu. Server kami tidak dapat membaca isi transaksi.</p>
+</div>
+<div class="w-11 h-11 rounded-xl bg-surface-container-highest flex items-center justify-center text-primary shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
+</div>
+</div>
+<!-- Interactive Micro-Telemetry -->
+<div class="mt-4 pt-3 flex items-center justify-between border-t-0 bg-surface-container-lowest/50 -mx-4 -mb-4 px-4 py-2.5 rounded-b-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">verified_user</span>
+<span class="font-caption text-caption text-on-surface-variant">Siklus Audit Kriptografi: <strong class="text-on-surface font-currency-numeral-sm text-currency-numeral-sm">AES-256 GCM</strong></span>
+</div>
+<button class="font-caption text-caption text-primary hover:underline" onclick="triggerToast('Kunci master tersimpan aman di Secure Enclave!')" type="button">Verifikasi</button>
+</div>
+</div>
+</div>
+<!-- Main Settings Stream -->
+<div class="px-margin space-y-space-xl mt-2">
+<!-- Section 1: Dual Recovery E2EE Management (PD-08 Hero Feature) -->
+<section class="space-y-space-sm">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">key</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Dual Recovery E2EE</span>
+</div>
+<span class="font-label-badge text-label-badge uppercase px-2 py-0.5 rounded-lg bg-primary-container/20 text-primary">PD-08 Protokol</span>
+</div>
+<div class="rounded-xl bg-surface-container p-space-lg space-y-4 shadow-sm">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Penyimpanan terenkripsi ujung-ke-ujung (E2EE). Hilangnya kedua metode pemulihan akan menyebabkan data tidak dapat didekripsi selamanya.
+        </p>
+<!-- Method 1 Card -->
+<div class="rounded-lg bg-surface-container-high p-space-md flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container-highest flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">password</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-body-md text-body-md font-medium text-on-surface truncate">Metode 1: Passphrase Akun</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+</div>
+<p class="font-caption text-caption text-on-surface-variant truncate">Terpasang • Tidak pernah dikirim ke server</p>
+</div>
+</div>
+<button class="shrink-0 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-caption text-caption hover:bg-surface-bright transition-colors" onclick="triggerToast('Passphrase terikat pada PBKDF2 lokal')" type="button">Ubah</button>
+</div>
+<!-- Method 2 Card -->
+<div class="rounded-lg bg-surface-container-high p-space-md flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-body-md text-body-md font-medium text-on-surface truncate">Metode 2: Recovery Key 24-Kata</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+</div>
+<p class="font-caption text-caption text-on-surface-variant truncate">Status: Terverifikasi &amp; Tersimpan Fisik</p>
+</div>
+</div>
+<div class="shrink-0 inline-flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+</div>
+<!-- Primary Action Button -->
+<button class="w-full h-12 rounded-xl bg-surface-container-highest text-primary font-body-md text-body-md font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform hover:bg-surface-bright" id="btn-reveal-key" type="button">
+<span class="material-symbols-outlined text-[18px]">fingerprint</span>
+<span>Tampilkan Ulang Recovery Key (Perlu Biometrik)</span>
+</button>
+<!-- Hidden Vault Seed Reveal Accordion/Drawer Placeholder -->
+<div class="hidden rounded-lg bg-surface-container-lowest p-space-md space-y-3" id="vault-key-box">
+<div class="flex items-center justify-between">
+<span class="font-label-badge text-label-badge text-tertiary uppercase">BIP-39 Standar Mnemonik</span>
+<button class="font-caption text-caption text-on-surface-variant hover:text-on-surface" id="btn-hide-key" type="button">Tutup</button>
+</div>
+<div class="grid grid-cols-3 gap-1.5 font-currency-numeral-sm text-currency-numeral-sm text-on-surface">
+<div class="bg-surface-container px-2 py-1 rounded text-center truncate"><span class="text-outline text-caption">1.</span> radar</div>
+<div class="bg-surface-container px-2 py-1 rounded text-center truncate"><span class="text-outline text-caption">2.</span> anchor</div>
+<div class="bg-surface-container px-2 py-1 rounded text-center truncate"><span class="text-outline text-caption">3.</span> velvet</div>
+<div class="bg-surface-container px-2 py-1 rounded text-center truncate"><span class="text-outline text-caption">4.</span> matrix</div>
+<div class="bg-surface-container px-2 py-1 rounded text-center truncate"><span class="text-outline text-caption">5.</span> shield</div>
+<div class="bg-surface-container px-2 py-1 rounded text-center truncate"><span class="text-outline text-caption">6.</span> cipher</div>
+</div>
+<p class="font-caption text-caption text-on-surface-variant italic text-center">Menampilkan 6 dari 24 kata preview autentikasi aman.</p>
+</div>
+</div>
+</section>
+<!-- Section 2: Financial & Currency Section -->
+<section class="space-y-space-sm">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">payments</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Finansial &amp; Mata Uang</span>
+</div>
+</div>
+<div class="rounded-xl bg-surface-container p-space-lg space-y-4 shadow-sm">
+<!-- Base Currency Row -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-body-md text-body-md font-medium text-on-surface">Base Currency</span>
+<p class="font-caption text-caption text-on-surface-variant">Patokan ledger agregasi grup</p>
+</div>
+<div class="px-2.5 py-1 rounded-lg bg-surface-container-high text-primary font-currency-numeral-sm text-currency-numeral-sm font-semibold">
+              IDR (Rp)
+            </div>
+</div>
+<button class="inline-flex items-center justify-between w-full px-3 py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright text-left transition-colors" id="btn-toggle-base-impact" type="button">
+<span class="font-body-sm text-body-sm text-on-surface">Ubah Base Currency • <span class="text-primary font-medium">Pratinjau Dampak</span></span>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">expand_more</span>
+</button>
+<!-- Impact Preview Box -->
+<div class="hidden rounded-lg bg-surface-container-lowest p-3 space-y-2 mt-1" id="base-currency-impact-drawer">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary text-[16px] mt-0.5">info</span>
+<div class="space-y-1">
+<span class="font-body-sm text-body-sm font-medium text-tertiary">Dampak Historis Konversi</span>
+<p class="font-caption text-caption text-on-surface-variant">
+                  Mengubah mata uang dasar tidak akan merusak snapshot historis yang sudah diselesaikan. Transaksi multi-valuta tetap menggunakan kurs terkunci pada tanggal transaksi.
+                </p>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 pt-1">
+<span class="font-label-badge text-label-badge text-outline">LOKAL AMAN</span>
+<button class="px-3 py-1 rounded bg-primary text-on-primary font-caption text-caption font-semibold" onclick="triggerToast('Katalog valuta dibuka')" type="button">Ganti ke USD / EUR / JPY</button>
+</div>
+</div>
+</div>
+<!-- Multi-Currency FX Policy -->
+<div class="pt-2 border-t-0 space-y-1">
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-md font-medium text-on-surface">Kebijakan FX Valas</span>
+<span class="font-label-badge text-label-badge uppercase px-2 py-0.5 rounded bg-surface-container-highest text-secondary">Immutable</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Daily Average Exchange Rate (Immutable Snapshot)</p>
+<p class="font-caption text-caption text-outline">Snapshot kurs otomatis dicatat saat entri baru dibuat untuk mencegah selisih nilai tukar.</p>
+</div>
+<!-- Format Angka -->
+<div class="pt-2 flex items-center justify-between">
+<div>
+<span class="font-body-md text-body-md font-medium text-on-surface">Format Angka</span>
+<p class="font-caption text-caption text-on-surface-variant">Standar desimal finansial</p>
+</div>
+<div class="text-right">
+<span class="font-currency-numeral-sm text-currency-numeral-sm text-on-surface font-semibold">1.000.000</span>
+<span class="block font-caption text-caption text-outline">Integer Minor Unit</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Offline-First & Local Storage -->
+<section class="space-y-space-sm">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">dns</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Penyimpanan Lokal &amp; Offline</span>
+</div>
+<span class="font-label-badge text-label-badge uppercase px-2 py-0.5 rounded bg-secondary/15 text-secondary">Siap Offline</span>
+</div>
+<div class="rounded-xl bg-surface-container p-space-lg space-y-4 shadow-sm">
+<!-- Local DB Engine -->
+<div class="flex items-center justify-between">
+<div class="space-y-0.5">
+<span class="font-body-md text-body-md font-medium text-on-surface">Basis Data Lokal</span>
+<p class="font-caption text-caption text-on-surface-variant">SQLite + SQLCipher AES-256</p>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px]">database</span>
+</div>
+<!-- Enkripsi Perangkat -->
+<div class="flex items-center justify-between">
+<div class="space-y-0.5">
+<span class="font-body-md text-body-md font-medium text-on-surface">Status Enkripsi Perangkat</span>
+<p class="font-caption text-caption text-secondary">Terenkripsi Aktif (Key di Keystore/Keychain)</p>
+</div>
+<div class="w-2.5 h-2.5 rounded-full bg-secondary"></div>
+</div>
+<!-- Biometric Lock Switch -->
+<div class="pt-2 flex items-center justify-between">
+<div class="space-y-0.5">
+<span class="font-body-md text-body-md font-medium text-on-surface">Kunci Biometrik</span>
+<p class="font-caption text-caption text-on-surface-variant">FaceID / Sidik Jari Aktif</p>
+</div>
+<!-- Tactile Toggle Switch -->
+<button aria-checked="true" class="w-12 h-6 rounded-full bg-primary relative transition-colors duration-200" id="toggle-biometric" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-on-primary absolute top-0.5 right-0.5 transition-transform duration-200 shadow-sm"></span>
+</button>
+</div>
+</div>
+</section>
+<!-- Section 4: Cloud Sync & Multi-Device (PD-10) -->
+<section class="space-y-space-sm">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">devices</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Sinkronisasi &amp; Multi-Perangkat</span>
+</div>
+<span class="font-label-badge text-label-badge uppercase px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant">PD-10 Opt-In</span>
+</div>
+<div class="rounded-xl bg-surface-container p-space-lg space-y-4 shadow-sm">
+<!-- Cloud Sync Toggle -->
+<div class="flex items-center justify-between">
+<div class="space-y-0.5">
+<div class="flex items-center gap-1.5">
+<span class="font-body-md text-body-md font-medium text-on-surface">Sinkronisasi Awan</span>
+<span class="font-label-badge text-label-badge text-primary uppercase">E2EE Client-Side</span>
+</div>
+<p class="font-caption text-caption text-on-surface-variant">Data dibundel terenkripsi sebelum transmisi</p>
+</div>
+<button aria-checked="true" class="w-12 h-6 rounded-full bg-primary relative transition-colors duration-200" id="toggle-cloud" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-on-primary absolute top-0.5 right-0.5 transition-transform duration-200 shadow-sm"></span>
+</button>
+</div>
+<!-- Connected Devices List -->
+<div class="space-y-2 pt-2">
+<span class="font-caption text-caption uppercase tracking-wider text-outline font-medium">Daftar Perangkat Terhubung</span>
+<!-- Device 1: Current -->
+<div class="rounded-lg bg-surface-container-high p-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">smartphone</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">iPhone 15 Pro</span>
+<span class="font-label-badge text-label-badge bg-primary/20 text-primary px-1.5 py-0.2 rounded">Perangkat Ini</span>
+</div>
+<span class="font-currency-numeral-sm text-currency-numeral-sm text-outline text-[11px]">device_id: dvc_01 • Aktif Sekarang</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<!-- Device 2: iPad -->
+<div class="rounded-lg bg-surface-container-high p-3 flex items-center justify-between" id="device-item-02">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">tablet_mac</span>
+</div>
+<div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">iPad Pro 11"</span>
+<span class="block font-currency-numeral-sm text-currency-numeral-sm text-outline text-[11px]">device_id: dvc_02 • Terakhir sync 2 jam lalu</span>
+</div>
+</div>
+<button class="px-2.5 py-1 rounded bg-error-container/40 text-error font-caption text-caption font-medium hover:bg-error-container/70 transition-colors" onclick="revokeDevice('device-item-02', 'iPad Pro 11&quot;')" type="button">
+              Cabut Akses
+            </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Data Export, Backup & Danger Zone -->
+<section class="space-y-space-sm">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">folder_zip</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Ekspor &amp; Privasi Data</span>
+</div>
+</div>
+<div class="rounded-xl bg-surface-container p-space-lg space-y-3 shadow-sm">
+<!-- Export Ledger -->
+<button class="w-full flex items-center justify-between p-3 rounded-lg bg-surface-container-high hover:bg-surface-bright transition-colors text-left" onclick="triggerToast('Menyiapkan file ledger CSV dan PDF...')" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">file_download</span>
+<div>
+<span class="font-body-md text-body-md font-medium text-on-surface">Ekspor Semua Transaksi</span>
+<p class="font-caption text-caption text-on-surface-variant">Arsip lengkap format CSV • Laporan PDF audit</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
+</button>
+<!-- Encrypted Backup -->
+<button class="w-full flex items-center justify-between p-3 rounded-lg bg-surface-container-high hover:bg-surface-bright transition-colors text-left" onclick="triggerToast('Cadangan .backup tersimpan di local sandbox')" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[20px]">lock_reset</span>
+<div>
+<span class="font-body-md text-body-md font-medium text-on-surface">Buat Cadangan Lokal Terenkripsi</span>
+<p class="font-caption text-caption text-on-surface-variant">Bundle arsip offline aman (.backup AES-256)</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">save</span>
+</button>
+<!-- Danger Zone: Factory Reset -->
+<div class="pt-3">
+<button class="w-full flex items-center justify-center gap-2 p-3 rounded-lg bg-error-container/20 hover:bg-error-container/35 text-error transition-colors" id="btn-factory-reset" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_forever</span>
+<span class="font-body-sm text-body-sm font-semibold">Hapus Semua Data Lokal (Factory Reset)</span>
+</button>
+<p class="font-caption text-caption text-center text-outline mt-1.5">Tindakan ini menghapus SQLite lokal secara instan dan tidak dapat dibatalkan.</p>
+</div>
+</div>
+</section>
+<!-- Version Stamp Footer -->
+<div class="pt-2 text-center space-y-1">
+<div class="inline-flex items-center gap-1.5 text-outline">
+<span class="material-symbols-outlined text-[14px]">terminal</span>
+<span class="font-currency-numeral-sm text-currency-numeral-sm text-outline">SplitLedger v2.4.0-enc-release</span>
+</div>
+<p class="font-caption text-caption text-on-surface-variant">Zero Cloud Knowledge • Standar PD-06 &amp; PD-08 Terverifikasi</p>
+</div>
+</div>
+<!-- Micro-Toast Notification Layer -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-surface-container-highest/95 backdrop-blur-md text-on-surface font-body-sm text-body-sm shadow-xl flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none z-50" id="settings-toast">
+<span class="material-symbols-outlined text-secondary text-[18px]">info</span>
+<span id="toast-message">Pengaturan diperbarui</span>
+</div>
+</div>
+<script>
+  // Simple stateful handlers for toggles and delight interactions
+  function triggerToast(msg) {
+    const toast = document.getElementById('settings-toast');
+    const label = document.getElementById('toast-message');
+    if (!toast || !label) return;
+    label.innerText = msg;
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    toast.classList.add('opacity-100');
+    setTimeout(() => {
+      toast.classList.remove('opacity-100');
+      toast.classList.add('opacity-0', 'pointer-events-none');
+    }, 2800);
+  }
+
+  // Toggle Switches UX
+  const setupToggle = (btnId, labelName) => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const active = btn.getAttribute('aria-checked') === 'true';
+      const newState = !active;
+      btn.setAttribute('aria-checked', String(newState));
+      const knob = btn.firstElementChild;
+      if (newState) {
+        btn.classList.remove('bg-surface-container-highest');
+        btn.classList.add('bg-primary');
+        knob.classList.remove('left-0.5');
+        knob.classList.add('right-0.5');
+        knob.classList.remove('bg-on-surface-variant');
+        knob.classList.add('bg-on-primary');
+        triggerToast(labelName + ' diaktifkan');
+      } else {
+        btn.classList.remove('bg-primary');
+        btn.classList.add('bg-surface-container-highest');
+        knob.classList.remove('right-0.5');
+        knob.classList.add('left-0.5');
+        knob.classList.remove('bg-on-primary');
+        knob.classList.add('bg-on-surface-variant');
+        triggerToast(labelName + ' dinonaktifkan');
+      }
+    });
+  };
+
+  setupToggle('toggle-biometric', 'Kunci Biometrik');
+  setupToggle('toggle-cloud', 'Sinkronisasi E2EE Awan');
+
+  // Recovery Key Reveal with mock biometric delight
+  const btnReveal = document.getElementById('btn-reveal-key');
+  const btnHide = document.getElementById('btn-hide-key');
+  const vaultBox = document.getElementById('vault-key-box');
+
+  if (btnReveal && vaultBox) {
+    btnReveal.addEventListener('click', () => {
+      btnReveal.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span><span>Memverifikasi Biometrik...</span>';
+      setTimeout(() => {
+        btnReveal.innerHTML = '<span class="material-symbols-outlined text-[18px]">lock_open</span><span>Recovery Key Terbuka</span>';
+        vaultBox.classList.remove('hidden');
+        triggerToast('Autentikasi Biometrik Berhasil');
+      }, 600);
+    });
+  }
+
+  if (btnHide && vaultBox && btnReveal) {
+    btnHide.addEventListener('click', () => {
+      vaultBox.classList.add('hidden');
+      btnReveal.innerHTML = '<span class="material-symbols-outlined text-[18px]">fingerprint</span><span>Tampilkan Ulang Recovery Key (Perlu Biometrik)</span>';
+      triggerToast('Kunci disamarkan kembali ke memori aman');
+    });
+  }
+
+  // Base Currency Impact Accordion
+  const btnBaseImpact = document.getElementById('btn-toggle-base-impact');
+  const impactDrawer = document.getElementById('base-currency-impact-drawer');
+  if (btnBaseImpact && impactDrawer) {
+    btnBaseImpact.addEventListener('click', () => {
+      impactDrawer.classList.toggle('hidden');
+    });
+  }
+
+  // Device Revoke Function
+  window.revokeDevice = function(elementId, name) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.style.opacity = '0.3';
+    el.style.pointerEvents = 'none';
+    triggerToast('Sesi kunci ' + name + ' telah dicabut');
+  };
+
+  // Factory reset safety confirm
+  const btnReset = document.getElementById('btn-factory-reset');
+  if (btnReset) {
+    let resetArmed = false;
+    btnReset.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        btnReset.classList.add('bg-error', 'text-on-error');
+        btnReset.querySelector('span:nth-child(2)').innerText = 'Klik Sekali Lagi untuk Konfirmasi Reset!';
+        triggerToast('Peringatan: Seluruh basis data lokal akan dimusnahkan');
+        setTimeout(() => {
+          resetArmed = false;
+          btnReset.classList.remove('bg-error', 'text-on-error');
+          btnReset.querySelector('span:nth-child(2)').innerText = 'Hapus Semua Data Lokal (Factory Reset)';
+        }, 5000);
+      } else {
+        triggerToast('Database lokal telah di-reset ke setelan pabrik');
+        resetArmed = false;
+      }
+    });
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_12px_rgba(0,0,0,0.35)]" data-active-classes="text-primary"><div class="h-16 px-space-xs flex items-center justify-around"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[22px]">space_dashboard</span><span class="font-caption text-caption mt-0.5 tracking-tight">Dashboard</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[22px]">receipt_long</span><span class="font-caption text-caption mt-0.5 tracking-tight">Expenses</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] -mt-4 group" data-path="split-bill" href="#"><div class="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-[0_4px_16px_rgba(107,216,203,0.35)] active:scale-95 transition-transform"><span class="material-symbols-outlined text-[26px]">add</span></div><span class="font-caption text-caption mt-1 text-on-surface tracking-tight font-medium">Split Bill</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="settlements" href="#"><span class="material-symbols-outlined text-[22px]">handshake</span><span class="font-caption text-caption mt-0.5 tracking-tight">Settlements</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 transition-colors text-primary" data-path="settings" href="#"><span class="material-symbols-outlined text-[22px]">tune</span><span class="font-caption text-caption mt-0.5 tracking-tight">Settings</span></a></div></nav></body></html>
