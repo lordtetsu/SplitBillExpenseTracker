@@ -25,9 +25,11 @@ Play requires a public, non-PDF, non-geofenced privacy policy URL for every app.
 ## Who the policy names (User Data policy, support.google.com/googleplay/android-developer/answer/10144311, checked 2026-11-20)
 - Play requires "Developer information and a privacy point of contact". The entity named in the store listing (developer name **lordtetsu**) "must appear in the privacy policy".
 - On the personal account (HUM-001), the legal developer is the owner as an individual. Play already shows the owner's legal name and country publicly (TRACKS.md §1). The policy therefore names:
-  - **"lordtetsu"**, as the developer name;
-  - "an individual developer, [owner legal name], [country]", as the party responsible for the app (the data controller, in GDPR / Indonesian PDP Law terms);
-  - the developer mailbox, as the privacy contact.
+  - **"LordTetsu"**, as the developer name (DEC-T-076);
+  - "an individual developer based in Indonesia", as the party responsible for the app;
+  - `tetsulord@gmail.com`, as the privacy contact.
+- **Rev 3 (2026-11-20, HO-0086): legal name is not required by Play.** Re-checked answer/10144311 on 2026-11-20. The requirements are "Developer information and a privacy point of contact or a mechanism to submit inquiries" and "The entity (for example, developer, company) named in the app's Google Play store listing must appear in the privacy policy", with the alternative that the app is named in the policy. Nothing requires the developer's legal name. The policy names the developer name, the country, a contact and the app with its package, which meets both readings. The verified legal name is shown by Play on the listing, and the policy points readers there. So the `{{DEVELOPER_LEGAL_NAME}}` placeholder was removed, not filled; no legal name was inserted.
+- **Match check (owner, before publish):** the developer name in Play Console (Settings → Developer account → Account details) must read exactly `LordTetsu`, as in the policy. HUM-002 step 4 originally said `lordtetsu`; if the profile still says that, change it to `LordTetsu` (the developer name can be changed at any time, TRACKS.md S2), or tell Release to align the policy instead.
 - It never says "company", "PT" or "Inc.", because that would misrepresent who the developer is (Impersonation policy, TRACKS.md S7).
 - This is our compliance reading, not legal advice. Because v1.0 collects no data, the controller role is mostly formal. When lordtetsu is incorporated and the app is transferred, the entity is updated.
 - Owner input needed for REL-006: the legal name exactly as on the Play payments profile, the country, and the developer mailbox.
@@ -51,7 +53,7 @@ Source: docs.github.com "Creating a GitHub Pages site", checked 2026-11-20. It s
    - Publishing source: deploy from the branch **`main`**, folder **`/ (root)`**
    - Click **Save**
    - *(Exact source labels: verify at use; the cited page links to a separate article for them.)*
-3. Wait for REL-006 to be marked ready. The current draft still has `{{…}}` placeholders and is **not** to be published until HUM-013 fills them and Release removes the DRAFT banner. Then copy the pages so the URL keeps the app's folder:
+3. Wait for REL-006 to be marked ready. HUM-013 data is filled (rev 3). The draft is **not** to be published until DevOps-Security's review (HO-0073) passes, Release removes the DRAFT banner and sets `{{EFFECTIVE_DATE}}` to the publish date. Then copy the pages so the URL keeps the app's folder:
    ```sh
    git clone https://github.com/lordtetsu/lordtetsu.github.io.git ~/lordtetsu.github.io
    mkdir -p ~/lordtetsu.github.io/splitbill

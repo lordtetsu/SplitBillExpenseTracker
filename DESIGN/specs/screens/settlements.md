@@ -6,7 +6,7 @@ Stories: ST-SET-03, ST-SET-01 (entry) · Flow: [SET](../flows/SET.md) · Mockup:
 1. AppBar root: `settle.title`, `privacy.localOnly.chip`.
 2. Summary: per currency (base first), two StatTiles `settle.owedToYou` (positive, `call_received`) and `settle.youOwe` (negative, `call_made`). More than one currency → horizontally stacked cards, one per currency, each labelled with its code; never a combined figure.
 3. SegmentedControl `settle.view.perPerson` / `settle.view.perBill` (selection remembered per session).
-4. **By person** (PENDING-B7 grouping): ParticipantSettlementCard (#16) per person: name, per-currency line `settle.owesYou` or `settle.youOweTo`, status badge, SplitSummaryBar + `settle.progress`. Expand → their bills (merchant, date, outstanding, `payment.record.cta`).
+4. **By person** (grouped by person ID, per currency, MONEY_RULES B7; same names shown as `person.nameWithIndex`): ParticipantSettlementCard (#16) per person: name, per-currency line `settle.owesYou` or `settle.youOweTo`, status badge, SplitSummaryBar + `settle.progress`. Expand → their bills (merchant, date, outstanding, `payment.record.cta`).
 5. **By bill**: card per bill: merchant, date, payer, people rows with status and outstanding; tap → [bill-detail](bill-detail.md).
 6. Collapsed section for fully paid items (`settle.status.paid`).
 7. Optional caption `settle.noSuggestions`.
@@ -25,3 +25,6 @@ Stories: ST-SET-03, ST-SET-01 (entry) · Flow: [SET](../flows/SET.md) · Mockup:
 
 ## A11y, money
 Rows read `a11y.money.owedToYou` / `a11y.money.youOwe`. Status text precedes amounts in the reading order (COMPONENTS #16). 200%: the 3-column numeral row becomes 3 stacked label/value lines.
+
+## Test hooks
+**Test hooks** ([README §2.1](../flows/README.md#21-test-hooks-testid-convention-ux-010--qa-f-1)): **root** `settlements-screen`, `appbar-local-only-chip`. **state** `settlements-state-loading`, `settlements-state-empty` (+ `settlements-split-bill`), `settlements-state-error`, `settlements-state-success` (all settled). **action** `settlements-view-person`, `settlements-view-bill`, `settlements-paid-toggle`. **list** `settlements-currency-row-<i>` (base = 0), `settlements-person-row-<i>` (+ `-status`, `-expand`, `-bill-row-<j>`, `-bill-row-<j>-record`), `settlements-bill-row-<i>` (+ `-person-row-<j>`). **amount** `settlements-currency-row-<i>-amount-owed-to-you`, `-amount-you-owe`; `settlements-person-row-<i>-amount-<j>` (one per currency line); `settlements-person-row-<i>-bill-row-<j>-amount`. **field** none.

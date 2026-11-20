@@ -24,3 +24,6 @@ Rows ≥56dp. Only entries with status active in the bundled registry, excluding
 
 ## A11y
 Row label `a11y.currency.option`; selected state announced. Search results count announced politely after typing pauses (500 ms). RTL: code stays LTR inside its cell.
+
+## Test hooks
+**Test hooks** ([README §2.1](../flows/README.md#21-test-hooks-testid-convention-ux-010--qa-f-1)): **root** `currency-picker-screen`. **state** `currency-picker-state-empty`, `currency-picker-state-error`. **action** `currency-picker-close`. **field** `currency-picker-field-search`. **list** `currency-picker-suggested-row-<i>`, `currency-picker-all-row-<i>` (selected row carries `accessibilityState.selected`). Tests pick a currency by typing its code in search, then tapping `currency-picker-all-row-0`. **amount** none.

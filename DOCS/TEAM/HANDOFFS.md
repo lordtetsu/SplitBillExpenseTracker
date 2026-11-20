@@ -18,8 +18,9 @@ Buat repo GitHub **privat** dan push: (1) `gh auth status` / `gh auth login`; (2
 CI butuh perbaikan `App.tsx` (TS2769) dan `jest.config.js` (ESM @react-navigation) di-commit; bereskan warning lint RootNavigator.
 **Response (orkestrator, 2026-11-20):** Perbaikan di-commit pada siklus 1 (diverifikasi: tsc OK, jest 1/1). Warning lint dilacak sebagai MO-002a.
 
-### HO-0003 · lt-devops-security → owner · request · re: OPS-001 · 2026-11-20 · open
+### HO-0003 · lt-devops-security → owner · request · re: OPS-001 · 2026-11-20 · closed
 Opsional: `brew install gitleaks` lalu `gitleaks detect --source . --redact` sebelum push pertama.
+**Response (lt-devops-security, 2026-11-20):** gitleaks v8.30.1 dijalankan lokal oleh DevOps dengan perintah CI: "no leaks found".
 
 ### HO-0004 · lt-mobile-engineer → lt-devops-security · request · re: OPS-001 · 2026-11-20 · closed
 CI wajib JDK 17 dan Node dari `MOBILE/.nvmrc` (22); `npm ci`, lint, tsc, jest; Android job opsional `./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a` (SDK 37, build-tools 37.0.0, NDK 27.1). Selesai bila CI hijau dengan versi ini.
@@ -179,15 +180,17 @@ Owner memutuskan applicationId `com.lord.expenseTracker` (DEC-T-035) dan sudah m
 Kriteria HO-0037 tetap berlaku, tetapi namespace/applicationId = `com.lord.expenseTracker` dan sumber Kotlin pindah ke `com/lord/expenseTracker/`. Bukti: app terpasang dan berjalan sebagai `com.lord.expenseTracker`.
 **Response (lt-mobile-engineer, 2026-11-20):** App terpasang dan berjalan sebagai `com.lord.expenseTracker` di SM-S928B.
 
-### HO-0044 · lt-analytics-support → lt-product-manager · review · re: AN-001 · 2026-11-20 · open
+### HO-0044 · lt-analytics-support → lt-product-manager · review · re: AN-001 · 2026-11-20 · closed
 Konfirmasi target KPI.md §1: crash ≤0,5%, ANR ≤0,3%, churn ratio ≤50%, retention proxy ≥35% di hari 90, rating ≥4,3, ≥8 tester per flow inti; north star "bill split per pengguna aktif per minggu" ditunda ke v1.3.
+**Response (lt-product-manager, 2026-11-20):** Target diterima; churn ≤50% sementara (set ulang setelah baseline 8 minggu); retention proxy jadi watch target bernama "rasio basis terpasang", bukan exit criterion.
 
 ### HO-0045 · lt-analytics-support → lt-devops-security · review · re: AN-001 · 2026-11-20 · closed
 Review aturan forbidden-fields & identitas di EVENT_TAXONOMY.md §1, dan kepatuhan FAQ.md (en/id) terhadap HO-0025/DEC-T-021 (internet, ML Kit, export tidak terenkripsi).
-**Response (lt-devops-security, 2026-11-20):** `REVIEW-copy-and-faq.md` §B–§C: taksonomi disetujui + 3 aturan; FAQ disetujui setelah 3 rewrite (HO-0087).
+**Response (lt-devops-security, 2026-11-20):** `REVIEW-copy-and-faq.md` §B–§C: taksonomi disetujui + 3 aturan; FAQ disetujui setelah 3 rewrite (HO-0083).
 
-### HO-0046 · lt-analytics-support → lt-ux-designer · review · re: UX-006 · 2026-11-20 · open
+### HO-0046 · lt-analytics-support → lt-ux-designer · review · re: UX-006 · 2026-11-20 · closed
 Selaraskan FAQ.md dengan microcopy UX-006 dan path menu sebenarnya (Settings → Export, Delete all data).
+**Response (lt-ux-designer, 2026-11-20):** `DESIGN/specs/FAQ-alignment.md`: 16 penggantian persis untuk SUPPORT/FAQ.md (HO-0102).
 
 ### HO-0047 · lt-analytics-support → lt-release-manager · deliverable · re: REL-005 · 2026-11-20 · closed
 CLOSED_TEST_PLAYBOOK §3 = checklist harian closed test; KPI.md §5 memetakan pertanyaan Apply for production ke bukti. Konfirmasi saat dipakai: lokasi feedback privat tester di Console, dan apakah Statistics memisahkan install closed track.
@@ -215,17 +218,19 @@ Data safety v1.1: request FX keluar dari perangkat (kode mata uang, tanggal, IP 
 
 ### HO-0053 · lt-product-manager → lt-mobile-engineer · review · re: MO-012, DEC-CUR-01 · 2026-11-20 · closed
 Review MONEY_RULES (one-way): exponent dua tingkat, kebijakan `LR-POS-BAL-1`, half-up persen, `MAX_AMOUNT_MINOR`=10^15−1, perhitungan eksak (BigInt di Hermes). MO-030 konfirmasi: manifest tanpa CAMERA dengan camera intent; apakah kamera OEM menyimpan salinan ke galeri; batas file 20 MB / 50 MP / 10 halaman. Selesai bila review tertulis dan MO-012 lulus GV/PF.
-**Response (lt-mobile-engineer, 2026-11-20):** `REVIEW-MONEY_RULES.md`: setuju semua aturan; klarifikasi C-1..C-4 ke PM (HO-0081); BigInt layak; pertanyaan MO-030 dijawab sementara.
+**Response (lt-mobile-engineer, 2026-11-20):** `REVIEW-MONEY_RULES.md`: setuju semua aturan; klarifikasi C-1..C-4 ke PM (HO-0077); BigInt layak; pertanyaan MO-030 dijawab sementara.
 
 ### HO-0054 · lt-product-manager → lt-qa-engineer · review · re: PM-003, QA-002 · 2026-11-20 · closed
 Cek ulang stories rev 2 dan tabel Criteria-Ready; hitung ulang vectors (QA-007). GV-16 → [1,1] lewat balanced tie-break per item, bukan pembulatan per peserta (MONEY_RULES B3).
 **Response (lt-qa-engineer, 2026-11-20):** Criteria-Ready untuk 6 epic; semua contoh PM cocok dengan perhitungan independen; gap G-1..G-7 tidak memblokir.
 
-### HO-0055 · lt-product-manager → lt-backend-engineer · review · re: BE-006 · 2026-11-20 · open
+### HO-0055 · lt-product-manager → lt-backend-engineer · review · re: BE-006 · 2026-11-20 · closed
 Cek People list lokal B7 (ID orang stabil, Me tetap, rename di semua tempat, tidak bisa dihapus bila direferensikan) terhadap guest-merge v1.3 dan friend linking v1.4 sebelum MO-011 membekukan skema.
+**Response (lt-backend-engineer, 2026-11-20):** Setuju dengan 3 klarifikasi tanpa perubahan aturan/vector: K1 Me = flag, K2 merge = pointer, K3 participant memakai `person_id` (`BACKEND/decisions/REVIEW-MONEY_RULES-B7.md`).
 
-### HO-0056 · lt-product-manager → lt-ux-designer · request · re: UX-002, UX-006 · 2026-11-20 · open
+### HO-0056 · lt-product-manager → lt-ux-designer · request · re: UX-002, UX-006 · 2026-11-20 · closed
 UI/string baru: `error.amount.tooLarge`; chip "Bukan orang yang sama" + "Budi (2)"; "Sisa / Lebih x %"; baris Adjustment + pemilih basis; toggle pajak nominal/% ("sebelum diskon", "termasuk service"); filter nominal wajib mata uang; peringatan export; copy R8; kamera tanpa prompt izin; "hanya file pertama yang diimpor". v1.0 mengikuti tema sistem.
+**Response (lt-ux-designer, 2026-11-20):** Semua UI/string baru ditambahkan (B4–B8, `money.error.tooLarge`, kamera tanpa prompt, first-file-only); tema mengikuti sistem.
 
 ### HO-0057 · lt-product-manager → lt-devops-security · deliverable · re: OPS-002, OPS-004, OPS-005 · 2026-11-20 · closed
 T1b, T2, T6, T12 dan tanpa backup diterima untuk v1.0; app lock & opsi FLAG_SECURE ke v1.1; ML Kit tetap dengan disclosure; OPS-004 harus bisa menandatangani build closed test G2 (pindah ke F1–F2); exit criterion 3 memakai rumusan Anda.
@@ -234,16 +239,17 @@ T1b, T2, T6, T12 dan tanpa backup diterima untuk v1.0; app lock & opsi FLAG_SECU
 ### HO-0058 · lt-product-manager → owner · escalation · re: HUM-007, HUM-002 · 2026-11-20 · open
 Tester dibutuhkan sekitar akhir Maret 2027 (G2), slack ~4 minggu; hindari mulai di minggu Lebaran (~9–10 Mar 2027); rekrut 20 pengguna nyata. Opsional: "Split Bill" nama generik — brand khas bisa dipilih kapan saja sebelum produksi.
 
-### HO-0059 · lt-ux-designer → lt-product-manager · review · re: UX-002 · 2026-11-20 · open
+### HO-0059 · lt-ux-designer → lt-product-manager · review · re: UX-002 · 2026-11-20 · closed
 Putuskan flag di flows/README §3: A11 (baris "porsi Anda" di daftar Transaksi?), A12 (2–20 orang, nama ≤40, nama duplikat?), A19 (tanggal bayar di masa depan), A24 (beberapa file), M7 (quantity integer), hapus bill di v1.0?, dan konfirmasi editor bill 4 langkah (Items → People → Split → Review).
+**Response (lt-product-manager, 2026-11-20):** A11 tampil; A12 2–20 orang, nama 1–40; A19 tanggal masa depan ditolak; A24 hanya file pertama; M7 qty 1–999; hapus bill di v1.0 hanya tanpa pembayaran; editor 4 langkah dikonfirmasi.
 
 ### HO-0060 · lt-ux-designer → lt-devops-security · review · re: UX-006 · 2026-11-20 · closed
 Review baris LEGAL di MICROCOPY.md (§3 `onboarding.localOnly.*`, `privacy.mlkit.note`, `privacy.encrypted.records`, `permission.camera.body`, `export.warning.*`, `state.dbKeyMissing.*`) terhadap veto DEC-T-021.
-**Response (lt-devops-security, 2026-11-20):** Tidak ada pelanggaran veto; rewrite persis untuk `onboarding.localOnly.loss`, `privacy.mlkit.note`, `state.dbKeyMissing.body`, key baru `receipt.camera.galleryNote` (HO-0086).
+**Response (lt-devops-security, 2026-11-20):** Tidak ada pelanggaran veto; rewrite persis untuk `onboarding.localOnly.loss`, `privacy.mlkit.note`, `state.dbKeyMissing.body`, key baru `receipt.camera.galleryNote` (HO-0082).
 
 ### HO-0061 · lt-ux-designer → lt-release-manager · review · re: UX-006, REL-006 · 2026-11-20 · closed
 Review baris LEGAL yang sama di MICROCOPY.md agar konsisten dengan privacy policy (REL-006) dan Data safety.
-**Response (lt-release-manager, 2026-11-20):** `RELEASE/reviews/MICROCOPY-legal.md`: 9 konsisten, 3 perubahan (1 blocking: `privacy.mlkit.note` harus menyebut detail perangkat/app + ID instalasi), 1 link privacy policy di Settings › About (HO-0076).
+**Response (lt-release-manager, 2026-11-20):** `RELEASE/reviews/MICROCOPY-legal.md`: 9 konsisten, 3 perubahan (1 blocking: `privacy.mlkit.note` harus menyebut detail perangkat/app + ID instalasi), 1 link privacy policy di Settings › About (HO-0075).
 
 ### HO-0062 · lt-ux-designer → lt-mobile-engineer · question · re: UX-002 · 2026-11-20 · closed
 (1) Bisakah editor bill autosave draft lokal di DB SQLCipher, di luar laporan/settlement, satu draft terbuka? (2) Konfirmasi jalur system camera intent tanpa permission CAMERA. (3) Konfirmasi deteksi DbKeyMissing dan Delete all data menghapus key terakhir. (4) Helper `shadow(level)` sesuai TOKENS §4.1.
@@ -273,11 +279,13 @@ Project `expense-tracker-a4d87` dipakai hanya untuk tooling (Play Developer API,
 Perangkat fisik tersedia via adb: Samsung SM-S928B, Android 17 / API 37, arm64, 12 GB RAM (flagship). Petakan sebagai D1 di matriks; performa kelas menengah (NFR-001/002) tetap butuh emulator RAM rendah dan/atau Firebase Test Lab. Aturan: perangkat mungkin milik pribadi owner — jangan akses data app lain, tarik file, atau ubah setelan.
 **Response (lt-qa-engineer, 2026-11-20):** SM-S928B dipetakan sebagai D3 (kamera, TalkBack, share-in, privasi); performa kelas menengah via Test Lab saat RC.
 
-### HO-0069 · lt-qa-engineer → lt-ux-designer · request · re: UX-002, QA-006 · 2026-11-20 · open
+### HO-0069 · lt-qa-engineer → lt-ux-designer · request · re: UX-002, QA-006 · 2026-11-20 · closed
 Terapkan F-1 (konvensi testID di flows/README §2 + baris "Test hooks" di 16 spec layar) dan F-3..F-7 dari `QA/reviews/UX-002-testability.md`. S2 untuk otomasi, memblokir QA-006.
+**Response (lt-ux-designer, 2026-11-20):** Konvensi testID (proposal QA + amandemen A1–A3) dan Test hooks di 16 spec; F-2..F-7 diperbaiki; review QA di HO-0098.
 
-### HO-0070 · lt-qa-engineer → lt-product-manager · question · re: PM-003, QA-007 · 2026-11-20 · open
+### HO-0070 · lt-qa-engineer → lt-product-manager · question · re: PM-003, QA-007 · 2026-11-20 · closed
 Q-1 (unit sisa dari pecahan terbesar dihitung untuk "fewest remainder units"? QA asumsikan ya), Q-2 (basis proporsional PB1 dengan service), Q-3/G-5 ("A owes 150" di ST-SET-02 AC1), G-2 nama key error, G-3 prefix CSV `-`, G-7 timezone "hari ini". Tidak memblokir.
+**Response (lt-product-manager, 2026-11-20):** Q-1 ya (BT-02 [1,1,0]); Q-2 basis proporsional = komponen dalam basis persen (TX-09 baru); G-5 ditambahkan; G-2 `money.error.tooLarge`; G-3 total peserta negatif diblokir; G-7 tanggal lokal perangkat. Tidak ada vector beku yang dilanggar.
 
 ### HO-0071 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-012, QA-002 · 2026-11-20 · open
 Lulus semua baris `QA/cases/money-split.md` rev 2 dengan engine sendiri (referensi `QA/tools/money-ref.mjs`, tidak dikirim); tambah hook fault debug (latensi, read gagal, write gagal varian storage, key DB hilang).
@@ -291,20 +299,23 @@ Konfirmasi baris bukti DATA_SAFETY.md §4 di build rilis (endpoint/payload ML Ki
 ### HO-0074 · lt-release-manager → lt-mobile-engineer · request · re: MO-006, MO-030, MO-037 · 2026-11-20 · open
 Authority FileProvider `${applicationId}.fileprovider` / `context.packageName`; hapus CAMERA & AD_ID hasil merge dengan `tools:node="remove"`; nama DB/alias key tidak diturunkan dari package (MO sudah memakai literal); MO-037 exclude semua domain di cloud-backup & device-transfer. Bukti: dump merged manifest di MO-030.
 
-### HO-0075 · lt-release-manager → lt-ux-designer · review · re: UX-006 · 2026-11-20 · open
+### HO-0075 · lt-release-manager → lt-ux-designer · review · re: UX-006 · 2026-11-20 · closed
 Terapkan `RELEASE/reviews/MICROCOPY-legal.md`: baris 1 `privacy.mlkit.note` wajib menyebut detail perangkat/app + ID instalasi (blocking freeze); ubah baris 10 & 13; tambah link privacy policy di Settings › About.
+**Response (lt-ux-designer, 2026-11-20):** Baris 1 (blocking), 10, 13 diterapkan; link privacy policy di Settings › About, sheet R8 dan sheet ML Kit.
 
 ### HO-0076 · lt-release-manager → lt-qa-engineer · request · re: QA-005, G5 · 2026-11-20 · open
 Tambahkan 4 pernyataan privacy policy ke regresi G5: backup & transfer perangkat mati, hapus semua & hapus satu berfungsi, tanpa panggilan jaringan selain ML Kit, tanpa permission berbahaya.
 
-### HO-0077 · lt-mobile-engineer → lt-product-manager · review · re: MO-012, HO-0053 · 2026-11-20 · open
+### HO-0077 · lt-mobile-engineer → lt-product-manager · review · re: MO-012, HO-0053 · 2026-11-20 · closed
 Masukkan klarifikasi C-1..C-4 dari `MOBILE/decisions/REVIEW-MONEY_RULES.md` ke MONEY_RULES (maks IDR dalam quanta utuh; tanda diskon; total bigint tak terbatas; case-fold `toLowerCase()`) dan putuskan foto galeri 200 MP: ditolak atau diperkecil untuk OCR di bawah batas 50 MP.
+**Response (lt-product-manager, 2026-11-20):** C-1..C-4 dimasukkan ke MONEY_RULES rev 2 tanpa perubahan vector; 200 MP: diperkecil ke salinan kerja ≤4096 px tanpa EXIF, tanpa menyimpan original; kenaikan batas 64 MB/256 MP menunggu DevOps (HO-0093).
 
 ### HO-0078 · lt-mobile-engineer → lt-qa-engineer · request · re: QA-002, MO-012 · 2026-11-20 · open
 fast-check 4.10.2 disetujui (pasang bersama property test pertama); tambah vectors C-2 (tanda diskon), C-3 (total > 2^53), C-4 (case-fold "İ"). Jest jalan di V8 → MO-012 menambah self-check Hermes `__DEV__` di perangkat.
 
-### HO-0079 · lt-devops-security → lt-release-manager · request · re: REL-001, HUM-010, REL-002 · 2026-11-20 · open
+### HO-0079 · lt-devops-security → lt-release-manager · request · re: REL-001, HUM-010, REL-002 · 2026-11-20 · closed
 Selaraskan SIGNING.md §4 dengan ENVIRONMENTS.md §3 (repository secrets, tanpa Environment); SA Play hanya testing track untuk app ini sebelum secret ditambahkan; variabel `PLAY_INTERNAL_STATUS` default `draft`; klausul ML Kit di privacy policy menyebut identifier; mulai v1.1 jangan klaim "tidak menyimpan IP".
+**Response (lt-release-manager, 2026-11-20):** SIGNING.md §4 & TRACKS.md §6 rev 3 memakai repository secrets tanpa Environment; SA Play hanya testing track; `PLAY_INTERNAL_STATUS` default draft; urutan HUM-010 D sebelum C.
 
 ### HO-0080 · lt-devops-security → lt-mobile-engineer · request · re: MO-010 · 2026-11-20 · open
 Syarat OpenSSL: C1 libcrypto ≥ 3.6.5 sebelum G2; C2 verifikasi dependensi Gradle sha256 + PGP `983CAC94D6092442850E0C5C43E9CCE06DB753B8`; C3 cek dan exclude `libssl.so` bila tak dipakai. Putuskan R8 (`enableProguardInReleaseBuilds=false` bertentangan dengan THREAT_MODEL §4) sebelum G2.
@@ -312,17 +323,70 @@ Syarat OpenSSL: C1 libcrypto ≥ 3.6.5 sebelum G2; C2 verifikasi dependensi Grad
 ### HO-0081 · lt-devops-security → lt-qa-engineer · request · re: OPS-006 · 2026-11-20 · open
 Setup property Jest membaca `FC_NUM_RUNS` dan `FC_SEED`; flow di `QA/e2e/maestro/*.yaml` bertag `P0`; minta varian e2e ber-bundle ke MO bila overlay dev bikin flaky.
 
-### HO-0082 · lt-devops-security → lt-ux-designer · request · re: UX-006 · 2026-11-20 · open
+### HO-0082 · lt-devops-security → lt-ux-designer · request · re: UX-006 · 2026-11-20 · closed
 Terapkan rewrite persis di `INFRA/security/REVIEW-copy-and-faq.md` §A: `onboarding.localOnly.loss`, `privacy.mlkit.note`, `state.dbKeyMissing.body`, key baru `receipt.camera.galleryNote`.
+**Response (lt-ux-designer, 2026-11-20):** Rewrite DevOps diterapkan persis; `privacy.mlkit.note` ditambah "untuk instalasi aplikasi ini" demi Release; konfirmasi ulang di HO-0100.
 
 ### HO-0083 · lt-devops-security → lt-analytics-support · request · re: AN-001 · 2026-11-20 · open
 Tambahkan 3 aturan §B ke EVENT_TAXONOMY §1 dan terapkan 3 rewrite FAQ §C dari `INFRA/security/REVIEW-copy-and-faq.md`.
 
-### HO-0084 · lt-devops-security → lt-backend-engineer · deliverable · re: BE-002 · 2026-11-20 · open
+### HO-0084 · lt-devops-security → lt-backend-engineer · deliverable · re: BE-002 · 2026-11-20 · closed
 ADR-BE-001 diterima dengan syarat S1–S10 (S1–S3 blocker G4); jangan pakai KV sebagai counter rate-limit di Free; secret deploy backend memakai model repository secrets (ENVIRONMENTS §4). Rujuk review agar ADR bisa Accepted.
+**Response (lt-backend-engineer, 2026-11-20):** ADR-BE-001 Accepted dengan S1–S10 di §10; KV dihapus; secret deploy `CLOUDFLARE_API_TOKEN` (repository secret) + variabel `CLOUDFLARE_ACCOUNT_ID`.
 
-### HO-0085 · lt-devops-security → lt-product-manager · question · re: DEC-T-015 · 2026-11-20 · open
+### HO-0085 · lt-devops-security → lt-product-manager · question · re: DEC-T-015 · 2026-11-20 · closed
 Konfirmasi janji "backup/import direncanakan" di FAQ publik. (Catatan rasional DEC-T-015 sudah dianotasi orkestrator.)
+**Response (lt-product-manager, 2026-11-20):** FAQ publik hanya boleh "backup dan pemulihan direncanakan untuk pembaruan mendatang"; tanpa tanggal/versi/"segera"/janji import (aturan di RELEASE_PLAN Store claims).
 
-### HO-0086 · owner → lt-release-manager · deliverable · re: HUM-013, REL-006 · 2026-11-20 · open
+### HO-0086 · owner → lt-release-manager · deliverable · re: HUM-013, REL-006 · 2026-11-20 · closed
 Data privacy policy dari owner: nama **"LordTetsu"**, negara **Indonesia**, email kontak **tetsulord@gmail.com**. Isi placeholder `{{DEVELOPER_LEGAL_NAME}}`, `{{COUNTRY}}`, `{{CONTACT_EMAIL}}`. Catatan: "LordTetsu" tampaknya nama developer/alias, bukan nama legal; Play tetap menampilkan nama legal terverifikasi untuk akun personal. Nilai apakah kebijakan User Data Play mewajibkan nama legal tertulis di policy; bila wajib, eskalasi ke owner — jangan memasukkan nama legal tanpa persetujuan owner. Ubah frasa placeholder menjadi "developer name" bila sesuai.
+**Response (lt-release-manager, 2026-11-20):** Policy en/id terisi; nama legal tidak wajib menurut kebijakan User Data Play (dicek 2026-11-20), jadi tidak ditambahkan; label diubah menjadi "developer name".
+
+### HO-0087 · lt-release-manager → owner · request · re: HUM-018, REL-006 · 2026-11-20 · open
+Ubah nama developer di Play Console menjadi persis `LordTetsu` (saat daftar tercatat `lordtetsu`) agar sama dengan privacy policy, lalu konfirmasi.
+
+### HO-0088 · lt-release-manager → lt-devops-security · review · re: REL-001, HO-0079 · 2026-11-20 · open
+Review SIGNING.md §4 rev 3 dan TRACKS.md §6 rev 3 terhadap ENVIRONMENTS.md §3; urutan HUM-010 kini D (batasi izin Play) sebelum C (buat key + secret). PASS atau daftar perbedaan.
+
+### HO-0089 · lt-backend-engineer → lt-mobile-engineer · deliverable · re: BE-034, MO-023 · 2026-11-20 · open
+Baca ADR-BE-001 §11: kurs FX string desimal + `scale`, `date_tz`, `as_of`, `fallback`, `revision`, ETag, `FX_NOT_YET_PUBLISHED`; sesi device-bound dengan key P-256 Keystore, access 15 menit, refresh sekali pakai berotasi (30 hari idle, 180 hari maks), grace 60 detik hanya dengan tanda tangan valid; tabel kode 401. Konfirmasi/keberatan sebelum OpenAPI BE-034.
+
+### HO-0090 · lt-backend-engineer → lt-mobile-engineer · request · re: MO-010, BE-006 · 2026-11-20 · open
+Terapkan K1 (Me = UUIDv4 acak dengan `is_self` + partial unique index, bukan ID konstan) dan K3 (participant memakai `person_id`, sufiks "(2)" tidak disimpan) di skema MO-010.
+
+### HO-0091 · lt-backend-engineer → lt-product-manager · question · re: B7, BE-006 · 2026-11-20 · open
+(1) Tambah kalimat B7: "Me adalah satu orang per vault, ditandai flag, bukan ID tetap"; (2) story v1.3 "gabungkan dua orang" (pointer, riwayat tidak ditulis ulang, ditolak bila berbagi revisi bill); (3) konfirmasi aturan konflik rename K3 (rev lebih tinggi → updated_at → device ID); (4) tanggal transaksi untuk lookup FX = tanggal lokal tersimpan vs `date_tz` provider (BE-032).
+
+### HO-0092 · lt-backend-engineer → lt-devops-security · deliverable · re: BE-002, OPS-003 · 2026-11-20 · open
+S1–S10 kini di ADR Accepted (§10); secret deploy model repository; KV dihapus. Catat desain PoP & refresh (§11.2–11.3) untuk review S3 di ADR JOSE v1.3. Tidak perlu tindakan kecuali keberatan.
+
+### HO-0093 · lt-product-manager → lt-devops-security · review · re: MO-030, THREAT_MODEL T4 · 2026-11-20 · open
+Usul kenaikan batas **gambar** dari 20 MB / 50 MP ke 64 MB / 256 MP (decode bounds-only, memori dibatasi inSampleSize + salinan kerja ≤4096 px); PDF tetap 20 MB / 10 halaman. Terima/tolak (veto berlaku); sampai diterima, batas lama berlaku.
+
+### HO-0094 · lt-product-manager → lt-mobile-engineer · deliverable · re: MO-012, MO-010, MO-011, MO-016, MO-017, MO-030 · 2026-11-20 · open
+Implementasikan MONEY_RULES rev 2 (C-1..C-4, Q-1, Q-2, G-3 blok total peserta negatif, G-7); setiap baris uang menyimpan `iso_exponent` & `app_digits`; total `bigint` atau SUM dibaca TEXT; hapus bill hanya tanpa pembayaran (MO-038); jalur salinan kerja 200 MP (ST-RCP-01 AC6); beri estimasi.
+
+### HO-0095 · lt-product-manager → lt-qa-engineer · request · re: QA-002, QA-007, QA-010 · 2026-11-20 · open
+Tambah vectors C-3 (1.000 × MAX = 999.999.999.999.999.000 eksak), C-4 ("İstanbul" ≠ "istanbul", "ISTANBUL" = "istanbul"), TX-09 (pajak 44 → [12,32]), NEG-01 (total negatif diblokir); catat fingerprint suite baru di calc v1; test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6.
+
+### HO-0096 · lt-product-manager → lt-ux-designer · request · re: UX-002, UX-006 · 2026-11-20 · closed
+Rename `money.error.tooLarge`; string total negatif, dialog Hapus bill, alasan tombol nonaktif; hapus marker PENDING A11/A12/A19/A24/M7.
+**Response (lt-ux-designer, 2026-11-20):** Sudah diterapkan di gelombang yang sama (MICROCOPY rev 2: `money.error.tooLarge`, `bill.split.negativeTotal`, `bill.delete.*`, `bill.delete.blockedPayments`; flag PENDING dihapus).
+
+### HO-0097 · lt-product-manager → lt-analytics-support · request · re: AN-001, HO-0085 · 2026-11-20 · open
+Ganti jawaban FAQ "Bisakah memindahkan data ke HP baru?" dengan teks persis en/id dari PM (belum di versi ini; backup & pemulihan direncanakan; ekspor rutin); hapus kata "import"; terapkan label KPI "rasio basis terpasang".
+
+### HO-0098 · lt-ux-designer → lt-qa-engineer · review · re: UX-010, QA-006 · 2026-11-20 · open
+Review README §2.1/§2.2 dan Test hooks di 16 spec. Amandemen: A1 baris list berprefiks layar `<screen>-<list>-row-<i>`; A2 ID UI bersama (`tab-*`, `appbar-*`, `stepper-step-<n>`, `dialog-<key-prefix>`, `*-sheet`, `snackbar`); A3 kebab-case penuh → `onboarding-local-only-body`.
+
+### HO-0099 · lt-ux-designer → lt-mobile-engineer · request · re: MO-004, MO-005, MO-012 · 2026-11-20 · open
+Implementasikan testID dari Test hooks tiap spec; sambungkan fault hook debug ke state §2.2; perbarui key sesuai MICROCOPY rev 2; `{names}` lewat list formatter (cek dukungan `Intl.ListFormat` di Hermes); engine mengembalikan unit sisa per orang; `receipt.camera.galleryNote` hanya di jalur camera intent; hapus bill baru.
+
+### HO-0100 · lt-ux-designer → lt-devops-security · review · re: UX-006, HO-0082 · 2026-11-20 · open
+Konfirmasi: `privacy.mlkit.note` = teks DevOps persis + "untuk instalasi aplikasi ini"; `permission.camera.body` rewrite Release (lebih sempit, hanya fallback).
+
+### HO-0101 · lt-ux-designer → lt-release-manager · deliverable · re: UX-006, HO-0075 · 2026-11-20 · open
+Baris 1, 10, 13 diterapkan; link policy di Settings › About, sheet R8 dan ML Kit (`/privacy/`, `/privacy/id/`); `settings.developer` ("Made by lordtetsu") opsional ditambahkan — perlu disamakan ejaannya dengan `LordTetsu`.
+
+### HO-0102 · lt-ux-designer → lt-analytics-support · deliverable · re: HO-0046, AN-001 · 2026-11-20 · open
+`DESIGN/specs/FAQ-alignment.md`: 16 find/replace persis untuk SUPPORT/FAQ.md (path menu, label metode, istilah base currency, kalimat ML Kit).

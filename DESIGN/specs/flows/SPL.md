@@ -14,15 +14,15 @@ Answer to the stories' open question ("one screen or a stepper at 200% font"): *
 
 Entry: FAB → [receipt-source](../screens/receipt-source.md) → `receipt.source.manual`, or Home `home.quick.splitManual`.
 1. **Items:** merchant, date (today), currency (base), note; items (name, qty, unit price, optional item discount); bill-level discount, tax, service, delivery, other fee. Continue needs ≥1 item and a valid currency.
-2. **People:** "Me" pre-added first and pre-selected as payer (R1, R2). Add people by name only. Rename/remove before confirm; allocations recalc (`bill.people.removed`). Bounds per QA A12. Removing the payer is blocked until another payer is chosen (A13). Removing "Me" is allowed (R1: user only organises); if "Me" was payer, pick another first.
+2. **People:** "Me" pre-added first and pre-selected as payer (R1, R2). Add people by name only. Rename/remove before confirm; allocations recalc (`bill.people.removed`). Bounds: 2–20 people incl. Me, names 1–40 after trim (MONEY_RULES A12). Names match saved People (B7): exactly one match links and shows `bill.people.linked` + `bill.people.notSame`; same-name people display as `person.nameWithIndex`. Removing the payer is blocked until another payer is chosen (A13). Removing "Me" is allowed (R1: user only organises); if "Me" was payer, pick another first.
 3. **Split** (§2). 4. **Review** (§3).
 
 ## 2. Allocate (ST-SPL-02, ST-SPL-03)
 
 - Default method for all items: `bill.split.method.equal` among everyone. Per item: tap the row → item sheet with method (Equal / By item / Shares / Percent / Fixed) and participant selection. `bill.split.applyAll` copies a method to all items. Hybrid = different methods per item (cut-line 3: if cut, `applyAll` is forced on and the per-item method picker is hidden).
-- Bill-level components (discount, tax, service, fees, adjustment): each has a basis selector `bill.split.componentBasis` (Equal / Each person's items / Specific items / Custom).
-- Live footer (#25): `bill.split.allAllocated` (success) or the first blocking issue: percent remaining/over (PENDING-B5), fixed remaining/over with `bill.split.assignRest` / `bill.split.splitRestEqually` (A14), unallocated component (`bill.split.unallocated`). Zero-price items never block (A15).
-- Rounding note `bill.split.roundingNote` appears when the engine assigned a remainder (PENDING-B2/B3).
+- Bill-level components (discount, tax, service, fees, adjustment): each has a basis selector `bill.split.componentBasis` (Equal / Each person's items / Specific items / Custom); tax and service default to Each person's items (B4). The Adjustment row uses `bill.adjust.basis` (proportional default / equal / one person, B6).
+- Live footer (#25): `bill.split.allAllocated` (success) or the first blocking issue: percent remaining/over (B5: exact 100.00 %, no auto-fix), fixed remaining/over with `bill.split.assignRest` / `bill.split.splitRestEqually` (A14), unallocated component (`bill.split.unallocated`), proportional basis of 0 (`bill.split.basisZero`), a person's total below zero (`bill.split.negativeTotal`, G-3). Zero-price items never block (A15).
+- Rounding: when the engine assigned remainder units, one caption `bill.split.roundingNote` lists everyone who got any (`{names}`), and each such person's total carries `bill.split.roundingExtra` (B2/B3; QA F-5).
 
 ## 3. Review and confirm (ST-SPL-04 AC1)
 
@@ -30,14 +30,16 @@ Review lists each person (order added): items subtotal, discount (with explicit 
 
 ## 4. Edit a confirmed bill (ST-SPL-04 AC2, AC3; R5)
 
-Bill detail → `common.edit` → the same stepper titled `bill.edit.title`, prefilled. Review shows `bill.revision.changes`: per person old total → new total and the outstanding change (`bill.revision.noChange` when equal). `bill.revision.save` opens `bill.revision.title/body` → confirm → new revision, previous kept in `bill.revision.history`, payments untouched. Anyone whose new obligation is below what they paid shows `status.overpaid` with `bill.overpaid.explain` (no auto credit). A removed participant who has payments stays visible with obligation 0 and OVERPAID (QA A16).
+Bill detail → `common.edit` → the same stepper titled `bill.edit.title`, prefilled. Review shows `bill.revision.changes`: per person old total → new total and the outstanding change (`bill.revision.noChange` when equal). `bill.revision.save` opens `bill.revision.title/body` → confirm → new revision, previous kept in `bill.revision.history`, payments untouched.
+
+**Delete (ST-SPL-04 AC5).** Bill detail overflow → `bill.delete.cta` → destructive ConfirmDialog `bill.delete.title` / `bill.delete.body` / `bill.delete.confirm` → one local transaction removes the bill, revisions, items, shares and the attachment → back to the origin list, snackbar `bill.deleted`. A bill with any payment event shows the item disabled with `bill.delete.blockedPayments`. Anyone whose new obligation is below what they paid shows `status.overpaid` with `bill.overpaid.explain` (no auto credit). A removed participant who has payments stays visible with obligation 0 and OVERPAID (QA A16).
 
 ## 5. States summary
 
 | State | Where | Handling |
 |---|---|---|
 | Draft preserved | all steps | autosave + restore banner (§0) |
-| Validation (totals don't reconcile) | Items: receipt total ≠ items; Split: percent/fixed/unallocated | footer #25 in error state, CTA disabled + `bill.confirm.blocked`; adjustment path (PENDING-B6) |
+| Validation (totals don't reconcile) | Items: receipt total ≠ items; Split: percent/fixed/unallocated | footer #25 in error state, CTA disabled + `bill.confirm.blocked`; adjustment path (B6) |
 | Engine invariant failure | Review | `bill.review.sumMismatch`, confirm disabled; QA treats as S1 |
 | Save failed / disk full | Review confirm, revision save | `state.saveFailed.*`, nothing written |
 | Empty | Items with no items | `bill.items.empty` with `bill.items.add` |

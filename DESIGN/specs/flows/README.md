@@ -4,7 +4,7 @@
 |---|---|
 | Task | UX-002 (HO-0016), scoped to v1.0 "Local Ledger" epics ONB, EXP, SPL, SET, RCP, DAT |
 | Owner | lt-ux-designer |
-| Status | v1.0 draft, 2026-11-20 |
+| Status | v1.0 draft rev 2, 2026-11-20 (cycle 3: UX-008 product rules applied, UX-010 test hooks) |
 | Inputs | `DOCS/TEAM/product/stories/v1.0_stories.md` (PM-003), `QA/reviews/PM-003-testability.md`, RELEASE_PLAN §3 (R1–R9), [TOKENS](../TOKENS.md), [COMPONENTS](../COMPONENTS.md), [MICROCOPY](../MICROCOPY.md), mockups `DESIGN/*/code.html` |
 
 Every user-facing string in these specs is a key from [MICROCOPY.md](../MICROCOPY.md). Component numbers (`#12`) refer to [COMPONENTS.md](../COMPONENTS.md).
@@ -42,7 +42,7 @@ Each screen spec has a **States** table. These are the shared recipes it refers 
 | **Validation error** | Save/confirm is **disabled with a reason** (`bill.confirm.blocked`) or blocked on tap. On a blocked tap, focus moves to the first invalid field and its message is announced (QA A7). Field messages sit under the field, icon + text in `error` color, never color alone. | per field |
 | **Permission denied** | The alternative paths stay visible and usable. Denied once: inline InfoBanner. Permanently denied: InfoBanner + `common.openSettings`. Never block the flow on a permission. | `permission.*` |
 | **Offline** | v1.0 has no network dependency (NFR-005), so **there is no offline banner and no offline error state.** The only offline copy is `state.offline.note` (About) and `state.offline.share` (under share/export). If a future feature needs network it brings its own state. | `state.offline.*` |
-| **Draft preserved** | Bill editor autosaves after every step change and field blur to a local draft row (never counted in reports or settlements; Mobile to confirm storage, see Risks). Re-entry shows `DraftBanner` (#34). Transaction form keeps its state across backgrounding and on save failure; it is not persisted across process death (short form). | `state.draft.*` |
+| **Draft preserved** | Bill editor autosaves after every step change and field blur to a local draft row (never counted in reports or settlements; `bill_draft` table, one draft, ~500 ms autosave, HO-0062). Re-entry shows `DraftBanner` (#34). Transaction form keeps its state across backgrounding and on save failure; it is not persisted across process death (short form). | `state.draft.*` |
 | **Success** | Snackbar (#36) for saves, 4 s, with `common.undo` only where an undo exists (delete transaction, delete item). Payments have no Undo; correction is the undo (R4). Success inside a calculation (totals match) is an inline check + text (#25). | per action |
 | **Destructive** | `ConfirmDialog` (#35) that says exactly what is deleted and what is kept. Delete all data uses two steps. | per action |
 
@@ -50,22 +50,57 @@ Each screen spec has a **States** table. These are the shared recipes it refers 
 
 **Money display baseline:** amounts always show the currency code (`IDR 12.500`) wherever two currencies could be on the same screen; elsewhere the formatter's default for the format locale. Tabular numerals (`numeral*` tokens). Sign is text (`+` / locale minus) plus a word or icon for direction. Different currencies are never summed into one figure.
 
-## 3. Pending product rules (designed to work either way)
+### 2.1 Test hooks (testID convention, UX-010 / QA F-1)
 
-PM is deciding QA's B1–B8 in parallel. The UI never computes money itself: it renders the money engine's output (MO-012), so most rules change **no layout**. Where a rule changes a control, both variants are specified and marked `PENDING-Bn`.
+Accepted from `QA/reviews/UX-002-testability.md` with three amendments (marked **A**). Two-way door. MO-004 implements; Maestro (QA-006) selects by these IDs, never by visible text.
 
-| Flag | Rule | Where it shows | Design that holds either way |
-|---|---|---|---|
-| PENDING-B1 | IDR exponent 0 (override) vs ISO 2 | Every amount input and display | Inputs accept exactly `exponent` fraction digits from the registry and reject more (`txn.error.tooManyDecimals`). Display uses the registry exponent. No layout change. |
-| PENDING-B2 | Tie-break key for the extra unit | Split, Review | The engine returns who got the remainder; `bill.split.roundingNote` names that person. People are listed in the order added ("Me" first). If PM picks participant_id, the list order stays "as added" and only the note changes. |
-| PENDING-B3 | One-stage vs two-stage rounding of bill-level components | Review breakdown | The breakdown rows are engine output per participant. No layout change. |
-| PENDING-B4 | Tax/service as % or amount; basis before/after discount; rounding | Items step, component editor | Component editor has a `Percent / Amount` segmented control and a basis selector. If PM fixes the basis, hide the selector and show the basis as caption text. The computed amount is shown next to a % input (`bill.component.computed`). |
-| PENDING-B5 | Percent precision and normalisation | Split step, percent method | Inputs allow up to 2 decimals. Footer shows signed `bill.split.percentRemaining` / `percentOver` and blocks confirm. If PM allows normalisation, add a "Fix automatically" text button in the same footer slot. |
-| PENDING-B6 | Where a confirmed adjustment goes | Items step reconciliation, Split step | `bill.adjust.*` dialog. If PM picks one destination, the `assignTo` choice is removed and the body names the destination. The Adjustment line always appears in breakdown and export. |
-| PENDING-B7 | Identity of a person across bills | People step, Settlements "By person" | People step offers `bill.people.suggestions` (names from earlier bills). Under "trim + case-fold" the pick just fills the name; under "saved people" it links. Settlements "By person" groups by whatever key the domain returns, and "By bill" always works. |
-| PENDING-B8 | Amount-filter currency, inclusivity, date basis | Filter sheet, Export | Amount filter requires a currency (`filter.amount.currency`); inclusive hints shown. Dates use the stored local date. |
+| Hook | Format | Example |
+|---|---|---|
+| Screen root | `<screen>-screen`. `<screen>` = the screen spec file name; sub-screens add a part: `<screen>-<part>-screen` | `bill-split-screen`, `onboarding-notice-screen` |
+| State container | `<screen>-state-<loading\|empty\|filtered-empty\|error\|save-failed\|validation\|success\|draft\|permission-denied\|ocr-failed>`. At most one present at a time | `transactions-state-filtered-empty` |
+| Action | `<screen>-<action>` | `bill-review-confirm`, `onboarding-finish` |
+| List row | **A1** `<screen>-<list>-row-<index>`, 0-based, display order. Screen prefix added because stacked screens stay mounted and Maestro could match a row on the screen underneath | `home-recent-row-0`, `bill-people-person-row-1` |
+| Row child | `<row id>-<element>` | `bill-detail-person-row-1-record` |
+| Amount | `<screen>-amount-<role>[-<index>]`. The text node is the formatted string; its `accessibilityLabel` is the `a11y.money.*` text, so QA asserts both | `bill-split-amount-person-0`, `bill-review-amount-grand-total` |
+| Field / error | `<screen>-field-<name>` and `<screen>-field-<name>-error` | `transaction-form-field-amount-error` |
+| Shared UI | **A2** not tied to one screen: `tab-<home\|transactions\|split\|settlements\|settings>`, `appbar-back`, `appbar-local-only-chip`, `stepper-step-<0..3>`, `snackbar`, `snackbar-action`, `dialog-<name>` + `dialog-<name>-confirm` / `-cancel` (`<name>` = the microcopy key prefix in kebab case, e.g. `dialog-txn-delete`, `dialog-bill-adjust`, `dialog-data-delete-step1`), sheets `<name>-sheet` (`privacy-sheet`, `mlkit-sheet`, `filter-sheet`), `privacy-policy-link` inside any sheet | `dialog-txn-delete-confirm` |
 
-Other open items that touch UI: **HO-0010** theme override (Settings row hidden if system-only); **QA A11** whether "your share of a bill" rows appear in the Transactions list (row type designed, hide if PM says reports only); **A12** people bounds 2–20, name ≤40; **A19** future payment dates; **A23** file limits (placeholders `{maxMb}`, `{maxPages}`); **A24** multiple shared files; **M7** integer quantity; **MO-030** whether the CAMERA permission exists at all; cut-line items (PDF, crop/rotate, hybrid) are designed and hide cleanly.
+Rules:
+- kebab-case ASCII only. **A3** every segment is kebab case, including names taken from keys (`localOnly` → `local-only`). So the cycle-2 hook `onboarding-localOnly-body` is renamed **`onboarding-local-only-body`** (QA F-9; no test used it yet).
+- Never user data in an ID: no names, amounts, merchants, notes, OCR text, currency codes chosen by the user, dates or database IDs. Use indexes. (Android exposes testIDs as view resource IDs in accessibility dumps and crash breadcrumbs; DoD-4.)
+- Never translated text; IDs are the same in en, id and pseudo-RTL.
+- A testID never replaces an `accessibilityLabel`; both are set.
+- Each screen spec lists its hooks on a **Test hooks** line. Hooks not listed there follow this table.
+
+### 2.2 Debug fault hooks → states (QA F-2, for MO's debug-only hooks, TEST_STRATEGY §9)
+
+| Debug hook (MO) | State it must trigger | Where to assert |
+|---|---|---|
+| Injected read latency > 300 ms | Loading skeleton (`<screen>-state-loading`) | every list/detail screen |
+| Injected engine latency > 150 ms | Split inline `state.loading` text, previous numbers kept | `bill-split-state-loading` |
+| Failing read | Error / retry (`<screen>-state-error`, `common.retry`) | home, transactions, period-overview, settlements, bill-detail |
+| Failing write | Save failed (`state.saveFailed.body`) with form kept | transaction-form, bill-review, record-payment, settings, onboarding |
+| Failing write, `storage` variant | Disk full (`state.saveFailed.storage`) | same as above |
+| Missing DB key | DbKeyMissing (`db-key-missing-screen`) | launch |
+| Failing delete-all | `dataDelete.failed` with retry | settings delete step 2 |
+
+## 3. Product rules applied (MONEY_RULES B1–B8, decided)
+
+The UI never computes money: it renders the money engine's output (MO-012). The `PENDING-Bn` flags are removed. Where a rule shows in the UI:
+
+| Rule | UI consequence | Where |
+|---|---|---|
+| B1 two-tier IDR | Inputs accept exactly `app_digits` fraction digits (IDR 0, USD 2) and reject more with `txn.error.tooManyDecimals`; never round. Display uses `app_digits`. | every MoneyInput |
+| B2 / B3 tie-break | People stay in bill position order ("Me" first). Remainder units can go to several people: one `bill.split.roundingNote` with `{names}` plus a per-person `bill.split.roundingExtra` marker, both from engine output. | Split, Review |
+| B4 tax/service | Amount / Percent segmented (Amount default; OCR prefills Amount + `bill.component.amountWins`). Percent mode: `bill.component.percentHint`, basis selector (default after discount), and for tax the `bill.component.includeService` switch (default off). Proportional basis = 0 → `bill.split.basisZero`, blocks. | Items component sheet, Split |
+| B5 percent | 2 decimals, exact 100.00 %, signed `bill.split.percentRemaining` / `percentOver`, **no** "fix automatically" action. | Split percent sheet + footer |
+| B6 adjustment | Dialog and Adjustment row offer `bill.adjust.basis`: `bill.adjust.proportional` (default) / `bill.adjust.equal` / `bill.adjust.onePerson`. Never "the payer" framing. | Items dialog, Split components |
+| B7 people | Saved People list. Exactly one match → linked, caption `bill.people.linked` + `bill.people.notSame`. Same-name people show `person.nameWithIndex` ("Budi (2)"). Same person twice in a bill → `bill.people.error.duplicate`. | People, Settlements |
+| B8 filters | Amount bounds need a currency first (fields disabled until picked); inclusive; bill rows match Me's share (`filter.amount.billShareHint`). Dates inclusive on the stored local date. | Transactions filter, Export |
+| GV-15 max | One shared `money.error.tooLarge` on every MoneyInput (QA F-3, PM G-2). Totals across rows are never rejected (C-3). | every MoneyInput |
+| M7 / A12 / A9 | Qty whole 1–999 (`bill.item.error.qty`); 2–20 people, name 1–40 after trim; leading `+`/`-` → `txn.error.amountFormat`. | Items, People |
+
+**HO-0059 answers applied (stories rev 3):** **A11** bill-share rows are shown in Transactions (Me's share); **A19** future payment dates are blocked (picker max = today, `payment.error.futureDate`); **bill delete** is in v1.0 only for bills with no payment events (`bill.delete.*`, otherwise disabled with `bill.delete.blockedPayments`); **G-3** no negative person total (`bill.split.negativeTotal`); A12, M7, A24 as in the table above. Also applied: theme follows the system in v1.0, no Settings row (DEC-T-048); share-in uses only the first file (A24, `receipt.shared.firstOnly`); camera via system intent without a prompt, `permission.camera.*` kept only as the MO-030 fallback (DEC-T-049). Other: **A23** file limits placeholders `{maxMb}`, `{maxPages}` from MO-030; cut-line items (PDF, crop/rotate, hybrid) are designed and hide cleanly.
 
 ## 4. Story → spec traceability (HO-0016 completion check)
 

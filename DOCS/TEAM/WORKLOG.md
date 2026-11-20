@@ -46,3 +46,8 @@ Satu entri per siklus orkestrator.
 - **Owner gates baru:** HUM-016 (sebelum G6), HUM-017 (opsional). Handoff baru HO-0069..0085; 30 ditutup. Keputusan DEC-T-059..075.
 - **Gate G1:** belum — menunggu ADR persistence (MO-010) dan OCR (MO-030).
 - **Owner:** HUM-013 Done — "LordTetsu", Indonesia, tetsulord@gmail.com (DEC-T-076, HO-0086).
+- **OPS-001 Done:** CI run 44748349800 hijau, 0 peringatan Node 20. Gelombang B berjalan: PM, UX, Release, Backend.
+- **Gelombang B selesai:** BE-002, PM-003, UX-008 → Done; UX-002/006/010, REL-006 → Review; REL-002 Blocked (HUM-011, HO-0073).
+- **Penting:** ADR backend Accepted; MONEY_RULES rev 2 tanpa perubahan vector (diverifikasi); 200 MP → salinan kerja tanpa EXIF; hapus bill tanpa pembayaran masuk v1.0; testID 16 layar siap; privacy policy terisi tanpa nama legal.
+- **Owner gate baru:** HUM-018 (nama developer `LordTetsu`). Handoff HO-0087..0102; 16 ditutup. Keputusan s.d. DEC-T-091.
+- **Gate G1:** belum — butuh spike MO-010 (persistence) dan MO-030 (OCR). Siklus 3 ditutup.

@@ -3,7 +3,7 @@
 Stories: ST-SPL-04 (history, edit entry), ST-SET-01/02 (entry), ST-RCP-04, ST-DAT-02 · Flows: [SPL](../flows/SPL.md) §4, [SET](../flows/SET.md), [RCP](../flows/RCP.md) §4, [DAT](../flows/DAT.md) §2
 
 ## Layout (reading order)
-1. AppBar nested: back, merchant name; actions `common.edit`, overflow (`bill.revision.history`).
+1. AppBar nested: back, merchant name; actions `common.edit`, overflow (`bill.revision.history`, `bill.delete.cta`). With any payment event, `bill.delete.cta` is shown disabled with `bill.delete.blockedPayments` as its secondary text (read by TalkBack, not color only).
 2. Summary card: date, `bill.grandTotal` (`numeralLg`, currency code), payer, StatusBadges `status.confirmed` / `status.revised`, SplitSummaryBar (#9) with `settle.progress`.
 3. **People** (ParticipantSettlementCard #16, compact): name, `settle.share`, `settle.paidSoFar`, `settle.outstanding`, status badge (`settle.status.*`), Button `payment.record.cta` (hidden for payer and for paid rows).
 4. **Items** (collapsed by default): LineItemRow read-only + component rows + grand total.
@@ -22,7 +22,11 @@ List `bill.revision.label` per revision with date and grand total; tap shows tha
 | All paid | `settle.allSettled` in the summary card. |
 | Overpaid | Badge with amount + `bill.overpaid.explain` under that person. |
 | Attachment delete | ConfirmDialog `attachment.delete.*` → snackbar `attachment.deleted`. |
+| Bill delete | Destructive ConfirmDialog `bill.delete.title` / `bill.delete.body` / `bill.delete.confirm` + `common.cancel` → back to origin, snackbar `bill.deleted`. Says what goes; the attachment-only delete stays the separate, lighter option. |
 | Offline | Nothing. |
 
 ## A11y
 Ledger events: "{type}, {from} to {to}, {amount}, {date}[, reversed]". Strikethrough is never the only marker for a reversed event (badge text). Images have `a11y.receipt.photo`.
+
+## Test hooks
+**Test hooks** ([README §2.1](../flows/README.md#21-test-hooks-testid-convention-ux-010--qa-f-1)): **root** `bill-detail-screen`. **state** `bill-detail-state-loading`, `bill-detail-state-error`, `bill-detail-state-success` (all settled). **action** `bill-detail-edit`, `bill-detail-more`, `bill-detail-items-toggle`, `bill-detail-attachment-view`, `bill-detail-attachment-delete`, `bill-detail-share`, `bill-detail-delete` (+ `-reason` when disabled); dialogs `dialog-attachment-delete`, `dialog-bill-delete`; sheet `revision-sheet`, `revision-sheet-row-<i>`. **list** `bill-detail-person-row-<i>` (+ `-status`, `-record`), `bill-detail-event-row-<i>` (+ `-status`, `-correct`), `bill-detail-attachment-page-row-<i>`. **text** `bill-detail-status`, `bill-detail-attachment-none`. **amount** `bill-detail-amount-grand-total`, `bill-detail-person-row-<i>-amount-share`, `-amount-paid`, `-amount-outstanding`, `bill-detail-event-row-<i>-amount`. **field** none.

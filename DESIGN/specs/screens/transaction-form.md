@@ -12,7 +12,7 @@ Stories: ST-EXP-01, ST-EXP-02 (picker side) · Flow: [EXP](../flows/EXP.md) §1 
 7. Sticky bar: `common.save` (loading → `common.saving`).
 
 ## Validation (blocked save, QA A7)
-On Save: errors under fields (`txn.error.amountRequired`, `amountPositive`, `amountTooLarge`, `amountFormat`, `tooManyDecimals`, `categoryRequired`, `dateRequired`), focus to first, `txn.error.summary` announced. Fraction digits beyond the currency exponent are rejected, never rounded (PENDING-B1 decides the IDR exponent). Currency change after typing: the digits stay, preview updates; no silent reinterpretation without the preview.
+On Save: errors under fields (`txn.error.amountRequired`, `amountPositive`, `money.error.tooLarge`, `txn.error.amountFormat` (also a leading `+`/`-`), `tooManyDecimals`, `categoryRequired`, `dateRequired`), focus to first, `txn.error.summary` announced. Fraction digits beyond the currency's `app_digits` are rejected, never rounded (MONEY_RULES B1: IDR 0, USD 2). Currency change after typing: the digits stay, preview updates; no silent reinterpretation without the preview.
 
 ## States
 | State | Design |
@@ -26,3 +26,6 @@ On Save: errors under fields (`txn.error.amountRequired`, `amountPositive`, `amo
 
 ## A11y, money
 Amount field label "{txn.field.amount}, {currency code}"; preview is a polite live region. Category chips are radio buttons. 200%: chips wrap; currency button moves above the amount field.
+
+## Test hooks
+**Test hooks** ([README §2.1](../flows/README.md#21-test-hooks-testid-convention-ux-010--qa-f-1)): **root** `transaction-form-screen`. **state** `transaction-form-state-loading`, `transaction-form-state-validation` (holds `txn.error.summary`), `transaction-form-state-save-failed`. **action** `transaction-form-type-expense`, `transaction-form-type-income`, `transaction-form-save`, `transaction-form-more`, `transaction-form-delete`, `transaction-form-category-add`; dialogs `dialog-txn-delete`, `dialog-discard`. **field** `transaction-form-field-amount`, `-field-currency`, `-field-date`, `-field-category`, `-field-note`, each with `-error`; category chips `transaction-form-category-row-<i>`. **amount** `transaction-form-amount-preview` (the `txn.amount.preview` text).

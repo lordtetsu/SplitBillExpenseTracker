@@ -1,6 +1,6 @@
 # Play Account and Track Plan — REL-001 / HO-0017
 
-**Owner:** lt-release-manager · **Date:** 2026-11-20 (rev 2: app ID `com.lord.expenseTracker`, HUM-010 in `expense-tracker-a4d87`) · **Status:** Decided. **HUM-002 progress (owner, 2026-11-20):** personal account registered, identity verification in progress, no AAB uploaded.
+**Owner:** lt-release-manager · **Date:** 2026-11-20 (rev 3: HUM-010 uses a repository secret, HO-0079) · **Status:** Decided. **HUM-002 progress (owner, 2026-11-20):** personal account registered, identity verification in progress, no AAB uploaded.
 **Account type:** the owner decided on HUM-001 on 2026-11-20 to use a **PERSONAL** account, because lordtetsu is not a legally registered company yet. The organization path is kept only as a future migration (§7).
 
 ## 0. Sources (official pages, all checked 2026-11-20)
@@ -137,14 +137,14 @@ Earliest calendar date for the account itself: registration plus ID verification
 - S10: Google Play Developer API "Getting started", developers.google.com/android-publisher/getting_started. Covers enabling the API, "Create service account", and Play Console "Users & Permissions" → "Invite new users". It also says "You no longer need to link your developer account to a Google Cloud Project."
 - S11: Google Cloud IAM "Create and delete service account keys", docs.cloud.google.com/iam/docs/keys-create-delete. Gives the Keys tab → Add key → Create new key → JSON → Create sequence. The `iam.disableServiceAccountKeyCreation` policy is "enforced by default" only for **organizations** created on or after 3 May 2024.
 - S12: Play Console Help "Add developer account users and manage permissions", answer/9844686. Lists the app permission "**Release apps to testing tracks**" ("create and roll out releases to testing tracks, but not to production"). Leave "account admin" off.
-- S13: docs.github.com "Deployments and environments". On GitHub Free, environment secrets work only in public repos (SIGNING.md §4 caveat).
+- S13: docs.github.com "Deployments and environments". On GitHub Free, environment secrets work only in public repos. Resolved by DEC-T-071: repository secrets, no Environment (INFRA/ENVIRONMENTS.md §3, SIGNING.md §4 rev 3).
 
 **When to do it:** only after **all three** of these are true.
 1. HUM-002 identity verification is approved.
-2. The app has been created with package name `com.lord.expenseTracker`.
-3. lt-devops-security has confirmed where the secret lives (SIGNING.md §4 plan caveat).
+2. The app has been created with package name `com.lord.expenseTracker` (done, DEC-T-057).
+3. The first AAB has been uploaded **manually** to Internal testing (SIGNING.md §4 owner step 7).
 
-If the caveat is still open, do steps A–B now and stop before C. A key that is never created cannot leak.
+Steps A–B can be done any time. Do **D before C**: limit the Play permission first, then create the key, so the key never exists with more power than testing tracks (ENVIRONMENTS.md §3.2). A key that is never created cannot leak.
 
 **What it grants:** the service account gets **no Google Cloud IAM role**. Its only power comes from the Play Console permission in step D. It can upload builds to testing tracks for this one app, but it cannot publish to production, see financial data, or manage users.
 
@@ -165,24 +165,22 @@ If the caveat is still open, do steps A–B now and stop before C. A key that is
    Click **Create and continue**.
 6. **Permissions (optional)** step: **add no role**. Click **Continue**, then **Done**. Skip the "Grant users access" step too.
 
-### C. Create the JSON key and store it directly in GitHub (one sitting, about 2 minutes)
+### C. Create the JSON key and store it directly in GitHub (one sitting, about 2 minutes; only after D is done)
 Do this on your own computer, in a terminal where `gh` is logged in as `lordtetsu`.
 
 7. Click the `play-uploader` email → **Keys** tab → **Add key → Create new key** → **JSON** → **Create** (S11). The browser downloads a file such as `expense-tracker-a4d87-xxxx.json`.
    - If you see "Service account key creation is disabled", an organization policy is blocking it (S11). Personal Gmail projects normally have no organization. Stop and tell lt-devops-security.
-8. Immediately store it as an **Environment** secret, straight from the file:
+8. Immediately store it as a **repository** secret, straight from the file (no `--env`; there is no Environment, DEC-T-071):
    ```sh
-   gh secret set PLAY_SERVICE_ACCOUNT_JSON --env play-release \
-     -R lordtetsu/SplitBillExpenseTracker < ~/Downloads/expense-tracker-a4d87-xxxx.json
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON -R lordtetsu/SplitBillExpenseTracker < ~/Downloads/expense-tracker-a4d87-xxxx.json
    ```
-   - The UI alternative is repo **Settings → Environments → `play-release` → Environment secrets → Add environment secret**, name `PLAY_SERVICE_ACCOUNT_JSON`, pasting the file content **only into that field**.
-   - If Environment `play-release` doesn't exist yet, DevOps creates it in OPS-004. Do not fall back to a repository secret unless lt-devops-security says so.
+   - The UI alternative is repo **Settings → Secrets and variables → Actions → Repository secrets → New repository secret**, name `PLAY_SERVICE_ACCOUNT_JSON`, pasting the file content **only into that field**.
 9. Delete the downloaded file and empty the trash: `rm ~/Downloads/expense-tracker-a4d87-*.json`.
    - **Never** paste the key into chat, an issue, a PR, email, a notes app, or any file in a repo.
-   - Do not send it to any agent. The agents only need confirmation that the secret exists. `gh secret list --env play-release` shows its name, never its value.
+   - Do not send it to any agent. The agents only need confirmation that the secret exists. `gh secret list -R lordtetsu/SplitBillExpenseTracker` shows its name, never its value.
 10. Optional extra hardening: write down the key ID shown on the **Keys** tab (it is not secret) so a leaked key can be identified and deleted quickly.
 
-### D. Grant access in Play Console (after HUM-002 is verified and the app exists)
+### D. Grant access in Play Console (do this before C; after the first manual internal upload)
 11. At play.google.com/console, open the **lordtetsu** developer account → **Users and permissions** → **Invite new users** (S12).
 12. Email address: `play-uploader@expense-tracker-a4d87.iam.gserviceaccount.com`. Leave the access expiry empty and **account admin off**.
 13. **Account permissions:** leave all of them unticked.
@@ -191,10 +189,11 @@ Do this on your own computer, in a terminal where `gh` is logged in as `lordtets
     - "Manage testing tracks and edit tester lists"
     - all financial, user-management and policy permissions
 15. Click **Invite user**. Service accounts don't need to accept an email invite.
-16. Report back to lt-release-manager and lt-devops-security: "HUM-010 done: API enabled, play-uploader created with no IAM roles, secret set in play-release, Play invite with Release apps to testing tracks". Include no key content.
+16. Report back to lt-release-manager and lt-devops-security: "HUM-010 done: API enabled, play-uploader created with no IAM roles, Play invite with only Release apps to testing tracks for this app, repository secret PLAY_SERVICE_ACCOUNT_JSON set". Include no key content.
 
 **Notes:**
 - The **first** AAB is uploaded manually by the owner (§4). The API can only upload to an app that already has a first build. *(verify at use)*
+- After C and D, and once the first internal release was rolled out by hand: `gh variable set PLAY_INTERNAL_STATUS -R lordtetsu/SplitBillExpenseTracker --body completed`. Until then the variable stays unset, which CI treats as `draft`.
 - Promotion to **production** stays a manual owner action in Play Console (HUM-008). CI cannot do it with this permission.
 - **Rotation or leak:** delete the key under **Keys**, create a new one (steps 7–9), and update the secret. Removing the user in Play Console cuts its access immediately.
 

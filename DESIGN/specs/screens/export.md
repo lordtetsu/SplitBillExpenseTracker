@@ -25,3 +25,6 @@ Stories: ST-DAT-01 · Flow: [DAT](../flows/DAT.md) §1
 
 ## A11y
 Warning banner is read before the buttons (order). Format cards are a radio group.
+
+## Test hooks
+**Test hooks** ([README §2.1](../flows/README.md#21-test-hooks-testid-convention-ux-010--qa-f-1)): **root** `export-screen`. **state** `export-state-loading` (preparing), `export-state-empty` (holds the `export.empty` reason), `export-state-error`, `export-state-success`. **action** `export-format-csv`, `export-format-json`, `export-range-all`, `export-filters` (expander; inside, the `filter-*` hooks from [transactions](transactions.md)), `export-save`, `export-share`. **text** `export-preview`, `export-warning`, `export-timezone-note`. **field** `export-field-date-from`, `export-field-date-to` (+ `-error`). **amount** none.

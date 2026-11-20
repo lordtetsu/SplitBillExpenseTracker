@@ -60,7 +60,7 @@ So the string is fixed the moment the owner clicks **Create app** in HUM-002 ste
 | Launcher label (`app_name`, `strings.xml` / `values-in/strings.xml`) | **Split Bill** | **Split Bill** | ~12 chars visible under the icon | Decided |
 | `app.json` `displayName` | Split Bill | — | — | Decided |
 | Play store title | Split Bill & Expense Tracker (28) | Split Bill & Catat Pengeluaran (30) | ≤30 | Provisional; final copy in REL-004 with PM-004 |
-| Developer name (Play profile) | **lordtetsu** | lordtetsu | — | Decided. Shown publicly on Play |
+| Developer name (Play profile) | **LordTetsu** (DEC-T-076, rev 3) | LordTetsu | — | Decided. Shown publicly on Play. Must match the privacy policy exactly; owner confirms the Play profile spelling (PRIVACY_HOSTING.md) |
 
 Notes:
 - "Split Bill" is the term Indonesian users already use, so both locales share one launcher label. Android uses the `values-in` qualifier for Indonesian, not `values-id`.

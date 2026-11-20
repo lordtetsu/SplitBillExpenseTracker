@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-20T13:53:34.637Z",
+ "generatedAt": "2026-11-20T14:05:16.978Z",
  "meta": {
   "phase": "F1 Foundation",
   "nextGate": "G1 (DevOps + BE + MO)",
@@ -205,6 +205,18 @@ window.LT_DATA = {
    "ready": true
   },
   {
+   "id": "HUM-018",
+   "title": "Pastikan nama developer di Play Console (Settings → Developer account → Account details) persis `LordTetsu` agar sama dengan privacy policy",
+   "owner": "owner",
+   "depends": [
+    "HUM-002"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "Owner gates",
+   "ready": false
+  },
+  {
    "id": "PM-001",
    "title": "Release train + scope MVP v1.0",
    "owner": "lt-product-manager",
@@ -233,8 +245,8 @@ window.LT_DATA = {
    "depends": [
     "PM-001"
    ],
-   "status": "Review",
-   "evidence": "`stories/v1.0_stories.md` rev 2 + `MONEY_RULES.md` (B1–B8); A1–A30, M1–M7 diterapkan; QA cek ulang (HO-0060)",
+   "status": "Done",
+   "evidence": "`MONEY_RULES.md` rev 2 + `stories/v1.0_stories.md` rev 3; vectors tidak berubah: money-ref 68/68, `03366f5cdd61cfda` (diverifikasi orkestrator)",
    "section": "F0 — Align",
    "ready": false
   },
@@ -280,7 +292,7 @@ window.LT_DATA = {
     "PM-003"
    ],
    "status": "Review",
-   "evidence": "`DESIGN/specs/flows/` (6 epic) + `screens/` (16 layar); 20/20 story terpetakan",
+   "evidence": "flows + 16 screens diperbarui (hooks, aturan B1–B8, jawaban PM)",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -304,7 +316,7 @@ window.LT_DATA = {
     "UX-002"
    ],
    "status": "Review",
-   "evidence": "`DESIGN/specs/MICROCOPY.md` en/id; baris LEGAL menunggu DevOps + Release (HO-0062, HO-0063)",
+   "evidence": "`MICROCOPY.md` rev 2: 475 key, 0 duplikat, en+id lengkap; rewrite legal diterapkan; DevOps konfirmasi ulang `privacy.mlkit.note` (HO-0100)",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -313,8 +325,8 @@ window.LT_DATA = {
    "title": "`.gitignore`, CI PR, Dependabot",
    "owner": "lt-devops-security",
    "depends": [],
-   "status": "Review",
-   "evidence": "CI: actions node24, gitleaks v8.30.1, guard \"tanpa Firebase\" & \"secret rilis hanya di release.yml\"; actionlint 0 temuan; Done setelah run CI berikutnya hijau",
+   "status": "Done",
+   "evidence": "CI hijau run 44748349800 (commit deb21bc): gitleaks v8.30.1, mobile lint/tsc/jest lulus, 0 peringatan Node 20; guard Firebase & secret rilis aktif",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -378,7 +390,7 @@ window.LT_DATA = {
   },
   {
    "id": "MO-030",
-   "title": "Spike receipt/OCR (ML Kit, Photo Picker, PdfRenderer, share-in)",
+   "title": "Spike receipt/OCR (ML Kit, Photo Picker, PdfRenderer, share-in) + salinan kerja ≤4096 px tanpa EXIF, ukur file 200 MP di D3",
    "owner": "lt-mobile-engineer",
    "depends": [
     "MO-003"
@@ -434,7 +446,7 @@ window.LT_DATA = {
     "OPS-001"
    ],
    "status": "Blocked",
-   "evidence": "Menunggu HUM-011 (repo `lordtetsu.github.io`); HUM-013 sudah ada",
+   "evidence": "`RELEASE/PRIVACY_HOSTING.md` rev 3; publikasi menunggu HUM-011 + review DevOps HO-0073",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -471,8 +483,8 @@ window.LT_DATA = {
     "HUM-011",
     "HUM-013"
    ],
-   "status": "In progress",
-   "evidence": "Draft `RELEASE/site/privacy/` en + id dengan placeholder HUM-013",
+   "status": "Review",
+   "evidence": "`RELEASE/site/privacy/` en + id terisi data owner (LordTetsu, Indonesia, tetsulord@gmail.com); hanya `{{EFFECTIVE_DATE}}` tersisa; banner DRAFT sampai review DevOps (HO-0073)",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -536,7 +548,7 @@ window.LT_DATA = {
     "MO-011"
    ],
    "status": "In progress",
-   "evidence": "`BACKEND/decisions/REVIEW-ADR-MO-002.md` syarat C1–C7; cek kolom menunggu skema MO-010/011",
+   "evidence": "`BACKEND/decisions/REVIEW-MONEY_RULES-B7.md` (K1 Me = UUID + flag, K2 merge pointer, K3 person_id); cek kolom menunggu skema MO-010",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -701,8 +713,8 @@ window.LT_DATA = {
    "depends": [
     "PM-003"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "Flag PENDING dihapus; string baru dari PM & stories rev 3 ditambahkan",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -729,7 +741,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": false
+   "ready": true
   },
   {
    "id": "QA-009",
@@ -750,8 +762,8 @@ window.LT_DATA = {
    "depends": [
     "UX-002"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "Konvensi testID di `flows/README.md` §2.1, fault hook §2.2, bagian \"Test hooks\" di 16 spec layar; QA review (HO-0098)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -761,6 +773,31 @@ window.LT_DATA = {
    "owner": "lt-devops-security",
    "depends": [
     "MO-010"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "QA-010",
+   "title": "Vectors baru C-3, C-4, TX-09, NEG-01 + test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6",
+   "owner": "lt-qa-engineer",
+   "depends": [
+    "PM-003"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "MO-038",
+   "title": "Hapus bill tanpa catatan pembayaran (ST-SPL-04 AC5)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-015",
+    "MO-011"
    ],
    "status": "Todo",
    "evidence": "",
@@ -843,7 +880,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F3 — Bill & receipt",
-   "ready": false
+   "ready": true
   },
   {
    "id": "PM-005",
@@ -1046,8 +1083,8 @@ window.LT_DATA = {
    "depends": [
     "PM-001"
    ],
-   "status": "Review",
-   "evidence": "ADR-BE-001 Proposed; DevOps: accept with conditions S1–S10 (`INFRA/security/REVIEW-ADR-BE-001.md`); MO: agree-with-questions; BE perlu merujuk review → Accepted",
+   "status": "Done",
+   "evidence": "ADR-BE-001 **Accepted** (§10 syarat S1–S10, §11 kontrak FX & sesi); review DevOps + MO",
    "section": "Ditunda (bukan jalur v1.0)",
    "ready": false
   },
@@ -1061,7 +1098,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "Ditunda (bukan jalur v1.0)",
-   "ready": false
+   "ready": true
   },
   {
    "id": "BE-003",
@@ -1071,6 +1108,43 @@ window.LT_DATA = {
     "OPS-002"
    ],
    "status": "In progress",
+   "evidence": "",
+   "section": "Ditunda (bukan jalur v1.0)",
+   "ready": false
+  },
+  {
+   "id": "MO-039",
+   "title": "v1.1: void bill yang sudah ada pembayaran",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-038"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "Ditunda (bukan jalur v1.0)",
+   "ready": false
+  },
+  {
+   "id": "BE-035",
+   "title": "Kontrak auth v1.3 (OpenAPI): enrollment, refresh rotasi, PoP, kode 401/403",
+   "owner": "lt-backend-engineer",
+   "depends": [
+    "BE-002"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "Ditunda (bukan jalur v1.0)",
+   "ready": true
+  },
+  {
+   "id": "BE-036",
+   "title": "Cek Rate Limiting binding di Free saat deploy staging pertama; fallback Durable Object",
+   "owner": "lt-backend-engineer",
+   "depends": [
+    "BE-034",
+    "HUM-015"
+   ],
+   "status": "Todo",
    "evidence": "",
    "section": "Ditunda (bukan jalur v1.0)",
    "ready": false
@@ -1106,9 +1180,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "OPS-001",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Opsional: `brew install gitleaks` lalu `gitleaks detect --source . --redact` sebelum push pertama.",
-   "response": ""
+   "response": "gitleaks v8.30.1 dijalankan lokal oleh DevOps dengan perintah CI: \"no leaks found\"."
   },
   {
    "id": "HO-0004",
@@ -1557,9 +1631,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "AN-001",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Konfirmasi target KPI.md §1: crash ≤0,5%, ANR ≤0,3%, churn ratio ≤50%, retention proxy ≥35% di hari 90, rating ≥4,3, ≥8 tester per flow inti; north star \"bill split per pengguna aktif per minggu\" ditunda ke v1.3.",
-   "response": ""
+   "response": "Target diterima; churn ≤50% sementara (set ulang setelah baseline 8 minggu); retention proxy jadi watch target bernama \"rasio basis terpasang\", bukan exit criterion."
   },
   {
    "id": "HO-0045",
@@ -1570,7 +1644,7 @@ window.LT_DATA = {
    "date": "2026-11-20",
    "status": "closed",
    "ask": "Review aturan forbidden-fields & identitas di EVENT_TAXONOMY.md §1, dan kepatuhan FAQ.md (en/id) terhadap HO-0025/DEC-T-021 (internet, ML Kit, export tidak terenkripsi).",
-   "response": "`REVIEW-copy-and-faq.md` §B–§C: taksonomi disetujui + 3 aturan; FAQ disetujui setelah 3 rewrite (HO-0087)."
+   "response": "`REVIEW-copy-and-faq.md` §B–§C: taksonomi disetujui + 3 aturan; FAQ disetujui setelah 3 rewrite (HO-0083)."
   },
   {
    "id": "HO-0046",
@@ -1579,9 +1653,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "UX-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Selaraskan FAQ.md dengan microcopy UX-006 dan path menu sebenarnya (Settings → Export, Delete all data).",
-   "response": ""
+   "response": "`DESIGN/specs/FAQ-alignment.md`: 16 penggantian persis untuk SUPPORT/FAQ.md (HO-0102)."
   },
   {
    "id": "HO-0047",
@@ -1658,7 +1732,7 @@ window.LT_DATA = {
    "date": "2026-11-20",
    "status": "closed",
    "ask": "Review MONEY_RULES (one-way): exponent dua tingkat, kebijakan `LR-POS-BAL-1`, half-up persen, `MAX_AMOUNT_MINOR`=10^15−1, perhitungan eksak (BigInt di Hermes). MO-030 konfirmasi: manifest tanpa CAMERA dengan camera intent; apakah kamera OEM menyimpan salinan ke galeri; batas file 20 MB / 50 MP / 10 halaman. Selesai bila review tertulis dan MO-012 lulus GV/PF.",
-   "response": "`REVIEW-MONEY_RULES.md`: setuju semua aturan; klarifikasi C-1..C-4 ke PM (HO-0081); BigInt layak; pertanyaan MO-030 dijawab sementara."
+   "response": "`REVIEW-MONEY_RULES.md`: setuju semua aturan; klarifikasi C-1..C-4 ke PM (HO-0077); BigInt layak; pertanyaan MO-030 dijawab sementara."
   },
   {
    "id": "HO-0054",
@@ -1678,9 +1752,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "BE-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Cek People list lokal B7 (ID orang stabil, Me tetap, rename di semua tempat, tidak bisa dihapus bila direferensikan) terhadap guest-merge v1.3 dan friend linking v1.4 sebelum MO-011 membekukan skema.",
-   "response": ""
+   "response": "Setuju dengan 3 klarifikasi tanpa perubahan aturan/vector: K1 Me = flag, K2 merge = pointer, K3 participant memakai `person_id` (`BACKEND/decisions/REVIEW-MONEY_RULES-B7.md`)."
   },
   {
    "id": "HO-0056",
@@ -1689,9 +1763,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "UX-002, UX-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "UI/string baru: `error.amount.tooLarge`; chip \"Bukan orang yang sama\" + \"Budi (2)\"; \"Sisa / Lebih x %\"; baris Adjustment + pemilih basis; toggle pajak nominal/% (\"sebelum diskon\", \"termasuk service\"); filter nominal wajib mata uang; peringatan export; copy R8; kamera tanpa prompt izin; \"hanya file pertama yang diimpor\". v1.0 mengikuti tema sistem.",
-   "response": ""
+   "response": "Semua UI/string baru ditambahkan (B4–B8, `money.error.tooLarge`, kamera tanpa prompt, first-file-only); tema mengikuti sistem."
   },
   {
    "id": "HO-0057",
@@ -1722,9 +1796,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "UX-002",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Putuskan flag di flows/README §3: A11 (baris \"porsi Anda\" di daftar Transaksi?), A12 (2–20 orang, nama ≤40, nama duplikat?), A19 (tanggal bayar di masa depan), A24 (beberapa file), M7 (quantity integer), hapus bill di v1.0?, dan konfirmasi editor bill 4 langkah (Items → People → Split → Review).",
-   "response": ""
+   "response": "A11 tampil; A12 2–20 orang, nama 1–40; A19 tanggal masa depan ditolak; A24 hanya file pertama; M7 qty 1–999; hapus bill di v1.0 hanya tanpa pembayaran; editor 4 langkah dikonfirmasi."
   },
   {
    "id": "HO-0060",
@@ -1735,7 +1809,7 @@ window.LT_DATA = {
    "date": "2026-11-20",
    "status": "closed",
    "ask": "Review baris LEGAL di MICROCOPY.md (§3 `onboarding.localOnly.*`, `privacy.mlkit.note`, `privacy.encrypted.records`, `permission.camera.body`, `export.warning.*`, `state.dbKeyMissing.*`) terhadap veto DEC-T-021.",
-   "response": "Tidak ada pelanggaran veto; rewrite persis untuk `onboarding.localOnly.loss`, `privacy.mlkit.note`, `state.dbKeyMissing.body`, key baru `receipt.camera.galleryNote` (HO-0086)."
+   "response": "Tidak ada pelanggaran veto; rewrite persis untuk `onboarding.localOnly.loss`, `privacy.mlkit.note`, `state.dbKeyMissing.body`, key baru `receipt.camera.galleryNote` (HO-0082)."
   },
   {
    "id": "HO-0061",
@@ -1746,7 +1820,7 @@ window.LT_DATA = {
    "date": "2026-11-20",
    "status": "closed",
    "ask": "Review baris LEGAL yang sama di MICROCOPY.md agar konsisten dengan privacy policy (REL-006) dan Data safety.",
-   "response": "`RELEASE/reviews/MICROCOPY-legal.md`: 9 konsisten, 3 perubahan (1 blocking: `privacy.mlkit.note` harus menyebut detail perangkat/app + ID instalasi), 1 link privacy policy di Settings › About (HO-0076)."
+   "response": "`RELEASE/reviews/MICROCOPY-legal.md`: 9 konsisten, 3 perubahan (1 blocking: `privacy.mlkit.note` harus menyebut detail perangkat/app + ID instalasi), 1 link privacy policy di Settings › About (HO-0075)."
   },
   {
    "id": "HO-0062",
@@ -1832,9 +1906,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "UX-002, QA-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Terapkan F-1 (konvensi testID di flows/README §2 + baris \"Test hooks\" di 16 spec layar) dan F-3..F-7 dari `QA/reviews/UX-002-testability.md`. S2 untuk otomasi, memblokir QA-006.",
-   "response": ""
+   "response": "Konvensi testID (proposal QA + amandemen A1–A3) dan Test hooks di 16 spec; F-2..F-7 diperbaiki; review QA di HO-0098."
   },
   {
    "id": "HO-0070",
@@ -1843,9 +1917,9 @@ window.LT_DATA = {
    "type": "question",
    "re": "PM-003, QA-007",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Q-1 (unit sisa dari pecahan terbesar dihitung untuk \"fewest remainder units\"? QA asumsikan ya), Q-2 (basis proporsional PB1 dengan service), Q-3/G-5 (\"A owes 150\" di ST-SET-02 AC1), G-2 nama key error, G-3 prefix CSV `-`, G-7 timezone \"hari ini\". Tidak memblokir.",
-   "response": ""
+   "response": "Q-1 ya (BT-02 [1,1,0]); Q-2 basis proporsional = komponen dalam basis persen (TX-09 baru); G-5 ditambahkan; G-2 `money.error.tooLarge`; G-3 total peserta negatif diblokir; G-7 tanggal lokal perangkat. Tidak ada vector beku yang dilanggar."
   },
   {
    "id": "HO-0071",
@@ -1898,9 +1972,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "UX-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Terapkan `RELEASE/reviews/MICROCOPY-legal.md`: baris 1 `privacy.mlkit.note` wajib menyebut detail perangkat/app + ID instalasi (blocking freeze); ubah baris 10 & 13; tambah link privacy policy di Settings › About.",
-   "response": ""
+   "response": "Baris 1 (blocking), 10, 13 diterapkan; link privacy policy di Settings › About, sheet R8 dan sheet ML Kit."
   },
   {
    "id": "HO-0076",
@@ -1920,9 +1994,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-012, HO-0053",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Masukkan klarifikasi C-1..C-4 dari `MOBILE/decisions/REVIEW-MONEY_RULES.md` ke MONEY_RULES (maks IDR dalam quanta utuh; tanda diskon; total bigint tak terbatas; case-fold `toLowerCase()`) dan putuskan foto galeri 200 MP: ditolak atau diperkecil untuk OCR di bawah batas 50 MP.",
-   "response": ""
+   "response": "C-1..C-4 dimasukkan ke MONEY_RULES rev 2 tanpa perubahan vector; 200 MP: diperkecil ke salinan kerja ≤4096 px tanpa EXIF, tanpa menyimpan original; kenaikan batas 64 MB/256 MP menunggu DevOps (HO-0093)."
   },
   {
    "id": "HO-0078",
@@ -1942,9 +2016,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "REL-001, HUM-010, REL-002",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Selaraskan SIGNING.md §4 dengan ENVIRONMENTS.md §3 (repository secrets, tanpa Environment); SA Play hanya testing track untuk app ini sebelum secret ditambahkan; variabel `PLAY_INTERNAL_STATUS` default `draft`; klausul ML Kit di privacy policy menyebut identifier; mulai v1.1 jangan klaim \"tidak menyimpan IP\".",
-   "response": ""
+   "response": "SIGNING.md §4 & TRACKS.md §6 rev 3 memakai repository secrets tanpa Environment; SA Play hanya testing track; `PLAY_INTERNAL_STATUS` default draft; urutan HUM-010 D sebelum C."
   },
   {
    "id": "HO-0080",
@@ -1975,9 +2049,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "UX-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Terapkan rewrite persis di `INFRA/security/REVIEW-copy-and-faq.md` §A: `onboarding.localOnly.loss`, `privacy.mlkit.note`, `state.dbKeyMissing.body`, key baru `receipt.camera.galleryNote`.",
-   "response": ""
+   "response": "Rewrite DevOps diterapkan persis; `privacy.mlkit.note` ditambah \"untuk instalasi aplikasi ini\" demi Release; konfirmasi ulang di HO-0100."
   },
   {
    "id": "HO-0083",
@@ -1997,9 +2071,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "BE-002",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "ADR-BE-001 diterima dengan syarat S1–S10 (S1–S3 blocker G4); jangan pakai KV sebagai counter rate-limit di Free; secret deploy backend memakai model repository secrets (ENVIRONMENTS §4). Rujuk review agar ADR bisa Accepted.",
-   "response": ""
+   "response": "ADR-BE-001 Accepted dengan S1–S10 di §10; KV dihapus; secret deploy `CLOUDFLARE_API_TOKEN` (repository secret) + variabel `CLOUDFLARE_ACCOUNT_ID`."
   },
   {
    "id": "HO-0085",
@@ -2008,9 +2082,9 @@ window.LT_DATA = {
    "type": "question",
    "re": "DEC-T-015",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Konfirmasi janji \"backup/import direncanakan\" di FAQ publik. (Catatan rasional DEC-T-015 sudah dianotasi orkestrator.)",
-   "response": ""
+   "response": "FAQ publik hanya boleh \"backup dan pemulihan direncanakan untuk pembaruan mendatang\"; tanpa tanggal/versi/\"segera\"/janji import (aturan di RELEASE_PLAN Store claims)."
   },
   {
    "id": "HO-0086",
@@ -2019,8 +2093,184 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "HUM-013, REL-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Data privacy policy dari owner: nama **\"LordTetsu\"**, negara **Indonesia**, email kontak **tetsulord@gmail.com**. Isi placeholder `{{DEVELOPER_LEGAL_NAME}}`, `{{COUNTRY}}`, `{{CONTACT_EMAIL}}`. Catatan: \"LordTetsu\" tampaknya nama developer/alias, bukan nama legal; Play tetap menampilkan nama legal terverifikasi untuk akun personal. Nilai apakah kebijakan User Data Play mewajibkan nama legal tertulis di policy; bila wajib, eskalasi ke owner — jangan memasukkan nama legal tanpa persetujuan owner. Ubah frasa placeholder menjadi \"developer name\" bila sesuai.",
+   "response": "Policy en/id terisi; nama legal tidak wajib menurut kebijakan User Data Play (dicek 2026-11-20), jadi tidak ditambahkan; label diubah menjadi \"developer name\"."
+  },
+  {
+   "id": "HO-0087",
+   "from": "lt-release-manager",
+   "to": "owner",
+   "type": "request",
+   "re": "HUM-018, REL-006",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Ubah nama developer di Play Console menjadi persis `LordTetsu` (saat daftar tercatat `lordtetsu`) agar sama dengan privacy policy, lalu konfirmasi.",
+   "response": ""
+  },
+  {
+   "id": "HO-0088",
+   "from": "lt-release-manager",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "REL-001, HO-0079",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Review SIGNING.md §4 rev 3 dan TRACKS.md §6 rev 3 terhadap ENVIRONMENTS.md §3; urutan HUM-010 kini D (batasi izin Play) sebelum C (buat key + secret). PASS atau daftar perbedaan.",
+   "response": ""
+  },
+  {
+   "id": "HO-0089",
+   "from": "lt-backend-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "deliverable",
+   "re": "BE-034, MO-023",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Baca ADR-BE-001 §11: kurs FX string desimal + `scale`, `date_tz`, `as_of`, `fallback`, `revision`, ETag, `FX_NOT_YET_PUBLISHED`; sesi device-bound dengan key P-256 Keystore, access 15 menit, refresh sekali pakai berotasi (30 hari idle, 180 hari maks), grace 60 detik hanya dengan tanda tangan valid; tabel kode 401. Konfirmasi/keberatan sebelum OpenAPI BE-034.",
+   "response": ""
+  },
+  {
+   "id": "HO-0090",
+   "from": "lt-backend-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-010, BE-006",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Terapkan K1 (Me = UUIDv4 acak dengan `is_self` + partial unique index, bukan ID konstan) dan K3 (participant memakai `person_id`, sufiks \"(2)\" tidak disimpan) di skema MO-010.",
+   "response": ""
+  },
+  {
+   "id": "HO-0091",
+   "from": "lt-backend-engineer",
+   "to": "lt-product-manager",
+   "type": "question",
+   "re": "B7, BE-006",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "(1) Tambah kalimat B7: \"Me adalah satu orang per vault, ditandai flag, bukan ID tetap\"; (2) story v1.3 \"gabungkan dua orang\" (pointer, riwayat tidak ditulis ulang, ditolak bila berbagi revisi bill); (3) konfirmasi aturan konflik rename K3 (rev lebih tinggi → updated_at → device ID); (4) tanggal transaksi untuk lookup FX = tanggal lokal tersimpan vs `date_tz` provider (BE-032).",
+   "response": ""
+  },
+  {
+   "id": "HO-0092",
+   "from": "lt-backend-engineer",
+   "to": "lt-devops-security",
+   "type": "deliverable",
+   "re": "BE-002, OPS-003",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "S1–S10 kini di ADR Accepted (§10); secret deploy model repository; KV dihapus. Catat desain PoP & refresh (§11.2–11.3) untuk review S3 di ADR JOSE v1.3. Tidak perlu tindakan kecuali keberatan.",
+   "response": ""
+  },
+  {
+   "id": "HO-0093",
+   "from": "lt-product-manager",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "MO-030, THREAT_MODEL T4",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Usul kenaikan batas **gambar** dari 20 MB / 50 MP ke 64 MB / 256 MP (decode bounds-only, memori dibatasi inSampleSize + salinan kerja ≤4096 px); PDF tetap 20 MB / 10 halaman. Terima/tolak (veto berlaku); sampai diterima, batas lama berlaku.",
+   "response": ""
+  },
+  {
+   "id": "HO-0094",
+   "from": "lt-product-manager",
+   "to": "lt-mobile-engineer",
+   "type": "deliverable",
+   "re": "MO-012, MO-010, MO-011, MO-016, MO-017, MO-030",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Implementasikan MONEY_RULES rev 2 (C-1..C-4, Q-1, Q-2, G-3 blok total peserta negatif, G-7); setiap baris uang menyimpan `iso_exponent` & `app_digits`; total `bigint` atau SUM dibaca TEXT; hapus bill hanya tanpa pembayaran (MO-038); jalur salinan kerja 200 MP (ST-RCP-01 AC6); beri estimasi.",
+   "response": ""
+  },
+  {
+   "id": "HO-0095",
+   "from": "lt-product-manager",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "QA-002, QA-007, QA-010",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Tambah vectors C-3 (1.000 × MAX = 999.999.999.999.999.000 eksak), C-4 (\"İstanbul\" ≠ \"istanbul\", \"ISTANBUL\" = \"istanbul\"), TX-09 (pajak 44 → [12,32]), NEG-01 (total negatif diblokir); catat fingerprint suite baru di calc v1; test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6.",
+   "response": ""
+  },
+  {
+   "id": "HO-0096",
+   "from": "lt-product-manager",
+   "to": "lt-ux-designer",
+   "type": "request",
+   "re": "UX-002, UX-006",
+   "date": "2026-11-20",
+   "status": "closed",
+   "ask": "Rename `money.error.tooLarge`; string total negatif, dialog Hapus bill, alasan tombol nonaktif; hapus marker PENDING A11/A12/A19/A24/M7.",
+   "response": "Sudah diterapkan di gelombang yang sama (MICROCOPY rev 2: `money.error.tooLarge`, `bill.split.negativeTotal`, `bill.delete.*`, `bill.delete.blockedPayments`; flag PENDING dihapus)."
+  },
+  {
+   "id": "HO-0097",
+   "from": "lt-product-manager",
+   "to": "lt-analytics-support",
+   "type": "request",
+   "re": "AN-001, HO-0085",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Ganti jawaban FAQ \"Bisakah memindahkan data ke HP baru?\" dengan teks persis en/id dari PM (belum di versi ini; backup & pemulihan direncanakan; ekspor rutin); hapus kata \"import\"; terapkan label KPI \"rasio basis terpasang\".",
+   "response": ""
+  },
+  {
+   "id": "HO-0098",
+   "from": "lt-ux-designer",
+   "to": "lt-qa-engineer",
+   "type": "review",
+   "re": "UX-010, QA-006",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Review README §2.1/§2.2 dan Test hooks di 16 spec. Amandemen: A1 baris list berprefiks layar `<screen>-<list>-row-<i>`; A2 ID UI bersama (`tab-*`, `appbar-*`, `stepper-step-<n>`, `dialog-<key-prefix>`, `*-sheet`, `snackbar`); A3 kebab-case penuh → `onboarding-local-only-body`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0099",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-004, MO-005, MO-012",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Implementasikan testID dari Test hooks tiap spec; sambungkan fault hook debug ke state §2.2; perbarui key sesuai MICROCOPY rev 2; `{names}` lewat list formatter (cek dukungan `Intl.ListFormat` di Hermes); engine mengembalikan unit sisa per orang; `receipt.camera.galleryNote` hanya di jalur camera intent; hapus bill baru.",
+   "response": ""
+  },
+  {
+   "id": "HO-0100",
+   "from": "lt-ux-designer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "UX-006, HO-0082",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Konfirmasi: `privacy.mlkit.note` = teks DevOps persis + \"untuk instalasi aplikasi ini\"; `permission.camera.body` rewrite Release (lebih sempit, hanya fallback).",
+   "response": ""
+  },
+  {
+   "id": "HO-0101",
+   "from": "lt-ux-designer",
+   "to": "lt-release-manager",
+   "type": "deliverable",
+   "re": "UX-006, HO-0075",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Baris 1, 10, 13 diterapkan; link policy di Settings › About, sheet R8 dan ML Kit (`/privacy/`, `/privacy/id/`); `settings.developer` (\"Made by lordtetsu\") opsional ditambahkan — perlu disamakan ejaannya dengan `LordTetsu`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0102",
+   "from": "lt-ux-designer",
+   "to": "lt-analytics-support",
+   "type": "deliverable",
+   "re": "HO-0046, AN-001",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "`DESIGN/specs/FAQ-alignment.md`: 16 find/replace persis untuk SUPPORT/FAQ.md (path menu, label metode, istilah base currency, kalimat ML Kit).",
    "response": ""
   }
  ],
@@ -2382,7 +2632,7 @@ window.LT_DATA = {
    "klass": "one-way",
    "decision": "Stack backend: Cloudflare Workers + D1 + R2 (runner-up Supabase)",
    "rationale": "Satu-satunya yang menjalankan proxy FX v1.1 gratis tanpa billing/pausing; egress R2 gratis; tanpa RLS → authz di kode + test",
-   "status": "Accepted with conditions (DEC-T-073)",
+   "status": "Accepted (ADR Accepted, DEC-T-080)",
    "doc": "`BACKEND/decisions/ADR-BE-001-backend-stack.md`"
   },
   {
@@ -2682,7 +2932,7 @@ window.LT_DATA = {
    "klass": "two-way",
    "decision": "Usulan konvensi testID kebab-case `<screen>-<element>`, tanpa data pengguna",
    "rationale": "Maestro jalan di en/id/pseudo-RTL; UX memutuskan",
-   "status": "Pending",
+   "status": "Superseded (DEC-T-090)",
    "doc": "`QA/reviews/UX-002-testability.md`"
   },
   {
@@ -2701,7 +2951,7 @@ window.LT_DATA = {
    "agent": "lt-release-manager",
    "klass": "one-way",
    "decision": "Klasifikasi Data safety v1.0: Diagnostics + Device or other IDs, Analytics, tidak dibagikan, wajib, deletion \"No\"",
-   "rationale": "Butuh bukti OPS-005 (HO-0074)",
+   "rationale": "Butuh bukti OPS-005 (HO-0073)",
    "status": "Pending",
    "doc": "`RELEASE/play/DATA_SAFETY.md`"
   },
@@ -2711,7 +2961,7 @@ window.LT_DATA = {
    "agent": "lt-release-manager",
    "klass": "one-way",
    "decision": "Isi & suara privacy policy v1.0 (\"pengembang\", lordtetsu \"bukan perusahaan\", tanpa klaim enkripsi at-rest sampai OPS-005)",
-   "rationale": "Review DevOps (HO-0074)",
+   "rationale": "Review DevOps (HO-0073)",
    "status": "Pending",
    "doc": "`RELEASE/site/privacy/`"
   },
@@ -2784,6 +3034,156 @@ window.LT_DATA = {
    "rationale": "Pilihan owner; kewajiban nama legal di policy dinilai Release (HO-0086)",
    "status": "Accepted",
    "doc": "`RELEASE/site/privacy/`"
+  },
+  {
+   "id": "DEC-T-077",
+   "date": "2026-11-20",
+   "agent": "lt-release-manager",
+   "klass": "one-way",
+   "decision": "Privacy policy menyebut nama developer \"LordTetsu\" (perorangan, Indonesia, bukan perusahaan), bukan nama legal",
+   "rationale": "Kebijakan User Data Play (dicek 2026-11-20) hanya mewajibkan entitas listing/nama app + kontak; review DevOps HO-0073",
+   "status": "Pending",
+   "doc": "`RELEASE/PRIVACY_HOSTING.md`"
+  },
+  {
+   "id": "DEC-T-078",
+   "date": "2026-11-20",
+   "agent": "lt-release-manager",
+   "klass": "two-way",
+   "decision": "Nama developer di profil Play = `LordTetsu`, sama persis dengan policy (HUM-018)",
+   "rationale": "Bisa diubah kapan saja",
+   "status": "Accepted",
+   "doc": "`RELEASE/IDENTITY.md`"
+  },
+  {
+   "id": "DEC-T-079",
+   "date": "2026-11-20",
+   "agent": "lt-release-manager",
+   "klass": "two-way",
+   "decision": "Urutan HUM-010: batasi izin Play ke testing track (D) sebelum membuat key & secret (C)",
+   "rationale": "Key tidak pernah punya kuasa lebih dari testing track",
+   "status": "Accepted",
+   "doc": "`RELEASE/TRACKS.md` §6"
+  },
+  {
+   "id": "DEC-T-080",
+   "date": "2026-11-20",
+   "agent": "lt-backend-engineer",
+   "klass": "one-way",
+   "decision": "**ADR-BE-001 Accepted:** Cloudflare Workers + D1 + R2 dengan syarat S1–S10 mengikat",
+   "rationale": "Review DevOps (tanpa veto) + MO",
+   "status": "Accepted",
+   "doc": "`BACKEND/decisions/ADR-BE-001-backend-stack.md`"
+  },
+  {
+   "id": "DEC-T-081",
+   "date": "2026-11-20",
+   "agent": "lt-backend-engineer",
+   "klass": "two-way",
+   "decision": "Tanpa KV di proxy FX; snapshot di D1 di belakang Cache API; rate limit via binding lalu fallback Durable Object",
+   "rationale": "KV 1.000 write/hari di Free; dukungan binding di Free belum terdokumentasi (BE-036)",
+   "status": "Accepted",
+   "doc": "ADR-BE-001 §11.1"
+  },
+  {
+   "id": "DEC-T-082",
+   "date": "2026-11-20",
+   "agent": "lt-backend-engineer",
+   "klass": "one-way",
+   "decision": "Desain sesi v1.3: PoP key P-256 Keystore, token opaque ter-hash (access 15 menit; refresh 30 hari idle/180 hari maks), rotasi + revokasi family, grace 60 detik bertanda tangan; resource akun lain → 404",
+   "rationale": "Review DevOps S3 di ADR JOSE v1.3",
+   "status": "Pending",
+   "doc": "ADR-BE-001 §11.2–11.4"
+  },
+  {
+   "id": "DEC-T-083",
+   "date": "2026-11-20",
+   "agent": "lt-backend-engineer",
+   "klass": "one-way",
+   "decision": "B7: Me = flag (bukan ID konstan), merge orang v1.3 = pointer, bill bersama membawa snapshot nama",
+   "rationale": "Konfirmasi PM (HO-0091)",
+   "status": "Pending",
+   "doc": "`BACKEND/decisions/REVIEW-MONEY_RULES-B7.md`"
+  },
+  {
+   "id": "DEC-T-084",
+   "date": "2026-11-20",
+   "agent": "lt-product-manager",
+   "klass": "one-way",
+   "decision": "MONEY_RULES rev 2 (C-1..C-4, Q-1, Q-2, G-3 blok total negatif, G-7); calculation_version tetap 1",
+   "rationale": "Mendokumentasikan perilaku yang ada; vectors terverifikasi tidak berubah (68/68, `03366f5cdd61cfda`)",
+   "status": "Accepted",
+   "doc": "`DOCS/TEAM/product/MONEY_RULES.md`"
+  },
+  {
+   "id": "DEC-T-085",
+   "date": "2026-11-20",
+   "agent": "lt-product-manager",
+   "klass": "one-way",
+   "decision": "Foto 200 MP: diperkecil ke salinan kerja ≤4096 px, EXIF/GPS dihapus, original tidak disimpan; kenaikan batas ke 64 MB/256 MP menunggu DevOps",
+   "rationale": "Privasi & storage tanpa kehilangan akurasi OCR",
+   "status": "Pending",
+   "doc": "ST-RCP-01 AC6"
+  },
+  {
+   "id": "DEC-T-086",
+   "date": "2026-11-20",
+   "agent": "lt-product-manager",
+   "klass": "one-way",
+   "decision": "Hapus bill di v1.0 hanya untuk bill tanpa pembayaran; void bill berpembayaran di v1.1",
+   "rationale": "PRD §7.1 melarang hapus permanen pembayaran",
+   "status": "Accepted",
+   "doc": "ST-SPL-04 AC5, RELEASE_PLAN v1.1"
+  },
+  {
+   "id": "DEC-T-087",
+   "date": "2026-11-20",
+   "agent": "lt-product-manager",
+   "klass": "two-way",
+   "decision": "Target KPI diterima; retention proxy menjadi watch target \"rasio basis terpasang\"",
+   "rationale": "Active users Play = perangkat terpasang, bukan engagement",
+   "status": "Accepted",
+   "doc": "`ANALYTICS/KPI.md` §1"
+  },
+  {
+   "id": "DEC-T-088",
+   "date": "2026-11-20",
+   "agent": "lt-product-manager",
+   "klass": "two-way",
+   "decision": "Aturan janji publik: hanya \"backup dan pemulihan direncanakan untuk pembaruan mendatang\"; tanpa tanggal/versi/\"segera\"/import",
+   "rationale": "Mencegah janji yang tidak bisa ditepati",
+   "status": "Accepted",
+   "doc": "RELEASE_PLAN Store claims"
+  },
+  {
+   "id": "DEC-T-089",
+   "date": "2026-11-20",
+   "agent": "lt-ux-designer",
+   "klass": "two-way",
+   "decision": "Konvensi testID kebab-case `<screen>-<element>` + A1–A3 (list berprefiks layar, ID UI bersama, kebab penuh)",
+   "rationale": "Menggantikan usulan QA DEC-T-066; QA review HO-0098",
+   "status": "Accepted",
+   "doc": "`DESIGN/specs/flows/README.md` §2.1"
+  },
+  {
+   "id": "DEC-T-090",
+   "date": "2026-11-20",
+   "agent": "lt-ux-designer",
+   "klass": "two-way",
+   "decision": "Key diubah/dihapus sebelum freeze (`money.error.tooLarge`, hapus `bill.adjust.assignTo`/`toPayer`, `receipt.shared.multiple`); baris policy memakai `privacy.policy.link`",
+   "rationale": "Aturan stabilitas key F-7",
+   "status": "Accepted",
+   "doc": "`DESIGN/specs/MICROCOPY.md`"
+  },
+  {
+   "id": "DEC-T-091",
+   "date": "2026-11-20",
+   "agent": "orkestrator",
+   "klass": "two-way",
+   "decision": "HUM-017 milik Release diganti HUM-018",
+   "rationale": "Bentrok ID dengan HUM-017 (QA)",
+   "status": "Accepted",
+   "doc": "[TASK_BOARD](TASK_BOARD.md)"
   }
  ],
  "worklog": [
@@ -2841,7 +3241,12 @@ window.LT_DATA = {
     "**Penting:** package terkunci di Play; release.yml memakai repository secrets (GitHub Free); ADR-BE-001 diterima bersyarat; OpenSSL ≥ 3.6.5 wajib sebelum G2; MONEY_RULES disetujui MO → DEC-T-041..043 Accepted.",
     "**Owner gates baru:** HUM-016 (sebelum G6), HUM-017 (opsional). Handoff baru HO-0069..0085; 30 ditutup. Keputusan DEC-T-059..075.",
     "**Gate G1:** belum — menunggu ADR persistence (MO-010) dan OCR (MO-030).",
-    "**Owner:** HUM-013 Done — \"LordTetsu\", Indonesia, tetsulord@gmail.com (DEC-T-076, HO-0086)."
+    "**Owner:** HUM-013 Done — \"LordTetsu\", Indonesia, tetsulord@gmail.com (DEC-T-076, HO-0086).",
+    "**OPS-001 Done:** CI run 44748349800 hijau, 0 peringatan Node 20. Gelombang B berjalan: PM, UX, Release, Backend.",
+    "**Gelombang B selesai:** BE-002, PM-003, UX-008 → Done; UX-002/006/010, REL-006 → Review; REL-002 Blocked (HUM-011, HO-0073).",
+    "**Penting:** ADR backend Accepted; MONEY_RULES rev 2 tanpa perubahan vector (diverifikasi); 200 MP → salinan kerja tanpa EXIF; hapus bill tanpa pembayaran masuk v1.0; testID 16 layar siap; privacy policy terisi tanpa nama legal.",
+    "**Owner gate baru:** HUM-018 (nama developer `LordTetsu`). Handoff HO-0087..0102; 16 ditutup. Keputusan s.d. DEC-T-091.",
+    "**Gate G1:** belum — butuh spike MO-010 (persistence) dan MO-030 (OCR). Siklus 3 ditutup."
    ]
   }
  ]

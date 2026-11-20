@@ -15,7 +15,7 @@ Stories: ST-SET-01, ST-SET-02 · Flow: [SET](../flows/SET.md) §1–2 · Rule: R
 Header `payment.correct.title`; body `payment.correct.body`; amount prefilled; hint `payment.correct.toZero`; CTA `payment.correct.confirm`. From/To/currency read-only.
 
 ## Validation and dialogs
-`payment.error.amountPositive` (except 0 in correction), `txn.error.tooManyDecimals`, `txn.error.amountTooLarge`, `payment.error.selfPayment`, `payment.error.futureDate` (pending A19). Over outstanding → ConfirmDialog `payment.overpay.title` / `body` / `payment.overpay.confirm`.
+`payment.error.amountPositive` (except 0 in correction), `txn.error.tooManyDecimals`, `money.error.tooLarge`, `payment.error.selfPayment`, `payment.error.futureDate` (A19: date picker max = today, the device's local date, G-7). From picker shows same-name people as `person.nameWithIndex`. Over outstanding → ConfirmDialog `payment.overpay.title` / `body` / `payment.overpay.confirm`.
 
 ## States
 | State | Design |
@@ -30,3 +30,6 @@ Remove "Metode Transaksi" (Transfer BCA / QRIS / Tunai) and "Audit Lampiran B PD
 
 ## A11y
 Sheet traps focus; initial focus on the disclaimer so it is read first. Disclaimer uses no "important" styling that would be skipped; it is plain text.
+
+## Test hooks
+**Test hooks** ([README §2.1](../flows/README.md#21-test-hooks-testid-convention-ux-010--qa-f-1)): **root** `record-payment-screen` (record), `record-payment-correct-screen` (correct). **state** `record-payment-state-loading` (saving), `record-payment-state-validation`, `record-payment-state-save-failed`. **action** `record-payment-close`, `record-payment-pay-full`, `record-payment-save` (record and correct); dialog `dialog-payment-overpay`. **text** `record-payment-disclaimer`. **field** `record-payment-field-from`, `-field-amount`, `-field-date`, `-field-note`, each with `-error`. **amount** `record-payment-amount-outstanding`, `record-payment-amount-original` (correct mode).

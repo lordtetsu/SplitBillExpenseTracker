@@ -4,14 +4,14 @@ Stories: ST-RCP-01, ST-RCP-02 · Flow: [RCP](../flows/RCP.md) §1–2
 
 ## 1. Source sheet (bottom sheet from the Split bill FAB / Home quick actions)
 Order: title `receipt.source.title` → options (QuickActionTile #10, list variant, ≥64dp):
-1. `receipt.source.camera` + `receipt.source.camera.sub` (icon `photo_camera`)
+1. `receipt.source.camera` + `receipt.source.camera.sub` + second caption line `receipt.camera.galleryNote` (icon `photo_camera`). v1.0 = system camera intent, no permission prompt (DEC-T-049). The gallery note is shown only on that path (HO-0082).
 2. `receipt.source.image` + `receipt.source.image.sub` (icon `image`)
 3. `receipt.source.pdf` (icon `picture_as_pdf`; **hidden if cut-line 1**)
 4. `receipt.source.manual` (icon `edit_note`)
-→ footnote `receipt.source.footnote` (link opens a sheet with `privacy.mlkit.note`).
-Permission banners render **inside this sheet above the options**: `permission.camera.denied`, or `permission.camera.blocked` + `common.openSettings`. Camera stays tappable (re-asks or explains).
+→ footnote `receipt.source.footnote` (link opens the ML Kit sheet: `privacy.mlkit.note` + `privacy.policy.link`).
+Banners render **inside this sheet above the options**: `receipt.camera.unavailable` when no camera app resolves the intent (v1.0). Fallback path only: `permission.camera.denied`, or `permission.camera.blocked` + `common.openSettings`; Camera stays tappable (re-asks or explains).
 
-## 2. Camera rationale (only for implementation (b), see RCP §1)
+## 2. Camera rationale (fallback only, if MO-030 disproves DEC-T-049; see RCP §1)
 ConfirmDialog: `permission.camera.title`, `permission.camera.body`, actions `common.cancel` / `permission.camera.allow` → system prompt.
 
 ## 3. Adjust photo (full screen, dark scrim regardless of theme)
@@ -26,9 +26,13 @@ Thumbnail + progress row `receipt.ocr.reading` / `receipt.ocr.readingPage` + tex
 ## States
 | State | Design |
 |---|---|
-| Permission denied | §1 banners; Image + Manual unaffected. |
+| Permission denied | Fallback path only: §1 banners; Image + Manual unaffected. |
+| No camera app | `receipt.camera.unavailable` banner; Image + Manual unaffected. |
 | File rejected | ConfirmDialog (no destructive action): specific `receipt.error.*` + `receipt.error.nothingSaved`, single `common.close`. |
 | Picker cancelled | Sheet stays; nothing changed, no message. |
 | Loading | Processing row (§5); thumbnail rendering skeleton. |
 | Error (OCR failed) | Handled in [bill-items](bill-items.md). |
 | Offline | Nothing; OCR is on-device (bundled model). |
+
+## Test hooks
+**Test hooks** ([README §2.1](../flows/README.md#21-test-hooks-testid-convention-ux-010--qa-f-1)): **root** `receipt-source-screen` (sheet), `receipt-source-adjust-screen`, `receipt-source-pdf-screen`. **state** `receipt-source-state-permission-denied` (fallback; + `receipt-source-open-settings`), `receipt-source-camera-unavailable`. **action** `receipt-source-camera`, `receipt-source-image`, `receipt-source-pdf`, `receipt-source-manual`, `receipt-source-footnote`; dialogs `dialog-receipt-error` (+ `-close`), `dialog-permission-camera` (fallback); adjust `receipt-source-adjust-retake`, `-adjust-rotate`, `-adjust-use`; PDF `receipt-source-pdf-continue`. **list** `receipt-source-pdf-page-row-<i>`. **text** `receipt-source-gallery-note`, `receipt-source-pdf-selected-count`; ML Kit sheet `mlkit-sheet`, `privacy-policy-link`. **amount**, **field** none. OCR progress lives in [bill-items](bill-items.md) (`bill-items-state-loading`).

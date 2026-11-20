@@ -32,3 +32,6 @@ Stories: ST-ONB-01 AC3, ST-EXP-01 AC1, ST-EXP-04 (entry) · Mockup: `dashboard_*
 - TransactionTile = one focus stop: title, amount with direction, status, date.
 - 200%: hero amount gets its own line; quick actions stack vertically.
 - RTL: avatar stacks and chevrons mirror; amounts stay LTR internally.
+
+## Test hooks
+**Test hooks** ([README §2.1](../flows/README.md#21-test-hooks-testid-convention-ux-010--qa-f-1)): **root** `home-screen`, `appbar-local-only-chip`. **state** `home-state-loading`, `home-state-empty`, `home-state-error`, `home-state-draft` (+ `home-draft-continue`, `home-draft-discard`). **action** `home-quick-scan`, `home-quick-split-manual`, `home-quick-add`, `home-see-all`, `home-reports`, `home-other-currencies`, `home-hero` (→ Report), `home-split-summary` (→ Settlements). **list** `home-recent-row-<i>` (+ `-amount`, `-status`). **amount** `home-amount-net`, `home-amount-income`, `home-amount-expense`, `home-amount-owed-to-you`, `home-amount-you-owe`. **field** none.

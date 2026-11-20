@@ -10,7 +10,7 @@ Entry points: Settlements row `payment.record.cta`; Bill detail per-person row `
 3. `payment.record.cta` → if amount > outstanding: `payment.overpay.*` dialog (IDN-014) → confirm.
 4. Append ledger event → sheet closes → status updates in place (Unpaid → Partly paid → Paid / Overpaid) → snackbar `payment.recorded`.
 
-Validation: amount > 0 and ≤ max; self-payment impossible by construction (payer is never in From), error kept for safety; future date pending A19.
+Validation: amount > 0 and ≤ max; self-payment impossible by construction (payer is never in From), error kept for safety; the date cannot be after today (A19; picker max = today, `payment.error.futureDate`).
 
 ## 2. Correct a payment (ST-SET-02, R4)
 
@@ -19,7 +19,7 @@ Bill detail → `payment.history` → event row → `payment.correct.cta` → co
 ## 3. Outstanding balances (ST-SET-03)
 
 Settlements tab → summary tiles `settle.owedToYou` / `settle.youOwe` **per currency** → segmented `settle.view.perPerson` / `settle.view.perBill`.
-- By person (PENDING-B7 grouping): name, per-currency net, status. Tap → expands to that person's bills (each with outstanding and Record payment).
+- By person (grouped by person ID, per currency, B7; same names shown as `person.nameWithIndex`): name, per-currency net, status. Tap → expands to that person's bills (each with outstanding and Record payment).
 - By bill: merchant, date, payer, per-person status rows.
 No settle-up suggestions (v1.1).
 

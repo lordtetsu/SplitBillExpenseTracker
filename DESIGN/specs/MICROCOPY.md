@@ -5,7 +5,8 @@
 | Task | UX-006 (HO-0016, HO-0025) |
 | Owner | lt-ux-designer |
 | Consumers | lt-mobile-engineer (MO-005 resources `en.json` / `id.json`), lt-qa-engineer (string checks, e.g. A1 `onboarding.localOnly.body`), lt-release-manager (store/privacy wording must agree) |
-| Status | v1.0 draft, 2026-11-20. Indonesian needs native review (HUM-006). Rows marked **LEGAL** need review by lt-devops-security and lt-release-manager before freeze. |
+| Status | v1.0 draft rev 2, 2026-11-20 (cycle 3: UX-008, UX-010, HO-0075, HO-0082). Indonesian needs native review (HUM-006). **LEGAL** rows were reviewed by lt-devops-security (`INFRA/security/REVIEW-copy-and-faq.md` §A) and lt-release-manager (`RELEASE/reviews/MICROCOPY-legal.md`); their changes are applied below. Money rules follow `DOCS/TEAM/product/MONEY_RULES.md` (B1–B8 decided). |
+| Key changes in rev 2 | Renamed: `txn.error.amountTooLarge` → `money.error.tooLarge` (PM G-2 name, stories DoD-5). Removed (meaning changed, never shipped): `bill.adjust.assignTo`, `bill.adjust.toPayer`, `receipt.shared.multiple`. Placeholder changed: `bill.split.roundingNote` `{amount}`,`{name}` → `{names}`. New keys are marked *(new)* in the Context column. |
 | Specs | [flows/README.md](flows/README.md) and the screen specs reference these keys. A key used in a spec must exist here. |
 
 ## 0. Rules
@@ -17,6 +18,8 @@
 - **Money and payments:** the app *records* payments; never "pay", "send money", "transfer", "collect". Use "record a payment".
 - **Status words** are always paired with an icon and never rely on color (TOKENS §1.3). Badge strings are uppercase via style, so they are stored in sentence case here.
 - **a11y keys** (`a11y.*`) are spoken text for TalkBack. Money is spoken with direction in words, never "minus".
+- **Key stability (QA F-7):** a key is never renamed or reused for a different meaning after it is referenced by a test or shipped. Changed meaning = new key; the old key is marked *deprecated* for one release, then removed. Placeholder changes count as a changed meaning. Before freeze, renames are allowed only when listed old → new in the Status block above. QA's key-diff check (`QA/reviews/UX-002-testability.md` Method) guards this in CI.
+- **Lists of names** (`{names}`) are a list already formatted for the UI language by the app's list formatter (`Intl.ListFormat` or an equivalent helper in MO-005), e.g. "Me and Budi" / "Saya dan Budi". Never join names with commas in a string.
 
 ---
 
@@ -69,7 +72,7 @@
 | `dialog.discard.title` | Discard changes? | Buang perubahan? | Leaving a form with edits |
 | `dialog.discard.body` | Your changes on this screen will be lost. | Perubahan di layar ini akan hilang. | |
 | `state.dbKeyMissing.title` | Your records can't be opened on this phone | Catatan Anda tidak bisa dibuka di ponsel ini | DB file present but Keystore key missing (privacy review row 8). Not dismissible. |
-| `state.dbKeyMissing.body` | This can happen after moving to a new phone or restoring a backup. The records are locked to the phone that created them and can't be recovered here. You can start fresh. | Ini bisa terjadi setelah pindah ke ponsel baru atau memulihkan cadangan. Catatan terkunci ke ponsel yang membuatnya dan tidak bisa dipulihkan di sini. Anda bisa memulai dari awal. | **LEGAL-adjacent**, DevOps-Sec review |
+| `state.dbKeyMissing.body` | This can happen after moving to a new phone, restoring a backup, or a security change on this phone. The key that unlocks your records is no longer available, so they can't be recovered here. You can start fresh. | Ini bisa terjadi setelah pindah ke ponsel baru, memulihkan cadangan, atau ada perubahan keamanan di ponsel ini. Kunci untuk membuka catatan Anda sudah tidak tersedia, jadi catatan tidak bisa dipulihkan di sini. Anda bisa memulai dari awal. | **LEGAL-adjacent**. DevOps-Sec verbatim rewrite (HO-0082). |
 | `state.dbKeyMissing.reset` | Start fresh | Mulai dari awal | Goes to `dataDelete` confirm flow, then onboarding |
 
 ## 3. Local-only disclosure (R8) and privacy  **LEGAL**
@@ -80,14 +83,15 @@
 | `a11y.privacy.localOnly.chip` | Stored on this phone. Learn more | Tersimpan di ponsel ini. Pelajari lebih lanjut | |
 | `onboarding.localOnly.title` | Your records stay on this phone | Catatan Anda tetap di ponsel ini | Says "records", not "data": SDK diagnostics do leave the phone (DEC-T-021). |
 | `onboarding.localOnly.body` | Your bills, receipts and amounts stay on this phone. There is no account and no cloud backup yet. | Tagihan, struk, dan nominal Anda tetap di ponsel ini. Belum ada akun maupun cadangan cloud. | QA A1 checks this key. Wording fixed by HO-0025. |
-| `onboarding.localOnly.loss` | If you uninstall the app, reset your phone or lose it, your records are deleted for good unless you've exported them. | Jika aplikasi dihapus, ponsel di-reset, atau ponsel hilang, catatan Anda terhapus permanen kecuali sudah Anda ekspor. | R8, ST-ONB-01 AC2 |
+| `onboarding.localOnly.loss` | If you uninstall the app or reset your phone, your records are deleted for good. If you lose your phone, you can't get them back. Export a copy to keep one. | Jika aplikasi dihapus atau ponsel di-reset, catatan Anda terhapus permanen. Jika ponsel hilang, catatan tidak bisa dikembalikan. Ekspor salinan untuk menyimpannya. | R8, ST-ONB-01 AC2. DevOps-Sec verbatim rewrite (HO-0082): a lost phone does not delete the records, they stay on it. Release row 3: true only while MO-037 excludes all backup and device-transfer domains. |
 | `onboarding.localOnly.screenLock` | Your phone's screen lock helps protect this data, so keep it turned on. | Kunci layar ponsel membantu melindungi data ini, jadi tetap aktifkan. | HO-0025. "helps" is deliberate: no absolute claim. |
 | `onboarding.localOnly.export` | You can export a copy (CSV or JSON) at any time in Settings. | Anda bisa mengekspor salinan (CSV atau JSON) kapan saja di Pengaturan. | |
 | `onboarding.localOnly.ack` | I understand | Saya mengerti | Required tap (ST-ONB-01). Not pre-checked. |
-| `privacy.localOnly.sheetTitle` | Stored on this phone | Tersimpan di ponsel ini | Sheet from the chip and from Settings > Data; reuses `onboarding.localOnly.body/loss/screenLock/export` |
-| `privacy.mlkit.note` | Receipts are read on this phone. The text-recognition component (Google ML Kit) sends usage and diagnostic metrics to Google. Your receipt images and the text read from them are not sent. | Struk dibaca di ponsel ini. Komponen pengenal teks (Google ML Kit) mengirim metrik penggunaan dan diagnostik ke Google. Gambar struk dan teks yang terbaca darinya tidak dikirim. | Settings > About and receipt source footnote. Privacy review rows 2, 9. Must match the privacy policy (REL-002). |
+| `privacy.localOnly.sheetTitle` | Stored on this phone | Tersimpan di ponsel ini | Sheet from the chip and from Settings › Your data; reuses `onboarding.localOnly.body/loss/screenLock/export`, ends with `privacy.policy.link` |
+| `privacy.mlkit.note` | Receipts are read on this phone. The text-recognition component (Google ML Kit) sends usage and diagnostic metrics to Google, such as device and app information and an identifier for this app installation. Your receipt images and the text read from them are not sent. | Struk dibaca di ponsel ini. Komponen pengenal teks (Google ML Kit) mengirim metrik penggunaan dan diagnostik ke Google, seperti info perangkat dan aplikasi serta sebuah ID untuk instalasi aplikasi ini. Gambar struk dan teks yang terbaca darinya tidak dikirim. | **LEGAL.** Settings › About › `settings.mlkit` sheet and receipt source footnote sheet; both sheets end with `privacy.policy.link`. Merge of DevOps-Sec verbatim (HO-0082) + Release row 1 (HO-0075, blocking): DevOps text kept word for word, plus "for this app installation" so the identifier is named as Release and policy §3 require. Must stay no narrower than Data safety and the policy ML Kit clause. |
 | `privacy.encrypted.records` | Your records database is encrypted on this phone. | Basis data catatan Anda dienkripsi di ponsel ini. | **Do not ship until** OPS-005 exit-criterion-4 evidence exists. Says "records database" because attachments may be plaintext (privacy review row 11b). Feature-flag hidden by default. |
-| `privacy.policy.link` | Privacy policy | Kebijakan privasi | Opens the hosted policy in the browser (RELEASE/PRIVACY_HOSTING.md) |
+| `privacy.policy.link` | Privacy policy | Kebijakan privasi | **LEGAL** (Play User Data policy: reachable in the app). Used in Settings › About, the R8 sheet and the ML Kit sheet. Opens the external browser: `https://lordtetsu.github.io/splitbill/privacy/`, or `.../privacy/id/` when the app language is Indonesian (live after HUM-011). a11y label appends `a11y.opensInBrowser`. |
+| `a11y.opensInBrowser` | {label}, opens in browser | {label}, dibuka di browser | *(new)* Any link that leaves the app |
 | `privacy.licenses.link` | Open-source licences | Lisensi open source | |
 
 ## 4. Onboarding and preferences (ONB)
@@ -111,10 +115,10 @@
 | `prefs.baseCurrency` | Base currency | Mata uang dasar | |
 | `prefs.baseCurrency.hint` | Used for your totals. Other currencies are shown separately. | Dipakai untuk total Anda. Mata uang lain ditampilkan terpisah. | R6 |
 | `prefs.weekStart` | Week starts on | Minggu dimulai hari | |
-| `prefs.theme` | Theme | Tema | **Pending HO-0010.** Hide the row if PM says system-only. |
-| `prefs.theme.system` | Same as phone | Ikuti ponsel | |
-| `prefs.theme.light` | Light | Terang | |
-| `prefs.theme.dark` | Dark | Gelap | |
+| `prefs.theme` | Theme | Tema | **v1.1, not in v1.0 resources** (DEC-T-048: v1.0 follows the system theme). Kept here so v1.1 reuses the keys. |
+| `prefs.theme.system` | Same as phone | Ikuti ponsel | v1.1 |
+| `prefs.theme.light` | Light | Terang | v1.1 |
+| `prefs.theme.dark` | Dark | Gelap | v1.1 |
 | `prefs.baseCurrency.changeTitle` | Change base currency to {code}? | Ganti mata uang dasar ke {code}? | ST-ONB-02 AC5 impact dialog |
 | `prefs.baseCurrency.changeBody` | Nothing you've recorded will be converted or rewritten. Amounts in currencies other than {code} will show as "Conversion pending" in reports, with a separate total for each currency. | Tidak ada catatan yang dikonversi atau diubah. Nominal dalam mata uang selain {code} akan tampil sebagai "Konversi tertunda" di laporan, dengan total terpisah untuk tiap mata uang. | |
 | `prefs.baseCurrency.changeConfirm` | Change to {code} | Ganti ke {code} | |
@@ -155,7 +159,7 @@
 | `home.empty.body` | Add your first expense, or scan a receipt to split a bill. | Catat pengeluaran pertama, atau pindai struk untuk membagi tagihan. | |
 | `txn.type.expense` | Expense | Pengeluaran | |
 | `txn.type.income` | Income | Pemasukan | |
-| `txn.type.billShare` | Your share of a bill | Bagian Anda dari tagihan | Read-only row linked to a bill (R3). **Pending PM A11** whether shown in the list. |
+| `txn.type.billShare` | Your share of a bill | Bagian Anda dari tagihan | Read-only row linked to a bill, shown in the Transactions list with Me's share (R3; stories ST-EXP-04 AC2, A11 decided). |
 | `txn.add.title.expense` | Add expense | Catat pengeluaran | |
 | `txn.add.title.income` | Add income | Catat pemasukan | |
 | `txn.edit.title` | Edit transaction | Ubah transaksi | |
@@ -167,9 +171,9 @@
 | `txn.amount.preview` | Will be saved as {amount} | Akan disimpan sebagai {amount} | Parse preview under the amount field (LOC spec §6) |
 | `txn.error.amountRequired` | Enter an amount | Masukkan nominal | Inline, focus moves here (QA A7) |
 | `txn.error.amountPositive` | Amount must be more than 0 | Nominal harus lebih dari 0 | |
-| `txn.error.amountTooLarge` | That amount is too large | Nominal terlalu besar | Max from MO-012 constant |
-| `txn.error.amountFormat` | Enter a number like {example} | Masukkan angka seperti {example} | Unparseable input. `{example}` is a formatted sample in the current locale. |
-| `txn.error.tooManyDecimals` | {code} allows {digits, plural, =0 {no decimals} one {# decimal} other {# decimals}} | {code} {digits, plural, =0 {tidak memakai desimal} other {memakai # desimal}} | Rejected, never rounded (QA A7). Depends on PENDING-B1 (IDR 0 vs 2). |
+| `money.error.tooLarge` | That amount is too large | Nominal terlalu besar | *(renamed from `txn.error.amountTooLarge`)* Shared by **every** MoneyInput: transaction amount, item price and item total (qty × price), item discount, component amount, fixed share, payment, correction, filter bounds. Rejected, never truncated (MONEY_RULES GV-15 and rev 2 C-1: IDR max Rp9.999.999.999.999; stories DoD-5, G-2). Totals across rows (reports, Settlements) are never rejected (C-3). Also shown on Review when the grand total exceeds the max. |
+| `txn.error.amountFormat` | Enter a number like {example} | Masukkan angka seperti {example} | Unparseable input, including a leading `+` or `-` (MONEY_RULES A9). `{example}` is a formatted sample in the current locale. |
+| `txn.error.tooManyDecimals` | {code} allows {digits, plural, =0 {no decimals} one {# decimal} other {# decimals}} | {code} {digits, plural, =0 {tidak memakai desimal} other {memakai # desimal}} | Rejected, never rounded (QA A7). `{digits}` = the currency's `app_digits` (MONEY_RULES B1: IDR 0, USD 2). Used by every MoneyInput. |
 | `txn.error.categoryRequired` | Choose a category | Pilih kategori | |
 | `txn.error.dateRequired` | Choose a date | Pilih tanggal | |
 | `txn.error.summary` | {count, plural, one {# field needs attention} other {# fields need attention}} | {count, plural, other {# isian perlu diperbaiki}} | Announced on blocked save |
@@ -185,16 +189,17 @@
 | `txn.list.noResults.body` | Try a different search or clear the filters. | Coba kata kunci lain atau hapus filter. | |
 | `txn.search.placeholder` | Search notes and categories | Cari catatan dan kategori | |
 | `filter.title` | Filter | Filter | |
-| `filter.dateRange` | Date range | Rentang tanggal | Inclusive, stored local date (PENDING-B8) |
+| `filter.dateRange` | Date range | Rentang tanggal | Inclusive, on the stored local date (MONEY_RULES B8) |
 | `filter.dateRange.hint` | Includes both dates | Termasuk kedua tanggal | |
 | `filter.type` | Type | Jenis | |
 | `filter.type.all` | All | Semua | |
 | `filter.category` | Category | Kategori | |
 | `filter.amount` | Amount | Nominal | |
-| `filter.amount.currency` | Amounts in | Nominal dalam | Required when an amount bound is set (PENDING-B8) |
+| `filter.amount.currency` | Amounts in | Nominal dalam | Required when an amount bound is set (MONEY_RULES B8). Bound fields stay disabled until a currency is picked. |
 | `filter.amount.min` | From | Dari | |
 | `filter.amount.max` | To | Sampai | |
 | `filter.amount.hint` | Includes both amounts. Only {code} transactions are matched. | Termasuk kedua nominal. Hanya transaksi {code} yang dicocokkan. | |
+| `filter.amount.billShareHint` | For split bills, your share is matched. | Untuk tagihan patungan, yang dicocokkan adalah bagian Anda. | *(new)* B8: a bill row is filtered on Me's share. Shown under `filter.amount.hint`. |
 | `filter.amount.currencyRequired` | Choose a currency for the amount filter | Pilih mata uang untuk filter nominal | |
 | `filter.amount.minMax` | "To" must be the same as or more than "From" | "Sampai" harus sama dengan atau lebih dari "Dari" | No automatic swap |
 | `a11y.filter.remove` | Remove filter: {filter} | Hapus filter: {filter} | Active filter chip |
@@ -245,7 +250,8 @@
 | `bill.items.add` | Add item | Tambah item | |
 | `bill.items.empty` | No items yet. Add the first item from the bill. | Belum ada item. Tambahkan item pertama dari tagihan. | |
 | `bill.item.name` | Item name | Nama item | |
-| `bill.item.qty` | Quantity | Jumlah | Integer ≥ 1 (pending M7) |
+| `bill.item.qty` | Quantity | Jumlah | Whole number 1–999 (MONEY_RULES M7). Weighed items: qty 1 with the line total. |
+| `bill.item.error.qty` | Enter a whole number from 1 to {max} | Masukkan bilangan bulat 1 sampai {max} | *(new)* M7, `{max}` = 999 |
 | `bill.item.unitPrice` | Price each | Harga satuan | |
 | `bill.item.total` | Item total | Total item | |
 | `bill.item.discount` | Item discount | Diskon item | |
@@ -259,12 +265,16 @@
 | `bill.component.delivery` | Delivery fee | Ongkos kirim | |
 | `bill.component.otherFee` | Other fee | Biaya lain | |
 | `bill.component.add` | Add tax, discount or fee | Tambah pajak, diskon, atau biaya | |
-| `bill.component.inputPercent` | Percent | Persen | Segmented (PENDING-B4) |
+| `bill.component.inputPercent` | Percent | Persen | Segmented Amount / Percent for tax and service charge (MONEY_RULES B4). Amount is first and is the default; OCR always prefills Amount. |
 | `bill.component.inputAmount` | Amount | Nominal | |
-| `bill.component.basis` | Apply percent to | Persen dihitung dari | PENDING-B4; hide if PM fixes the basis |
-| `bill.component.basis.afterDiscount` | Subtotal after discount | Subtotal setelah diskon | |
+| `bill.component.percentHint` | Up to 2 decimals, 0 to 100 | Maksimal 2 desimal, 0 sampai 100 | *(new)* Helper under the % field (B4/B5). A third decimal is rejected with this text as the error. |
+| `bill.component.amountWins` | The amount printed on the receipt is used. | Nominal yang tercetak di struk yang dipakai. | *(new)* Caption in Amount mode on an OCR draft (B4) |
+| `bill.component.basis` | Apply percent to | Persen dihitung dari | Shown in Percent mode only (B4) |
+| `bill.component.basis.afterDiscount` | Subtotal after discount | Subtotal setelah diskon | Default (B4) |
 | `bill.component.basis.beforeDiscount` | Subtotal before discount | Subtotal sebelum diskon | |
-| `bill.component.computed` | = {amount} | = {amount} | Computed amount next to a % input, from the engine |
+| `bill.component.includeService` | Include service charge in the tax base | Termasuk biaya layanan dalam dasar pajak | *(new)* Switch, tax component in Percent mode only, default off (B4, PB1 receipts) |
+| `bill.component.includeService.hint` | Turn on if the receipt charges tax on the subtotal plus service. | Aktifkan jika struk mengenakan pajak atas subtotal ditambah biaya layanan. | *(new)* |
+| `bill.component.computed` | = {amount} | = {amount} | Computed amount next to a % input, from the engine (rounded half-up once, B4) |
 | `bill.subtotal` | Subtotal | Subtotal | |
 | `bill.grandTotal` | Grand total | Total akhir | |
 | `bill.receiptTotal` | Total on receipt | Total di struk | OCR value, editable |
@@ -272,23 +282,29 @@
 | `bill.reconcile.diff` | Difference {amount} | Selisih {amount} | Signed. Blocks Continue. |
 | `bill.reconcile.diffBody` | Items add up to {itemsTotal}, but the receipt total is {receiptTotal}. Fix the items or the total, or add an adjustment. | Jumlah item {itemsTotal}, tetapi total struk {receiptTotal}. Perbaiki item atau totalnya, atau tambahkan penyesuaian. | ST-RCP-03 AC3 |
 | `bill.adjust.cta` | Add adjustment | Tambah penyesuaian | |
-| `bill.adjust.title` | Add an adjustment of {amount}? | Tambah penyesuaian {amount}? | PENDING-B6 |
-| `bill.adjust.body` | An "Adjustment" line is added to the bill so the totals match. It shows in the breakdown and in exports. | Baris "Penyesuaian" ditambahkan ke tagihan agar totalnya cocok. Baris ini tampil di rincian dan di ekspor. | |
-| `bill.adjust.assignTo` | Who covers it? | Siapa yang menanggung? | PENDING-B6: shown only if PM keeps a choice |
-| `bill.adjust.toPayer` | The payer ({name}) | Pembayar ({name}) | |
+| `bill.adjust.title` | Add an adjustment of {amount}? | Tambah penyesuaian {amount}? | `{amount}` signed (MONEY_RULES B6) |
+| `bill.adjust.body` | An "Adjustment" line is added to the bill so the totals match. It shows in the breakdown, the shared summary and exports. | Baris "Penyesuaian" ditambahkan ke tagihan agar totalnya cocok. Baris ini tampil di rincian, ringkasan yang dibagikan, dan ekspor. | |
+| `bill.adjust.basis` | Split it by | Bagi berdasarkan | *(new, replaces removed `bill.adjust.assignTo`)* Radio group in the dialog and on the Adjustment row in the Split step (B6) |
+| `bill.adjust.proportional` | What each person ordered (recommended) | Pesanan tiap orang (disarankan) | *(new)* Default, preselected (B6: proportional to net item subtotal) |
 | `bill.adjust.equal` | Split equally | Bagi rata | |
+| `bill.adjust.onePerson` | One person… | Satu orang… | *(new)* Opens a person picker; the chosen name then shows as the value |
 | `bill.adjust.line` | Adjustment | Penyesuaian | Line label |
 | `bill.people.title` | Who's in this bill? | Siapa saja di tagihan ini? | |
 | `bill.people.add` | Add person | Tambah orang | |
 | `bill.people.namePlaceholder` | Name | Nama | |
-| `bill.people.suggestions` | People from earlier bills | Orang dari tagihan sebelumnya | PENDING-B7: list works for both rules |
+| `bill.people.suggestions` | People from earlier bills | Orang dari tagihan sebelumnya | Saved People list (MONEY_RULES B7), max 5 while typing |
+| `bill.people.linked` | Same person as in earlier bills | Orang yang sama dengan di tagihan sebelumnya | *(new)* Caption on a participant row auto-linked to exactly one saved person (B7) |
+| `bill.people.notSame` | Not the same person | Bukan orang yang sama | *(new)* Chip/text button next to `bill.people.linked`; creates a new person with the same name |
+| `a11y.bill.people.notSame` | {name} is not the same person as in earlier bills | {name} bukan orang yang sama dengan di tagihan sebelumnya | *(new)* |
+| `person.nameWithIndex` | {name} ({n}) | {name} ({n}) | *(new)* Two different people with the same name: "Budi", "Budi (2)" in pickers, rows and Settlements (B7). `{n}` from the domain, ≥2. |
+| `bill.people.error.duplicate` | {name} is already in this bill | {name} sudah ada di tagihan ini | *(new)* Same saved person added twice (B7). Typing the same name for a different person: use `bill.people.notSame`. |
 | `bill.people.rename` | Rename | Ganti nama | |
 | `bill.people.remove` | Remove | Hapus | |
 | `bill.people.removed` | {name} removed. Shares recalculated. | {name} dihapus. Pembagian dihitung ulang. | ST-SPL-01 AC2 |
 | `bill.people.error.nameRequired` | Enter a name | Masukkan nama | |
-| `bill.people.error.nameTooLong` | Use {max} characters or fewer | Gunakan maksimal {max} karakter | QA A12 (40) |
-| `bill.people.error.min` | Add at least one other person | Tambahkan minimal satu orang lain | QA A12 (≥2 incl. Me) |
-| `bill.people.error.max` | A bill can have up to {max} people | Satu tagihan maksimal {max} orang | QA A12 (20) |
+| `bill.people.error.nameTooLong` | Use {max} characters or fewer | Gunakan maksimal {max} karakter | MONEY_RULES A12: 1–40 after trim |
+| `bill.people.error.min` | Add at least one other person | Tambahkan minimal satu orang lain | A12: ≥2 incl. Me |
+| `bill.people.error.max` | A bill can have up to {max} people | Satu tagihan maksimal {max} orang | A12: 20 |
 | `bill.people.removePayerBlocked` | Choose a different payer before removing {name}. | Pilih pembayar lain sebelum menghapus {name}. | QA A13 |
 | `bill.payer.title` | Who paid? | Siapa yang membayar? | R2 single payer |
 | `bill.payer.hint` | Everyone else owes their share to this person. | Yang lain berutang bagiannya kepada orang ini. | |
@@ -307,15 +323,19 @@
 | `bill.split.basis.proportional` | Each person's items | Proporsional item | |
 | `bill.split.basis.byItem` | Specific items | Item tertentu | |
 | `bill.split.basis.custom` | Custom | Atur sendiri | |
-| `bill.split.percentRemaining` | Remaining {value} % | Sisa {value} % | Signed, PENDING-B5 (2 decimals, sum = 100.00) |
-| `bill.split.percentOver` | Over by {value} % | Lebih {value} % | |
+| `bill.split.percentRemaining` | Remaining {value} % | Sisa {value} % | MONEY_RULES B5: 2 decimals, must sum to exactly 100.00, no auto-fix. `{value}` formatted with 2 decimals in the format locale. Blocks confirm. |
+| `bill.split.percentOver` | Over by {value} % | Lebih {value} % | Blocks confirm |
+| `bill.split.negativeTotal` | {name}'s total is below zero. Change how the discount or adjustment is split. | Total {name} di bawah nol. Ubah cara membagi diskon atau penyesuaian. | *(new)* MONEY_RULES rev 2 G-3, stories ST-SPL-02 AC6. Blocks confirm; links to the discount/adjustment row. A total of 0 is allowed. |
+| `bill.split.basisZero` | Choose equal or custom for {component}. Nobody has items to base it on. | Pilih rata atau atur sendiri untuk {component}. Tidak ada item yang bisa dijadikan dasar. | *(new)* Proportional basis sums to 0 (B4). Blocks confirm. |
 | `bill.split.fixedRemaining` | {amount} not assigned yet | {amount} belum dibagikan | QA A14 |
 | `bill.split.fixedOver` | Assigned {amount} too much | Kelebihan {amount} | Blocks confirm |
 | `bill.split.assignRest` | Give the rest to… | Berikan sisanya ke… | Under-allocation action |
 | `bill.split.splitRestEqually` | Split the rest equally | Bagi sisanya rata | |
 | `bill.split.unallocated` | {component} isn't assigned to anyone | {component} belum dibagikan ke siapa pun | ST-SPL-03 AC4 |
 | `bill.split.allAllocated` | Everything is assigned | Semua sudah dibagikan | Success state |
-| `bill.split.roundingNote` | Rounded to whole {code} units. The extra {amount} goes to {name}. | Dibulatkan ke satuan {code}. Kelebihan {amount} diberikan ke {name}. | Text from engine output, works for any PENDING-B2/B3 rule |
+| `bill.split.roundingNote` | Shares are rounded to whole {code} units, so some are slightly higher: {names}. | Bagian dibulatkan ke satuan {code}, jadi ada yang sedikit lebih besar: {names}. | **Placeholders changed** (QA F-5): `{names}` = formatted list (§0) of everyone the engine gave ≥1 remainder unit, in bill position order. One caption per bill, never one name. Engine output only (MONEY_RULES B2/B3). |
+| `bill.split.roundingExtra` | +{amount} rounding | +{amount} pembulatan | *(new)* Per-person marker on ExpandablePersonTotal (#24) when that person's remainder units > 0; `{amount}` = their total extra units, formatted. Icon `info` + text. |
+| `a11y.bill.split.roundingExtra` | Includes {amount} extra from rounding | Termasuk tambahan {amount} dari pembulatan | *(new)* |
 | `bill.review.title` | Check and confirm | Periksa dan konfirmasi | |
 | `bill.review.perPerson` | Each person pays | Bagian tiap orang | |
 | `bill.review.row.subtotal` | Items | Item | Breakdown row |
@@ -345,7 +365,12 @@
 | `bill.detail.attachment.source.image` | From image | Dari gambar | |
 | `bill.detail.attachment.source.pdf` | From PDF | Dari PDF | |
 | `bill.detail.attachment.source.shared` | Shared from another app | Dibagikan dari aplikasi lain | |
-| `bill.delete.title` | Delete this bill? | Hapus tagihan ini? | Not in stories; Mobile/PM confirm if offered in v1.0 |
+| `bill.delete.cta` | Delete bill | Hapus tagihan | *(new)* Bill detail overflow (ST-SPL-04 AC5). Disabled when the bill has any payment event. |
+| `bill.delete.title` | Delete this bill? | Hapus tagihan ini? | ST-SPL-04 AC5 |
+| `bill.delete.body` | This removes the bill, all its versions, items, shares and its receipt file from this phone. People stay in your list. This can't be undone. | Ini menghapus tagihan, semua versinya, item, bagian tiap orang, dan file struknya dari ponsel ini. Daftar orang tetap ada. Tindakan ini tidak bisa dibatalkan. | *(new)* Destructive ConfirmDialog |
+| `bill.delete.confirm` | Delete bill | Hapus tagihan | *(new)* Destructive action |
+| `bill.deleted` | Bill deleted | Tagihan dihapus | *(new)* Snackbar, no Undo (hard delete in one transaction) |
+| `bill.delete.blockedPayments` | This bill has recorded payments, which are kept as a record. You can edit the bill instead. | Tagihan ini punya pembayaran yang tercatat, yang tetap disimpan sebagai catatan. Anda bisa mengubah tagihan ini. | *(new)* Reason under the disabled `bill.delete.cta` (stories wording) |
 | `bill.share.cta` | Share summary | Bagikan ringkasan | ST-DAT-02 |
 | `bill.share.text.header` | {merchant} · {date} | {merchant} · {date} | Plain-text summary line 1 |
 | `bill.share.text.total` | Total: {amount} (paid by {payer}) | Total: {amount} (dibayar {payer}) | |
@@ -357,7 +382,7 @@
 | Key | en | id | Context |
 |---|---|---|---|
 | `settle.title` | Settlements | Pelunasan | |
-| `settle.view.perPerson` | By person | Per orang | Segmented (PENDING-B7) |
+| `settle.view.perPerson` | By person | Per orang | Segmented. Groups by person ID, per currency (MONEY_RULES B7); same-name people use `person.nameWithIndex`. |
 | `settle.view.perBill` | By bill | Per tagihan | |
 | `settle.owedToYou` | Owed to you | Piutang Anda | Totals per currency |
 | `settle.youOwe` | You owe | Utang Anda | |
@@ -382,12 +407,12 @@
 | `payment.field.to` | To | Kepada | Fixed = payer (R2) |
 | `payment.field.amount` | Amount | Nominal | |
 | `payment.field.currency.fixed` | In {code}, the bill currency | Dalam {code}, mata uang tagihan | Non-editable currency (ST-SET-01 AC3) |
-| `payment.field.date` | Date paid | Tanggal bayar | Default today; future dates pending A19 |
+| `payment.field.date` | Date paid | Tanggal bayar | Default today = device local date at entry (MONEY_RULES rev 2 G-7). Picker max = today (A19). |
 | `payment.field.note` | Note | Catatan | |
 | `payment.payFull` | Full amount ({amount}) | Lunas ({amount}) | Quick-fill chip |
 | `payment.error.amountPositive` | Amount must be more than 0 | Nominal harus lebih dari 0 | |
 | `payment.error.selfPayment` | The payer can't record a payment to themselves | Pembayar tidak bisa mencatat pembayaran ke dirinya sendiri | A19 |
-| `payment.error.futureDate` | The date can't be in the future | Tanggal tidak boleh di masa depan | Pending A19 |
+| `payment.error.futureDate` | The date can't be in the future | Tanggal tidak boleh di masa depan | A19 decided (blocked). Shown if a typed or restored date is after today. |
 | `payment.overpay.title` | Record more than what's owed? | Catat lebih dari utangnya? | ST-SET-01 AC4 |
 | `payment.overpay.body` | {name} owes {outstanding}. Recording {amount} marks them as overpaid by {excess}. The extra isn't credited or refunded automatically. | {name} berutang {outstanding}. Mencatat {amount} akan menandainya lebih bayar {excess}. Kelebihan tidak otomatis dikreditkan atau dikembalikan. | |
 | `payment.overpay.confirm` | Record {amount} | Catat {amount} | |
@@ -407,7 +432,7 @@
 | `a11y.money.youOwe` | You owe {name} {amount} | Anda berutang {amount} kepada {name} | |
 | `a11y.money.income` | Income {amount} | Pemasukan {amount} | |
 | `a11y.money.expense` | Spent {amount} | Pengeluaran {amount} | Never "minus" |
-| `a11y.money.discount` | Discount, minus {amount} | Diskon, dikurangi {amount} | |
+| `a11y.money.discount` | Discount of {amount} | Diskon {amount} | QA F-6: never "minus" (§0) |
 
 ## 8. Receipt intake and OCR (RCP)
 
@@ -415,14 +440,16 @@
 |---|---|---|---|
 | `receipt.source.title` | Add a receipt | Tambah struk | |
 | `receipt.source.camera` | Take a photo | Ambil foto | |
-| `receipt.source.camera.sub` | Opens your camera to photograph the receipt | Membuka kamera untuk memotret struk | Purpose text, visible before any prompt |
+| `receipt.source.camera.sub` | Opens your camera to photograph the receipt | Membuka kamera untuk memotret struk | Purpose text. v1.0 default path = system camera intent, **no permission prompt** (DEC-T-049, MO-030 confirms) |
+| `receipt.camera.galleryNote` | Your camera app may also save a copy of the photo in your gallery. | Aplikasi kamera Anda mungkin juga menyimpan salinan foto di galeri. | *(new)* **LEGAL.** DevOps-Sec verbatim (HO-0082) and Release row 10 hint. Second caption line under `receipt.source.camera.sub`, **only on the system-camera-intent path**. |
+| `receipt.camera.unavailable` | No camera app was found on this phone. You can choose an image or enter the bill manually. | Tidak ada aplikasi kamera di ponsel ini. Anda bisa memilih gambar atau mengisi tagihan secara manual. | *(new)* ST-RCP-01 AC1: intent cannot be resolved. InfoBanner in the source sheet; Image and Manual stay enabled. |
 | `receipt.source.image` | Choose an image | Pilih gambar | |
 | `receipt.source.image.sub` | Pick one photo. The app only sees the image you choose. | Pilih satu foto. Aplikasi hanya melihat gambar yang Anda pilih. | Photo Picker, no storage permission (ST-RCP-01 AC2) |
 | `receipt.source.pdf` | Choose a PDF | Pilih PDF | Cut-line 1; hide if cut |
 | `receipt.source.manual` | Enter manually | Isi manual | Always available fallback |
 | `receipt.source.footnote` | Receipts are read on this phone. | Struk dibaca di ponsel ini. | Links to `privacy.mlkit.note` sheet |
-| `permission.camera.title` | Allow camera access? | Izinkan akses kamera? | Pre-prompt rationale. **Only if** MO-030 keeps the CAMERA permission; with the system camera intent there is no prompt. |
-| `permission.camera.body` | The camera is used only to photograph receipts. Photos stay on this phone. | Kamera hanya dipakai untuk memotret struk. Foto tetap di ponsel ini. | **LEGAL** (purpose text) |
+| `permission.camera.title` | Allow camera access? | Izinkan akses kamera? | **Fallback only**: shown only if MO-030 disproves DEC-T-049 and `CAMERA` is required. Not in the v1.0 default path. |
+| `permission.camera.body` | The camera is used only to photograph receipts. The app keeps receipt photos on this phone. | Kamera hanya dipakai untuk memotret struk. Aplikasi menyimpan foto struk di ponsel ini. | **LEGAL** (purpose text). Release row 10 rewrite (HO-0075): claims only the app's own copy. DevOps-Sec approved the in-app-capture case; this wording is narrower, so it stays inside that approval. Fallback only. |
 | `permission.camera.allow` | Continue | Lanjut | Then the system dialog |
 | `permission.camera.denied` | Camera access is off. You can still choose an image or enter the bill manually. | Akses kamera nonaktif. Anda tetap bisa memilih gambar atau mengisi tagihan secara manual. | ST-RCP-01 AC1 |
 | `permission.camera.blocked` | Camera access is turned off for this app. To use it, allow Camera in the app's settings. | Akses kamera untuk aplikasi ini dimatikan. Untuk memakainya, izinkan Kamera di pengaturan aplikasi. | Permanently denied (QA A21) + `common.openSettings` |
@@ -435,7 +462,7 @@
 | `receipt.pdf.selected` | {count, plural, one {# page selected} other {# pages selected}} | {count, plural, other {# halaman dipilih}} | |
 | `receipt.pdf.selectOne` | Select at least one page | Pilih minimal satu halaman | |
 | `receipt.shared.title` | Receipt from another app | Struk dari aplikasi lain | Share-in entry header |
-| `receipt.shared.multiple` | {count} files were shared. Each becomes a page of this receipt. | {count} file dibagikan. Masing-masing menjadi halaman struk ini. | Pending QA A24 decision |
+| `receipt.shared.firstOnly` | {count} files were shared. Only the first one is used for this bill. | {count} file dibagikan. Hanya file pertama yang dipakai untuk tagihan ini. | *(new, replaces removed `receipt.shared.multiple`)* ST-RCP-02 AC1 / A24: multi-file is v1.1 (DEC-T-048). InfoBanner (info) under `receipt.shared.title`, not dismissible until the draft is confirmed or discarded. |
 | `receipt.error.unsupported` | This file type isn't supported. Use a JPG, PNG or PDF. | Jenis file ini tidak didukung. Gunakan JPG, PNG, atau PDF. | Nothing saved (ST-RCP-01 AC4) |
 | `receipt.error.corrupt` | This file can't be opened. It may be damaged. | File ini tidak bisa dibuka. Mungkin rusak. | |
 | `receipt.error.encrypted` | This PDF is password-protected. Remove the password and try again. | PDF ini dilindungi kata sandi. Hapus kata sandinya lalu coba lagi. | |
@@ -488,7 +515,7 @@
 | `export.failed` | Couldn't create the export file. Try again, or choose another location. | Gagal membuat file ekspor. Coba lagi, atau pilih lokasi lain. | |
 | `dataDelete.cta` | Delete all data | Hapus semua data | Settings, destructive |
 | `dataDelete.step1.title` | Delete everything on this phone? | Hapus semua data di ponsel ini? | First confirm (ST-DAT-03) |
-| `dataDelete.step1.body` | This deletes all bills, transactions, payments, receipt files and settings in this app. There is no backup, so it can't be undone. Export first if you want a copy. | Ini menghapus semua tagihan, transaksi, pembayaran, file struk, dan pengaturan di aplikasi ini. Tidak ada cadangan, jadi tidak bisa dibatalkan. Ekspor dulu jika Anda ingin salinan. | |
+| `dataDelete.step1.body` | This deletes all bills, transactions, payments, receipt files and settings in this app. There is no backup, so it can't be undone. Export first if you want a copy. Files you've already exported aren't affected. | Ini menghapus semua tagihan, transaksi, pembayaran, file struk, dan pengaturan di aplikasi ini. Tidak ada cadangan, jadi tidak bisa dibatalkan. Ekspor dulu jika Anda ingin salinan. File yang sudah Anda ekspor tidak ikut terhapus. | Release row 13 (HO-0075): matches policy §7. From DbKeyMissing the Export action is hidden but the sentence stays true. |
 | `dataDelete.step1.export` | Export first | Ekspor dulu | |
 | `dataDelete.step1.next` | Continue | Lanjut | |
 | `dataDelete.step2.title` | Type DELETE to confirm | Ketik HAPUS untuk konfirmasi | Second confirm |
@@ -509,7 +536,10 @@
 | `settings.export` | Export data | Ekspor data | |
 | `settings.version` | Version {version} | Versi {version} | |
 | `settings.categories` | Categories | Kategori | |
-| `settings.mlkit` | Receipt reading | Pembacaan struk | Opens `privacy.mlkit.note` |
+| `settings.mlkit` | Receipt reading | Pembacaan struk | Opens `privacy.mlkit.note` sheet |
+| `settings.developer` | Made by lordtetsu | Dibuat oleh lordtetsu | *(new)* Release optional gap. Plain text, not a link. Never "Inc.", "PT" or "company" (§0). |
+
+**Settings › About order** (Release row 7, HO-0075): `settings.version`, `settings.mlkit`, `privacy.policy.link` (the privacy policy row reuses that key; Release proposed `settings.privacyPolicy`, but a second key with the same text would drift, so it is not added), `privacy.licenses.link`, `settings.developer`, caption `state.offline.note`.
 
 ## 11. Status badges
 

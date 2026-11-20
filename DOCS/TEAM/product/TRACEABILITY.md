@@ -21,12 +21,12 @@ The evidence column says **what will prove it**. Evidence becomes a path or a te
 | FR-020, FR-021, PD-03, IDN-001 (R1, R2) | ST-SPL-01 | Split: participants | MO-015, MO-011 | ST-SPL-01 AC1–3; VC-07, VC-08 | Planned (G2) |
 | FR-023, FR-024, AC-004, AC-006, PRD §6.3–6.4 | ST-SPL-02 | Split: allocation | MO-012, MO-015, QA-002 | GV-01…GV-13, GV-16, AC8–AC9; VC-01…VC-03 | Planned (G2) |
 | FR-025, FR-026, FR-027, AC-005 | ST-SPL-03 | Split: charges | MO-015 | GV-04, GV-05, GV-14; MONEY_RULES B3–B6 | Planned (G2) |
-| FR-028, PRD §6.5 (R5) | ST-SPL-04 | Bill detail/edit | MO-015, MO-011 | VC-09, GV-20, AC4 | Planned (G2) |
+| FR-028, PRD §6.5 (R5), FR-030 (bill delete), PRD §7.1 | ST-SPL-04 | Bill detail/edit/delete | MO-015, MO-011 | VC-09, GV-20, AC4, AC5 (delete only without payments) | Planned (G2) |
 | PRD §6.6, NFR-006 | ST-SPL-02 AC10 | — | QA-002, MO-040, OPS-006 | Property suite I1–I13 (100/PR, 10k nightly) | Planned (G2) |
 | FR-040, FR-041, FR-042, AC-007, IDN-012, IDN-014, DEC-PAY-01 | ST-SET-01 | Payment | MO-016 | GV-06, GV-17, GV-18, VC-06 | Planned (G2) |
 | FR-044 (R4) | ST-SET-02 | Payment history | MO-016 | GV-19, ST-SET-02 AC2 | Planned (G2) |
 | FR-043 (balances), PD-05 | ST-SET-03 | Settlements | MO-016 | ST-SET-03 AC1 | Planned (G2) |
-| FR-010, FR-015, SRC-001, SRC-006, MO-036 (camera) | ST-RCP-01 | Scan receipt | MO-030, MO-031 | ST-RCP-01 AC1–3, AC5; T4 fuzz corpus | Planned (G3) |
+| FR-010, FR-015, SRC-001, SRC-006, MO-036 (camera) | ST-RCP-01 | Scan receipt | MO-030, MO-031 | ST-RCP-01 AC1–3, AC5, AC6 (200 MP working copy, EXIF stripped); T4 fuzz corpus | Planned (G3) |
 | FR-011 (cut-line 2) | ST-RCP-01 AC4 | Crop/rotate | MO-030, MO-031 | Fixture R-CROP | Planned (G3) or v1.1 |
 | SRC-002/007 (share), SRC-003, SRC-004 (cut-line 1) | ST-RCP-02 | Share-in, PDF pages | MO-030, MO-031 | ST-RCP-02 AC1–2; T5 tests | Planned (G3) |
 | FR-012, FR-013, FR-014, FR-016, SRC-005, MER-001, MER-004 lite, AC-002, AC-003 (R7) | ST-RCP-03 | OCR review | MO-031, QA-004, PM-005 | QA-004 receipt set, X % threshold, NFR-001 | Planned (G3) |

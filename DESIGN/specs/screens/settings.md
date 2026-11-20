@@ -4,9 +4,9 @@ Stories: ST-ONB-02 AC3–AC5, ST-EXP-02, ST-DAT-01 (entry), ST-DAT-03, R8 · Flo
 
 ## Layout (reading order)
 1. AppBar root: `settings.title`, `privacy.localOnly.chip`.
-2. Section `settings.section.preferences` (SettingsRow #27, value variant): `prefs.baseCurrency`, `prefs.language`, `prefs.formatLocale` (with example), `prefs.timezone`, `prefs.weekStart`, `prefs.theme` (**PENDING HO-0010**, hide if system-only), `settings.categories`.
+2. Section `settings.section.preferences` (SettingsRow #27, value variant): `prefs.baseCurrency`, `prefs.language`, `prefs.formatLocale` (with example), `prefs.timezone`, `prefs.weekStart`, `settings.categories`. No theme row in v1.0: the app follows the system theme (DEC-T-048; `prefs.theme*` keys are v1.1).
 3. Section `settings.section.data`: `settings.storage` (opens R8 sheet), `settings.export` (→ [export](export.md)), DestructiveZoneButton (#30) `dataDelete.cta`.
-4. Section `settings.section.about`: `settings.version`, `settings.mlkit` (sheet with `privacy.mlkit.note`), `privacy.policy.link` (external browser, `open_in_new` icon + "opens in browser" in the a11y label), `privacy.licenses.link`, caption `state.offline.note`.
+4. Section `settings.section.about` (order fixed, HO-0075): `settings.version`, `settings.mlkit` (ML Kit sheet: `privacy.mlkit.note` + `privacy.policy.link`), **`privacy.policy.link`** (SettingsRow link variant, `open_in_new` icon at end, a11y label `a11y.opensInBrowser`; opens `https://lordtetsu.github.io/splitbill/privacy/` or `/privacy/id/` for Indonesian UI in the external browser; required by Play User Data policy), `privacy.licenses.link`, `settings.developer` (plain text), caption `state.offline.note`.
 
 ## Categories (pushed screen)
 AppBar `category.title` + "+" (`category.add`). Two sections by type (Expense / Income), then collapsed `category.archived`. Row: glyph, name, overflow (`category.rename`, `category.archive` / `category.unarchive`). Archive shows a ConfirmDialog with `category.archive.body`. Add/rename sheet: name field, type (add only), errors `category.error.nameRequired` / `category.error.duplicate`.
@@ -25,3 +25,6 @@ Step 1 ConfirmDialog `dataDelete.step1.title` / `body`, actions `dataDelete.step
 
 ## Mockup deltas (all removed for v1.0)
 "E2EE ACTIVE", "Audit PD-06/08", "Multi-Currency FX Policy", "Database Lokal … SQLCipher AES-256 GCM" (claim not allowed until OPS-005; then `privacy.encrypted.records` only), "Biometric App Lock", recovery passphrase/seed, Cloud Sync & devices, "Arsitektur Zero-Knowledge", "Perubahan berhasil disimpan" banner (use snackbar).
+
+## Test hooks
+**Test hooks** ([README §2.1](../flows/README.md#21-test-hooks-testid-convention-ux-010--qa-f-1)): **root** `settings-screen`, `settings-categories-screen`, `settings-delete-step2-screen`. **state** `settings-state-save-failed`, `settings-delete-step2-state-loading`, `settings-delete-step2-state-error`. **action** `settings-base-currency`, `settings-language`, `settings-format-locale`, `settings-timezone`, `settings-week-start`, `settings-categories`, `settings-storage`, `settings-export`, `settings-delete-all`, `settings-mlkit`, `settings-privacy-policy`, `settings-licenses`; dialogs `dialog-prefs-base-currency-change`, `dialog-data-delete-step1` (+ `-export`, `-cancel`, `-confirm`); `settings-delete-step2-confirm`; categories `settings-categories-add`, `settings-categories-expense-row-<i>`, `-income-row-<i>`, `-archived-row-<i>` (+ `-more`), `dialog-category-archive`, `category-sheet-save`. **field** `settings-delete-step2-field-word`; `category-sheet-field-name` (+ `-error`). **text** `settings-version`, `settings-developer`. **amount** none.
