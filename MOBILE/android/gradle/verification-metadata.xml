@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-MO-004 / HO-0080 C2: pin the OpenSSL prefab AAR pulled in by op-sqlite (SQLCipher).
+     Scoped: every other group is trusted via the regex below, so only io.github.ronickg is verified.
+     Changing the OpenSSL version or signing key fails the build until this file is updated in review. -->
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification"
+                       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                       xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
+   <configuration>
+      <verify-metadata>true</verify-metadata>
+      <verify-signatures>true</verify-signatures>
+      <keyring-format>armored</keyring-format>
+      <key-servers enabled="false"/>
+      <trusted-artifacts>
+         <trust group="^(?!io[.]github[.]ronickg$).*$" regex="true" reason="Scope C2 to the OpenSSL artifact only"/>
+      </trusted-artifacts>
+   </configuration>
+   <components>
+      <component group="io.github.ronickg" name="openssl" version="3.6.2-3">
+         <artifact name="openssl-3.6.2-3.aar">
+            <pgp value="983CAC94D6092442850E0C5C43E9CCE06DB753B8"/>
+            <sha256 value="a504971e89b76ea185789b3f314d2c1ace637073f3d313535d4221de4882b9d5" origin="Maven Central .sha256 + REVIEW-op-sqlite-openssl"/>
+         </artifact>
+         <artifact name="openssl-3.6.2-3.module">
+            <pgp value="983CAC94D6092442850E0C5C43E9CCE06DB753B8"/>
+            <sha256 value="d04dcf26ccbb775a426fdf7151985e40ba9d9789c76cf34c8e8d8d1c9af9987a" origin="Maven Central .sha256"/>
+         </artifact>
+         <artifact name="openssl-3.6.2-3.pom">
+            <pgp value="983CAC94D6092442850E0C5C43E9CCE06DB753B8"/>
+            <sha256 value="5b0fc790d7152aa38047e37c75d8df359004d7de5f8beb1ba222ae307ad0b14b" origin="Maven Central .sha256"/>
+         </artifact>
+      </component>
+   </components>
+</verification-metadata>

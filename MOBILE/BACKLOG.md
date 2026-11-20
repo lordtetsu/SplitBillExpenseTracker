@@ -21,7 +21,7 @@
 
 ## P0 — Local-first financial core
 
-- [ ] **MO-010 — Encrypted local persistence spike** (`Not started`; depends on MO-003): validate database/encryption, key storage, atomic transactions, attachments, migration, offline durability and restore on both platforms; document evidence and key lifecycle before adopting a driver.
+- [ ] **MO-010 — Encrypted local persistence spike** (`Review` — ADR-MO-004 awaiting DevOps-Sec; Android evidence done, iOS v1.2; depends on MO-003): validate database/encryption, key storage, atomic transactions, attachments, migration, offline durability and restore on both platforms; document evidence and key lifecycle before adopting a driver.
 - [ ] **MO-011 — Domain model and repository boundaries** (`Not started`; depends on MO-003, MO-010): typed domain entities, repository interfaces, stable IDs, revisions, outbox boundaries, validation and explicit state transitions independent from React/native SDKs.
 - [ ] **MO-012 — Money and currency domain** (`Not started`; depends on MO-001): integer minor units, explicit ISO currency metadata/exponents, deterministic rounding/split remainder rules, immutable original amounts and reviewed calculation examples.
 - [ ] **MO-013 — Guest onboarding and preferences** (`Not started`; depends on MO-004–005, MO-010): guest use, base-currency selection, language/format locale/timezone preferences and privacy settings, usable offline.

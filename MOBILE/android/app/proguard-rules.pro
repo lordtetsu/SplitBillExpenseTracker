@@ -8,3 +8,6 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+
+# op-sqlite: JNI entry points are resolved by class/method name from libop-sqlite.so (ADR-MO-004).
+-keep class com.op.sqlite.** { *; }

@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-20T14:10:45.978Z",
+ "generatedAt": "2026-11-20T14:13:32.533Z",
  "meta": {
   "phase": "F1 Foundation",
   "nextGate": "G1 (DevOps + BE + MO)",
@@ -383,10 +383,10 @@ window.LT_DATA = {
    "depends": [
     "MO-003"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F1 — Foundation & spikes",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-030",
@@ -786,10 +786,10 @@ window.LT_DATA = {
    "depends": [
     "PM-003"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-038",
@@ -3318,6 +3318,13 @@ window.LT_DATA = {
     "Owner: \"REL-002 buatkan otomatis\". HUM-011 Done (repo publik + Pages). Review policy DevOps (HO-0073) berjalan; setelah PASS → Release finalisasi → publikasi.",
     "Owner: HUM-018 Done — nama developer Play = `LordTetsu` (HO-0087 ditutup).",
     "**REL-002 Done:** policy tayang di https://lordtetsu.github.io/splitbill/privacy/ (+ /id/), HTTP 200; REL-006 Done; DEC-T-093/094. Isi kolom Privacy policy di Play Console dengan URL ini."
+   ]
+  },
+  {
+   "title": "2026-11-20 · Siklus 4",
+   "items": [
+    "**Gelombang A (paralel):** lt-mobile-engineer ×2 — MO-012 engine uang (worktree terisolasi) dan MO-010 spike SQLCipher + Keystore di perangkat D3; lt-qa-engineer (QA-010 vectors baru, review testID, kasus G5 privasi); lt-devops-security (review batas gambar T4, dokumen signing, rencana OPS-005).",
+    "**Gelombang B (rencana):** MO-030 spike OCR (setelah MO-010 melepas perangkat), PM (HO-0091), Release (HO-0101), Analytics (FAQ HO-0083/0097/0102)."
    ]
   }
  ]

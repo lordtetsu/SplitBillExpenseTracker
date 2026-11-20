@@ -51,7 +51,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-002 | Toolchain baseline, API level, build variants | lt-mobile-engineer | — | Done | `MOBILE/decisions/ADR-MO-001-…`, `MOBILE/DEVELOPMENT.md`; lint 0 error, tsc OK, jest 1/1, assembleDebug OK (diverifikasi ulang orkestrator) |
 | MO-002a | Bereskan warning lint `no-unstable-nested-components` | lt-mobile-engineer | MO-004 | Todo | |
 | MO-003 | ADR arsitektur mobile | lt-mobile-engineer | PM-001 | Done | `ADR-MO-002` + Decision 9 (C1–C7 dari BE, HO-0029/0050), `ADR-MO-003-test-tooling.md` |
-| MO-010 | Spike persistence terenkripsi (SQLCipher + Keystore) | lt-mobile-engineer | MO-003 | Todo | |
+| MO-010 | Spike persistence terenkripsi (SQLCipher + Keystore) | lt-mobile-engineer | MO-003 | In progress | |
 | MO-030 | Spike receipt/OCR (ML Kit, Photo Picker, PdfRenderer, share-in) + salinan kerja ≤4096 px tanpa EXIF, ukur file 200 MP di D3 | lt-mobile-engineer | MO-003 | Todo |  |
 | MO-012 | Money & currency domain | lt-mobile-engineer | MO-003, PM-003 | In progress | `MOBILE/decisions/REVIEW-MONEY_RULES.md`: setuju semua aturan + klarifikasi C-1..C-4; BigInt dikompilasi hermesc, 10k split 20 orang = 26 ms di Node |
 | QA-002 | Golden vectors + property-based invariant suite | lt-qa-engineer | PM-003, MO-012 | In progress | `QA/cases/money-split.md` rev 2 final (calculation_version 1); port Jest menunggu MO-012 (QA-009) |
@@ -88,7 +88,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | QA-009 | Port vectors ke Jest (`MOBILE/__tests__/invariants/`) + generator property | lt-qa-engineer | MO-012 | Todo | |
 | UX-010 | Konvensi testID + daftar hook per layar di spec UX-002 (QA F-1) | lt-ux-designer | UX-002 | Review | Konvensi testID di `flows/README.md` §2.1, fault hook §2.2, bagian "Test hooks" di 16 spec layar; QA review (HO-0098) |
 | OPS-007 | Cek patch OpenSSL di review dependensi bulanan | lt-devops-security | MO-010 | Todo | |
-| QA-010 | Vectors baru C-3, C-4, TX-09, NEG-01 + test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6 | lt-qa-engineer | PM-003 | Todo | |
+| QA-010 | Vectors baru C-3, C-4, TX-09, NEG-01 + test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6 | lt-qa-engineer | PM-003 | In progress | |
 | MO-038 | Hapus bill tanpa catatan pembayaran (ST-SPL-04 AC5) | lt-mobile-engineer | MO-015, MO-011 | Todo | |
 
 ## F3 — Bill & receipt

@@ -55,9 +55,9 @@ react {
 }
 
 /**
- * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
+ * R8 on for release (ADR-MO-004 §R8, THREAT_MODEL §4 OPS-004). Keep rules in proguard-rules.pro.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -109,6 +109,10 @@ android {
                 keyPassword ltUpload.LT_UPLOAD_KEY_PASSWORD
             }
         }
+    }
+    packaging {
+        // SQLCipher links only libcrypto; libssl is never needed (HO-0080 C3). Guard against future prefab packaging.
+        jniLibs.excludes += ["**/libssl.so"]
     }
     buildTypes {
         debug {

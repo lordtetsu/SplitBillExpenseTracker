@@ -1,6 +1,6 @@
 # Test cases — Money, split & settlement (QA-002 / QA-007)
 
-**Owner:** lt-qa-engineer · **Rev:** 2 (QA-007), 2026-11-20 · **Status:** Final for `calculation_version 1`, rounding policy `LR-POS-BAL-1` ([MONEY_RULES.md](../../DOCS/TEAM/product/MONEY_RULES.md) B1–B8, GV-15). Open interpretation questions Q-1 to Q-3 (§6) do not change any PM worked example.
+**Owner:** lt-qa-engineer · **Rev:** 3 (QA-010), 2026-11-20 · **Status:** Final for `calculation_version 1`, rounding policy `LR-POS-BAL-1` ([MONEY_RULES.md](../../DOCS/TEAM/product/MONEY_RULES.md) B1–B8, GV-15, rev 2 clarifications C-2..C-4, Q-2, G-3). Rev 3 only **adds** rows (§7); no rev 2 row changed. Open interpretation questions Q-1 to Q-3 (§6) do not change any PM worked example.
 
 **Versioning rule.** These vectors are frozen for `calculation_version 1`. Any change to an expected value needs a new `calculation_version` (and a PM decision), never an in-place edit. Bills confirmed under v1 must keep reproducing these results.
 
@@ -9,7 +9,28 @@
 ```
 node QA/tools/money-ref.mjs     # exit 0 = all ok; prints a vector fingerprint
 ```
-Last run 2026-11-20, Node v20.20.1: **68 passed, 0 failed**, fingerprint `03366f5cdd61cfda`. Rerun gives the same fingerprint (stable). Mutation check: replacing the balanced tie-break with position-only makes GV-16, BT-01, BT-02 and BT-03 fail, so the script does detect a wrong rule.
+**Fingerprints (traceability).**
+
+| Rev | Rows fingerprinted | Fingerprint | Status |
+|---|---|---|---|
+| 2 (QA-007) | the 61 vector rows of §1–§4 | `03366f5cdd61cfda` | Frozen. The script recomputes it on every run and **fails if it changes**, so the rev 2 rows keep their individual results |
+| 3 (QA-010) | the same 61 rows + 13 rows of §7 = 74 | **`d2afb79b70ae43b7`** | Current suite fingerprint |
+
+Last run 2026-11-20, Node v20.20.1: **82 passed, 0 failed** (74 vector rows + 7 I1 sum checks + 1 frozen-fingerprint check; rev 2 had 68 = 61 + 7). Output tail:
+```
+ok   frozen rev-2 fingerprint (first 61 rows): 03366f5cdd61cfda
+suite fingerprint rev 3 (sha256 of id|result lines, 74 rows, calc v1): d2afb79b70ae43b7
+82 passed, 0 failed
+```
+Mutation checks. Rev 2: replacing the balanced tie-break with position-only makes GV-16, BT-01, BT-02 and BT-03 fail. Rev 3 (each run on a scratch copy of the script):
+
+| Mutation | Rows that fail |
+|---|---|
+| `toLocaleLowerCase('tr')` instead of `toLowerCase()` | C-4a, C-4b, C-4c |
+| Negative amounts by plain largest remainder (no "allocate \|x\| then negate") | ADJ-02, C-2b (`[1, 1]`), C-2c, I1#6, frozen fingerprint |
+| Tax basis = items only (ignores service share) | TX-09 (`[11, 33]`) |
+| Negative totals allowed | NEG-01, frozen fingerprint |
+| Running sum through JS `number` | C-3 (`999999999999999872`), C-3b |
 
 **Units.** GV/BT/HY/ADJ/TX rows are in **allocation units** (B1). For every currency except IDR that is the ISO minor unit. For IDR, 1 allocation unit = Rp1 = 100 stored minor units (multiply by 100 to get `amount_minor`). PF rows give the **stored** ISO value.
 
@@ -122,3 +143,74 @@ Property suite: invariants I1–I13 and generators in [`TEST_STRATEGY.md` §4.2]
 - **Q-1 (B3):** Does a remainder unit won by largest fraction (not by a tie) count toward "fewest remainder units from earlier items"? QA reads B3 literally: yes, every remainder unit counts (BT-02 → [1, 1, 0]; counting only tie-won units would give [2, 0, 0]).
 - **Q-2 (B4):** For a PB1 tax with "include service charge in tax base" on and proportional allocation, is each participant's basis share = net share + service share? QA assumes yes; no vector until confirmed.
 - **Q-3 (GV-19):** The story gives no obligation for the correction example. QA uses 150; only the outstanding value depends on it.
+
+## 7. Rev 3 vectors (QA-010; MONEY_RULES rev 2; HO-0078, HO-0095)
+
+Still `calculation_version 1`: these rows pin down rules that rev 2 wrote down, they do not change any number. Units as in §1.
+
+| ID | Trace | Input | Expected | Inv. |
+|---|---|---|---|---|
+| C-2a | rev 2 C-2, B3 | Items Me 50, A 50; txn discount 1, proportional | discount allocated as **+1** → [1, 0], then subtracted → net [49, 50]. On a tie the lower position gets the larger credit | I1 |
+| C-2b | rev 2 C-2, B6 | Items Me 50, A 50; adjustment −1, proportional | **[−1, 0]** (allocate 1, negate). Plain LR on −1 would give [1, 1] or [0, −1]: wrong | I1 |
+| C-2c | rev 2 C-2 | x = 7, 8, 9 equal among 3 | LR(−x) = −LR(x) for each | I1 |
+| C-3 | rev 2 C-3, GV-15 | Report/Settlements total of 1,000 rows, each = MAX (999,999,999,999,999) | **999,999,999,999,999,000 exact**, displayed, never rejected. In the app: summed as `bigint` or SQL `SUM` read as TEXT; formatted from the digit string; export writes the integer string | I1 |
+| C-3b | rev 2 C-3 | Same total converted through a JS `number` | Not equal to the exact total (999,999,999,999,998,976 as a double). Any code path that does this is a defect | — |
+| C-4a | rev 2 C-4, B7 | fold("İstanbul") vs fold("istanbul") | **Not equal**. No match suggestion; a new person is offered | — |
+| C-4b | rev 2 C-4, B7 | fold("ISTANBUL") vs fold("istanbul") | **Equal**. Match suggestion shown | — |
+| C-4c | rev 2 C-4 | fold("İstanbul") | `i\u0307stanbul` (U+0069 U+0307 …): same on every device locale, including `tr` | — |
+| C-4d | rev 2 C-4 | "␠␠Jose\u0301␠␠␠Rizal␠" vs "josé rizal" | Equal (trim, inner spaces collapsed, NFC) | — |
+| TX-09 | rev 2 Q-2, B4 | Me item 100, A item 300; service 40 equal → [20, 20]; tax 10 % with "include service" on, proportional | tax = 10 % of 440 = **44**; basis [120, 320] → **[12, 32]** (net-only basis [11, 33] is wrong) | I1, I3 |
+| NEG-01 | rev 2 G-3, ST-SPL-03 AC6 | Me item 0, A item 100; adjustment −10 assigned to Me | totals [−10, 100] → **confirm blocked** (`bill.split.negativeTotal`) | — |
+| NEG-01b | rev 2 G-3 | Me item 10, A item 100; adjustment −10 assigned to Me | totals [0, 100] → **allowed** (exactly 0 is fine) | — |
+
+**Device check for C-4 (MO-012, HO-0078):** Jest runs on V8, not Hermes. MO-012's `__DEV__` Hermes self-check must include C-4a/b/c and C-3; QA re-runs it on D3 with the device locale set to Türkçe (`adb shell am start -a android.settings.LOCALE_SETTINGS`) and on D2. Expected: same results as here.
+
+## 8. Story test cases (QA-010)
+
+### TC-SPL-03-06 · No negative total (ST-SPL-03 AC6, NEG-01)
+
+| Step | Action | Expected | Hook |
+|---|---|---|---|
+| 1 | Manual bill, people [Me, A], IDR. Item "X" price 0 by item to Me; item "Y" price 100 by item to A | Split shows Me 0, A 100 | `bill-split-amount-person-0/1` |
+| 2 | Add adjustment −10, basis "one person" → Me | Me's row shows error marker + `bill.split.negativeTotal` ("Me's total is below zero…"); footer lists it; `bill-split-continue` disabled with reason | `bill-split-footer-message`, `bill-split-blocked-reason` |
+| 3 | Tap the footer message | Focus/scroll moves to the adjustment row; TalkBack announces the message (D3, manual) | `bill-items-component-row-<i>` / adjustment row |
+| 4 | Change the adjustment to −10 split proportional | Shares [0, −10] → totals [0, 90]; block clears, continue enabled | `bill-split-amount-person-0` = 0 |
+| 5 | Variant NEG-01b: item X = 10 to Me, adjustment −10 to Me | Total 0 → allowed, confirm succeeds | `bill-review-confirm` |
+| 6 | Variant: a txn discount larger than Me's items, assigned to Me only | Blocked the same way (G-3 covers discounts too) | — |
+| 7 | Kill the app at step 2, relaunch | Draft restored, still blocked; nothing confirmed | `home-state-draft` |
+
+Also: en + id strings, 200 % font (message not truncated), pseudo-RTL (marker on the start side). No name or amount in logcat while blocked.
+
+### TC-SPL-04-05 · Delete a bill without payments (ST-SPL-04 AC5)
+
+Pre: debug build of `com.lord.expenseTracker` on D2 or D3 (`run-as` needs a debuggable build). Bill B1 confirmed, people [Me, A, B], with a receipt attachment; no payments. Bill B2 confirmed with one payment that was then corrected.
+
+| Step | Action | Expected | Hook / tool |
+|---|---|---|---|
+| 1 | Record the attachment file list: `adb shell run-as com.lord.expenseTracker find files cache no_backup -type f` | B1's attachment present | adb |
+| 2 | Bill detail B1 → More → Delete bill | ConfirmDialog names: the bill, all revisions, items, shares and the receipt attachment; says it cannot be undone | `bill-detail-delete`, `dialog-bill-delete` |
+| 3 | Cancel | Nothing changed | `dialog-bill-delete-cancel` |
+| 4 | Delete again → Confirm | Back to the list; B1 gone from Transactions (Me's share row), Report/Home totals, Settlements | `transactions-list-row-*`, `settlements-*` |
+| 5 | Repeat step 1 | B1's attachment file is gone; no new orphan file; app cache has no copy | adb diff |
+| 6 | People list | A and B still listed | `bill-people-suggestion-row-*` in a new bill |
+| 7 | Bill detail B2 → More | Delete is disabled with `bill.delete.blockedPayments` text | `bill-detail-delete`, `bill-detail-delete-reason` |
+| 8 | Atomicity: debug failing-write hook on, delete B1' | Save-failed state; bill, revisions, shares **and** attachment all still present (all or nothing) | §2.2 failing write |
+| 9 | Kill the process during delete ×20 (debug hook / `adb shell am kill` right after confirm) | 20/20 either fully present or fully gone; never a bill without its attachment or an attachment without its bill | adb |
+| 10 | DB check (debug): row counts for B1's bill, revisions, items, shares, attachment = 0 | 0 rows; payment tables untouched | MO debug query hook |
+
+### TC-RCP-01-06 · 200 MP photo → one working copy (ST-RCP-01 AC6)
+
+Fixtures (QA-004, kept outside git; they contain EXIF): `S24U-200MP-camera.jpg` (D3, 200 MP mode, GPS on) and the same file pushed to the gallery for the Photo Picker path. Record size and megapixels with `exiftool -ImageSize -Megapixels -FileSize -GPSPosition <file>`.
+
+| Step | Action | Expected | Tool |
+|---|---|---|---|
+| 1 | Camera path on D3, 200 MP mode | Accepted, no error. While caps are not raised (provisional AC5: 20 MB / 50 MP), the size rejection message is the expected result: record which one applies and the cap in force | app |
+| 2 | Pull the stored attachment: `adb shell run-as com.lord.expenseTracker find files -type f -newer <marker>` then `adb exec-out run-as com.lord.expenseTracker cat <path> > wc.jpg` | Exactly **one** new image file | adb |
+| 3 | `exiftool -a -G1 wc.jpg`; `file wc.jpg` | JPEG; longest side ≤ 4096 px, aspect = source ±1 px; **no EXIF/XMP/GPS** (only JFIF/File groups); orientation applied (portrait source looks upright with no Orientation tag) | exiftool |
+| 4 | Cache: `adb shell run-as com.lord.expenseTracker find cache -type f` | Camera temp full-size file is **gone** after the working copy is saved | adb |
+| 5 | Photo Picker path with the same fixture | Same as 2–3; the gallery original is untouched (`adb shell ls -l` on the MediaStore path; checksum unchanged) | adb, `sha256sum` |
+| 6 | Small image (e.g. 1200×1600) | Same path: re-encoded, EXIF stripped, never upscaled (still 1600 longest) | exiftool |
+| 7 | Corrupt JPEG (truncated fixture) | AC5 rejection, nothing saved (step 2 finds no new file) | adb |
+| 8 | OCR finds nothing (blank 200 MP photo) | Working copy kept; manual entry opens | `bill-items-state-ocr-failed` |
+| 9 | Memory: `adb shell dumpsys meminfo com.lord.expenseTracker` during step 1 | No OOM/crash; record peak PSS (perf note, not a pass/fail until PM-005 sets the reference device) | adb |
+| 10 | Logcat during 1–8 (`adb logcat -d --pid=$(adb shell pidof com.lord.expenseTracker)`) | No file paths with user content, no OCR text, no EXIF/GPS values | adb |

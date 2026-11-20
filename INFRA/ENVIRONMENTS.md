@@ -31,7 +31,7 @@ Enforcement:
 
 Service-account rules: the owner creates the JSON key, pastes it straight into the GitHub secret, and deletes the local file. It is never sent to an agent or chat (HO-0065). In Play Console → Users and permissions, grant the service account access to **this app only**, with **"Release to testing tracks"** and **without "Release to production"** or any account-level admin permission. That limits what a leaked key could do. Rotate by creating a new key, updating the secret, then deleting the old key in GCP IAM.
 
-## 3. Release secrets (`release.yml`) — repository secrets (decision 2026-11-20)
+## 3. Release secrets (`release.yml`) — repository secrets (DEC-T-071, 2026-11-20)
 
 The account `lordtetsu` is on **GitHub Free** and the repo is private. Checked 2026-11-20: environment secrets, required reviewers and deployment tag rules are public-repo-only on Free (docs.github.com "Deployments and environments"). Rulesets (tag protection) and branch protection are also unavailable: the API returns HTTP 403 "Upgrade to GitHub Pro or make this repository public" for `GET /repos/lordtetsu/SplitBillExpenseTracker/rulesets` and `.../branches/main/protection`. So `release.yml` **does not use a GitHub Environment**. The secrets are **repository secrets**:
 
@@ -41,7 +41,7 @@ The account `lordtetsu` is on **GitHub Free** and the repo is private. Checked 2
 | `ANDROID_UPLOAD_STORE_PASSWORD` | → `LT_UPLOAD_STORE_PASSWORD` | Owner, HUM-009 |
 | `ANDROID_UPLOAD_KEY_ALIAS` | → `LT_UPLOAD_KEY_ALIAS` | Owner, HUM-009 |
 | `ANDROID_UPLOAD_KEY_PASSWORD` | → `LT_UPLOAD_KEY_PASSWORD` | Owner, HUM-009 |
-| `PLAY_SERVICE_ACCOUNT_JSON` | Play Developer API, **internal track only**. If absent, the upload step is skipped and the AAB is only a workflow artifact. | Owner, HUM-010 |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Play Developer API. The Play permission covers **testing tracks of this app only**; CI uses it for the internal track only. If absent, the upload step is skipped and the AAB is only a workflow artifact. | Owner, HUM-010 |
 
 Repository **variable** (not secret): `PLAY_INTERNAL_STATUS`. Unset means `draft`. Set it to `completed` once the first internal release has been rolled out by hand.
 
@@ -61,7 +61,7 @@ Repository **variable** (not secret): `PLAY_INTERNAL_STATUS`. Unset means `draft
 | `CODEOWNERS` on `.github/`, `INFRA/`, `RELEASE/scripts/` | The file works; **enforcement does not** (it needs branch protection) | Added (`.github/CODEOWNERS`): requests owner review automatically, enforced if the plan changes |
 | Secrets kept out of `pull_request` workflows | Yes | Enforced by the `ci.yml` guard (§3.1) |
 | Collaborators limited to the owner | Yes | Keep it this way; adding a collaborator gives them the release secrets |
-| Play service account limited to testing tracks for this app (§2) | Yes (Play Console) | **Required** before `PLAY_SERVICE_ACCOUNT_JSON` is added: a leaked key can then never reach production |
+| Play service account limited to testing tracks for this app (§2) | Yes (Play Console) | **Required** before `PLAY_SERVICE_ACCOUNT_JSON` is added: a leaked key can then never reach production. It can still reach closed and **open** testing (open is public), so keep the open-testing track unused until G6 |
 | Upload key resettable by Google | Yes (Play App Signing) | RELEASE/SIGNING.md §5 |
 | Add secrets only when needed | Yes | Add the HUM-009 secrets just before the first rc tag, not earlier |
 | Production never from CI | Yes | `release.yml` hard-codes `track: internal`. Promotion is done by the owner in Play Console. |
@@ -70,10 +70,10 @@ Re-decide before production (G6) whether to buy GitHub Pro or make the repo publ
 
 ### 3.3 Owner steps
 
-1. **Settings → Secrets and variables → Actions → Repository secrets → New repository secret**, once per name in §3. From a terminal: `gh secret set ANDROID_UPLOAD_KEYSTORE_BASE64 < ~/lordtetsu-keys/splitbill-upload.p12.base64`. For the passwords, run `gh secret set <NAME>` and type the value at the prompt, never as a command argument. Then delete the local `.base64` file (SIGNING.md §2).
+1. Set the four upload-key repository secrets with the exact commands in RELEASE/SIGNING.md §4 "Owner steps" (the single source for them): passwords typed at the prompt, never as a command argument; then delete the local `.base64` file.
 2. Push an rc tag from `main` (`git tag v1.0.0-rc.1 && git push origin v1.0.0-rc.1`). Download the `aab-v1.0.0-rc.1` artifact from the run.
-3. **First upload is manual:** Play Console → app `com.lord.expenseTracker` → Test and release → Testing → Internal testing → Create new release → upload the AAB → roll out. This enrols Play App Signing.
-4. Play Console → Users and permissions → invite the `play-uploader` service account: this app only, testing-track release permissions, **no** production release and no admin. Then add the `PLAY_SERVICE_ACCOUNT_JSON` secret.
+3. **First upload is manual, and only after OPS-005 has passed C1–C5** (`INFRA/security/OPS-005-PLAN.md`, HO-0104): Play Console → app `com.lord.expenseTracker` → Test and release → Testing → Internal testing → Create new release → upload the AAB → roll out. This enrols Play App Signing.
+4. HUM-010 in RELEASE/TRACKS.md §6, step D before step C: invite the `play-uploader` service account (this app only, "Release apps to testing tracks", **no** production release, no admin), **then** create the key and add the `PLAY_SERVICE_ACCOUNT_JSON` secret.
 5. **Variables → New repository variable** `PLAY_INTERNAL_STATUS` = `completed`.
 
 ## 4. Backend environments (v1.1+, from ADR-BE-001 review S2/S4)

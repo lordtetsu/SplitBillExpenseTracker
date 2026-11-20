@@ -63,3 +63,6 @@
 **/*.hprof
 **/.idea/
 **/*.iml
+
+# Agent worktrees (orchestrator merges branches)
+.claude/worktrees/

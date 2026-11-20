@@ -157,6 +157,44 @@ const V = [
   ['PF-16', 'id bad grouping 12.50 IDR', parse('id', 'IDR', '12.50'), 'null'],
 ];
 
+// QA-010 (cycle 4, HO-0078 / HO-0095): MONEY_RULES rev 2 clarifications. Appended after the frozen rows so the
+// rev-2 fingerprint over V (61 rows) stays reproducible; the suite fingerprint covers V + V2.
+// C-4 (B7): locale-independent case-fold, exactly as MONEY_RULES rev 2 defines it.
+export const fold = (name) => name.trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase();
+const esc = (s) => [...s].map((c) => (c.codePointAt(0) > 0x7e ? `\\u${c.codePointAt(0).toString(16).padStart(4, '0')}` : c)).join('');
+// G-3 / NEG-01: confirm is blocked if any participant's bill total is < 0; exactly 0 is allowed.
+const confirmVerdict = (totals) => (totals.some((t) => t < 0n) ? 'blocked' : 'allowed');
+// One-person assignment = weight 1 for that participant, 0 for the rest (B6 "one person").
+const onePerson = (n, i) => Array.from({ length: n }, (_, k) => (k === i ? 1n : 0n));
+function tx09() {
+  const items = [100n, 300n];
+  const svc = lr(40n, eq(2)); // service 40 split equal
+  const tax = pctHalfUp(sum(items) + 40n, 1000); // tax 10 % with "include service" on
+  const basis = items.map((v, i) => v + svc[i]); // Q-2: item share + service share
+  return `${fmt(svc)} ${tax} ${fmt(basis)} ${fmt(lr(tax, basis))}`;
+}
+function neg(items, adj, who) {
+  const totals = items.map((v, i) => v + lr(adj, onePerson(items.length, who))[i]);
+  return `${fmt(totals)} ${confirmVerdict(totals)}`;
+}
+const MAXx1000 = Array.from({ length: 1000 }, () => MAX_AMOUNT_MINOR).reduce((a, v) => a + v, 0n);
+const V2 = [
+  ['C-2a', 'txn discount 1 on [50,50]: +LR, subtract', ((d) => `${fmt(d)} ${fmt([50n - d[0], 50n - d[1]])}`)(lr(1n, [50n, 50n])), '[1, 0] [49, 50]'],
+  ['C-2b', 'adjustment -1 on [50,50]: tie on |x|', lr(-1n, [50n, 50n]), '[-1, 0]'],
+  ['C-2c', 'sign symmetry: LR(-x) = -LR(x), x=7..9', [7n, 8n, 9n].every((x) => fmt(lr(-x, eq(3))) === fmt(lr(x, eq(3)).map((v) => -v))), 'true'],
+  ['C-3', 'total of 1000 x MAX, exact (bigint)', MAXx1000, '999999999999999000'],
+  ['C-3b', 'C-3 through JS number is lossy', BigInt(Number(MAXx1000)) === MAXx1000, 'false'],
+  ['C-4a', 'fold(İstanbul) = fold(istanbul)', fold('İstanbul') === fold('istanbul'), 'false'],
+  ['C-4b', 'fold(ISTANBUL) = fold(istanbul)', fold('ISTANBUL') === fold('istanbul'), 'true'],
+  ['C-4c', 'fold(İstanbul) code points', esc(fold('İstanbul')), 'i\\u0307stanbul'],
+  ['C-4d', 'trim, inner spaces, NFC', fold('  José   Rizal ') === fold('josé rizal'), 'true'],
+  ['TX-09', 'Q-2 tax base incl. service: svc, tax, basis, shares', tx09(), '[20, 20] 44 [120, 320] [12, 32]'],
+  ['TX-09 contrast', 'net-only basis (wrong rule)', lr(44n, [100n, 300n]), '[11, 33]'],
+  ['NEG-01', 'Me 0, A 100, adjustment -10 to Me', neg([0n, 100n], -10n, 0), '[-10, 100] blocked'],
+  ['NEG-01b', 'Me 10, A 100, adjustment -10 to Me (total 0)', neg([10n, 100n], -10n, 0), '[0, 100] allowed'],
+];
+const FROZEN_FINGERPRINT_REV2 = '03366f5cdd61cfda'; // 61 rows of V, QA-007 rev 2; must never change under calc v1
+
 // Invariant I1 on every plain allocation vector: sum of shares == amount allocated.
 const I1 = [[lr(100n, eq(3)), 100n], [lr(101n, [5000n, 5000n]), 101n], [lr(7n, [3n, 3n, 4n]), 7n], [lr(5n, eq(7)), 5n],
   [lr(10_000_000_000_000n, [1n, 999n]), 10_000_000_000_000n], [lr(-7n, [100n, 300n]), -7n], [lr(11n, [100n, 300n]), 11n]];
@@ -164,7 +202,9 @@ const I1 = [[lr(100n, eq(3)), 100n], [lr(101n, [5000n, 5000n]), 101n], [lr(7n, [
 let fail = 0;
 const lines = [];
 console.log(`money-ref · policy ${POLICY_ID} · calculation_version ${CALCULATION_VERSION} · node ${process.version}`);
-for (const [id, trace, got, exp] of V) {
+let frozenLines = null;
+for (const [id, trace, got, exp] of [...V, ...V2]) {
+  if (lines.length === V.length) frozenLines = lines.slice();
   const g = fmt(got);
   const ok = g === exp;
   if (!ok) fail++;
@@ -172,6 +212,11 @@ for (const [id, trace, got, exp] of V) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${id.padEnd(18)} ${trace.padEnd(40)} got ${g}${ok ? '' : `  expected ${exp}`}`);
 }
 I1.forEach(([s, t], k) => { const ok = sum(s) === t; if (!ok) fail++; console.log(`${ok ? 'ok  ' : 'FAIL'} I1#${k + 1} sum ${fmt(s)} = ${t}`); });
-console.log(`vector fingerprint (sha256 of id|result lines, calc v${CALCULATION_VERSION}): ${createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 16)}`);
-console.log(`${V.length + I1.length - fail} passed, ${fail} failed`);
+const fp = (l) => createHash('sha256').update(l.join('\n')).digest('hex').slice(0, 16);
+const frozen = fp(frozenLines ?? lines);
+if (frozen !== FROZEN_FINGERPRINT_REV2) fail++;
+console.log(`${frozen === FROZEN_FINGERPRINT_REV2 ? 'ok  ' : 'FAIL'} frozen rev-2 fingerprint (first ${V.length} rows): ${frozen}`);
+console.log(`suite fingerprint rev 3 (sha256 of id|result lines, ${V.length + V2.length} rows, calc v${CALCULATION_VERSION}): ${fp(lines)}`);
+const total = V.length + V2.length + I1.length + 1;
+console.log(`${total - fail} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
