@@ -51,3 +51,8 @@ Satu entri per siklus orkestrator.
 - **Penting:** ADR backend Accepted; MONEY_RULES rev 2 tanpa perubahan vector (diverifikasi); 200 MP → salinan kerja tanpa EXIF; hapus bill tanpa pembayaran masuk v1.0; testID 16 layar siap; privacy policy terisi tanpa nama legal.
 - **Owner gate baru:** HUM-018 (nama developer `LordTetsu`). Handoff HO-0087..0102; 16 ditutup. Keputusan s.d. DEC-T-091.
 - **Gate G1:** belum — butuh spike MO-010 (persistence) dan MO-030 (OCR). Siklus 3 ditutup.
+
+## 2026-11-20 · Siklus 3 (lanjutan) — REL-002
+- Owner: "REL-002 buatkan otomatis". HUM-011 Done (repo publik + Pages). Review policy DevOps (HO-0073) berjalan; setelah PASS → Release finalisasi → publikasi.
+- Owner: HUM-018 Done — nama developer Play = `LordTetsu` (HO-0087 ditutup).
+- **REL-002 Done:** policy tayang di https://lordtetsu.github.io/splitbill/privacy/ (+ /id/), HTTP 200; REL-006 Done; DEC-T-093/094. Isi kolom Privacy policy di Play Console dengan URL ini.

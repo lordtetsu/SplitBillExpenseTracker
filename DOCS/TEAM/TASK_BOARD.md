@@ -19,14 +19,14 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | HUM-008 | Setujui rollout produksi v1.0 | owner | REL-005, QA-005 | Todo | |
 | HUM-009 | Buat upload key dengan `RELEASE/scripts/gen-upload-key.sh`, set 4 secret `ANDROID_UPLOAD_*`, 2 backup offline | owner | HUM-003, MO-006 | Todo | |
 | HUM-010 | Service account `play-uploader` di project `expense-tracker-a4d87` (hanya rilis ke testing track) → secret `PLAY_SERVICE_ACCOUNT_JSON` | owner | HUM-002 | Todo | |
-| HUM-011 | Buat repo publik `lordtetsu.github.io` di akun GitHub `lordtetsu` (nama org sudah dipakai akun Anda) dan aktifkan Pages | owner | — | Todo |  |
+| HUM-011 | Repo publik `lordtetsu.github.io` + Pages | owner | — | Done | Dibuat orkestrator atas permintaan owner 2026-11-20: repo PUBLIC `lordtetsu/lordtetsu.github.io` (hanya README), Pages main/root, HTTPS dipaksa |
 | HUM-012 | Perangkat uji fisik | owner | QA-001 | Done | Owner 2026-11-20: Samsung SM-S928B (Galaxy S24 Ultra), Android 17 / API 37, arm64, 12 GB RAM, via adb. Flagship → performa kelas menengah tetap via emulator RAM rendah / Test Lab (HO-0068) |
 | HUM-013 | Data developer untuk privacy policy | owner | — | Done | Owner 2026-11-20: nama "LordTetsu", negara Indonesia, email kontak `tetsulord@gmail.com` (HO-0086) |
 | HUM-014 | Buat Google Form feedback closed test + atur Google Group hanya owner yang bisa posting (`SUPPORT/CLOSED_TEST_PLAYBOOK.md` §1.1) | owner | HUM-002, HUM-007 | Todo | |
 | HUM-015 | Akun Cloudflare gratis + MFA + API token terbatas (baru saat kerja FX v1.1) | owner | BE-002 | Todo | |
 | HUM-016 | Sebelum G6: putuskan GitHub Pro (berbayar) atau repo publik agar environment secrets, reviewer & branch protection tersedia; sampai itu berlaku model Free (`INFRA/ENVIRONMENTS.md` §3) | owner | — | Todo | |
 | HUM-017 | (Opsional, ~2 menit) Firebase Console → Test Lab → Robo → Select dimensions: tempel daftar model fisik/virtual API 36/37 | owner | — | Todo | |
-| HUM-018 | Pastikan nama developer di Play Console (Settings → Developer account → Account details) persis `LordTetsu` agar sama dengan privacy policy | owner | HUM-002 | Todo | |
+| HUM-018 | Pastikan nama developer di Play Console (Settings → Developer account → Account details) persis `LordTetsu` agar sama dengan privacy policy | owner | HUM-002 | Done | Owner 2026-11-20: nama developer Play Console = `LordTetsu` (sama dengan privacy policy) |
 
 ## F0 — Align
 
@@ -56,10 +56,10 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-012 | Money & currency domain | lt-mobile-engineer | MO-003, PM-003 | In progress | `MOBILE/decisions/REVIEW-MONEY_RULES.md`: setuju semua aturan + klarifikasi C-1..C-4; BigInt dikompilasi hermesc, 10k split 20 orang = 26 ms di Node |
 | QA-002 | Golden vectors + property-based invariant suite | lt-qa-engineer | PM-003, MO-012 | In progress | `QA/cases/money-split.md` rev 2 final (calculation_version 1); port Jest menunggu MO-012 (QA-009) |
 | REL-001 | Package `com.lord.expenseTracker` (owner), versioning, signing, track plan | lt-release-manager | PM-001 | Done | `RELEASE/IDENTITY.md` §1 rev 2 (`com.lord.expenseTracker`, aturan R1–R10), `SIGNING.md`, `TRACKS.md`; diimplementasikan MO-006. Cek AAB → REL-008 |
-| REL-002 | Privacy policy + hosting gratis (Pages privat berbayar) | lt-release-manager | OPS-001 | Blocked | `RELEASE/PRIVACY_HOSTING.md` rev 3; publikasi menunggu HUM-011 + review DevOps HO-0073 |
+| REL-002 | Privacy policy + hosting gratis (Pages privat berbayar) | lt-release-manager | OPS-001 | Done | **Tayang:** https://lordtetsu.github.io/splitbill/privacy/ dan /id/ — HTTP 200 keduanya; review DevOps PASS (`INFRA/security/REVIEW-privacy-policy.md`); commit publik c6d029e |
 | MO-006 | Rename applicationId/namespace ke `com.lord.expenseTracker` (keputusan owner, DEC-T-035), label "Split Bill", versi & signing release dari env (HO-0037, HO-0043) | lt-mobile-engineer | REL-001 | Done | aapt2: `package: name='com.lord.expenseTracker'`, label "Split Bill"; terpasang & berjalan di SM-S928B; `bundleRelease` tanpa env gagal dengan pesan jelas; tanpa fallback debug key (diverifikasi orkestrator) |
 | OPS-006 | Workflow nightly: Jest 10k property runs + emulator Maestro (HO-0035) | lt-devops-security | OPS-001, QA-001 | Review | `.github/workflows/nightly.yml`; budget 2.000 menit/bln (estimasi ~775) di `INFRA/README.md`; dispatch butuh file di main |
-| REL-006 | Privacy policy en/id di `RELEASE/site/` (deklarasi ML Kit, nama developer) | lt-release-manager | HUM-011, HUM-013 | Review | `RELEASE/site/privacy/` en + id terisi data owner (LordTetsu, Indonesia, tetsulord@gmail.com); hanya `{{EFFECTIVE_DATE}}` tersisa; banner DRAFT sampai review DevOps (HO-0073) |
+| REL-006 | Privacy policy en/id di `RELEASE/site/` (deklarasi ML Kit, nama developer) | lt-release-manager | HUM-011, HUM-013 | Done | Policy v1.0 en + id efektif 2026-11-20; banner DRAFT & ID internal dihapus; gate grep kosong; dipublikasikan (REL-002) |
 | OPS-004 | Pipeline rilis: AAB bertanda tangan, versionCode, upload ke Play internal — harus siap untuk build closed test G2 (dipindah ke F1–F2) | lt-devops-security | OPS-001, REL-001, HUM-003 | Review | `.github/workflows/release.yml`: repository secrets (GitHub Free, DEC-T-071), tag harus di main/release/*, internal track saja; dry-run menunggu HUM-009 |
 | QA-007 | Hitung ulang vectors sesuai MONEY_RULES (PF-01, GV-15/15b, tie-break, hybrid, adjustment, pajak) | lt-qa-engineer | PM-003 | Done | `node QA/tools/money-ref.mjs` → 68 passed, 0 failed, fingerprint `03366f5cdd61cfda` (dijalankan ulang orkestrator) |
 | REL-008 | Sebelum upload pertama: cek AAB = `com.lord.expenseTracker` (`bundletool dump manifest`), tanpa CAMERA/AD_ID, authority FileProvider dari `${applicationId}` | lt-release-manager | MO-006, MO-030, OPS-004 | Todo | |

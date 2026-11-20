@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-20T14:05:16.978Z",
+ "generatedAt": "2026-11-20T14:10:45.978Z",
  "meta": {
   "phase": "F1 Foundation",
   "nextGate": "G1 (DevOps + BE + MO)",
@@ -129,13 +129,13 @@ window.LT_DATA = {
   },
   {
    "id": "HUM-011",
-   "title": "Buat repo publik `lordtetsu.github.io` di akun GitHub `lordtetsu` (nama org sudah dipakai akun Anda) dan aktifkan Pages",
+   "title": "Repo publik `lordtetsu.github.io` + Pages",
    "owner": "owner",
    "depends": [],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "Dibuat orkestrator atas permintaan owner 2026-11-20: repo PUBLIC `lordtetsu/lordtetsu.github.io` (hanya README), Pages main/root, HTTPS dipaksa",
    "section": "Owner gates",
-   "ready": true
+   "ready": false
   },
   {
    "id": "HUM-012",
@@ -211,8 +211,8 @@ window.LT_DATA = {
    "depends": [
     "HUM-002"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "Owner 2026-11-20: nama developer Play Console = `LordTetsu` (sama dengan privacy policy)",
    "section": "Owner gates",
    "ready": false
   },
@@ -445,8 +445,8 @@ window.LT_DATA = {
    "depends": [
     "OPS-001"
    ],
-   "status": "Blocked",
-   "evidence": "`RELEASE/PRIVACY_HOSTING.md` rev 3; publikasi menunggu HUM-011 + review DevOps HO-0073",
+   "status": "Done",
+   "evidence": "**Tayang:** https://lordtetsu.github.io/splitbill/privacy/ dan /id/ — HTTP 200 keduanya; review DevOps PASS (`INFRA/security/REVIEW-privacy-policy.md`); commit publik c6d029e",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -483,8 +483,8 @@ window.LT_DATA = {
     "HUM-011",
     "HUM-013"
    ],
-   "status": "Review",
-   "evidence": "`RELEASE/site/privacy/` en + id terisi data owner (LordTetsu, Indonesia, tetsulord@gmail.com); hanya `{{EFFECTIVE_DATE}}` tersisa; banner DRAFT sampai review DevOps (HO-0073)",
+   "status": "Done",
+   "evidence": "Policy v1.0 en + id efektif 2026-11-20; banner DRAFT & ID internal dihapus; gate grep kosong; dipublikasikan (REL-002)",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -1950,9 +1950,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "OPS-005, REL-003",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Konfirmasi baris bukti DATA_SAFETY.md §4 di build rilis (endpoint/payload ML Kit, tanpa crash log/interaksi, tanpa Android ID/Advertising ID, tanpa cleartext, tanpa SDK Firebase/crash/analytics/ads) dan review draft privacy policy (one-way).",
-   "response": ""
+   "response": "Bagian policy: PASS (`INFRA/security/REVIEW-privacy-policy.md`). Baris bukti Data safety tetap terbuka di OPS-005 sebagai syarat C1–C5."
   },
   {
    "id": "HO-0074",
@@ -2104,9 +2104,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "HUM-018, REL-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Ubah nama developer di Play Console menjadi persis `LordTetsu` (saat daftar tercatat `lordtetsu`) agar sama dengan privacy policy, lalu konfirmasi.",
-   "response": ""
+   "response": "Nama developer di Play Console sudah diubah menjadi `LordTetsu`."
   },
   {
    "id": "HO-0088",
@@ -2247,9 +2247,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "UX-006, HO-0082",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Konfirmasi: `privacy.mlkit.note` = teks DevOps persis + \"untuk instalasi aplikasi ini\"; `permission.camera.body` rewrite Release (lebih sempit, hanya fallback).",
-   "response": ""
+   "response": "Dikonfirmasi: `privacy.mlkit.note` akurat untuk ML Kit bundled dan tetap memenuhi veto (syarat C2); `permission.camera.body` fallback disetujui."
   },
   {
    "id": "HO-0101",
@@ -2272,6 +2272,39 @@ window.LT_DATA = {
    "status": "open",
    "ask": "`DESIGN/specs/FAQ-alignment.md`: 16 find/replace persis untuk SUPPORT/FAQ.md (path menu, label metode, istilah base currency, kalimat ML Kit).",
    "response": ""
+  },
+  {
+   "id": "HO-0103",
+   "from": "lt-devops-security",
+   "to": "lt-release-manager",
+   "type": "deliverable",
+   "re": "REL-002",
+   "date": "2026-11-20",
+   "status": "closed",
+   "ask": "Review policy PASS. Jalankan 6 langkah pra-publikasi di REVIEW-privacy-policy.md §3.",
+   "response": "Banner/komentar dihapus, tanggal 20 November 2026, gate kosong, O1 diterapkan; orkestrator menambah `.nojekyll`, push hanya `splitbill/privacy/`, kedua URL HTTP 200."
+  },
+  {
+   "id": "HO-0104",
+   "from": "lt-devops-security",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-030, MO-037",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Syarat build dari policy: OCR tetap ML Kit **bundled** `com.google.mlkit:text-recognition` (C2) — beri tahu DevOps & Release sebelum pindah ke varian Play services; MO-037 exclude semua domain dari backup & device transfer (C3); lampirkan dump merged manifest di MO-030. C1–C5 memblokir upload build pertama ke track mana pun.",
+   "response": ""
+  },
+  {
+   "id": "HO-0105",
+   "from": "lt-release-manager",
+   "to": "orchestrator",
+   "type": "deliverable",
+   "re": "REL-002",
+   "date": "2026-11-20",
+   "status": "closed",
+   "ask": "Halaman siap; salin ke repo publik + `.nojekyll`, push lewat github-push, verifikasi HTTP 200.",
+   "response": "Dipublikasikan di path kanonik `/splitbill/privacy/` (sesuai PRIVACY_HOSTING & spec Settings), bukan `/privacy/` di root; kedua URL HTTP 200."
   }
  ],
  "decisions": [
@@ -2962,7 +2995,7 @@ window.LT_DATA = {
    "klass": "one-way",
    "decision": "Isi & suara privacy policy v1.0 (\"pengembang\", lordtetsu \"bukan perusahaan\", tanpa klaim enkripsi at-rest sampai OPS-005)",
    "rationale": "Review DevOps (HO-0073)",
-   "status": "Pending",
+   "status": "Accepted (review PASS)",
    "doc": "`RELEASE/site/privacy/`"
   },
   {
@@ -3042,7 +3075,7 @@ window.LT_DATA = {
    "klass": "one-way",
    "decision": "Privacy policy menyebut nama developer \"LordTetsu\" (perorangan, Indonesia, bukan perusahaan), bukan nama legal",
    "rationale": "Kebijakan User Data Play (dicek 2026-11-20) hanya mewajibkan entitas listing/nama app + kontak; review DevOps HO-0073",
-   "status": "Pending",
+   "status": "Accepted (review PASS)",
    "doc": "`RELEASE/PRIVACY_HOSTING.md`"
   },
   {
@@ -3184,6 +3217,36 @@ window.LT_DATA = {
    "rationale": "Bentrok ID dengan HUM-017 (QA)",
    "status": "Accepted",
    "doc": "[TASK_BOARD](TASK_BOARD.md)"
+  },
+  {
+   "id": "DEC-T-092",
+   "date": "2026-11-20",
+   "agent": "owner",
+   "klass": "owner gate",
+   "decision": "Owner meminta REL-002 otomatis: orkestrator membuat repo **publik** `lordtetsu/lordtetsu.github.io` (Pages main/root). Policy baru dipublikasikan setelah review DevOps PASS dan Release menghapus banner DRAFT",
+   "rationale": "Gerbang review one-way tetap dijaga",
+   "status": "Accepted",
+   "doc": "`RELEASE/PRIVACY_HOSTING.md`"
+  },
+  {
+   "id": "DEC-T-093",
+   "date": "2026-11-20",
+   "agent": "lt-devops-security",
+   "klass": "one-way",
+   "decision": "Privacy policy v1.0 disetujui untuk publikasi; klaim build dijaga syarat C1–C5 sebelum upload build pertama",
+   "rationale": "Tanpa temuan blocking",
+   "status": "Accepted",
+   "doc": "`INFRA/security/REVIEW-privacy-policy.md`"
+  },
+  {
+   "id": "DEC-T-094",
+   "date": "2026-11-20",
+   "agent": "orkestrator",
+   "klass": "two-way",
+   "decision": "URL kanonik privacy policy = `https://lordtetsu.github.io/splitbill/privacy/` (+ `/id/`); commit di repo publik memakai email noreply GitHub `lordtetsu`, bukan email kantor",
+   "rationale": "Sesuai PRIVACY_HOSTING & spec Settings; mencegah email kantor terekspos publik",
+   "status": "Accepted",
+   "doc": "`RELEASE/PRIVACY_HOSTING.md`"
   }
  ],
  "worklog": [
@@ -3247,6 +3310,14 @@ window.LT_DATA = {
     "**Penting:** ADR backend Accepted; MONEY_RULES rev 2 tanpa perubahan vector (diverifikasi); 200 MP → salinan kerja tanpa EXIF; hapus bill tanpa pembayaran masuk v1.0; testID 16 layar siap; privacy policy terisi tanpa nama legal.",
     "**Owner gate baru:** HUM-018 (nama developer `LordTetsu`). Handoff HO-0087..0102; 16 ditutup. Keputusan s.d. DEC-T-091.",
     "**Gate G1:** belum — butuh spike MO-010 (persistence) dan MO-030 (OCR). Siklus 3 ditutup."
+   ]
+  },
+  {
+   "title": "2026-11-20 · Siklus 3 (lanjutan) — REL-002",
+   "items": [
+    "Owner: \"REL-002 buatkan otomatis\". HUM-011 Done (repo publik + Pages). Review policy DevOps (HO-0073) berjalan; setelah PASS → Release finalisasi → publikasi.",
+    "Owner: HUM-018 Done — nama developer Play = `LordTetsu` (HO-0087 ditutup).",
+    "**REL-002 Done:** policy tayang di https://lordtetsu.github.io/splitbill/privacy/ (+ /id/), HTTP 200; REL-006 Done; DEC-T-093/094. Isi kolom Privacy policy di Play Console dengan URL ini."
    ]
   }
  ]

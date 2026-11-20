@@ -13,3 +13,6 @@ Format: one section per tag, newest first. versionCode from `RELEASE/scripts/ver
 -->
 
 ## [Unreleased]
+
+## Privacy policy (https://lordtetsu.github.io/splitbill/privacy/, /privacy/id/)
+- **v1.0 — effective 2026-11-20.** Privacy policy v1.0 effective 2026-11-20 (en + id, same date). First version, for app version 1.0. DevOps-Security review PASS (`INFRA/security/REVIEW-privacy-policy.md`). Any later change gets a new row here and in policy §12 before the app version that needs it ships.

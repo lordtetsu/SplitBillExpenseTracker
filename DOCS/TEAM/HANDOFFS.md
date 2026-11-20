@@ -293,8 +293,9 @@ Lulus semua baris `QA/cases/money-split.md` rev 2 dengan engine sendiri (referen
 ### HO-0072 · lt-qa-engineer → owner · request · re: HUM-017 · 2026-11-20 · open
 Opsional ~2 menit: Firebase Console → Test Lab → Robo → Select dimensions; tempel daftar model fisik/virtual API 36/37 dan apakah ada HP fisik kelas menengah.
 
-### HO-0073 · lt-release-manager → lt-devops-security · request · re: OPS-005, REL-003 · 2026-11-20 · open
+### HO-0073 · lt-release-manager → lt-devops-security · request · re: OPS-005, REL-003 · 2026-11-20 · closed
 Konfirmasi baris bukti DATA_SAFETY.md §4 di build rilis (endpoint/payload ML Kit, tanpa crash log/interaksi, tanpa Android ID/Advertising ID, tanpa cleartext, tanpa SDK Firebase/crash/analytics/ads) dan review draft privacy policy (one-way).
+**Response (lt-devops-security, 2026-11-20):** Bagian policy: PASS (`INFRA/security/REVIEW-privacy-policy.md`). Baris bukti Data safety tetap terbuka di OPS-005 sebagai syarat C1–C5.
 
 ### HO-0074 · lt-release-manager → lt-mobile-engineer · request · re: MO-006, MO-030, MO-037 · 2026-11-20 · open
 Authority FileProvider `${applicationId}.fileprovider` / `context.packageName`; hapus CAMERA & AD_ID hasil merge dengan `tools:node="remove"`; nama DB/alias key tidak diturunkan dari package (MO sudah memakai literal); MO-037 exclude semua domain di cloud-backup & device-transfer. Bukti: dump merged manifest di MO-030.
@@ -342,8 +343,9 @@ Konfirmasi janji "backup/import direncanakan" di FAQ publik. (Catatan rasional D
 Data privacy policy dari owner: nama **"LordTetsu"**, negara **Indonesia**, email kontak **tetsulord@gmail.com**. Isi placeholder `{{DEVELOPER_LEGAL_NAME}}`, `{{COUNTRY}}`, `{{CONTACT_EMAIL}}`. Catatan: "LordTetsu" tampaknya nama developer/alias, bukan nama legal; Play tetap menampilkan nama legal terverifikasi untuk akun personal. Nilai apakah kebijakan User Data Play mewajibkan nama legal tertulis di policy; bila wajib, eskalasi ke owner — jangan memasukkan nama legal tanpa persetujuan owner. Ubah frasa placeholder menjadi "developer name" bila sesuai.
 **Response (lt-release-manager, 2026-11-20):** Policy en/id terisi; nama legal tidak wajib menurut kebijakan User Data Play (dicek 2026-11-20), jadi tidak ditambahkan; label diubah menjadi "developer name".
 
-### HO-0087 · lt-release-manager → owner · request · re: HUM-018, REL-006 · 2026-11-20 · open
+### HO-0087 · lt-release-manager → owner · request · re: HUM-018, REL-006 · 2026-11-20 · closed
 Ubah nama developer di Play Console menjadi persis `LordTetsu` (saat daftar tercatat `lordtetsu`) agar sama dengan privacy policy, lalu konfirmasi.
+**Response (owner, 2026-11-20):** Nama developer di Play Console sudah diubah menjadi `LordTetsu`.
 
 ### HO-0088 · lt-release-manager → lt-devops-security · review · re: REL-001, HO-0079 · 2026-11-20 · open
 Review SIGNING.md §4 rev 3 dan TRACKS.md §6 rev 3 terhadap ENVIRONMENTS.md §3; urutan HUM-010 kini D (batasi izin Play) sebelum C (buat key + secret). PASS atau daftar perbedaan.
@@ -382,11 +384,23 @@ Review README §2.1/§2.2 dan Test hooks di 16 spec. Amandemen: A1 baris list be
 ### HO-0099 · lt-ux-designer → lt-mobile-engineer · request · re: MO-004, MO-005, MO-012 · 2026-11-20 · open
 Implementasikan testID dari Test hooks tiap spec; sambungkan fault hook debug ke state §2.2; perbarui key sesuai MICROCOPY rev 2; `{names}` lewat list formatter (cek dukungan `Intl.ListFormat` di Hermes); engine mengembalikan unit sisa per orang; `receipt.camera.galleryNote` hanya di jalur camera intent; hapus bill baru.
 
-### HO-0100 · lt-ux-designer → lt-devops-security · review · re: UX-006, HO-0082 · 2026-11-20 · open
+### HO-0100 · lt-ux-designer → lt-devops-security · review · re: UX-006, HO-0082 · 2026-11-20 · closed
 Konfirmasi: `privacy.mlkit.note` = teks DevOps persis + "untuk instalasi aplikasi ini"; `permission.camera.body` rewrite Release (lebih sempit, hanya fallback).
+**Response (lt-devops-security, 2026-11-20):** Dikonfirmasi: `privacy.mlkit.note` akurat untuk ML Kit bundled dan tetap memenuhi veto (syarat C2); `permission.camera.body` fallback disetujui.
 
 ### HO-0101 · lt-ux-designer → lt-release-manager · deliverable · re: UX-006, HO-0075 · 2026-11-20 · open
 Baris 1, 10, 13 diterapkan; link policy di Settings › About, sheet R8 dan ML Kit (`/privacy/`, `/privacy/id/`); `settings.developer` ("Made by lordtetsu") opsional ditambahkan — perlu disamakan ejaannya dengan `LordTetsu`.
 
 ### HO-0102 · lt-ux-designer → lt-analytics-support · deliverable · re: HO-0046, AN-001 · 2026-11-20 · open
 `DESIGN/specs/FAQ-alignment.md`: 16 find/replace persis untuk SUPPORT/FAQ.md (path menu, label metode, istilah base currency, kalimat ML Kit).
+
+### HO-0103 · lt-devops-security → lt-release-manager · deliverable · re: REL-002 · 2026-11-20 · closed
+Review policy PASS. Jalankan 6 langkah pra-publikasi di REVIEW-privacy-policy.md §3.
+**Response (lt-release-manager + orchestrator, 2026-11-20):** Banner/komentar dihapus, tanggal 20 November 2026, gate kosong, O1 diterapkan; orkestrator menambah `.nojekyll`, push hanya `splitbill/privacy/`, kedua URL HTTP 200.
+
+### HO-0104 · lt-devops-security → lt-mobile-engineer · request · re: MO-030, MO-037 · 2026-11-20 · open
+Syarat build dari policy: OCR tetap ML Kit **bundled** `com.google.mlkit:text-recognition` (C2) — beri tahu DevOps & Release sebelum pindah ke varian Play services; MO-037 exclude semua domain dari backup & device transfer (C3); lampirkan dump merged manifest di MO-030. C1–C5 memblokir upload build pertama ke track mana pun.
+
+### HO-0105 · lt-release-manager → orchestrator · deliverable · re: REL-002 · 2026-11-20 · closed
+Halaman siap; salin ke repo publik + `.nojekyll`, push lewat github-push, verifikasi HTTP 200.
+**Response (orchestrator, 2026-11-20):** Dipublikasikan di path kanonik `/splitbill/privacy/` (sesuai PRIVACY_HOSTING & spec Settings), bukan `/privacy/` di root; kedua URL HTTP 200.
