@@ -1,0 +1,526 @@
+# Microcopy: v1.0 Local Ledger (en / id)
+
+| | |
+|---|---|
+| Task | UX-006 (HO-0016, HO-0025) |
+| Owner | lt-ux-designer |
+| Consumers | lt-mobile-engineer (MO-005 resources `en.json` / `id.json`), lt-qa-engineer (string checks, e.g. A1 `onboarding.localOnly.body`), lt-release-manager (store/privacy wording must agree) |
+| Status | v1.0 draft, 2026-11-20. Indonesian needs native review (HUM-006). Rows marked **LEGAL** need review by lt-devops-security and lt-release-manager before freeze. |
+| Specs | [flows/README.md](flows/README.md) and the screen specs reference these keys. A key used in a spec must exist here. |
+
+## 0. Rules
+
+- **Format:** ICU MessageFormat. `{amount}` is always a fully formatted money string from the money formatter (format locale + currency code, e.g. `IDR 12.500` / `USD 12.50`); never build money from parts in a string. `{count}` uses `plural`. Indonesian has no grammatical plural, so `id` uses only `other`.
+- **Voice:** plain, calm, short. Second person. Indonesian uses **"Anda"** (matches HO-0025 wording and money-app norms; two-way, can change after HUM-006).
+- **Forbidden claims (DEC-T-021 veto, HO-0025):** never say or imply "no internet", "offline only, nothing is sent", "no data leaves your device", "100% on-device", "zero-knowledge", "E2EE", "bank-grade", "encrypted" (until OPS-005 evidence; then only "your records database", see `privacy.encrypted.records`). The mockups contain several of these ("Local Only • 100% On-Device", "Seluruh data terenkripsi lokal", "E2EE ACTIVE", "Zero sync latency"); they **must not ship**.
+- **Brand:** never call lordtetsu a company, "PT" or "Inc." The app has no company voice ("we") in v1.0 copy except the privacy policy link label.
+- **Money and payments:** the app *records* payments; never "pay", "send money", "transfer", "collect". Use "record a payment".
+- **Status words** are always paired with an icon and never rely on color (TOKENS §1.3). Badge strings are uppercase via style, so they are stored in sentence case here.
+- **a11y keys** (`a11y.*`) are spoken text for TalkBack. Money is spoken with direction in words, never "minus".
+
+---
+
+## 1. App and common
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `app.name` | Split Bill & Expense Tracker | Split Bill & Catat Pengeluaran | Launcher label = Play title (RELEASE/IDENTITY.md, provisional, REL-004). Do not hard-code. |
+| `common.continue` | Continue | Lanjut | Primary CTA |
+| `common.back` | Back | Kembali | App bar back, a11y label too |
+| `common.cancel` | Cancel | Batal | |
+| `common.save` | Save | Simpan | |
+| `common.saving` | Saving… | Menyimpan… | Button loading state, announced |
+| `common.done` | Done | Selesai | |
+| `common.edit` | Edit | Ubah | |
+| `common.delete` | Delete | Hapus | |
+| `common.retry` | Try again | Coba lagi | Error/retry |
+| `common.close` | Close | Tutup | |
+| `common.apply` | Apply | Terapkan | Filter sheet |
+| `common.clear` | Clear | Hapus filter | Filter reset |
+| `common.search` | Search | Cari | |
+| `common.undo` | Undo | Urungkan | Snackbar action |
+| `common.keepEditing` | Keep editing | Lanjut mengedit | Discard dialog, safe option |
+| `common.discard` | Discard | Buang | Discard dialog, destructive |
+| `common.openSettings` | Open settings | Buka pengaturan | Permanently denied permission |
+| `common.optional` | Optional | Opsional | Field suffix |
+| `common.required` | Required | Wajib | Field suffix (also spoken) |
+| `common.today` | Today | Hari ini | |
+| `common.yesterday` | Yesterday | Kemarin | |
+| `common.me` | Me | Saya | The device-owner participant (R1). Shown wherever "Me" appears in a bill. |
+| `common.meSuffix` | {name} (me) | {name} (saya) | Only if the user renames "Me" (PM to confirm renaming is allowed) |
+| `a11y.common.moreFor` | More options for {name} | Opsi lain untuk {name} | Overflow buttons on rows |
+
+## 2. States (shared)
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `state.loading` | Loading… | Memuat… | Only after 300 ms (no flash). Paired with skeleton. |
+| `state.error.title` | Something went wrong | Terjadi kesalahan | Generic local error (DB read failed). Never show stack traces or codes beyond a short ref. |
+| `state.error.body` | Your records are safe. Try again, and if this keeps happening, restart the app. | Catatan Anda aman. Coba lagi, dan jika masih terjadi, mulai ulang aplikasi. | Only when the read failed without writing. |
+| `state.saveFailed.title` | Couldn't save | Gagal menyimpan | |
+| `state.saveFailed.body` | Nothing was changed. Your entries are still here, so you can try again. | Tidak ada yang berubah. Isian Anda masih ada, jadi Anda bisa mencoba lagi. | Atomic save failed (M3). The form stays filled. |
+| `state.saveFailed.storage` | Your phone is out of storage. Free up some space, then try again. Your entries are still here. | Penyimpanan ponsel penuh. Kosongkan sedikit ruang, lalu coba lagi. Isian Anda masih ada. | Disk full (M3) |
+| `state.offline.note` | No connection needed. You can use every feature in this app offline. | Tidak perlu koneksi. Semua fitur aplikasi ini bisa dipakai secara offline. | Info only (About, help). v1.0 shows **no** offline banner because nothing depends on the network. Do not rephrase into "the app doesn't use the internet". |
+| `state.offline.share` | The app you share to may need a connection to send it. | Aplikasi tujuan berbagi mungkin perlu koneksi untuk mengirimnya. | Caption under share/export actions |
+| `state.draft.restored` | Your unsaved bill is still here. Continue where you left off? | Tagihan yang belum disimpan masih ada. Lanjutkan dari terakhir kali? | Draft-preserved banner (Home, Split bill entry). |
+| `state.draft.continue` | Continue draft | Lanjutkan draf | |
+| `state.draft.discard` | Discard draft | Buang draf | Opens `dialog.discard.*` |
+| `state.draft.savedHint` | Draft saved on this phone | Draf tersimpan di ponsel ini | Caption under stepper after autosave |
+| `dialog.discard.title` | Discard changes? | Buang perubahan? | Leaving a form with edits |
+| `dialog.discard.body` | Your changes on this screen will be lost. | Perubahan di layar ini akan hilang. | |
+| `state.dbKeyMissing.title` | Your records can't be opened on this phone | Catatan Anda tidak bisa dibuka di ponsel ini | DB file present but Keystore key missing (privacy review row 8). Not dismissible. |
+| `state.dbKeyMissing.body` | This can happen after moving to a new phone or restoring a backup. The records are locked to the phone that created them and can't be recovered here. You can start fresh. | Ini bisa terjadi setelah pindah ke ponsel baru atau memulihkan cadangan. Catatan terkunci ke ponsel yang membuatnya dan tidak bisa dipulihkan di sini. Anda bisa memulai dari awal. | **LEGAL-adjacent**, DevOps-Sec review |
+| `state.dbKeyMissing.reset` | Start fresh | Mulai dari awal | Goes to `dataDelete` confirm flow, then onboarding |
+
+## 3. Local-only disclosure (R8) and privacy  **LEGAL**
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `privacy.localOnly.chip` | On this phone | Di ponsel ini | App bar chip replacing the mockup SyncStatusBadge. Tap opens the R8 sheet. |
+| `a11y.privacy.localOnly.chip` | Stored on this phone. Learn more | Tersimpan di ponsel ini. Pelajari lebih lanjut | |
+| `onboarding.localOnly.title` | Your records stay on this phone | Catatan Anda tetap di ponsel ini | Says "records", not "data": SDK diagnostics do leave the phone (DEC-T-021). |
+| `onboarding.localOnly.body` | Your bills, receipts and amounts stay on this phone. There is no account and no cloud backup yet. | Tagihan, struk, dan nominal Anda tetap di ponsel ini. Belum ada akun maupun cadangan cloud. | QA A1 checks this key. Wording fixed by HO-0025. |
+| `onboarding.localOnly.loss` | If you uninstall the app, reset your phone or lose it, your records are deleted for good unless you've exported them. | Jika aplikasi dihapus, ponsel di-reset, atau ponsel hilang, catatan Anda terhapus permanen kecuali sudah Anda ekspor. | R8, ST-ONB-01 AC2 |
+| `onboarding.localOnly.screenLock` | Your phone's screen lock helps protect this data, so keep it turned on. | Kunci layar ponsel membantu melindungi data ini, jadi tetap aktifkan. | HO-0025. "helps" is deliberate: no absolute claim. |
+| `onboarding.localOnly.export` | You can export a copy (CSV or JSON) at any time in Settings. | Anda bisa mengekspor salinan (CSV atau JSON) kapan saja di Pengaturan. | |
+| `onboarding.localOnly.ack` | I understand | Saya mengerti | Required tap (ST-ONB-01). Not pre-checked. |
+| `privacy.localOnly.sheetTitle` | Stored on this phone | Tersimpan di ponsel ini | Sheet from the chip and from Settings > Data; reuses `onboarding.localOnly.body/loss/screenLock/export` |
+| `privacy.mlkit.note` | Receipts are read on this phone. The text-recognition component (Google ML Kit) sends usage and diagnostic metrics to Google. Your receipt images and the text read from them are not sent. | Struk dibaca di ponsel ini. Komponen pengenal teks (Google ML Kit) mengirim metrik penggunaan dan diagnostik ke Google. Gambar struk dan teks yang terbaca darinya tidak dikirim. | Settings > About and receipt source footnote. Privacy review rows 2, 9. Must match the privacy policy (REL-002). |
+| `privacy.encrypted.records` | Your records database is encrypted on this phone. | Basis data catatan Anda dienkripsi di ponsel ini. | **Do not ship until** OPS-005 exit-criterion-4 evidence exists. Says "records database" because attachments may be plaintext (privacy review row 11b). Feature-flag hidden by default. |
+| `privacy.policy.link` | Privacy policy | Kebijakan privasi | Opens the hosted policy in the browser (RELEASE/PRIVACY_HOSTING.md) |
+| `privacy.licenses.link` | Open-source licences | Lisensi open source | |
+
+## 4. Onboarding and preferences (ONB)
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `onboarding.welcome.title` | Split bills and track spending | Bagi tagihan dan catat pengeluaran | No sign-in step (ST-ONB-01) |
+| `onboarding.welcome.body` | No sign-up needed. Start right away. | Tanpa daftar akun. Langsung mulai. | |
+| `onboarding.welcome.start` | Get started | Mulai | |
+| `onboarding.prefs.title` | Set up your preferences | Atur preferensi Anda | |
+| `onboarding.prefs.body` | You can change these later in Settings. | Anda bisa mengubahnya nanti di Pengaturan. | |
+| `onboarding.prefs.baseCurrencyMissing` | Choose a base currency to continue | Pilih mata uang dasar untuk melanjutkan | Inline error + announced (ST-ONB-02 AC2) |
+| `onboarding.step` | Step {current} of {total} | Langkah {current} dari {total} | Stepper a11y + visible |
+| `onboarding.finish` | Start using the app | Mulai pakai aplikasi | |
+| `prefs.language` | App language | Bahasa aplikasi | |
+| `prefs.language.hint` | Text in menus and screens | Teks di menu dan layar | |
+| `prefs.formatLocale` | Number and date format | Format angka dan tanggal | Separate from language (LOC-003) |
+| `prefs.formatLocale.example` | Example: {number} · {date} | Contoh: {number} · {date} | Live preview, e.g. `12.500,50 · 20/11/2026` |
+| `prefs.timezone` | Time zone | Zona waktu | |
+| `prefs.timezone.device` | Use phone time zone ({zone}) | Ikuti zona waktu ponsel ({zone}) | Default |
+| `prefs.baseCurrency` | Base currency | Mata uang dasar | |
+| `prefs.baseCurrency.hint` | Used for your totals. Other currencies are shown separately. | Dipakai untuk total Anda. Mata uang lain ditampilkan terpisah. | R6 |
+| `prefs.weekStart` | Week starts on | Minggu dimulai hari | |
+| `prefs.theme` | Theme | Tema | **Pending HO-0010.** Hide the row if PM says system-only. |
+| `prefs.theme.system` | Same as phone | Ikuti ponsel | |
+| `prefs.theme.light` | Light | Terang | |
+| `prefs.theme.dark` | Dark | Gelap | |
+| `prefs.baseCurrency.changeTitle` | Change base currency to {code}? | Ganti mata uang dasar ke {code}? | ST-ONB-02 AC5 impact dialog |
+| `prefs.baseCurrency.changeBody` | Nothing you've recorded will be converted or rewritten. Amounts in currencies other than {code} will show as "Conversion pending" in reports, with a separate total for each currency. | Tidak ada catatan yang dikonversi atau diubah. Nominal dalam mata uang selain {code} akan tampil sebagai "Konversi tertunda" di laporan, dengan total terpisah untuk tiap mata uang. | |
+| `prefs.baseCurrency.changeConfirm` | Change to {code} | Ganti ke {code} | |
+| `prefs.saved` | Saved | Tersimpan | Snackbar after a preference change |
+| `currency.picker.title` | Choose currency | Pilih mata uang | |
+| `currency.picker.search` | Search by code or name | Cari kode atau nama | Matches code prefix, name substring, UI language and English (QA A3) |
+| `currency.picker.noResults` | No currency matches "{query}" | Tidak ada mata uang yang cocok dengan "{query}" | Empty search |
+| `currency.picker.suggested` | Suggested | Disarankan | Device-region currency + recently used |
+| `currency.picker.all` | All currencies | Semua mata uang | |
+| `a11y.currency.option` | {name}, {code} | {name}, {code} | e.g. "Indonesian rupiah, IDR" |
+
+## 5. Home, transactions, categories, reports (EXP)
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `nav.home` | Home | Beranda | Tab |
+| `nav.transactions` | Transactions | Transaksi | Tab (PRD "Expenses") |
+| `nav.splitBill` | Split bill | Split bill | Center FAB tab. "Split bill" is understood in id; HUM-006 may prefer "Bagi tagihan". |
+| `nav.settlements` | Settlements | Pelunasan | Tab |
+| `nav.settings` | Settings | Pengaturan | Tab |
+| `home.period.thisMonth` | This month | Bulan ini | Period chip |
+| `home.net` | Net this month | Bersih bulan ini | Hero label |
+| `home.income` | Income | Pemasukan | |
+| `home.expense` | Spending | Pengeluaran | |
+| `home.otherCurrencies` | {count, plural, one {# other currency} other {# other currencies}} | {count, plural, other {# mata uang lain}} | Opens Reports per-currency section (R6) |
+| `home.owedToYou` | Owed to you | Piutang Anda | |
+| `home.youOwe` | You owe | Utang Anda | |
+| `home.quick.scan` | Scan receipt | Pindai struk | Quick action |
+| `home.quick.scan.sub` | Read items from a photo | Baca item dari foto | |
+| `home.quick.splitManual` | Split manually | Split manual | |
+| `home.quick.splitManual.sub` | Type the items yourself | Ketik item sendiri | |
+| `home.quick.add` | Add expense or income | Catat pengeluaran/pemasukan | |
+| `home.quick.add.sub` | Just for you | Untuk Anda sendiri | |
+| `home.recent` | Recent activity | Aktivitas terbaru | |
+| `home.seeAll` | See all | Lihat semua | |
+| `home.reports` | View report | Lihat laporan | |
+| `home.empty.title` | Nothing here yet | Belum ada catatan | First-run Home |
+| `home.empty.body` | Add your first expense, or scan a receipt to split a bill. | Catat pengeluaran pertama, atau pindai struk untuk membagi tagihan. | |
+| `txn.type.expense` | Expense | Pengeluaran | |
+| `txn.type.income` | Income | Pemasukan | |
+| `txn.type.billShare` | Your share of a bill | Bagian Anda dari tagihan | Read-only row linked to a bill (R3). **Pending PM A11** whether shown in the list. |
+| `txn.add.title.expense` | Add expense | Catat pengeluaran | |
+| `txn.add.title.income` | Add income | Catat pemasukan | |
+| `txn.edit.title` | Edit transaction | Ubah transaksi | |
+| `txn.field.amount` | Amount | Nominal | |
+| `txn.field.currency` | Currency | Mata uang | |
+| `txn.field.date` | Date | Tanggal | |
+| `txn.field.category` | Category | Kategori | |
+| `txn.field.note` | Note | Catatan | |
+| `txn.amount.preview` | Will be saved as {amount} | Akan disimpan sebagai {amount} | Parse preview under the amount field (LOC spec §6) |
+| `txn.error.amountRequired` | Enter an amount | Masukkan nominal | Inline, focus moves here (QA A7) |
+| `txn.error.amountPositive` | Amount must be more than 0 | Nominal harus lebih dari 0 | |
+| `txn.error.amountTooLarge` | That amount is too large | Nominal terlalu besar | Max from MO-012 constant |
+| `txn.error.amountFormat` | Enter a number like {example} | Masukkan angka seperti {example} | Unparseable input. `{example}` is a formatted sample in the current locale. |
+| `txn.error.tooManyDecimals` | {code} allows {digits, plural, =0 {no decimals} one {# decimal} other {# decimals}} | {code} {digits, plural, =0 {tidak memakai desimal} other {memakai # desimal}} | Rejected, never rounded (QA A7). Depends on PENDING-B1 (IDR 0 vs 2). |
+| `txn.error.categoryRequired` | Choose a category | Pilih kategori | |
+| `txn.error.dateRequired` | Choose a date | Pilih tanggal | |
+| `txn.error.summary` | {count, plural, one {# field needs attention} other {# fields need attention}} | {count, plural, other {# isian perlu diperbaiki}} | Announced on blocked save |
+| `txn.saved` | Saved | Tersimpan | Snackbar |
+| `txn.delete.title` | Delete this transaction? | Hapus transaksi ini? | |
+| `txn.delete.body` | It will be removed from your list and reports. This can't be undone. | Transaksi akan dihapus dari daftar dan laporan. Tindakan ini tidak bisa dibatalkan. | |
+| `txn.deleted` | Transaction deleted | Transaksi dihapus | |
+| `txn.pendingConversion` | Conversion pending | Konversi tertunda | Badge on non-base rows (R6). Not "PENDING FX". |
+| `a11y.txn.pendingConversion` | Not converted to {base}. Counted in its own currency total. | Belum dikonversi ke {base}. Dihitung di total mata uangnya sendiri. | |
+| `txn.list.empty.title` | No transactions yet | Belum ada transaksi | |
+| `txn.list.empty.body` | Your expenses and income will show here. | Pengeluaran dan pemasukan Anda akan tampil di sini. | |
+| `txn.list.noResults.title` | No matches | Tidak ada yang cocok | Filtered empty |
+| `txn.list.noResults.body` | Try a different search or clear the filters. | Coba kata kunci lain atau hapus filter. | |
+| `txn.search.placeholder` | Search notes and categories | Cari catatan dan kategori | |
+| `filter.title` | Filter | Filter | |
+| `filter.dateRange` | Date range | Rentang tanggal | Inclusive, stored local date (PENDING-B8) |
+| `filter.dateRange.hint` | Includes both dates | Termasuk kedua tanggal | |
+| `filter.type` | Type | Jenis | |
+| `filter.type.all` | All | Semua | |
+| `filter.category` | Category | Kategori | |
+| `filter.amount` | Amount | Nominal | |
+| `filter.amount.currency` | Amounts in | Nominal dalam | Required when an amount bound is set (PENDING-B8) |
+| `filter.amount.min` | From | Dari | |
+| `filter.amount.max` | To | Sampai | |
+| `filter.amount.hint` | Includes both amounts. Only {code} transactions are matched. | Termasuk kedua nominal. Hanya transaksi {code} yang dicocokkan. | |
+| `filter.amount.currencyRequired` | Choose a currency for the amount filter | Pilih mata uang untuk filter nominal | |
+| `filter.amount.minMax` | "To" must be the same as or more than "From" | "Sampai" harus sama dengan atau lebih dari "Dari" | No automatic swap |
+| `a11y.filter.remove` | Remove filter: {filter} | Hapus filter: {filter} | Active filter chip |
+| `filter.active` | {count, plural, one {# filter on} other {# filters on}} | {count, plural, other {# filter aktif}} | |
+| `category.title` | Categories | Kategori | |
+| `category.add` | Add category | Tambah kategori | |
+| `category.rename` | Rename | Ganti nama | |
+| `category.archive` | Archive | Arsipkan | |
+| `category.unarchive` | Restore | Pulihkan | |
+| `category.archived` | Archived | Diarsipkan | Section + badge |
+| `category.archive.body` | It won't be offered for new entries. Existing transactions keep it. | Kategori tidak ditawarkan untuk catatan baru. Transaksi lama tetap memakainya. | ST-EXP-02 AC2 |
+| `category.error.nameRequired` | Enter a name | Masukkan nama | |
+| `category.error.duplicate` | You already have a category with this name | Nama kategori ini sudah ada | |
+| `report.title` | Report | Laporan | |
+| `report.period` | Period | Periode | |
+| `report.period.prev` | Previous period | Periode sebelumnya | IconButton label; icon mirrors in RTL |
+| `report.period.next` | Next period | Periode berikutnya | |
+| `report.income` | Income | Pemasukan | |
+| `report.expense` | Spending | Pengeluaran | |
+| `report.net` | Net | Bersih | |
+| `report.byCategory` | By category | Per kategori | |
+| `report.perCurrency` | Totals in {code} | Total dalam {code} | One section per currency (R6, CUR-007) |
+| `report.notCombined` | Different currencies are never added together. | Mata uang berbeda tidak pernah dijumlahkan. | Caption when >1 section |
+| `report.shareNote` | Split bills count only your share. | Tagihan patungan hanya dihitung bagian Anda. | R3 |
+| `report.receivable` | Owed to you | Piutang Anda | Link to Settlements |
+| `report.payable` | You owe | Utang Anda | |
+| `report.empty` | No income or spending in this period. | Tidak ada pemasukan atau pengeluaran di periode ini. | |
+
+## 6. Split bill (SPL)
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `bill.new.title` | New bill | Tagihan baru | |
+| `bill.edit.title` | Edit bill | Ubah tagihan | Creates a revision (R5) |
+| `bill.step.items` | Items | Item | Stepper |
+| `bill.step.people` | People | Peserta | |
+| `bill.step.split` | Split | Pembagian | |
+| `bill.step.review` | Review | Tinjau | |
+| `bill.field.merchant` | Merchant | Merchant | Editable text (R7) |
+| `bill.field.branchAddress` | Branch address | Alamat cabang | Prefilled from OCR, editable |
+| `bill.field.phone` | Phone | Telepon | |
+| `bill.field.date` | Date | Tanggal | |
+| `bill.field.currency` | Currency | Mata uang | |
+| `bill.field.note` | Note | Catatan | |
+| `bill.currency.changeTitle` | Change currency to {code}? | Ganti mata uang ke {code}? | Shown if amounts are entered (LOC spec §6) |
+| `bill.currency.changeBody` | The numbers you typed stay the same but will be read as {code}. Nothing is converted. | Angka yang Anda ketik tetap sama tetapi dibaca sebagai {code}. Tidak ada konversi. | |
+| `bill.items.title` | Items | Daftar item | |
+| `bill.items.add` | Add item | Tambah item | |
+| `bill.items.empty` | No items yet. Add the first item from the bill. | Belum ada item. Tambahkan item pertama dari tagihan. | |
+| `bill.item.name` | Item name | Nama item | |
+| `bill.item.qty` | Quantity | Jumlah | Integer ≥ 1 (pending M7) |
+| `bill.item.unitPrice` | Price each | Harga satuan | |
+| `bill.item.total` | Item total | Total item | |
+| `bill.item.discount` | Item discount | Diskon item | |
+| `bill.item.delete` | Delete item | Hapus item | |
+| `bill.item.deleted` | Item deleted | Item dihapus | Snackbar with Undo |
+| `bill.item.reorder` | Move {name} up / down | Pindahkan {name} ke atas / bawah | a11y custom actions (drag is not the only way) |
+| `a11y.bill.itemRow` | {name}, {qty} at {unitPrice}, total {total} | {name}, {qty} × {unitPrice}, total {total} | COMPONENTS #20 |
+| `bill.component.discount` | Bill discount | Diskon tagihan | |
+| `bill.component.tax` | Tax | Pajak | |
+| `bill.component.service` | Service charge | Biaya layanan | |
+| `bill.component.delivery` | Delivery fee | Ongkos kirim | |
+| `bill.component.otherFee` | Other fee | Biaya lain | |
+| `bill.component.add` | Add tax, discount or fee | Tambah pajak, diskon, atau biaya | |
+| `bill.component.inputPercent` | Percent | Persen | Segmented (PENDING-B4) |
+| `bill.component.inputAmount` | Amount | Nominal | |
+| `bill.component.basis` | Apply percent to | Persen dihitung dari | PENDING-B4; hide if PM fixes the basis |
+| `bill.component.basis.afterDiscount` | Subtotal after discount | Subtotal setelah diskon | |
+| `bill.component.basis.beforeDiscount` | Subtotal before discount | Subtotal sebelum diskon | |
+| `bill.component.computed` | = {amount} | = {amount} | Computed amount next to a % input, from the engine |
+| `bill.subtotal` | Subtotal | Subtotal | |
+| `bill.grandTotal` | Grand total | Total akhir | |
+| `bill.receiptTotal` | Total on receipt | Total di struk | OCR value, editable |
+| `bill.reconcile.match` | Items match the receipt total | Item cocok dengan total struk | Success state, with check icon |
+| `bill.reconcile.diff` | Difference {amount} | Selisih {amount} | Signed. Blocks Continue. |
+| `bill.reconcile.diffBody` | Items add up to {itemsTotal}, but the receipt total is {receiptTotal}. Fix the items or the total, or add an adjustment. | Jumlah item {itemsTotal}, tetapi total struk {receiptTotal}. Perbaiki item atau totalnya, atau tambahkan penyesuaian. | ST-RCP-03 AC3 |
+| `bill.adjust.cta` | Add adjustment | Tambah penyesuaian | |
+| `bill.adjust.title` | Add an adjustment of {amount}? | Tambah penyesuaian {amount}? | PENDING-B6 |
+| `bill.adjust.body` | An "Adjustment" line is added to the bill so the totals match. It shows in the breakdown and in exports. | Baris "Penyesuaian" ditambahkan ke tagihan agar totalnya cocok. Baris ini tampil di rincian dan di ekspor. | |
+| `bill.adjust.assignTo` | Who covers it? | Siapa yang menanggung? | PENDING-B6: shown only if PM keeps a choice |
+| `bill.adjust.toPayer` | The payer ({name}) | Pembayar ({name}) | |
+| `bill.adjust.equal` | Split equally | Bagi rata | |
+| `bill.adjust.line` | Adjustment | Penyesuaian | Line label |
+| `bill.people.title` | Who's in this bill? | Siapa saja di tagihan ini? | |
+| `bill.people.add` | Add person | Tambah orang | |
+| `bill.people.namePlaceholder` | Name | Nama | |
+| `bill.people.suggestions` | People from earlier bills | Orang dari tagihan sebelumnya | PENDING-B7: list works for both rules |
+| `bill.people.rename` | Rename | Ganti nama | |
+| `bill.people.remove` | Remove | Hapus | |
+| `bill.people.removed` | {name} removed. Shares recalculated. | {name} dihapus. Pembagian dihitung ulang. | ST-SPL-01 AC2 |
+| `bill.people.error.nameRequired` | Enter a name | Masukkan nama | |
+| `bill.people.error.nameTooLong` | Use {max} characters or fewer | Gunakan maksimal {max} karakter | QA A12 (40) |
+| `bill.people.error.min` | Add at least one other person | Tambahkan minimal satu orang lain | QA A12 (≥2 incl. Me) |
+| `bill.people.error.max` | A bill can have up to {max} people | Satu tagihan maksimal {max} orang | QA A12 (20) |
+| `bill.people.removePayerBlocked` | Choose a different payer before removing {name}. | Pilih pembayar lain sebelum menghapus {name}. | QA A13 |
+| `bill.payer.title` | Who paid? | Siapa yang membayar? | R2 single payer |
+| `bill.payer.hint` | Everyone else owes their share to this person. | Yang lain berutang bagiannya kepada orang ini. | |
+| `bill.payer.badge` | Paid | Membayar | Chip on the payer |
+| `bill.split.method.equal` | Equal | Rata | Segmented, per item or default |
+| `bill.split.method.byItem` | By item | Per item | |
+| `bill.split.method.shares` | Shares | Porsi | Multi-share weights |
+| `bill.split.method.percent` | Percent | Persen | |
+| `bill.split.method.fixed` | Fixed amount | Nominal tetap | |
+| `bill.split.method.hybrid` | Mixed | Campuran | Cut-line 3; hide if cut |
+| `bill.split.applyAll` | Use for all items | Pakai untuk semua item | |
+| `bill.split.sharedBy` | Shared by | Dibagi ke | |
+| `bill.split.everyone` | Everyone ({count}) | Semua orang ({count}) | |
+| `bill.split.componentBasis` | Split {component} by | Bagi {component} berdasarkan | Tax/discount/fee basis (ST-SPL-03 AC3) |
+| `bill.split.basis.equal` | Equal | Rata | |
+| `bill.split.basis.proportional` | Each person's items | Proporsional item | |
+| `bill.split.basis.byItem` | Specific items | Item tertentu | |
+| `bill.split.basis.custom` | Custom | Atur sendiri | |
+| `bill.split.percentRemaining` | Remaining {value} % | Sisa {value} % | Signed, PENDING-B5 (2 decimals, sum = 100.00) |
+| `bill.split.percentOver` | Over by {value} % | Lebih {value} % | |
+| `bill.split.fixedRemaining` | {amount} not assigned yet | {amount} belum dibagikan | QA A14 |
+| `bill.split.fixedOver` | Assigned {amount} too much | Kelebihan {amount} | Blocks confirm |
+| `bill.split.assignRest` | Give the rest to… | Berikan sisanya ke… | Under-allocation action |
+| `bill.split.splitRestEqually` | Split the rest equally | Bagi sisanya rata | |
+| `bill.split.unallocated` | {component} isn't assigned to anyone | {component} belum dibagikan ke siapa pun | ST-SPL-03 AC4 |
+| `bill.split.allAllocated` | Everything is assigned | Semua sudah dibagikan | Success state |
+| `bill.split.roundingNote` | Rounded to whole {code} units. The extra {amount} goes to {name}. | Dibulatkan ke satuan {code}. Kelebihan {amount} diberikan ke {name}. | Text from engine output, works for any PENDING-B2/B3 rule |
+| `bill.review.title` | Check and confirm | Periksa dan konfirmasi | |
+| `bill.review.perPerson` | Each person pays | Bagian tiap orang | |
+| `bill.review.row.subtotal` | Items | Item | Breakdown row |
+| `bill.review.row.discount` | Discount | Diskon | Shown with explicit minus sign |
+| `bill.review.row.tax` | Tax | Pajak | |
+| `bill.review.row.fees` | Fees | Biaya | |
+| `bill.review.row.total` | Total | Total | |
+| `bill.review.sumCheck` | Shares add up to {amount} | Total bagian {amount} | Invariant shown; success with check |
+| `bill.review.sumMismatch` | Shares don't add up to the grand total. This is a bug; the bill can't be confirmed. | Total bagian tidak sama dengan total akhir. Ini bug; tagihan tidak bisa dikonfirmasi. | Defensive; should never appear (NFR-006) |
+| `bill.review.owesPayer` | owes {payer} | berutang ke {payer} | |
+| `bill.review.isPayer` | paid the bill | membayar tagihan | |
+| `bill.confirm` | Confirm bill | Konfirmasi tagihan | |
+| `bill.confirm.blocked` | Fix the items marked above to confirm | Perbaiki bagian yang ditandai untuk konfirmasi | Disabled CTA helper, announced |
+| `bill.review.fixIn` | Fix in {step} | Perbaiki di {step} | Review link back to the blocking step; `{step}` is a `bill.step.*` label |
+| `bill.confirmed` | Bill saved | Tagihan tersimpan | Snackbar |
+| `bill.revision.title` | Save changes as a new version? | Simpan perubahan sebagai versi baru? | R5 |
+| `bill.revision.body` | The previous version is kept in the bill's history. Recorded payments stay as they are. | Versi sebelumnya disimpan di riwayat tagihan. Pembayaran yang tercatat tetap seperti semula. | |
+| `bill.revision.changes` | Balance changes | Perubahan saldo | Before → after per person |
+| `bill.revision.noChange` | No change | Tidak berubah | |
+| `bill.revision.save` | Save version {n} | Simpan versi {n} | |
+| `bill.revision.label` | Version {n} | Versi {n} | |
+| `bill.revision.history` | Version history | Riwayat versi | |
+| `bill.overpaid.explain` | {name} already paid {paid}, which is {excess} more than their new share. The extra isn't credited automatically. | {name} sudah membayar {paid}, {excess} lebih dari bagian barunya. Kelebihan ini tidak otomatis dikreditkan. | ST-SPL-04 AC3, R4 |
+| `bill.detail.attachment` | Receipt | Struk | |
+| `bill.detail.attachment.page` | Page {n} | Halaman {n} | |
+| `bill.detail.attachment.source.camera` | From camera | Dari kamera | Source type (ST-RCP-04) |
+| `bill.detail.attachment.source.image` | From image | Dari gambar | |
+| `bill.detail.attachment.source.pdf` | From PDF | Dari PDF | |
+| `bill.detail.attachment.source.shared` | Shared from another app | Dibagikan dari aplikasi lain | |
+| `bill.delete.title` | Delete this bill? | Hapus tagihan ini? | Not in stories; Mobile/PM confirm if offered in v1.0 |
+| `bill.share.cta` | Share summary | Bagikan ringkasan | ST-DAT-02 |
+| `bill.share.text.header` | {merchant} · {date} | {merchant} · {date} | Plain-text summary line 1 |
+| `bill.share.text.total` | Total: {amount} (paid by {payer}) | Total: {amount} (dibayar {payer}) | |
+| `bill.share.text.person` | {name}: {total} · outstanding {outstanding} | {name}: {total} · sisa {outstanding} | One line per person (A29: format locale + code) |
+| `bill.share.text.footer` | Recorded with {appName} | Dicatat dengan {appName} | Optional; PM may drop |
+
+## 7. Settlements (SET)
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `settle.title` | Settlements | Pelunasan | |
+| `settle.view.perPerson` | By person | Per orang | Segmented (PENDING-B7) |
+| `settle.view.perBill` | By bill | Per tagihan | |
+| `settle.owedToYou` | Owed to you | Piutang Anda | Totals per currency |
+| `settle.youOwe` | You owe | Utang Anda | |
+| `settle.owesYou` | owes you {amount} | berutang {amount} kepada Anda | Row text after name |
+| `settle.youOweTo` | You owe {name} {amount} | Anda berutang {amount} ke {name} | |
+| `settle.status.unpaid` | Unpaid | Belum dibayar | Badge |
+| `settle.status.partial` | Partly paid | Dibayar sebagian | |
+| `settle.status.paid` | Paid | Lunas | |
+| `settle.status.overpaid` | Overpaid {amount} | Lebih bayar {amount} | |
+| `settle.outstanding` | Outstanding | Sisa | |
+| `settle.paidSoFar` | Paid so far | Sudah dibayar | |
+| `settle.share` | Share | Bagian | |
+| `settle.progress` | {percent} paid | {percent} terbayar | SplitSummaryBar value text |
+| `settle.empty.title` | No balances yet | Belum ada saldo | |
+| `settle.empty.body` | When you split a bill, who owes whom shows here. | Setelah Anda membagi tagihan, siapa berutang ke siapa akan tampil di sini. | |
+| `settle.allSettled` | All settled | Semua lunas | Success state |
+| `settle.noSuggestions` | Shown per bill and person. Settle-up suggestions are coming later. | Ditampilkan per tagihan dan orang. Saran pelunasan akan hadir nanti. | Optional caption; PM may drop |
+| `payment.record.cta` | Record payment | Catat pembayaran | |
+| `payment.record.title` | Record a payment | Catat pembayaran | |
+| `payment.disclaimer` | This app records payments made outside the app. It does not move or transfer money. | Aplikasi ini mencatat pembayaran yang dilakukan di luar aplikasi. Aplikasi ini tidak memindahkan atau mentransfer uang. | ST-SET-01 AC3. Always visible on the payment sheet. |
+| `payment.field.from` | From | Dari | Debtor |
+| `payment.field.to` | To | Kepada | Fixed = payer (R2) |
+| `payment.field.amount` | Amount | Nominal | |
+| `payment.field.currency.fixed` | In {code}, the bill currency | Dalam {code}, mata uang tagihan | Non-editable currency (ST-SET-01 AC3) |
+| `payment.field.date` | Date paid | Tanggal bayar | Default today; future dates pending A19 |
+| `payment.field.note` | Note | Catatan | |
+| `payment.payFull` | Full amount ({amount}) | Lunas ({amount}) | Quick-fill chip |
+| `payment.error.amountPositive` | Amount must be more than 0 | Nominal harus lebih dari 0 | |
+| `payment.error.selfPayment` | The payer can't record a payment to themselves | Pembayar tidak bisa mencatat pembayaran ke dirinya sendiri | A19 |
+| `payment.error.futureDate` | The date can't be in the future | Tanggal tidak boleh di masa depan | Pending A19 |
+| `payment.overpay.title` | Record more than what's owed? | Catat lebih dari utangnya? | ST-SET-01 AC4 |
+| `payment.overpay.body` | {name} owes {outstanding}. Recording {amount} marks them as overpaid by {excess}. The extra isn't credited or refunded automatically. | {name} berutang {outstanding}. Mencatat {amount} akan menandainya lebih bayar {excess}. Kelebihan tidak otomatis dikreditkan atau dikembalikan. | |
+| `payment.overpay.confirm` | Record {amount} | Catat {amount} | |
+| `payment.recorded` | Payment recorded | Pembayaran tercatat | Snackbar (no Undo: correction is the undo, R4) |
+| `payment.history` | Payment history | Riwayat pembayaran | |
+| `payment.event.payment` | Payment | Pembayaran | |
+| `payment.event.reversal` | Reversal of {amount} | Pembatalan {amount} | |
+| `payment.event.reversed` | Reversed | Dibatalkan | Badge on the original event (not color/strikethrough only) |
+| `payment.event.correction` | Correction | Koreksi | |
+| `payment.correct.cta` | Correct | Koreksi | |
+| `payment.correct.title` | Correct this payment | Koreksi pembayaran ini | |
+| `payment.correct.body` | The original {amount} stays in the history. A reversal and a new payment are added. | Pembayaran awal {amount} tetap di riwayat. Pembatalan dan pembayaran baru ditambahkan. | ST-SET-02, R4 |
+| `payment.correct.toZero` | Set to 0 to cancel the payment | Isi 0 untuk membatalkan pembayaran | A20 |
+| `payment.correct.confirm` | Save correction | Simpan koreksi | |
+| `payment.corrected` | Payment corrected | Pembayaran dikoreksi | |
+| `a11y.money.owedToYou` | {name} owes you {amount} | {name} berutang {amount} kepada Anda | |
+| `a11y.money.youOwe` | You owe {name} {amount} | Anda berutang {amount} kepada {name} | |
+| `a11y.money.income` | Income {amount} | Pemasukan {amount} | |
+| `a11y.money.expense` | Spent {amount} | Pengeluaran {amount} | Never "minus" |
+| `a11y.money.discount` | Discount, minus {amount} | Diskon, dikurangi {amount} | |
+
+## 8. Receipt intake and OCR (RCP)
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `receipt.source.title` | Add a receipt | Tambah struk | |
+| `receipt.source.camera` | Take a photo | Ambil foto | |
+| `receipt.source.camera.sub` | Opens your camera to photograph the receipt | Membuka kamera untuk memotret struk | Purpose text, visible before any prompt |
+| `receipt.source.image` | Choose an image | Pilih gambar | |
+| `receipt.source.image.sub` | Pick one photo. The app only sees the image you choose. | Pilih satu foto. Aplikasi hanya melihat gambar yang Anda pilih. | Photo Picker, no storage permission (ST-RCP-01 AC2) |
+| `receipt.source.pdf` | Choose a PDF | Pilih PDF | Cut-line 1; hide if cut |
+| `receipt.source.manual` | Enter manually | Isi manual | Always available fallback |
+| `receipt.source.footnote` | Receipts are read on this phone. | Struk dibaca di ponsel ini. | Links to `privacy.mlkit.note` sheet |
+| `permission.camera.title` | Allow camera access? | Izinkan akses kamera? | Pre-prompt rationale. **Only if** MO-030 keeps the CAMERA permission; with the system camera intent there is no prompt. |
+| `permission.camera.body` | The camera is used only to photograph receipts. Photos stay on this phone. | Kamera hanya dipakai untuk memotret struk. Foto tetap di ponsel ini. | **LEGAL** (purpose text) |
+| `permission.camera.allow` | Continue | Lanjut | Then the system dialog |
+| `permission.camera.denied` | Camera access is off. You can still choose an image or enter the bill manually. | Akses kamera nonaktif. Anda tetap bisa memilih gambar atau mengisi tagihan secara manual. | ST-RCP-01 AC1 |
+| `permission.camera.blocked` | Camera access is turned off for this app. To use it, allow Camera in the app's settings. | Akses kamera untuk aplikasi ini dimatikan. Untuk memakainya, izinkan Kamera di pengaturan aplikasi. | Permanently denied (QA A21) + `common.openSettings` |
+| `receipt.crop.title` | Adjust photo | Sesuaikan foto | Only if FR-011 survives cut-line 2 |
+| `receipt.crop.rotate` | Rotate | Putar | |
+| `receipt.retake` | Retake | Ambil ulang | Kept even if crop/rotate is cut (HO-0028) |
+| `receipt.usePhoto` | Use this photo | Pakai foto ini | |
+| `receipt.pdf.pagesTitle` | Choose the bill pages | Pilih halaman tagihan | ST-RCP-02 AC2 |
+| `receipt.pdf.pageN` | Page {n} | Halaman {n} | Checkbox label |
+| `receipt.pdf.selected` | {count, plural, one {# page selected} other {# pages selected}} | {count, plural, other {# halaman dipilih}} | |
+| `receipt.pdf.selectOne` | Select at least one page | Pilih minimal satu halaman | |
+| `receipt.shared.title` | Receipt from another app | Struk dari aplikasi lain | Share-in entry header |
+| `receipt.shared.multiple` | {count} files were shared. Each becomes a page of this receipt. | {count} file dibagikan. Masing-masing menjadi halaman struk ini. | Pending QA A24 decision |
+| `receipt.error.unsupported` | This file type isn't supported. Use a JPG, PNG or PDF. | Jenis file ini tidak didukung. Gunakan JPG, PNG, atau PDF. | Nothing saved (ST-RCP-01 AC4) |
+| `receipt.error.corrupt` | This file can't be opened. It may be damaged. | File ini tidak bisa dibuka. Mungkin rusak. | |
+| `receipt.error.encrypted` | This PDF is password-protected. Remove the password and try again. | PDF ini dilindungi kata sandi. Hapus kata sandinya lalu coba lagi. | |
+| `receipt.error.tooLarge` | This file is too large (max {maxMb} MB). | File terlalu besar (maks. {maxMb} MB). | Limits from MO-030 (A23) |
+| `receipt.error.tooManyPages` | This PDF has too many pages (max {maxPages}). | PDF ini terlalu banyak halaman (maks. {maxPages}). | |
+| `receipt.error.nothingSaved` | Nothing was saved. | Tidak ada yang disimpan. | Appended to every intake error |
+| `receipt.ocr.reading` | Reading your receipt… | Membaca struk… | Progress, with spinner (allowed under reduced motion) |
+| `receipt.ocr.readingPage` | Reading page {n} of {total}… | Membaca halaman {n} dari {total}… | |
+| `receipt.ocr.cancel` | Stop and enter manually | Berhenti dan isi manual | |
+| `receipt.draft.banner` | This is a draft read from your receipt. Check every line before you continue. Nothing is saved until you confirm the bill. | Ini draf hasil baca struk. Periksa setiap baris sebelum lanjut. Belum ada yang disimpan sampai Anda mengonfirmasi tagihan. | R7, always visible on the OCR draft |
+| `receipt.draft.badge` | Draft | Draf | Status chip |
+| `receipt.draft.check` | Check this | Periksa | Low-confidence marker (DEC-MER-02 threshold), text + icon |
+| `a11y.receipt.draft.check` | Low confidence, please check | Kurang yakin, mohon periksa | |
+| `receipt.draft.unreadable` | Couldn't read | Tidak terbaca | Empty field marker |
+| `receipt.draft.fromReceipt` | Read from receipt | Dari struk | Provenance caption on merchant/address/phone (R7) |
+| `receipt.ocr.failed.title` | Couldn't read this receipt | Struk ini tidak terbaca | AC-003 |
+| `receipt.ocr.failed.body` | You can type the items yourself. The photo is kept with the bill. | Anda bisa mengetik item sendiri. Fotonya tetap disimpan bersama tagihan. | |
+| `receipt.ocr.failed.manual` | Enter items manually | Isi item manual | |
+| `receipt.ocr.failed.retake` | Try another photo | Coba foto lain | |
+| `receipt.viewPhoto` | View photo | Lihat foto | |
+| `a11y.receipt.photo` | Receipt photo | Foto struk | |
+| `attachment.delete.cta` | Delete receipt file | Hapus file struk | ST-RCP-04 AC2 |
+| `attachment.delete.title` | Delete only the receipt file? | Hapus file struknya saja? | |
+| `attachment.delete.body` | The photo or PDF is removed from this phone. The bill, everyone's shares and recorded payments stay exactly as they are. | Foto atau PDF dihapus dari ponsel ini. Tagihan, bagian tiap orang, dan pembayaran yang tercatat tetap seperti semula. | Privacy UX: attachment vs bill |
+| `attachment.delete.confirm` | Delete file | Hapus file | |
+| `attachment.deleted` | Receipt file deleted | File struk dihapus | |
+| `attachment.none` | No receipt file | Tidak ada file struk | After deletion / manual bill |
+
+## 9. Export, share and delete (DAT)
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `export.title` | Export data | Ekspor data | |
+| `export.format` | Format | Format | |
+| `export.format.csv` | CSV (spreadsheet) | CSV (spreadsheet) | |
+| `export.format.json` | JSON (full copy) | JSON (salinan lengkap) | |
+| `export.range` | Date range | Rentang tanggal | |
+| `export.range.all` | All time | Semua waktu | |
+| `export.filters` | Filters | Filter | Reuses `filter.*` |
+| `export.preview` | {count, plural, one {# record will be exported} other {# records will be exported}} | {count, plural, other {# catatan akan diekspor}} | Count from manifest |
+| `export.empty` | Nothing matches these filters, so there's nothing to export. | Tidak ada yang cocok dengan filter ini, jadi tidak ada yang bisa diekspor. | Export CTA disabled |
+| `export.timezoneNote` | Dates use the time zone {zone}. | Tanggal memakai zona waktu {zone}. | ST-DAT-01 AC1 |
+| `export.warning.title` | This file is not encrypted | File ini tidak dienkripsi | **LEGAL**, HO-0025 / privacy review row 10. Shown on the export screen, before the destination picker. |
+| `export.warning.body` | Anyone with access to where you save or send it can read it. It stays there even if you uninstall this app. | Siapa pun yang punya akses ke tempat Anda menyimpan atau mengirimnya bisa membacanya. File tetap ada meski aplikasi ini dihapus. | |
+| `export.save` | Save to device | Simpan ke perangkat | System save dialog (SAF) |
+| `export.share` | Share | Bagikan | OS share sheet |
+| `export.preparing` | Preparing file… | Menyiapkan file… | |
+| `export.done` | Export saved | Ekspor tersimpan | Snackbar |
+| `export.cancelled` | Export cancelled. Nothing was saved. | Ekspor dibatalkan. Tidak ada yang disimpan. | User backed out of SAF |
+| `export.failed` | Couldn't create the export file. Try again, or choose another location. | Gagal membuat file ekspor. Coba lagi, atau pilih lokasi lain. | |
+| `dataDelete.cta` | Delete all data | Hapus semua data | Settings, destructive |
+| `dataDelete.step1.title` | Delete everything on this phone? | Hapus semua data di ponsel ini? | First confirm (ST-DAT-03) |
+| `dataDelete.step1.body` | This deletes all bills, transactions, payments, receipt files and settings in this app. There is no backup, so it can't be undone. Export first if you want a copy. | Ini menghapus semua tagihan, transaksi, pembayaran, file struk, dan pengaturan di aplikasi ini. Tidak ada cadangan, jadi tidak bisa dibatalkan. Ekspor dulu jika Anda ingin salinan. | |
+| `dataDelete.step1.export` | Export first | Ekspor dulu | |
+| `dataDelete.step1.next` | Continue | Lanjut | |
+| `dataDelete.step2.title` | Type DELETE to confirm | Ketik HAPUS untuk konfirmasi | Second confirm |
+| `dataDelete.step2.word` | DELETE | HAPUS | Compared case-insensitively, trimmed |
+| `dataDelete.step2.confirm` | Delete everything | Hapus semuanya | Enabled only when the word matches |
+| `dataDelete.deleting` | Deleting… | Menghapus… | Non-cancellable |
+| `dataDelete.failed` | Couldn't delete everything. Try again. | Gagal menghapus semuanya. Coba lagi. | |
+
+## 10. Settings and about
+
+| Key | en | id | Context |
+|---|---|---|---|
+| `settings.title` | Settings | Pengaturan | |
+| `settings.section.preferences` | Preferences | Preferensi | |
+| `settings.section.data` | Your data | Data Anda | |
+| `settings.section.about` | About | Tentang | |
+| `settings.storage` | Where your data is stored | Tempat data Anda disimpan | Opens R8 sheet |
+| `settings.export` | Export data | Ekspor data | |
+| `settings.version` | Version {version} | Versi {version} | |
+| `settings.categories` | Categories | Kategori | |
+| `settings.mlkit` | Receipt reading | Pembacaan struk | Opens `privacy.mlkit.note` |
+
+## 11. Status badges
+
+| Key | en | id | Icon (Material Symbols) |
+|---|---|---|---|
+| `status.draft` | Draft | Draf | `edit_note` |
+| `status.confirmed` | Confirmed | Terkonfirmasi | `check_circle` |
+| `status.revised` | Version {n} | Versi {n} | `history` |
+| `status.unpaid` | Unpaid | Belum dibayar | `schedule` |
+| `status.partial` | Partly paid | Dibayar sebagian | `timelapse` |
+| `status.paid` | Paid | Lunas | `check_circle` |
+| `status.overpaid` | Overpaid | Lebih bayar | `info` |
+| `status.conversionPending` | Conversion pending | Konversi tertunda | `pending` |
+| `status.localOnly` | On this phone | Di ponsel ini | `smartphone` |

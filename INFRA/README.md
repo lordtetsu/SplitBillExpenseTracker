@@ -6,11 +6,13 @@ Owner: `lt-devops-security`. Write areas: `.github/`, `INFRA/`, root `.gitignore
 
 | File | What it does |
 |---|---|
-| `.github/workflows/ci.yml` | On PR and push to `main`: gitleaks secret scan (full history, redacted output); mobile lint, `tsc --noEmit`, Jest in `MOBILE/` (Node 22, npm cache). On push to `main` only: Android debug build (JDK 17, Gradle cache). A `changes` job (paths-filter) gates jobs per area; backend jobs plug in on `needs.changes.outputs.backend`. Default token permission is `contents: read`. |
+| `.github/workflows/ci.yml` | On PR and push to `main`: gitleaks secret scan (full history, redacted output); mobile lint, `tsc --noEmit`, Jest in `MOBILE/` (Node from `MOBILE/.nvmrc`, npm cache). On push to `main` only: Android debug build (JDK 17, Gradle cache, `arm64-v8a` only). A `changes` job (paths-filter) gates jobs per area; backend jobs plug in on `needs.changes.outputs.backend`. Default token permission is `contents: read`. |
 | `.github/dependabot.yml` | Weekly updates for npm (`MOBILE/`), Gradle (`MOBILE/android/`), GitHub Actions. Minor/patch grouped per ecosystem. `react-native` and `@react-native/*` minor/major bumps are ignored: those are done by hand with the RN upgrade helper. |
 | `.gitignore` (root) | Excludes `.env*`, keystores (except the RN `debug.keystore`), service-account/Play JSON, OAuth client secrets, signing properties, Firebase config files, `.p12/.pem/.key/.p8`, APK/AAB outputs. |
 
-Not yet: GitHub remote (owner gate HUM-003), infra bootstrap, `ENVIRONMENTS.md`, `COST.md` (OPS-003), threat model (OPS-002), release workflow.
+Not yet: GitHub remote (owner gate HUM-003), infra bootstrap, `ENVIRONMENTS.md`, `COST.md` (OPS-003), release workflow (OPS-004).
+
+Security docs: `INFRA/security/THREAT_MODEL.md` (OPS-002, v1.0 local scope), `INFRA/security/REVIEW-PM-001-privacy.md` (HO-0013).
 
 ## Secret names future workflows expect
 

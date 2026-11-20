@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Owner | lt-ux-designer |
-| Status | v0.1 draft (2026-11-20), an inventory only |
+| Status | v0.2 (2026-11-20, cycle 2): #32–#38 added for UX-002 states; v1.0 notes on #2, #3, #29 |
 | Tokens | [`TOKENS.md`](TOKENS.md) |
 
 This inventory comes from the 5 mockup screens: dashboard, OCR review, item allocation, settlements and settings/security. Per-screen behavior (loading, empty, offline and error states, microcopy keys) belongs in the `screens/*.md` specs under UX-002. This file only lists the reusable pieces and the states they must support.
@@ -43,7 +43,15 @@ The **States** column defines what every implementation must handle. "a11y" list
 | 29 | **DeviceRow** | settings (sync devices) | this device · other device + "Cabut Akses" (destructive) | active · stale | `numeralSm` for device_id and timestamp | The revoke button names the device |
 | 30 | **DestructiveZoneButton** | settings (factory reset) | n/a | default · confirm (requires a dialog) | `errorContainer` tint, `onErrorContainer` text | It must open a confirmation that explains what is deleted (privacy UX) |
 | 31 | **FooterStatusPill** | dashboard, settings | info | static | `surfaceContainerHigh`, `caption` | Decorative icon |
+| 32 | **SkeletonBlock** | all lists/cards (UX-002) | line · tile · card · avatar | static (no shimmer under reduced motion; otherwise a 1.5 s opacity pulse) | `surfaceContainerHigh`, radius of the shape it stands for | Hidden from a11y; the container announces `state.loading` once |
+| 33 | **EmptyState / ErrorState** | lists, Items step, Settlements | empty (first use) · filtered-empty · error (+ retry) · compact (no icon) | n/a | icon 48 `onSurfaceVariant`, `headlineSm` title, `bodyMd` body, one Button | Title is a header; icon decorative |
+| 34 | **DraftBanner** | Home, Split bill entry | n/a | visible · hidden | InfoBanner #6 info variant + two text buttons | Announced politely once when shown |
+| 35 | **ConfirmDialog** | delete, adjust, overpay, revision, permission rationale | neutral · destructive (destructive action in `error`, never the default focus) | n/a | `surfaceContainerHigh`, `radius.lg`, elevation.sheet, buttons stacked at ≥150% font | `alert` role; focus starts on the title; Cancel is first in order |
+| 36 | **Snackbar** | after saves/deletes | plain · with action (Undo) | shown 4 s (10 s when it has an action and TalkBack is on) | `inverseSurface` / `inverseOnSurface`, action `inversePrimary` | Polite live region; never the only place an error is shown |
+| 37 | **Stepper** | Bill editor, onboarding | 3–4 steps, labels always visible | done (tappable) · current · upcoming (disabled) | `labelBadge` numbers, `bodySm` labels, connector `outlineVariant` | Each step is a button/`tab` with state; "Step 2 of 4, People" |
+| 38 | **MoneyInput** | transaction form, items, payment, filter | editable currency · locked currency · per-person compact | default · focused · error · disabled | currency button `numeralSm` + amount `numeralLg`/`numeralMd`, parse preview `caption` | Label includes the currency code; preview is a polite live region; numeric keyboard with locale separator |
 
 Notes for Mobile:
 - Items 2, 4, 17 and 18 are prerequisites for every screen. Build them first.
-- Skeleton loaders, empty states, the offline banner, toasts/snackbars and dialogs are **not in the mockups**. They will be specified in UX-002 flows; until then, use the tokens above (sheet elevation, `radius.lg`).
+- Skeleton loaders, empty/error states, dialogs, snackbars, the stepper and the money input are #32–#38, with recipes in [flows/README.md §2](flows/README.md#2-shared-state-patterns-apply-to-every-screen). There is **no offline banner** in v1.0 (nothing needs the network).
+- **v1.0 scope:** #2 SyncStatusBadge is replaced by #4 StatusBadge local-only (`privacy.localOnly.chip`, tappable). #3 ProfileButton and #29 DeviceRow are not used (no account). #30 is used only for Delete all data.

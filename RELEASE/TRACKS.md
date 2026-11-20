@@ -1,0 +1,170 @@
+# Play Account and Track Plan — REL-001 / HO-0017
+
+**Owner:** lt-release-manager · **Date:** 2026-11-20 · **Status:** Decided.
+**Account type:** the owner decided on HUM-001 on 2026-11-20 to use a **PERSONAL** account, because lordtetsu is not a legally registered company yet. The organization path is kept only as a future migration (§7).
+
+## 0. Sources (official pages, all checked 2026-11-20)
+
+| # | Page | What we rely on |
+|---|---|---|
+| S1 | Play Console Help "Get started with Play Console", support.google.com/googleplay/android-developer/answer/6112435 | Registration and its requirements:<br>• One-time **US$25** fee. Accepted cards: Mastercard, Visa, Amex, Discover (US only), Visa Electron. **No prepaid cards.**<br>• You must be **18+** and accept the Developer Distribution Agreement.<br>• Identity verification "may require a valid government ID and a credit card in your legal name".<br>• The fee is **not refunded** if the information is judged invalid.<br>• Personal accounts must also meet the testing requirements and **verify access to an Android device through the Play Console mobile app**. |
+| S2 | "Required information to create a Play Console developer account", answer/13628312 | **Personal accounts need:** developer name, legal name and address (from the Google payments profile), contact email and phone, developer email, and trader status where required (EEA/UK).<br>**Public on Play:** "Google displays your legal name, your country (based on your legal address), and your developer email address." "**If you monetize on Google Play, Google displays your full address.**" A phone is needed "only if you have a trader status". In some regions more details "may appear on Google Play, such as your phone number or full address".<br>**Developer name** "can be different from your legal name" and can be changed at any time.<br>**Verification:** contact email, contact phone and developer email are each verified by one-time password. |
+| S3 | "Verify your developer identity information", answer/10841920 | Personal accounts take their legal name and address from the payments profile. If the profile isn't verified, they must provide an "**Official government identity document**". "All submitted documents must exactly match the information in your payment profile." Device verification in the Play Console mobile app is required before you can make an app available. |
+| S4 | "App testing requirements for new personal developer accounts", answer/14151465 | **Who it applies to:** personal accounts created after 13 Nov 2023.<br>**Requirement:** "a minimum of **12 testers** who have been opted in **continuously for at least 14 days**"; "the 14 days must be **consecutive**". A tester who opts out and back in must complete 14 new consecutive days.<br>**After the test:** Dashboard → **Apply for production**. The form has three sections: the closed test (how easy recruiting was, whether testers used all features, whether usage matched production, a feedback summary and how it was collected); the app (audience, value, first-year install estimate); and readiness (changes made from the feedback, and how readiness was decided).<br>**Review:** it "usually takes seven days or less". If more testing is needed, you "may need to continue running your closed test". |
+| S5 | "Set up an open, closed, or internal test", answer/9845334 | **Who can join:** testers need a Google Account. They can be added by email list (≤2,000 per list) or by **Google Group (no size limit)**. With a Google Group, testers must join the group before opting in.<br>**Opt-in link:** it is visible only once the release status is "Published", and each tester must opt in through it.<br>**Feedback:** we set a feedback URL or email, which is shown on the opt-in page. Testers can also send private feedback through Play; they cannot post public reviews. |
+| S6 | "Transfer apps to a different developer account", answer/6230247 | Covered in §7. |
+| S7 | Impersonation policy, answer/9888374 | Do not impersonate "another developer, company, entity" or imply an affiliation that doesn't exist. "Accurately represent your identity as a developer." The page has no rule against using an unregistered brand of your own. |
+| S8 | User Data policy, answer/10144311 | The privacy policy must contain "Developer information and a privacy point of contact". "The entity (for example, developer, company) named in the app's Google Play store listing must appear in the privacy policy." It must be on a public, non-geofenced URL, not a PDF, and non-editable. |
+| S9 | Choose a developer account type, answer/13634885 · Financial features declaration, answer/13849271 · Financial Services policy, answer/9876821 | **Account type:** an organization account is required for "banking, loans, stock trading, investment funds … cryptocurrency" apps.<br>**Declaration:** every app completes the Financial features declaration, which includes the option "My app doesn't provide any financial features".<br>**Policy wording:** the Financial Services policy defines the category as "related to the management or investment of money". This wording is broader than the account-type list (risk R1). |
+
+## 1. What the personal account means for lordtetsu
+
+- **Public identity (S2).** Play publicly shows the owner's **legal name**, **country** and the **developer email**, next to the developer name "lordtetsu".
+  - v1.0 is **free with no in-app purchases or ads**, so the **full address is not shown**. Monetizing later, through a paid app or in-app purchases, would publish the full home address. That is a reason to incorporate (§7) before monetizing.
+  - The phone is not shown unless the owner has trader status (EEA/UK rule; it does not apply to an Indonesian individual who is not a trader).
+  - Use a **dedicated developer mailbox**, not the owner's personal address, because it is public.
+- **Developer name "lordtetsu" is allowed (S2, S7).**
+  - S2 says it can differ from the legal name.
+  - S7 forbids only impersonation or a false affiliation. "lordtetsu" is the owner's own brand and implies no other company.
+  - Restriction we apply: never call it "lordtetsu Inc./PT/Ltd" or say "company" in the listing, the privacy policy or the app until it is incorporated. That would misrepresent the developer identity. Use "lordtetsu" alone.
+- **The closed-test rule applies (S4):** at least 12 testers, opted in continuously for 14 consecutive days, then Apply for production (≤7 days usual).
+- **Device verification (S1, S3):** before the first release, the owner must verify an Android phone in the Play Console app.
+- **R1 (financial policy wording, S9).**
+  - v1.0 only records spending and IOUs locally. It moves, lends and holds no money, so we declare "My app doesn't provide any financial features" (truthful).
+  - The account-type list that requires an organization (banking, loans, trading, funds, crypto) does not cover v1.0.
+  - Re-check at REL-003 and before any train adds payments or settlement. Such a feature could force an organization account, which means incorporating first.
+
+## 2. HUM-002 — Register the personal account (owner, exact steps)
+
+**Prepare before you start (about 15 minutes):**
+- A **new Google Account** used only for lordtetsu Play (for example a new Gmail). Not your daily personal account. It holds the app for life.
+- A **developer mailbox** (it can be the same new Gmail). It will be **public**.
+- Your mobile number for one-time codes. It is not public.
+- A credit or debit card **in your legal name**. Not prepaid.
+- Your KTP or passport. The name and address must match the payments profile exactly.
+- An Android phone that you will keep.
+
+**Steps:**
+1. Sign in to the new Google Account and open **play.google.com/console/signup**.
+2. Choose **Personal** ("for yourself").
+3. **Payments profile:** create an *individual* profile. Enter your legal name and address exactly as on your KTP or passport (S3: documents must match exactly).
+4. **Developer name: `lordtetsu`.**
+5. Fill in the contact email and phone (private), and the developer email (public) = the developer mailbox. Enter each one-time code.
+6. Answer the questions about experience and intended apps truthfully: one free finance-tracking app, no ads, no in-app purchases.
+7. Accept the Developer Distribution Agreement. Pay **US$25**.
+8. **Identity verification:** upload the government ID when asked and wait for the approval email. This usually takes days; allow up to about 2 weeks *(duration not stated on the cited pages)*.
+9. Install **Google Play Console** from Play on your Android phone, sign in with the same account, and complete **device verification** (S1).
+10. **Create app:**
+    - Name: "Split Bill & Expense Tracker"
+    - Default language: English (United States)
+    - App, **Free**
+    - Confirm the declarations
+
+    **Upload nothing** until Mobile's rename to `com.lordtetsu.splitbill` is merged (IDENTITY.md §1).
+11. Report back to lt-release-manager: account approved (yes/no), app created, and the developer email used. Do **not** send passwords, IDs or card data.
+
+Then do HUM-009 (upload key, SIGNING.md §2), HUM-010 (CI service account, §6) and HUM-011 (privacy site).
+
+## 3. HUM-007 — Recruit ≥12 closed testers for 14 days (owner, exact steps)
+
+**Target: 20 testers.** That leaves a buffer for people who opt out, lose their phone or never open the app. Each person needs an Android phone and a Google Account. The phone must be able to install the app (Android 7.0+ / API 24+).
+
+**Free recruiting channels, best first** (our judgment):
+1. **Real target users:** friends, family and colleagues who actually split bills, such as flatmates, travel groups and lunch groups. Ask in your WhatsApp or Telegram groups. They produce the engagement S4's production form asks about.
+2. Your own social accounts (Instagram, X, LinkedIn): one post with the Google Group link.
+3. Local communities: campus groups, Android or developer community groups in Indonesia.
+4. *Last resort:* reciprocal "12 testers" swap communities. They are free, but testers there rarely use the app, and S4 asks whether testers used all features. Never pay a tester service.
+
+**Steps:**
+1. At groups.google.com, create a group, e.g. `splitbill-testers` (from the lordtetsu Google Account). Set who can join to **anyone can ask** or **anyone with the link**, and the member list to private.
+2. Prepare the message (en/id). Template:
+   > "Bantu tes app Split Bill (catat & bagi tagihan, offline, gratis). Butuh HP Android. 1) Gabung grup: <link grup> 2) Buka link tes: <opt-in link> → Become a tester → install dari Play Store. 3) **Jangan keluar dari tes minimal 14 hari** dan pakai app beberapa kali seminggu. Feedback: <email/form>."
+3. Send the group link now, so people can join early. The **opt-in link** only works after the first closed release is published (S5). lt-release-manager gives it to you when it is live.
+4. Day 0 of the closed test: send the opt-in link. Within 48 hours, check in Play Console (Closed testing → Testers) that **at least 12 have opted in**. Chase anyone who hasn't.
+5. Days 1–14: ask testers twice to try specific flows: add an expense, split a bill, scan a receipt, export. Collect feedback through the feedback email or a free Google Form, and forward it to lt-release-manager and lt-qa-engineer for the S4 summary. Remind everyone **not to leave the test**.
+6. Day 15 or later, with ≥12 opted in continuously for 14 days: lt-release-manager drafts the answers, and the owner submits **Apply for production** (S4).
+
+## 4. Track plan
+
+Pipeline (OPS-004): tag `vX.Y.Z-rc.N` → CI signed AAB → **internal** → promote.
+
+*(verify at use)* The **first** AAB is uploaded **manually** by the owner in Play Console, using the CI artifact. This locks the package name and enrolls Play App Signing. After that, CI uploads through the API.
+
+| Step | Track | Entry | Exit |
+|---|---|---|---|
+| T1 | Internal (owner + team devices) | First rc tag after the MO rename and signing are merged (G1) | Install from Play and smoke test pass (QA) |
+| T2 | **Closed "alpha"** (Google Group from HUM-007) | **First G2 build** (offline vertical slice). Don't wait for G5 | ≥12 testers opted in for ≥14 consecutive days, ≥2 updated builds shipped, feedback log (REL-005) |
+| T3 | Apply for production | T2 exit + G5 RC promoted to closed | Approval email (≤7 days usual, S4) |
+| T4 | Production, staged | T3 approved + G6 checklist + owner approval (HUM-008) | 100% rollout |
+
+**Staged rollout (T4):** 10% → 25% → 50% → 100%, with at least 48 hours per step.
+
+**Halt** (see ROLLBACK.md, F6) if any of these happen:
+- user-perceived crash rate goes above 0.5%
+- ANR rate goes above 0.3%
+- any report of data loss or a wrong balance
+
+*(verify at use)* Staged rollout is available on the first production release.
+
+## 5. Timeline from the first closed-test AAB to production
+
+This is a realistic schedule; the S4 review times are typical, not guaranteed.
+
+| Day | Event |
+|---|---|
+| D0 | Closed-test AAB ready (G2 build) and uploaded to closed testing |
+| D0–D3 | Review of the first closed release *(verify at use; new apps can take a few days)*. Once it is published, the opt-in link goes live |
+| D3–D5 | ≥12 testers opted in. **The 14-day clock starts when the 12th continuous tester opts in** |
+| D5–D19 | Closed test runs. Ship ≥1–2 updated builds. F3/F5 work continues in parallel |
+| ~D19 | Apply for production (needs the G5 RC in closed testing) |
+| ~D19–D26 | Production-access review (≤7 days usual) |
+| ~D26–D30 | Production release reviewed and published at 10% |
+| ~D30–D36 | Staged rollout reaches 100% |
+
+**About 4 weeks** from a ready AAB to the first public production install, and about 5 weeks to 100%.
+
+If T2 starts at G2, most of these weeks overlap F3/F5, and the cost after G5 is mainly D19→D30 (~1.5 weeks). If T2 starts only at G5, everything above is added after G5.
+
+Earliest calendar date for the account itself: registration plus ID verification is ~1–2 weeks from today (2026-11-20), so the account should be ready by early December 2026, well before the G2 build.
+
+## 6. HUM-010 — CI service account (owner, after HUM-002)
+
+*(Verify UI labels at use.)*
+
+1. At console.cloud.google.com, create the project `lordtetsu-play-ci`. No billing is needed.
+2. Enable **Google Play Android Developer API**.
+3. Under IAM → Service accounts, create `play-uploader` with no project roles.
+4. Create a JSON key and run `gh secret set PLAY_SERVICE_ACCOUNT_JSON < key.json`. Then delete the file.
+5. In Play Console → Users and permissions, invite the service-account email. Limit it to this app only, with the permission **Release to testing tracks** only. Production stays a manual owner action.
+
+## 7. Future migration to an organization account (when lordtetsu is incorporated)
+
+Source S6, "Transfer apps to a different developer account", answer/6230247, checked 2026-11-20:
+
+**Requirements:**
+- Both accounts must be registered, active and policy-compliant.
+- The target account needs an active payments profile if the app is paid or has in-app products.
+
+**What moves and what doesn't:**
+- Google Play transfers "your apps' users, download statistics, ratings and reviews", the content ratings and the store listing.
+- **Earnings, payout and bulk-export reports do not transfer.** Download them first.
+- The cited page does not mention the package name. It stays the same app on Play (it is the app's identity), so users keep receiving updates. *(Verify at use.)*
+- The cited page doesn't say whether personal → organization transfers are allowed or restricted. Confirm with Play support before starting.
+
+**Fees:**
+- The new organization account costs **US$25**.
+- The page lists no transfer fee.
+- After the transfer, closing the old account can make its fee refundable through support.
+
+**Process:**
+1. Incorporate lordtetsu (for example a PT Perorangan or PT).
+2. Request the free D-U-N-S number. It can take up to 30 days (answer/13628312).
+3. Register the organization account. The organization website can be `https://lordtetsu.github.io` (PRIVACY_HOSTING.md).
+4. Download reports from the personal account.
+5. Collect both registration transaction IDs (from the "developer registration fee" emails).
+6. Handle Play App Signing, the service account and any linked Cloud projects.
+7. Submit the transfer request in Play Console.
+8. The target account approves it. Support replies within about two business days.
+9. Update the privacy-policy entity name (S8) and the developer name, re-link CI (HUM-010), and log the change in DECISION_LOG.
+
+**Trigger:** before adding any monetization (to keep the home address private) or any payments/settlement feature (R1).

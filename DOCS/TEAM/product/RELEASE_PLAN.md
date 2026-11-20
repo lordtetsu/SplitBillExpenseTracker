@@ -1,6 +1,6 @@
 # Release Plan — Split Bill & Expense Tracker
 
-**Task:** PM-001 · **Owner:** lt-product-manager · **Date:** 2026-11-20 · **Status:** Proposed, waiting for owner approval (HUM-005) and reviews from lt-mobile-engineer and lt-devops-security.
+**Task:** PM-001 · **Owner:** lt-product-manager · **Date:** 2026-11-20 · **Status:** Approved by owner (HUM-005, G0 passed, DEC-T-019). **Rev 2 (2026-11-20, cycle 2):** personal Play account (DEC-T-020), security review REVIEW-PM-001 applied (HO-0022, DEC-T-021), MO estimate and dated range (§7), money rules ([MONEY_RULES.md](MONEY_RULES.md)).
 
 **Sources:** [PRD v1.1.2](../../PRD_Split_Bill_Expense_Tracker_v1.1.2_Final.md) (FR/NFR/AC/PD IDs), [Addendum v1.2](../../PRODUCT_REQUIREMENTS_ADDENDUM_v1.2.md) (SRC/LOC/CUR/IDN/MER/REL IDs), [Decision register](../../DELIVERY_ROADMAP_AND_DECISIONS.md) (DEC-*), [Baselines](../../RECOMMENDED_DECISION_BASELINES.md), [Wizard log](../../PRODUCT_WIZARD_DECISIONS.md), [MOBILE/BACKLOG](../../../MOBILE/BACKLOG.md), [BACKEND/BACKLOG](../../../BACKEND/BACKLOG.md).
 
@@ -9,10 +9,10 @@
 ## 1. Why we need a release train
 
 - **Scope and time.** The PRD plus the addendum covers local finance, OCR, E2EE cloud with dual recovery, multi-device sync, Google sign-in, friends, assignment inbox, push, a global merchant directory with community moderation, a Gmail connector, voice calls, 9 locales and Android + iOS. Today the repository has a React Native 0.88 scaffold and no domain, persistence or backend code. PD-09 asks for all of it before **31 Dec 2026**, which is six weeks away. That cannot be done safely, and pretending otherwise would put money correctness and privacy at risk.
-- **Play Store has fixed lead time.** A new personal Play developer account must run a closed test with at least 12 opted-in testers for 14 days in a row before it can apply for production. An organisation account needs a D-U-N-S number, which also takes weeks (HUM-001). Store review adds days. That time cannot be squeezed.
+- **Play Store has fixed lead time.** lordtetsu is not a registered legal entity, so v1.0 ships on the owner's **personal** Play developer account (DEC-T-020). A new personal account must run a closed test with at least 12 opted-in testers for 14 days in a row before it can apply for production, and the developer's legal name and country are shown publicly. Moving to an organisation account later is an app transfer (RELEASE/TRACKS.md). Store review adds days. That time cannot be squeezed.
 - **Decision.** Ship value early with the part of the product that needs **no account, no server and no network**. Add each risky dependency (crypto, backend, identity, social, community) in its own train behind its own gate. **No scope is dropped.** Every PRD/addendum item has a target train in §4 and §8. This changes PD-09, so it is an **owner gate (HUM-005)**.
 
-No calendar dates are committed here. Dates come after lt-mobile-engineer estimates (HO to MO) and after the owner picks a Play account type (HUM-001). §7 gives the order and the fixed lead times.
+§7 gives the sequence and a **date range** based on the lt-mobile-engineer estimate (REVIEW-PM-001-feasibility §4). It is a range with stated assumptions, not a commitment.
 
 ## 2. Train overview
 
@@ -36,12 +36,12 @@ These rules make a guest-only v1.0 consistent with the later account/assignment 
 |---|---|---|
 | R1 | Every bill includes a local participant **"Me"** (the device owner) by default. The user can remove "Me" when they only organise the bill. | Needed to know which share is the user's own spending. Same as IDN-031: a personal expense = own share only. |
 | R2 | **One payer per bill** in v1.0 (any participant, default "Me"). Every other participant owes their obligation to the payer. Multi-payer bills move to v1.1. | FR-041 needs "who pays whom". One payer keeps the ledger simple and correct. |
-| R3 | **No double counting.** Expense reports count only "Me"'s share of a bill. When "Me" paid, the amounts others owe are receivables, not expenses. When someone else paid, "Me"'s share is still an expense with a payable. | FR-037 ("no double counting of split share"), IDN-031. |
+| R3 | **No double counting.** Expense reports count only "Me"'s share of a bill. When "Me" paid, the amounts others owe are receivables, not expenses. When someone else paid, "Me"'s share is still an expense with a payable. **A recorded settlement payment is neither income nor expense** (HO-0028): it only reduces a receivable or payable. A bill where Me is a participant shows one row in the transaction list with Me's share. A bill where Me is not a participant shows no expense row. | FR-037 ("no double counting of split share"), IDN-031. |
 | R4 | A payment is an **append-only ledger event** in the bill currency. A correction is a reversal event plus a new event (FR-044 is pulled into v1.0). Paying more than the obligation is allowed only as **OVERPAID**, with no automatic credit or refund. | FR-040, FR-044, CUR-009, IDN-014, WIZ-13/22/23. Without reversal a user cannot fix a typo without breaking the audit trail. |
-| R5 | Editing a confirmed bill creates a **new revision** with a calculation snapshot. Recorded payments stay attached to the participant and are re-applied to the new revision. Changed balances are shown before saving (PRD §6.5). | FR-028, WIZ-07/22, baseline §1. Single-user version of the later re-approval flow. |
+| R5 | Editing a confirmed bill creates a **new revision** with a calculation snapshot. Recorded payments stay attached to the participant and are re-applied to the new revision. Changed balances are shown before saving (PRD §6.5). A participant **removed** in a new revision keeps their recorded payments, gets obligation 0 and shows **OVERPAID** by the amount paid (HO-0028). Numeric rules: [MONEY_RULES.md](MONEY_RULES.md). | FR-028, WIZ-07/22, baseline §1. Single-user version of the later re-approval flow. |
 | R6 | A transaction in a currency other than the base currency is saved with **CONVERSION_PENDING**. v1.0 never converts. Reports show totals **per currency** and never add different currencies together. | CUR-006/007/008/010, PD-02 (FX itself is v1.1). Correct by construction, no fabricated rate. |
 | R7 | OCR, PDF and share-in output is always a **draft** that the user confirms. Merchant name, branch address and phone are editable text with source provenance. There are no merchant entities yet. | FR-013/014, SRC-005, MER-001, MER-004 (lite). Keeps the data model ready for MO-033. |
-| R8 | Data is **only on this device**. Onboarding and Settings say so clearly, including that uninstalling, resetting or losing the phone deletes the data until backup exists (v1.1). Users can export CSV/JSON at any time and can delete all local data. | FR-002, baseline §6. Main v1.0 risk (see §6). |
+| R8 | Your records are **only on this device** (bills, receipts, amounts, names, notes). User copy: "Your bills, receipts and amounts stay on this phone." Never "nothing leaves the device" or "no internet" (DEC-T-021: ML Kit sends usage diagnostics to Google). Onboarding and Settings say so clearly, including that uninstalling, resetting or losing the phone deletes the data until backup exists (v1.1). Users can export CSV/JSON at any time and can delete all local data. | FR-002, baseline §6. Main v1.0 risk (see §6). |
 | R9 | "Latest two major Android versions" (REL-002 / DEC-PLAT-01) is the **guaranteed QA matrix**, not the minSdk. minSdk stays at the project value (24) unless SQLCipher or ML Kit needs more (MO-002 confirms). | Setting minSdk to the two newest versions would exclude most users. Tested coverage is what the policy protects. |
 
 ## 4. Scope, exit criteria and risks per train
@@ -56,45 +56,61 @@ These rules make a guest-only v1.0 consistent with the later account/assignment 
 | Localization | LOC-001, LOC-002, LOC-003, LOC-004, LOC-005, LOC-007. LOC-006 limited to **English + Indonesian**. Layouts are RTL-ready and pass a pseudo-RTL check so v1.2 only adds content |
 | Currency | CUR-001 (bundled ISO 4217 registry), CUR-003, CUR-004, CUR-005, CUR-007, CUR-009. CUR-006/008/010 via R6 (pending only) |
 | Expense & income | FR-030, FR-031, FR-032, FR-033, FR-037 (basic: income, expense, net, by category, per currency, R3), AC-008 |
-| Receipt intake | FR-010, FR-011 (keep only if MO-030 shows a benefit; otherwise PM decides), FR-012 (ML Kit on-device, **bundled** model), FR-013, FR-014, FR-015, FR-016, FR-017 (local only), SRC-001 (camera, device image, PDF, image shared from an email app), SRC-002 and SRC-007 (share/open-in part only), SRC-003, SRC-004, SRC-005, SRC-006, SRC-009, MER-001, MER-004 (lite, R7), AC-002, AC-003 |
+| Receipt intake | FR-010, FR-011 (keep only if MO-030 shows a benefit; otherwise PM decides), FR-012 (ML Kit on-device, **bundled Latin** model via a thin TurboModule, DEC-T-026; kept with disclosure, see "OCR engine decision" below), FR-013, FR-014, FR-015, FR-016, FR-017 (local only), SRC-001 (camera, device image, PDF, image shared from an email app), SRC-002 and SRC-007 (share/open-in part only), SRC-003, SRC-004, SRC-005, SRC-006, SRC-009, MER-001, MER-004 (lite, R7), AC-002, AC-003 |
 | Split bill | FR-020, FR-021, FR-023, FR-024, FR-025, FR-026, FR-027, FR-028, PD-03, IDN-001, PRD §6 (largest remainder, deterministic tie-break), AC-004, AC-005, AC-006 |
 | Settlement | FR-040, FR-041, FR-042, FR-044, FR-043 (outstanding balances only; suggestions in v1.1), PD-05, IDN-012, IDN-014, AC-007, R2/R4/R5 |
 | Export & share | PRD §5.6 CSV with date range, JSON export with inclusion manifest (baseline §6/§8), plain-text bill summary through the OS share sheet (§5.6 "basic"), AC-009 |
-| Local security | PRD §10.1: SQLCipher DB, key in Android Keystore, attachments in app-private storage (at-rest design per OPS-004), no secrets or financial data in logs |
+| Local security | PRD §10.1: SQLCipher DB, key in Android Keystore, attachments in app-private storage `filesDir` with EXIF stripped (at-rest design: MO-010 ADR, recommended Tink AEAD; reviewed in OPS-005), no secrets or financial data in logs. **Biometric/PIN app lock (PRD §10.1) → v1.1** (residual risk T1b accepted below) |
 | Data lifecycle | Delete one attachment (SRC-009, DEC-ATTACH-01 local part), delete all local data, R8 disclosure |
 | NFR | NFR-001, 002, 003, 004, 005, 006, 007, 010, 011, 012 (measured). NFR-009 through Play Console Android vitals. NFR-008 does not apply |
 
 **In scope — backlog:** MO-002, MO-003, MO-004, MO-005 (en/id), MO-010, MO-011, MO-012, MO-013, MO-014, MO-015, MO-016, MO-017 (CSV/JSON/text), MO-020 (local DB key only), MO-030, MO-031, MO-035 (local subset → new MO-037), MO-036 (camera only), MO-040, MO-041, MO-042 (local subset), MO-043. BE-001 (this plan), BE-003 (local threat model with OPS-002), BE-006 (new: sync-forward review of the local model). No backend runtime.
 
-**Explicitly not in v1.0 (target train):** encrypted backup/restore and AC-012 (v1.1), FX conversion (v1.1), groups FR-022 (v1.1), expense attachments FR-034 (v1.1), payment evidence IDN-029/030 (v1.1), settlement suggestions FR-043 (v1.1), PDF/image share summary (v1.1), multi-payer bills (v1.1), local merchant entities MER-003/005/006 (v1.1), 7 more locales (v1.2), iOS (v1.2), budgets/recurring FR-035/036 (v1.2), everything account/cloud/social/catalog/Gmail/call (v1.3+).
+**Explicitly not in v1.0 (target train):** encrypted backup/restore and AC-012 (v1.1), app lock (v1.1), in-app theme override (v1.1; v1.0 follows the system theme), decimal quantity (v1.1), multi-file share-in (v1.1), FX conversion (v1.1), groups FR-022 (v1.1), expense attachments FR-034 (v1.1), payment evidence IDN-029/030 (v1.1), settlement suggestions FR-043 (v1.1), PDF/image share summary (v1.1), multi-payer bills (v1.1), local merchant entities MER-003/005/006 (v1.1), 7 more locales (v1.2), iOS (v1.2), budgets/recurring FR-035/036 (v1.2), everything account/cloud/social/catalog/Gmail/call (v1.3+).
 
 **Cut line (if MO estimates do not fit, cut in this order and move to v1.1):** 1) PDF intake SRC-004, 2) FR-011 preprocessing, 3) hybrid split method (keep equal/item/multi-share/percentage/fixed). The money engine, ledger, offline durability, exports and R8 disclosure are **never** cut.
 
 **Exit criteria (G6 for v1.0)**
 1. All v1.0 stories in [stories/](stories/) accepted by QA. AC-001 to AC-009 pass on the Android QA matrix (latest two majors + one minSdk-floor device + one low-RAM device).
 2. NFR-006: zero invariant failures in property-based tests for split and ledger (PRD §6.6, §13.3). NFR-007: committed data survives force-close and reboot. NFR-005: every v1.0 flow works in airplane mode.
-3. NFR-012 / AC-014 checked with network inspection: no user data leaves the device. Any SDK traffic (for example ML Kit) is documented in OPS-004 and reflected in the Data safety form.
-4. The SQLCipher DB file cannot be opened without the key (OPS-004 evidence). Without that evidence we do not claim "encrypted".
+3. NFR-012 / AC-014 checked with network inspection (OPS-005): **no financial records, receipt images, OCR text, names or notes leave the device; the only egress is disclosed SDK diagnostics (ML Kit)**, and the Data safety form declares exactly that.
+4. The SQLCipher DB file cannot be opened without the key (OPS-005 evidence). Without that evidence we do not claim "encrypted".
 5. NFR-001/002/004 measured on the reference device. PM accepts or blocks any result outside target.
 6. Accessibility review (TalkBack, 200% font, contrast) has no blocking issues. Indonesian critical strings reviewed by a native speaker (HUM-006).
 7. No open critical/high security or privacy findings (G4-style review by lt-devops-security on the local scope).
-8. Play: Data safety, content rating, target audience, financial features declaration and privacy policy are done. Closed test is complete (12 testers × 14 days if personal account). The pre-launch report shows no crash. Owner approves production (HUM-008).
+8. Play: Data safety (declares ML Kit diagnostics + device IDs, HO-0023), content rating, target audience, financial features declaration and privacy policy (names "lordtetsu" and the individual developer, never a company, DEC-T-032) are done. **Closed test passed:** ≥12 testers opted in for ≥14 consecutive days, ≥2 updated builds shipped, feedback log kept (RELEASE/TRACKS.md T2), and production access granted. The pre-launch report shows no crash. Owner approves production (HUM-008).
+9. Residual risks T1b, T2, T6, T12 and "no backup" are accepted by PM (below) and still match the shipped build.
 
 **Key risks**
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Data loss: no cloud and no backup in v1.0 | User loses records when the phone is lost or reset | R8 disclosure, CSV/JSON export always available, v1.1 backup first in line. Android Auto Backup excluded for the encrypted DB (the Keystore key is not backed up, so a restored DB would be unreadable). OPS-004 confirms |
+| Data loss: no cloud and no backup in v1.0 | User loses records when the phone is lost or reset | R8 disclosure, CSV/JSON export always available, v1.1 backup first in line. `allowBackup=false` plus `dataExtractionRules` excluding **all** domains for cloud backup and device transfer. "DB present, key missing" offers a reset and never crashes (MO-037). OPS-005 verifies |
 | SQLCipher / ML Kit compatibility with RN 0.88 new architecture | Rework of the persistence or OCR layer | MO-010 and MO-030 spikes in F1 before any feature work. Thin native adapters are allowed |
 | OCR quality on Indonesian receipts | Wrong amounts | Review is mandatory (R7), totals are checked (FR-016), manual entry always works (AC-003). QA builds its own receipt set (QA-004) |
-| Play lead time (14-day closed test, review time) | v1.0 cannot hit 31 Dec | HUM-001 decided early. Closed test starts as soon as G5 passes. Date set after estimates |
-| PD-09 conflict | Disagreement on scope | HUM-005 owner approval before G0 |
+| Play lead time (14-day closed test, review time) | Adds weeks after G5 | Personal account decided (DEC-T-020). Closed test starts at the **first G2 build**, not G5, so the 14 days overlap F3/F5 (HO-0040) |
+| **Closed-test recruitment** (personal account) | <12 testers opted in for 14 continuous days blocks production; restarts the clock | Owner recruits a target of 20 real users through a Google Group now (HUM-007). Ask 2 flows per week. RELEASE checks opt-in count within 48 h of D0. The G2 build must be stable enough that nobody uninstalls. Avoid starting D0 in the Lebaran travel week (≈ 2027-03-09) |
+| Developer legal name is public (personal account) | Owner's privacy | Owner-accepted with DEC-T-020. Store and policy copy call lordtetsu the developer's brand, never "company", "PT" or "Inc." |
+| Camera via system intent | A few OEM camera apps also save the photo to the gallery | MO-030 checks on the reference device. If it happens, add one line to the receipt microcopy |
+| PD-09 conflict | Disagreement on scope | Resolved: HUM-005 approved |
+
+**OCR engine decision (HO-0022 item 5): keep ML Kit with disclosure.** Options: (a) ML Kit bundled Latin + disclosure, (b) telemetry-free engine (Tesseract via tesseract4android), (c) no OCR in v1.0. (a) wins. It sends only usage metrics and device/app IDs, never images or text (vendor terms S2). It gives strong on-device accuracy for Latin-script (Indonesian/English) receipts, adds about 4 MB per ABI, and MO's custom module is already scoped (DEC-T-026). (b) needs a new spike (~2–3 days), is generally less accurate on photographed receipts without heavy preprocessing (industry experience, not measured by us), and adds 4–15 MB of model data. It would trade receipt correctness for an empty Data safety row. Correctness of amounts is the higher product value, and honest disclosure is policy-compliant. (c) removes the headline differentiator. **Revisit triggers:** OPS-005 sees egress beyond the S1 categories, a Play policy issue, or user feedback about the Data safety label during the closed test. Then MO-030 compares (b) as an ADR. iOS (v1.2) may use Apple Vision, which has no telemetry.
+
+**Accepted residual risks for v1.0** (THREAT_MODEL §5; PM sign-off, re-checked at G5):
+
+| Risk | Decision | Reason | Follow-up |
+|---|---|---|---|
+| T1b No app lock: an unlocked or stolen phone gives full access | **Accept for v1.0** | Phone lock is the boundary. R8 copy tells users that the phone's screen lock protects their data. App lock is a UI layer, not encryption (PRD §10.1) | Biometric/PIN app lock → **v1.1** |
+| T2 Rooted / compromised device | **Accept** | No effective defence without a server; root detection is bypassable and causes false positives (DEC-T-023). Key is non-exportable | Revisit with Play Integrity in v1.3 |
+| T6 Screenshots allowed, recents thumbnail hidden on API 33+ | **Accept** | Screenshots of a bill are a real sharing use case (DEC-T-022) | Optional "hide screen content" setting → v1.1 |
+| T12 Repackaged APK outside Play | **Accept** | Play App Signing; no server or secret to protect in v1.0 | Play Integrity API in v1.3 |
+| No backup: lost or reset phone = lost data | **Accept** (R8 product choice) | Export always available; disclosure at onboarding | Encrypted backup is v1.1's first item |
 
 **DEC-* that must close first:** DEC-PRD-01 (addendum disposition by train), DEC-PLAN-01 (this train plan, HUM-005), DEC-ARCH-01 (local DB/SQLCipher, MO-003/MO-010), DEC-CUR-01 (registry source and versioning; redenomination may follow in v1.1), DEC-LOC-01 (v1.0 = en + id; reviewer ownership for the rest by v1.2), DEC-PLAT-01 / DEC-GLOBAL-01 (Android matrix per R9; v1.0 countries = all Play countries, because there is no provider dependency and English is available), DEC-MER-02 (only the OCR "flag for review" threshold; no auto-resolution in v1.0), DEC-PAY-01 / DEC-PAY-02 (local edge cases, R4). Already decided and only implemented: DEC-ATTACH-01 (local part).
 
 ### v1.1 — Keep it safe (Android)
 
-- **Scope:** PRD §10.3 manual encrypted backup/restore file with manifest/checksum and atomic restore (AC-012; crypto per DEC-SEC-01 part 1: passphrase KDF + AEAD, reused later for E2EE). FX: PD-02, PD-07, CUR-006, CUR-008 (resolve pending), §6.7 (MO-032, BE-032, small FX proxy if the provider needs an API key). FR-022 groups. FR-034 expense attachments. IDN-029/030 payment evidence (local). FR-043 settlement suggestions. PDF/image share summary (§5.6 P1, MO-051 part). Multi-payer bills. Local merchant/branch entities MER-002 (local part), MER-003, MER-004, MER-005, MER-006, MER-008 (local part) (MO-033 local). CUR-001 redenomination/retired codes.
+- **Scope:** PRD §10.3 manual encrypted backup/restore file with manifest/checksum and atomic restore (AC-012; crypto per DEC-SEC-01 part 1: passphrase KDF + AEAD, reused later for E2EE). FX: PD-02, PD-07, CUR-006, CUR-008 (resolve pending), §6.7 (MO-032, BE-032, small FX proxy if the provider needs an API key). FR-022 groups. FR-034 expense attachments. IDN-029/030 payment evidence (local). FR-043 settlement suggestions. PDF/image share summary (§5.6 P1, MO-051 part). Multi-payer bills. Local merchant/branch entities MER-002 (local part), MER-003, MER-004, MER-005, MER-006, MER-008 (local part) (MO-033 local). CUR-001 redenomination/retired codes. **Added in rev 2 (moved from v1.0, not dropped):** biometric/PIN app lock (PRD §10.1, T1b); optional "hide screen content" FLAG_SECURE setting (T6); in-app theme override Light/Dark/System (HO-0010); decimal quantity (MONEY_RULES M7); several shared images as one multi-page draft (ST-RCP-02).
 - **Backlog:** MO-032, MO-033 (local), MO-051 (share), MO-017 (PDF); BE-002 (stack ADR, free tier, valid through v1.3), BE-004/005 (minimum for the FX proxy), BE-032, BE-040–042 (FX proxy scope).
 - **Exit:** AC-012 restore drill on a clean device. Wrong passphrase is rejected without touching active data. FX snapshots are immutable and pending rows are never summed. The Data safety form is updated if FX calls leave the device. Crypto reviewed by lt-devops-security.
 - **Risks:** crypto mistakes (independent review, no "E2EE" claim), FX licence and coverage, restore corrupting live data (staging + swap).
@@ -142,36 +158,60 @@ These rules make a guest-only v1.0 consistent with the later account/assignment 
 
 ## 6. Google Play implications of the v1.0 scope
 
-lt-release-manager owns the final answers. lt-devops-security confirms the privacy facts (OPS-004). Items marked *verify* depend on the Play/SDK documentation at submission time.
+lt-release-manager owns the final answers. lt-devops-security confirms the privacy facts (OPS-005). Items marked *verify* depend on the Play/SDK documentation at submission time.
 
 | Topic | v1.0 position |
 |---|---|
 | Account deletion policy | Does not apply. v1.0 has no account creation. It applies from v1.3 (in-app path + web link). We still provide "Delete all local data" |
-| Data safety form | Target answer: **no data collected, no data shared**, because data processed only on the device does not count as collected. *Verify:* ML Kit may send SDK diagnostics/usage data to Google. OPS-004 checks this on the network and in the ML Kit data-disclosure page, and Release declares whatever is actually sent |
+| Data safety form | **Not "no data collected"** while ML Kit ships (security veto DEC-T-021). Declare: Collected → App info and performance (Diagnostics) and Device or other IDs; purpose Analytics; not shared; encrypted in transit; collection required (HO-0023). User financial data is not collected: it never leaves the device. ML Kit sends usage/diagnostic metrics to Google; receipt images and recognised text stay on the device. OPS-005 confirms the endpoints on a release build, and REL-003 declares exactly what is sent |
 | Crash/analytics SDK | **None in v1.0.** Crashes and ANRs come from Play Console Android vitals, which needs no SDK and no declaration. Opt-in analytics (AN-001) waits for a train with a privacy-reviewed design |
-| Permissions | `CAMERA` only, requested at point of use. Gallery uses the **Android Photo Picker** (no `READ_MEDIA_IMAGES`, which Play's photo/video policy restricts). PDF import and CSV/JSON export use the Storage Access Framework or share sheet (no storage permission). Receiving shared images/PDFs uses intent filters (no permission). **No** contacts, microphone, location or notification permission in v1.0. `INTERNET` may stay in the manifest if a library needs it; it is not a runtime permission |
+| Permissions | **Target: no dangerous permission at all.** Camera via the system camera intent with no `CAMERA` in the merged manifest (HO-0028; MO-030 confirms). Fallback if MO-030 disproves it: `CAMERA` requested at point of use. Gallery uses the **Android Photo Picker** (no `READ_MEDIA_IMAGES`, which Play's photo/video policy restricts). PDF import and CSV/JSON export use the Storage Access Framework or share sheet (no storage permission). Receiving shared images/PDFs uses intent filters (no permission). **No** contacts, microphone, location or notification permission in v1.0. `INTERNET` **stays** (ML Kit needs it); it is not a runtime permission, and no copy may say the app never uses the internet |
 | Target API | Must meet the then-current Play target API requirement for new apps (project already targets 36; *verify* at submission) |
-| Android backup | Exclude the encrypted DB and key-dependent files from Auto Backup and device transfer (key is in Keystore). State this in R8 copy |
-| Privacy policy | Required for every Play app, even with no data collection. REL-002. Note: GitHub Pages from a private repo needs a paid plan → use a separate public site repo (owner gate HUM-003) or another free host |
+| Android backup | `allowBackup=false` plus `dataExtractionRules` excluding every domain in `<cloud-backup>` and `<device-transfer>` (REVIEW-PM-001 row 8). State in R8 copy that nothing is backed up |
+| Privacy policy | Required. Must name Google's processing of ML Kit metrics (vendor terms). Responsible party: "lordtetsu" as the brand of the individual developer (legal name, country; HUM-013), never a company (DEC-T-032). Hosted free on GitHub Pages of the `lordtetsu` org (HUM-011, REL-006) |
 | Financial features declaration | Required for all apps. v1.0 records spending and IOUs only; it does not move money, lend or hold funds. Declare accordingly (*verify* the exact option) |
 | Target audience & content | 13+ per the age policy. No ads (baseline §8), so "contains ads = no". IARC questionnaire |
-| Store claims | Do not claim "E2EE", "cloud backup" or "bank-grade". "Encrypted on your device" only after evidence for exit criterion 4. Say clearly that the app does not transfer money |
-| Testing track | Personal account → closed test, 12+ testers, 14 consecutive days before production. Organisation account → no such rule, but D-U-N-S lead time. HUM-001 decides |
+| Store claims | Do not claim "E2EE", "cloud backup" or "bank-grade". "Encrypted on your device" only after evidence for exit criterion 4, and only for "records" unless attachments are also encrypted (REVIEW-PM-001 row 13). No "no data collected", "works without internet" or "nothing leaves your phone". Never call lordtetsu a company, PT or Inc. Say clearly that the app does not transfer money |
+| Testing track | **Personal account (decided, DEC-T-020)** → closed test with ≥12 testers for 14 consecutive days, starting at the first G2 build (DEC-T-031). Organisation account is a future app transfer |
 | App size | ML Kit bundled Latin model adds a few MB; check NFR-004 (≤45 MB) on the AAB download size |
 | Countries | All Play countries. v1.0 has no provider or legal service dependency beyond the privacy policy. Listing in en + id |
 
-## 7. Sequence to v1.0 (no dates until MO estimates)
+## 7. Sequence and date range to v1.0
 
-1. **F0:** PM-001 (this) → HUM-005 owner approval → G0. In parallel: HUM-001/002 Play account (longest external lead time).
-2. **F1:** MO-002, MO-003 → MO-010 + MO-030 spikes; MO-012 money domain; UX-001, UX-002, UX-003; OPS-001, OPS-002; REL-001, REL-002; QA-001, QA-002 → **G1**.
-3. **F2:** MO-011, MO-004, MO-005, MO-013, MO-014, MO-015, MO-016, MO-040; BE-006; QA-003 → **G2**.
-4. **F3:** MO-030 → MO-031, MO-017, MO-037; OPS-004; QA-004 → **G3**. In parallel: BE-002, BE-032 prepare v1.1.
-5. **F4 is not on the v1.0 path.** Cloud & social move to v1.3/v1.4. Proposed: run F4 after v1.0 ships.
-6. **F5:** MO-041, MO-042 (local), UX-004, HUM-006, OPS-005, PM-004, QA-005 → **G5**.
-7. **F6:** REL-003, REL-004, REL-005, MO-043, HUM-007 (closed test, 14 days if personal), HUM-008 → **G6**.
+### 7.1 Sequence
+
+1. **F0:** done. PM-001 → HUM-005 → G0 (DEC-T-019). Owner starts HUM-002 (personal Play account + ID verification, ~1–2 weeks) and the HUM-007 tester Google Group **now**, because those are the longest external lead times.
+2. **F1:** MO-002, MO-003 → MO-010 + MO-030 spikes; MO-012 money domain (unblocked by [MONEY_RULES.md](MONEY_RULES.md)); MO-006 rename/signing; UX-001, UX-002, UX-006; OPS-001, OPS-002, **OPS-004 release pipeline** (must sign the G2 closed-test build); REL-001, REL-002; QA-001, QA-002 → **G1**. First internal-track AAB (T1).
+3. **F2:** MO-011, MO-004, MO-005, MO-013, MO-014, MO-015, MO-016, MO-040; BE-006; QA-003 → **G2**. **The G2 build goes to the closed track (T2, HUM-007). The 14-day clock starts when the 12th tester opts in.**
+4. **F3** (closed test running): MO-031, MO-017, MO-037; OPS-005; QA-004 → **G3**. Ship ≥1 updated closed build. In parallel: BE-002, BE-032 prepare v1.1.
+5. **F4 is not on the v1.0 path.** Cloud & social are v1.3/v1.4.
+6. **F5:** MO-041, MO-042 (local), UX-007, HUM-006, PM-004, QA-005 → **G5**. G5 RC is promoted to closed → **Apply for production** (TRACKS T3).
+7. **F6:** REL-003, REL-004, REL-005, MO-043, HUM-008 → staged rollout 10/25/50/100 % → **G6**.
 8. **F7:** AN-002.
 
-Fixed external lead time after G5: closed test 14 days (personal account) + production review (usually a few days, longer for new accounts).
+### 7.2 Date range (estimate, not a commitment)
+
+Inputs: lt-mobile-engineer estimate ≈ 80 ideal days (range 60–110), × 1.4 for review, handoff and bug loops ≈ 22 working weeks for one engineer (REVIEW-PM-001-feasibility §4). F1–F2 work up to G2 is ≈ 57 of the remaining ideal days, F3–F6 ≈ 21.5. Closed test plan and Play lead times from RELEASE/TRACKS.md §5.
+
+| Milestone | Optimistic | **Likely** | Pessimistic |
+|---|---|---|---|
+| G2 build → closed test D0 | early Mar 2027 | **late Mar 2027** | mid May 2027 |
+| 14-day closed test complete | mid Mar 2027 | **mid Apr 2027** | end May 2027 |
+| G5 (RC passes regression) | early Apr 2027 | **mid May 2027** | early Jul 2027 |
+| v1.0 in production at 10 % | mid Apr 2027 | **late May – mid Jun 2027** | late Jul 2027 |
+| 100 % rollout | late Apr 2027 | **June 2027** | early Aug 2027 |
+
+With the closed test starting at G2, it finishes about 4 weeks before G5 in the likely case. Production then costs only ≈ 2 weeks after G5 (production-access review ≤ 7 days, release review, then ≥ 48 h per rollout step). That is ~4 weeks better than starting the test at G5 (HO-0040).
+
+**Assumptions** (each one moves the dates if it breaks):
+- A1. One mobile engineer at MO's estimated pace, starting 2026-11-23. MO-030/MO-031 run serially. A second engineer would shorten F3 by ~2–3 weeks.
+- A2. About 2 weeks of non-working time: year-end 2026 and Lebaran 2027 (≈ 9–10 Mar 2027 plus cuti bersama).
+- A3. Owner gates on time: HUM-002 account verified by mid-Dec 2026; HUM-007 has ≥ 12 committed testers (target 20) before G2; HUM-012 reference device before F5; HUM-006 Indonesian review during F5. **HUM-007 has ~4 weeks of slack in the likely case** (the test must end before G5), and none in the optimistic case.
+- A4. Play reviews take typical times (first closed release a few days; production access ≤ 7 days). New personal accounts can take longer, and Google can ask for more testing. That would add ≥ 2 weeks.
+- A5. No scope added to v1.0. The cut line (PDF → FR-011 crop/rotate → hybrid split) saves ≈ 5 ideal days ≈ 1 calendar week, used only if F3 slips past the pessimistic G3.
+- A6. QA, UX and DevOps are not the bottleneck. G2/G3/G5 bug loops are inside the 1.4 factor.
+
+PM re-forecasts at every gate with actual velocity. A date goes to users only after G5.
 
 ## 8. Backlog coverage check (nothing dropped)
 
@@ -207,6 +247,8 @@ Requirement-level coverage (each FR/NFR/AC/SRC/LOC/CUR/IDN/MER/REL ID → train 
 
 ## 9. Proposed board tasks for the v1.0 path (F2+, plus F0/F1 gaps)
 
+IDs follow TASK_BOARD after DEC-T-018: **OPS-004 = release pipeline, OPS-005 = v1.0 privacy & egress review, UX-006 = microcopy, UX-007 = a11y/RTL review.**
+
 Existing board tasks stay as they are. BE-002 and OPS-003 remain valid but **leave the v1.0 critical path** (first consumer is the v1.1 FX proxy). HUM-004 (Firebase/GCP project) is not needed for v1.0.
 
 | ID | Title | Owner | Depends | Phase |
@@ -215,7 +257,7 @@ Existing board tasks stay as they are. BE-002 and OPS-003 remain valid but **lea
 | MO-010 | Encrypted local persistence spike (SQLCipher + Keystore, RN 0.88) | lt-mobile-engineer | MO-003 | F1 |
 | MO-030 | Receipt/OCR spike: ML Kit bundled, Photo Picker, PdfRenderer, share-in, size impact | lt-mobile-engineer | MO-003 | F1 |
 | MO-012 | Money & currency domain (ISO 4217 registry, minor units, largest remainder) | lt-mobile-engineer | MO-003, PM-003 | F1 |
-| UX-003 | v1.0 microcopy en/id: local-only disclosure (R8), OCR-is-a-draft, "app does not move money", empty/error/offline states | lt-ux-designer | UX-002 | F1 |
+| UX-006 | v1.0 microcopy en/id: local-only disclosure (R8), OCR-is-a-draft, "app does not move money", empty/error/offline states | lt-ux-designer | UX-002 | F1 |
 | QA-002 | Golden vectors + property-based invariant suite spec for split/ledger (PRD §6.6, §13.3, R1–R5) | lt-qa-engineer | PM-003, MO-012 | F1 |
 | MO-011 | Domain model & repositories (sync-ready IDs, revisions, tombstones) | lt-mobile-engineer | MO-010 | F2 |
 | BE-006 | Review the v1.0 local data model for v1.3 sync compatibility (no runtime) | lt-backend-engineer | MO-011 | F2 |
@@ -229,21 +271,21 @@ Existing board tasks stay as they are. BE-002 and OPS-003 remain valid but **lea
 | QA-003 | G2 acceptance run: AC-001, AC-004–AC-008, airplane mode, force-close | lt-qa-engineer | MO-040 | F2 |
 | MO-031 | Unified receipt review flow (camera/image/PDF/share-in → draft → bill), attachment-only delete | lt-mobile-engineer | MO-030, MO-015 | F3 |
 | MO-017 | CSV + JSON export (manifest), plain-text bill summary share | lt-mobile-engineer | MO-014, MO-016 | F3 |
-| MO-037 | Settings & local data lifecycle: delete all data, Auto Backup exclusion, privacy/about links | lt-mobile-engineer | MO-013, OPS-004 | F3 |
-| OPS-004 | v1.0 privacy & egress review: network inspection, ML Kit disclosure, SQLCipher proof, attachments at rest, log redaction → Data safety answers | lt-devops-security | MO-010, MO-030, OPS-002 | F3 |
+| MO-037 | Settings & local data lifecycle: delete all data, Auto Backup exclusion, privacy/about links | lt-mobile-engineer | MO-013, OPS-005 | F3 |
+| OPS-005 | v1.0 privacy & egress review: network inspection, ML Kit disclosure, SQLCipher proof, attachments at rest, log redaction → Data safety answers | lt-devops-security | MO-010, MO-030, OPS-002 | F3 |
 | QA-004 | Own receipt test set (id/en, no third-party PII) + G3 acceptance AC-002, AC-003, AC-009 | lt-qa-engineer | MO-031, MO-017 | F3 |
 | BE-032 | FX source comparison spike for v1.1 (licence, coverage, key handling, proxy need) | lt-backend-engineer | BE-002 | F3 |
-| UX-004 | Accessibility + RTL-readiness review of v1.0 build (TalkBack, 200% font, contrast) | lt-ux-designer | MO-031, MO-017 | F5 |
+| UX-007 | Accessibility + RTL-readiness review of v1.0 build (TalkBack, 200% font, contrast) | lt-ux-designer | MO-031, MO-017 | F5 |
 | MO-041 | Android platform & UX verification on the QA matrix | lt-mobile-engineer | MO-031, MO-037 | F5 |
-| MO-042 | Privacy/security release review, local scope | lt-mobile-engineer | OPS-004, MO-041 | F5 |
-| OPS-005 | CI release pipeline: signed AAB, versionCode, CI secrets, Play App Signing upload key | lt-devops-security | OPS-001, REL-001 | F5 |
+| MO-042 | Privacy/security release review, local scope | lt-mobile-engineer | OPS-005, MO-041 | F5 |
+| OPS-004 | CI release pipeline: signed AAB, versionCode, CI secrets, Play App Signing upload key | lt-devops-security | OPS-001, REL-001, HUM-003 | F1–F2 (before the G2 closed build) |
 | PM-004 | Store listing copy inputs (en/id), value proposition, countries | lt-product-manager | HUM-005 | F5 |
-| HUM-006 | Native review of Indonesian critical strings (amounts, payments, delete, disclosure) | owner | UX-003, MO-005 | F5 |
-| QA-005 | Release-candidate regression on the Android matrix + pre-launch report → G5 verdict | lt-qa-engineer | MO-041, MO-042, UX-004 | F5 |
-| REL-003 | Play App content: Data safety, IARC, target audience 13+, financial features declaration, ads=no, privacy policy URL | lt-release-manager | OPS-004, REL-002, HUM-002 | F6 |
+| HUM-006 | Native review of Indonesian critical strings (amounts, payments, delete, disclosure) | owner | UX-006, MO-005 | F5 |
+| QA-005 | Release-candidate regression on the Android matrix + pre-launch report → G5 verdict | lt-qa-engineer | MO-041, MO-042, UX-007 | F5 |
+| REL-003 | Play App content: Data safety, IARC, target audience 13+, financial features declaration, ads=no, privacy policy URL | lt-release-manager | OPS-005, REL-002, HUM-002 | F6 |
 | REL-004 | Store listing en/id: screenshots, feature graphic, descriptions | lt-release-manager | PM-004, QA-005 | F6 |
-| REL-005 | Internal → closed → production track execution, staged rollout, rollback plan | lt-release-manager | OPS-005, REL-003, HUM-002 | F6 |
-| MO-043 | Store-ready release build (with REL-005) | lt-mobile-engineer | QA-005, OPS-005 | F6 |
+| REL-005 | Internal → closed → production track execution, staged rollout, rollback plan | lt-release-manager | OPS-004, REL-003, HUM-002 | F6 |
+| MO-043 | Store-ready release build (with REL-005) | lt-mobile-engineer | QA-005, OPS-004 | F6 |
 | HUM-007 | Recruit ≥12 closed testers and keep them opted in for 14 days (personal account only) | owner | REL-005 | F6 |
 | HUM-008 | Approve production rollout of v1.0 | owner | HUM-007 or REL-005, QA-005 | F6 |
 | AN-002 | v1.0 launch monitoring & support: Play vitals review cadence, support email/FAQ, feedback triage (no in-app analytics) | lt-analytics-support | AN-001, REL-005 | F6 |

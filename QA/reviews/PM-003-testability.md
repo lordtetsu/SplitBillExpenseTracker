@@ -1,0 +1,72 @@
+# Testability review — PM-003 v1.0 stories
+
+**Reviewer:** lt-qa-engineer · **Date:** 2026-11-20 · **Re:** HO-0014, PM-003, QA-001 · **Reviewed:** [`DOCS/TEAM/product/stories/v1.0_stories.md`](../../DOCS/TEAM/product/stories/v1.0_stories.md) (draft of 2026-11-20)
+
+**Verdict:** The stories are in good shape overall. Most criteria use Given/When/Then with concrete numbers, and that is what lets QA write exact tests. **Not Ready yet** for the SPL, SET-03 and DAT-01 epics. They have the blocking items B1–B8 below: rules that decide the expected numbers in tests but are not written anywhere. Without them, QA would be inventing the expected values, which is not allowed. The other epics can go Ready after the non-blocking rewrites.
+
+Legend: **B** = blocks Ready (the expected result cannot be decided), **A** = ambiguous (testable after the rewrite), **M** = missing case.
+
+---
+
+## Blocking items (decide before MO-012 / MO-015 start)
+
+| # | Story / AC | Problem | Suggested rewrite / decision needed | Decider |
+|---|---|---|---|---|
+| B1 | Conventions line, ST-EXP-01 AC5 | "IDR has exponent 0" **contradicts ISO 4217**, which lists IDR with 2 minor digits. CUR-001 says the registry is ISO 4217. Under ISO, "12.500" IDR = 1,250,000 minor units, not 12500. | Decide in DEC-CUR-01: *"The app uses the ISO 4217 exponent, except for the overrides listed in the registry file (v1.0: IDR → 0, as used in practice). The override list is versioned with the registry."* Then keep AC5 as written. | PM + MO (DEC-CUR-01) |
+| B2 | ST-SPL-02 AC1 and AC3 | "stable participant order" does not say *which* participant gets the extra unit. PRD §6.4 suggests sorting by participant_id. With random IDs, the unit lands on an unpredictable person, so there is no exact expected value. | *"Tie-break key = participant position in the bill (the order added, 'Me' first when included). Renaming does not change position. Removing a participant closes the gap. Given 100 equal among [Me, A, B], then Me=34, A=33, B=33. Given fee 101 at 50 %:50 % between [Me, A], then Me=51, A=50."* | PM + MO-012 |
+| B3 | ST-SPL-03 (all), AC-005 | Rounding **stages** are undefined. Is the transaction discount, tax or fee rounded once per item and then per participant (two stages), or allocated straight to participants in proportion to their net subtotal (one stage)? The two methods give different cents per participant, while the totals still balance. Concrete case ([GV-16](../cases/money-split.md)): two items of 1, each split equally between [Me, A]. Per-item rounding gives Me 2, A 0. One-stage rounding gives Me 1, A 1. | *"Each bill-level component is allocated directly to participants, in proportion to each participant's net item subtotal (one largest-remainder step per component). No per-item rounding happens for bill-level components."* (or the alternative; pick one). Add one fully worked golden example with all participant totals (QA proposed one: [money-split.md](../cases/money-split.md) GV-14). | PM + MO-012 |
+| B4 | ST-SPL-03 AC3 | Tax **basis** (before or after the transaction discount) and the tax **input** (percentage or amount) are open. Rounding of a percentage tax is unspecified: 10 % of 12,345 = 1,234.5 → 1,234, 1,235, or banker's rounding? | *"v1.0 tax and service charge are entered either as a percentage (up to 2 decimals) or as an amount. A percentage is applied to the subtotal after the transaction discount, unless the user switches the basis to 'before discount'. The component amount is rounded half-up to the minor unit once, then allocated."* | PM + MO-012 |
+| B5 | ST-SPL-02 AC4 | Percentage precision is undefined. Is 33.33 + 33.33 + 33.34 = 100 allowed? Can users type 33.333? Does the app normalise (PRD §6.5 mentions "agreed normalisation")? | *"Percentages have up to 2 decimals (basis points). They must sum to exactly 100.00 %. No auto-normalisation. Otherwise, confirmation is blocked and the difference is shown (e.g. 'Remaining 0.01 %')."* | PM |
+| B6 | ST-SPL-03 AC4, ST-RCP-03 AC3, PRD §6.1 "visible adjustment" | "explicitly confirm the adjustment" does not say where the unallocated or discrepancy amount goes. Does it change the grand total, go to the payer, or split equally? Invariant I1 depends on this. | *"When the user confirms an adjustment, a visible 'Adjustment' line is added to the bill and allocated to the payer (or split equally among all participants; choose one). It appears in the breakdown and the export. Σ obligations = grand total including the adjustment."* | PM |
+| B7 | ST-SET-03 | "per participant name" across several bills: v1.0 participants are name-only per bill. Is "A" on bill 1 the same person as "a " on bill 2? Aggregation cannot be tested without a rule. | Either *"Balances are shown per bill, grouped under the participant name. Names match after trimming and case-folding."* or *"v1.0 keeps a local list of saved people. Choosing an existing person links bills. Free-typed names are separate people."* (better for v1.3 merge). Needs BE-006 view. | PM (+ BE-006) |
+| B8 | ST-EXP-03 AC1 | "amount range" with rows in several currencies: which currency are the bounds in? Are the bounds inclusive? Which timezone defines the date range? | *"The amount filter needs a currency and is inclusive on both ends. The date range is inclusive and uses the transaction's stored local date."* | PM |
+
+## Ambiguous criteria (rewrite, then testable)
+
+| # | Story / AC | Problem | Suggested rewrite |
+|---|---|---|---|
+| A1 | ST-ONB-01 AC2 | Copy is checked against what? | "…shows string `onboarding.localOnly.body` (UX-006 approved en/id text)…". Also: "If the app is killed before acknowledgement, the notice shows again on next launch." |
+| A2 | ST-ONB-02 AC1 | Older Android versions and Java `Locale` APIs can report Indonesian as the legacy code `in`, not `id`. | "…device language `id` or legacy `in` → Indonesian; any other language → English." |
+| A3 | ST-ONB-02 AC2 | "every active ISO 4217 currency" needs a pinned list. Fund and test codes (XAU, XDR, XTS, XXX) are not covered. | "The list equals the entries with status active in the bundled registry version `<v>` (N entries), excluding X-codes for funds, metals and testing. Search matches code prefix or name substring, case- and accent-insensitive, in the UI language and in English." |
+| A4 | ST-ONB-02 AC3 | "no stored amount… changes": how is that observed? | "…a JSON export taken before and after the change is identical except `preferences` and export time." |
+| A5 | ST-ONB-02 AC5 | Changing base currency in v1.0: do rows in the *old* base currency become CONVERSION_PENDING? Does the new base currency show converted totals? | "After the change, rows whose currency ≠ new base show as CONVERSION_PENDING in reports. Stored amounts, currencies and dates are unchanged. Reports keep per-currency totals." |
+| A6 | ST-EXP-01 AC1 | "immediately" | "…appears in the list and on Home on return, without restart or pull-to-refresh." Also state whether this applies to income too (the title says transaction). |
+| A7 | ST-EXP-01 AC2 | "clear message" is subjective. No upper bound. Too many decimals is unspecified. | "…saving is blocked, focus moves to the first invalid field, and string `<key>` is shown and announced by TalkBack. Amount > max (MO-012 constant) is blocked. Input with more fraction digits than the currency exponent (e.g. 12.505 USD) is rejected, never rounded." |
+| A8 | ST-EXP-01 AC3 | "identical values" | "…amount_minor, currency, type, date, category, note unchanged (compare JSON export)." |
+| A9 | ST-EXP-01 AC5 | Only the happy path. | Add a parse table: id "12.500" IDR → 12500; id "12,5" IDR → rejected (exponent 0); en-US "12,500" IDR → 12500; en-US "12.50" USD → 1250; id "12,50" USD → 1250; "1.234.567,89" id USD → 123456789; leading "+", "-", spaces → rejected or trimmed (decide). |
+| A10 | ST-EXP-02 AC1, AC2 | Do default category names re-translate after a language change? Does renaming show the new name on old transactions? | "Default categories show in the current UI language (translated by key). A renamed category shows its new name on all transactions. An archived category is hidden from pickers but still shows on old rows and in reports." |
+| A11 | ST-EXP-04 AC2 | "shows as owed to me": where? | "…and Settlements shows A owes Me 100,000 and B owes Me 100,000 (per-currency 'Owed to me' 200,000)." Is Me's 100,000 share a row in the expense *list* too, or only in reports? State it. |
+| A12 | ST-SPL-01 AC1 | No bounds. | Add: "2–20 participants (Me counts); name 1–40 characters after trim; duplicate names allowed (or not: decide); payer must be a participant." |
+| A13 | ST-SPL-01 AC2 | Remove the **payer**? Remove a participant who already has payments? | "Removing the payer requires picking a new payer first. Participants with recorded payments cannot be removed before confirmation (or see A16)." |
+| A14 | ST-SPL-02 AC5 | "allocate the remainder explicitly": how? What if fixed amounts exceed the component? | "Remaining amount is shown signed. Over-allocation blocks confirmation. Under-allocation requires assigning the rest to one participant or splitting it equally (user choice)." |
+| A15 | ST-SPL-02 AC6 | Zero-price item eligibility. | "An item priced 0 may have any participants or none. All shares are 0. It does not block confirmation." |
+| A16 | ST-SPL-04 AC2 | A participant with payments is removed in the edit. Where do the payments go? | "Payments of a removed participant stay in the ledger. That participant shows obligation 0 and OVERPAID by the amount paid." |
+| A17 | ST-SPL-04 AC1 | "atomic" needs an observable test. | "If the process is killed at any point during confirm (debug fault injection), after restart either the complete bill with all allocations exists or nothing from it does." |
+| A18 | ST-SPL-04 AC2 | "previous snapshot is kept": how is it observed? | "…visible in bill history (revision n−1 values) and in the JSON export (`revisions[]`)." |
+| A19 | ST-SET-01 | Invalid payments not covered. | Add: "Payment amount must be > 0 and ≤ the max. The payer cannot record a payment to themselves. Payments where Me is the debtor are allowed. Payment date defaults to today and may not be after today (decide)." |
+| A20 | ST-SET-02 | Correction edge cases. | Add: "Correcting to 0 = reversal only. A reversal cannot be reversed. Correction is allowed after a bill revision and applies to the current revision." |
+| A21 | ST-RCP-01 AC1 | "Don't ask again" is not covered. | "If permanently denied, tapping Camera shows an explanation with a link to app settings. Image pick and manual entry still work." |
+| A22 | ST-RCP-01 AC3 | "OCR runs on the edited image" is hard to observe. | "Given fixture R-CROP, when I crop out the total line, then the draft has no total value." |
+| A23 | ST-RCP-01 AC4, ST-RCP-02 AC2 | "oversized" and the page limit are undefined. | "Rejects images > N MB or > M megapixels, PDFs > P pages or > Q MB, password-protected PDFs, and non-image/non-PDF MIME types, each with string `<key>`." (MO-030 proposes N/M/P/Q.) |
+| A24 | ST-RCP-02 AC1 | "nothing else from the source app" is not observable. Multiple files are not covered. | "The draft contains exactly the shared file. If several files are shared, each becomes a page of one draft (or only the first is used; decide). The app requests no permission." |
+| A25 | ST-RCP-03 AC1 | "valid receipt photo" and "flagged" have no pass threshold, so AC-002 cannot fail objectively. | "On the QA-004 v1.0 receipt set, the draft is produced offline for 100 % of receipts. Total is correct on ≥ X % (PM sets X after the MO-030 baseline). Fields with confidence below the DEC-MER-02 threshold show the 'check this' marker." Also NFR-001: ≤ 1.5 s on D3. |
+| A26 | ST-RCP-03 AC5 | References OPS-004. After DEC-T-018 the privacy review is **OPS-005**. | Change the reference to OPS-005. |
+| A27 | ST-RCP-04 | "kept locally with source type and page reference": observed where? Does delete really remove the file? | "…shown in bill detail and in the JSON export manifest. After 'delete attachment' the file is gone from app storage (checked in a debug build)." |
+| A28 | ST-DAT-01 AC1 | CSV format is underspecified, and there is a security gap. | "UTF-8 with header row, comma separator, '.' decimal separator regardless of locale, columns `<list>`, timezone in a column or the header. Cells starting with `= + - @` or tab/CR are prefixed with `'` (CSV injection, OWASP)." Also say which record types are exported (expenses, bills, payments). |
+| A29 | ST-DAT-02 | Amount format in the summary? | "Amounts formatted in the current format locale with the currency code." |
+| A30 | ST-DAT-03 | Is the Keystore key deleted? | "…the DB, attachments, preferences **and the DB key** are removed. A new key is created at the next onboarding." |
+
+## Missing cross-cutting criteria (add once, as a story-level DoD)
+
+- **M1 Accessibility:** every new screen has TalkBack labels for amounts (read with currency), works at 200 % font without clipping amounts, and passes the contrast tokens.
+- **M2 RTL-ready:** no hard-coded left/right. The screen passes the pseudo-RTL screenshot check.
+- **M3 Low storage:** if a save fails (disk full), an error is shown, nothing partial is saved and the draft is kept.
+- **M4 Logs:** no amount, name, merchant or OCR text is written to logs on any path (PRD §12.2).
+- **M5 Hybrid split:** in scope (cut-line 3) but has **no AC at all**. Add one hybrid example (e.g. item A by-item, item B equal, tax proportional) with exact totals, or mark it cut.
+- **M6 By-item method:** has no explicit AC. Add "Given item 50 assigned only to A, then A's item share is 50, others 0."
+- **M7 Quantity:** PRD §6.2 allows decimal quantity "only if needed". State v1.0: integer quantity ≥ 1 (or decimal with a rounding rule).
+
+## QA Android matrix: confirmed, with one interpretation
+
+Confirmed: two latest majors (Android 16 and 17, API 36–37), plus a minSdk-floor device (API 24), plus a low-RAM device. Details are in [`QA/TEST_STRATEGY.md` §6](../TEST_STRATEGY.md#6-device--os-matrix-ho-0007--ho-0014-r9-dec-t-006).
+Interpretation for PM to confirm: on API 24, "AC-001–009 pass" means the **automated P0 suite plus one run each of OCR and export**, not a manual pass. Failures there are S2 unless they involve wrong money or data loss (S1). A physical reference device (D3) is required for camera, TalkBack and performance evidence and is not yet available (owner request).

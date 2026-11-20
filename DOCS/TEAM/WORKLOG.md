@@ -17,3 +17,20 @@ Satu entri per siklus orkestrator.
 - **Temuan penting:** PD-09 tidak realistis → v1.0 "Local Ledger" offline Android; mockup "light" ternyata gelap; Node/JDK default mesin owner terlalu lama (pakai nvm 22 + JDK 17); GitHub Pages repo privat berbayar.
 - **Owner gates terbuka:** HUM-003 (siap), HUM-005 (siap), HUM-001 menunggu REL-001.
 - **Siklus 2 (siap):** review HO-0012 (MO), HO-0013 (DevOps), QA-001 + HO-0014, REL-001 + HO-0017; setelah HUM-005: MO-003, OPS-002, UX-002, AN-001.
+
+## 2026-11-20 · Siklus 2
+- **Owner:** HUM-005 disetujui → **G0 lulus** (DEC-T-019); fase maju ke F1.
+- **Gelombang A (paralel):** lt-mobile-engineer (HO-0012, MO-003, HO-0009), lt-devops-security (HO-0013, OPS-002, HO-0004), lt-qa-engineer (QA-001, HO-0014, HO-0007), lt-release-manager (REL-001, HO-0017, HO-0006).
+- **Gelombang B (setelah A):** lt-product-manager (PM-002, HO-0010), lt-ux-designer (UX-002, HO-0016), lt-analytics-support (AN-001, HO-0015), lt-backend-engineer (BE-002, HO-0018).
+- **Perubahan rencana (owner):** rilis lewat akun Play personal (DEC-T-020). HUM-001 Done; HO-0020 dikirim ke Release yang sedang berjalan; HO-0021 ke PM untuk gelombang B.
+- **Gelombang A selesai:** MO-003, OPS-002, QA-001, REL-001 → Review; QA-002, REL-002 In progress; review HO-0012 dan HO-0013 ditutup.
+- **Temuan utama:** veto DevOps atas klaim "no data collected" (ML Kit); estimasi mobile ~80 hari ideal ≈ 22 minggu kalender (v1.0 realistis ~Apr–Mei 2027); B1–B8 aturan perhitungan belum terdefinisi (SPL belum Ready); risiko overflow GV-15; closed test personal mulai di G2.
+- **Owner gates baru:** HUM-009..013. HUM-002 kini siap.
+- **Keputusan:** DEC-T-021..033. Handoff baru HO-0022..0041.
+- **Gelombang B berjalan:** lt-product-manager (B1–B8 → MONEY_RULES.md, koreksi release plan, timeline, stories), lt-ux-designer (UX-002, UX-006, update TOKENS), lt-analytics-support (AN-001, playbook closed test, FAQ), lt-backend-engineer (BE-002, review ADR-MO-002, delta threat model v1.3).
+- **Owner:** HUM-002 akun Play personal terdaftar (verifikasi identitas diproses). applicationId diputuskan `com.lord.expenseTracker` (DEC-T-035, menggantikan DEC-T-029); HO-0042 ke Release, HO-0043 ke Mobile.
+- **Gelombang B selesai:** PM-001 Done (rev 2); PM-002, PM-003, UX-002, UX-006, AN-001, BE-002 → Review; UX-001 v1.1; BE-006, BE-003, AN-002 In progress.
+- **Keputusan kunci:** MONEY_RULES B1–B8 (DEC-T-041..045, sebagian menunggu review MO/QA/BE); stack backend Cloudflare (Pending review); v1.0 diperkirakan akhir Mei–pertengahan Juni 2027; ML Kit tetap dengan disclosure.
+- **Owner:** HUM-003 Done (repo privat, `team/v1.0` di-push, draft PR #1, CI pertama berjalan). HUM-014, HUM-015 baru.
+- **Handoff:** HO-0044..0063 baru; 16 handoff ditutup.
+- **CI pertama:** mobile lint/tsc/jest lulus di GitHub; gitleaks false positive (Podfile.lock SPEC CHECKSUMS) → `.gitleaksignore` (DEC-T-054, HO-0064).

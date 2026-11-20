@@ -1,0 +1,2 @@
+# False positive: CocoaPods SPEC CHECKSUMS (SHA-1 of podspecs), not a credential. Reviewed 2026-11-20 (DEC-T-054).
+633abf54049826292d731fe1a3a7bfb17017f9b6:ios/Podfile.lock:generic-api-key:2109

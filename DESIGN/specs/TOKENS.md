@@ -5,7 +5,7 @@
 | Task | UX-001 |
 | Owner | lt-ux-designer |
 | Consumer | lt-mobile-engineer (implement 1:1 as `MOBILE/src/theme/`, or wherever Mobile decides) |
-| Status | v1.0, 2026-11-20 |
+| Status | v1.1, 2026-11-20 (cycle 2: HO-0009 answers applied in §2.3, §2.4, §4.1, §6) |
 | Sources | `DESIGN/ledger_flow/DESIGN.md`; the Tailwind config and classes in the 10 `DESIGN/*/code.html` files; the `screen.png` files |
 
 This is the token set the app uses. Where the sources disagree, this file decides. Each conflict and how it was settled is listed in §0.
@@ -150,7 +150,7 @@ RN `letterSpacing` is in dp, not em, so the values are converted below as `fontS
 
 **Dynamic type (WCAG 1.4.4, up to 200%)**
 - Leave `allowFontScaling` on everywhere. Do not set `maxFontSizeMultiplier` below 2.
-- Verify that `lineHeight` scales with the font scale on both platforms. If it doesn't on the RN version in use, multiply it by `PixelRatio.getFontScale()`.
+- `lineHeight` already scales with the font scale in RN 0.88 (confirmed by Mobile, HO-0009). Use the token value as is. **Do not multiply it by `PixelRatio.getFontScale()`**: that would scale it twice and open large gaps at 200%.
 - At large scale, layouts wrap (amount moves below the title) rather than truncate. Money is **never truncated or ellipsized**. If space runs out, the amount moves to its own line.
 - `caption` and `labelBadge` (11px) are the minimum sizes. Don't go smaller. The mockups use `text-[9px]` and `text-[10px]` in places; implement those as `caption`.
 
@@ -162,7 +162,15 @@ RN `letterSpacing` is in dp, not em, so the values are converted below as `fontS
 
 ### 2.4 Icons
 
-The mockups use Material Symbols Outlined at 14–26px, with 18/20/22 most common. Token sizes are `icon.sm 16`, `icon.md 20`, `icon.lg 24`. Recommended approach: bundle a subset of the Material Symbols font or the needed SVGs (Apache 2.0). Choosing the library is Mobile's call (two-way). Decorative icons get `accessible={false}`. Icon-only buttons need an `accessibilityLabel`.
+The mockups use Material Symbols Outlined at 14–26px, with 18/20/22 most common. Token sizes are `icon.sm 16`, `icon.md 20`, `icon.lg 24`.
+
+**Decided (HO-0009):** icons are a **subset of the Material Symbols Outlined font** (Apache 2.0) bundled like the other fonts (§2.2), rendered through one Text-based `<Icon name size color />` component. No SVG library.
+- The subset contains only the glyphs the v1.0 specs name (screen specs and MICROCOPY §11). Map names to **codepoints**, so the subset does not depend on ligature tables. Adding an icon = regenerate the subset (Mobile owns the script).
+- Weight 400, fill 0, grade 0, optical size 24 (the mockup settings). Selected tab icons may use fill 1 only if the subset includes the filled axis; otherwise keep outline + `primary` color + label.
+- `<Icon>` is always hidden from TalkBack (`accessible={false}`, `importantForAccessibility="no"`), so the glyph or ligature name is never read. Meaning comes from the parent: icon-only buttons put `accessibilityLabel` on the Pressable.
+- Font scaling: icons inside a text row scale with the text (default `allowFontScaling`), so they stay aligned at 200%. Icons that are the whole visual of a fixed 48dp IconButton set `allowFontScaling={false}`.
+- RTL: directional glyphs (`arrow_back`, `arrow_forward`, `chevron_left/right`, `call_made`, `call_received`, `send`) are mirrored with `transform: [{ scaleX: -1 }]` when `I18nManager.isRTL`. Non-directional glyphs are never mirrored.
+- `lineHeight` of the icon Text = icon size, `textAlign: 'center'`, `includeFontPadding: false` on Android so the glyph centers in its box.
 
 ---
 
@@ -197,7 +205,7 @@ Layout: screen margin 16, tablet (≥600dp wide) margin 24 with a two-pane split
 
 ### 4.1 Elevation (tonal first, shadow second)
 
-| Level | Dark | Light | Shadow (RN `boxShadow`, new arch) | Android fallback `elevation` |
+| Level | Dark | Light | `boxShadow` (API 28+) | `elevation` (API < 28) |
 |---|---|---|---|---|
 | 0 canvas | `surface` | `surface` | none | 0 |
 | 1 card | `surfaceContainer` | `surfaceContainerLowest` + 1px `outlineVariant` border | `0 1px 2px rgba(0,0,0,0.05)` (Tailwind `shadow-sm`) | 1 |
@@ -205,6 +213,8 @@ Layout: screen margin 16, tablet (≥600dp wide) margin 24 with a two-pane split
 | 2 bottom nav | `surfaceContainerLowest` @ 90% + blur | same | `0 -1px 12px rgba(0,0,0,0.35)` | 8 |
 | 3 sheet / modal | `surfaceContainerHigh` | `surfaceContainerLowest` | `0 -4px 16px rgba(2,6,23,0.40)` plus a 1px border `rgba(255,255,255,0.15)` (dark only) | 12 |
 | FAB glow | `primary` | `primary` | `0 4px 16px rgba(107,216,203,0.35)` | 6 |
+
+**Shadow rule (HO-0009):** on Android **API 28+ use `boxShadow`**; on **API < 28 use the `elevation` token**. **Never set both** on the same view (they stack and double the shadow). Outset `boxShadow` needs API 28, inset needs API 29; no token uses inset. Pick once, in the theme, e.g. `const shadow = (l) => Platform.OS === 'android' && Platform.Version < 28 ? { elevation: elevation[l].elevation } : { boxShadow: elevation[l].boxShadow };`. Components never read `elevation[...]` directly. On API < 28, `elevation` shadows are grey and ignore the color, so the FAB glow becomes a plain shadow; that is accepted. Tonal surfaces (§1) carry the hierarchy either way.
 
 Light-mode shadows use 40–60% of the dark alpha (e.g. app bar `rgba(15,23,42,0.08)`). Blur is optional. If `@react-native-community/blur` isn't adopted, use the solid color at 97% alpha. Never use blur for anything that carries meaning.
 
@@ -388,6 +398,7 @@ export const layout = { screenMargin: 16, screenMarginTablet: 24, twoPaneMinWidt
 export const radius = { xxs: 2, xs: 4, md: 8, lg: 12, full: 9999 } as const;
 export const iconSize = { sm: 16, md: 20, lg: 24 } as const;
 
+// Each level holds both values; apply ONE via shadow(level): boxShadow on API 28+, elevation below 28 (§4.1). Never both.
 export const elevation = {
   card:    { boxShadow: '0 1px 2px rgba(0,0,0,0.05)',   elevation: 1 },
   appBar:  { boxShadow: '0 1px 8px rgba(0,0,0,0.25)',   elevation: 4 },
@@ -404,7 +415,7 @@ export const motion = {
 } as const;
 ```
 
-**Theme selection:** follow `useColorScheme()` by default, with a user override (System / Light / Dark) in Settings. Never mix the two schemes on one screen. The settlements-light mockup's dark header and nav are an artefact of the export, not a design intent.
+**Theme selection:** follow `useColorScheme()` by default. The user override (System / Light / Dark) in Settings is **pending HO-0010** (PM decides v1.0 scope); until then build it behind the `prefs.theme` row, which hides cleanly. Never mix the two schemes on one screen. The settlements-light mockup's dark header and nav are an artefact of the export, not a design intent.
 
 ---
 
