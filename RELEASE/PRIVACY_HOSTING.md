@@ -1,6 +1,8 @@
 # Privacy Policy Hosting — REL-002 / HO-0017
 
-**Owner:** lt-release-manager · **Date:** 2026-11-20 · **Status:** Recommendation. Needs owner action (HUM-011) because it creates a **public** repository.
+**Owner:** lt-release-manager · **Date:** 2026-11-20 (rev 2) · **Status:** Decided. Needs owner action (HUM-011) because it creates a **public** repository.
+
+**Rev 2 (HO-0042, DEC-T-053):** the name `lordtetsu` is the owner's GitHub **user** account, so no organization can use it. The site is a **user site**, `lordtetsu/lordtetsu.github.io`, with the same URL as before. Policy source: `RELEASE/site/privacy/` (REL-006 draft).
 
 Play requires a public, non-PDF, non-geofenced privacy policy URL for every app. The source repo is private, and the docs say: "If the account that owns the repository uses GitHub Free or GitHub Free for organizations, the repository must be public" (docs.github.com, "Creating a GitHub Pages site", checked 2026-11-20). So Pages cannot be served from this repo on a free plan.
 
@@ -8,12 +10,12 @@ Play requires a public, non-PDF, non-geofenced privacy policy URL for every app.
 
 | Option | Cost | Fit | Notes |
 |---|---|---|---|
-| **A. Free GitHub organization `lordtetsu` + public repo `lordtetsu.github.io`** containing only the policy pages | Free | **Recommended** | URL `https://lordtetsu.github.io/splitbill/privacy/`. Limits: 1 GB site, 100 GB/month soft bandwidth; not for commercial SaaS or e-commerce (docs.github.com "GitHub Pages limits"). A static policy page is fine. Can later serve as the **organization website** an org account needs (TRACKS.md §7). Git history gives an auditable policy changelog. Keeps the brand and avoids exposing the owner's personal GitHub handle in the URL |
+| **A. Public user-site repo `lordtetsu/lordtetsu.github.io`** on the owner's existing `lordtetsu` user account, containing only the policy pages | Free | **Recommended** | URL `https://lordtetsu.github.io/splitbill/privacy/`. Limits: 1 GB site, 100 GB/month soft bandwidth; not for commercial SaaS or e-commerce (docs.github.com "GitHub Pages limits"). A static policy page is fine. Can later serve as the **organization website** an org account needs (TRACKS.md §7). Git history gives an auditable policy changelog. The handle `lordtetsu` is the brand, so the URL stays on-brand. The repo is public but holds only the published pages, never source |
 | B. Cloudflare Pages, direct upload | Free | Fallback | `<project>.pages.dev`. Free plan: 500 builds/month, 100 projects, 20,000 files (developers.cloudflare.com/pages/platform/limits). Needs a new Cloudflare account; no public repo needed |
 | C. Netlify | Free tier | Not chosen | Free-plan terms not re-verified today; adds another vendor for no gain over A |
 | D. Google Sites | Free | Not chosen | No version control or diff, so it is hard to prove which policy version was live when |
 
-**Decision (two-way door): A, with B as the fallback** if the `lordtetsu` org name is taken on GitHub.
+**Decision (two-way door): A** on the user account. B stays the fallback if Pages becomes unavailable.
 
 ## How it works
 - **Source of truth:** `RELEASE/site/` in the private repo (REL-002 writes the policy here in en + id).
@@ -30,9 +32,36 @@ Play requires a public, non-PDF, non-geofenced privacy policy URL for every app.
 - This is our compliance reading, not legal advice. Because v1.0 collects no data, the controller role is mostly formal. When lordtetsu is incorporated and the app is transferred, the entity is updated.
 - Owner input needed for REL-006: the legal name exactly as on the Play payments profile, the country, and the developer mailbox.
 
-## HUM-011 steps (owner)
-1. On github.com, use + → New organization → **Free** plan, named `lordtetsu`. If the name is taken, tell lt-release-manager and we switch to option B.
-2. Create the public repository `lordtetsu/lordtetsu.github.io` with a README only.
-3. Settings → Pages → Source: *Deploy from a branch*, `main` / root.
-4. When REL-002 delivers `RELEASE/site/`, copy its contents into the repo and push.
-5. Open `https://lordtetsu.github.io/splitbill/privacy/` and confirm it loads without logging in. Report the URL; it goes into Play Console → App content → Privacy policy (REL-003).
+## HUM-011 steps (owner, user site)
+
+Source: docs.github.com "Creating a GitHub Pages site", checked 2026-11-20. It says:
+- The repo "must be named `<user>.github.io`".
+- On GitHub Free "the repository must be public".
+- Changes can take "up to 10 minutes" to publish.
+- An empty `.nojekyll` file turns off Jekyll processing.
+
+1. Signed in as **`lordtetsu`** on github.com: **+ → New repository**.
+   - Owner: `lordtetsu`
+   - Repository name: **`lordtetsu.github.io`** (exactly; lowercase)
+   - Visibility: **Public**
+   - Tick "Add a README file"
+   - Click **Create repository**
+   - The repo must contain only published pages: no app source, no `.env`, no keys.
+2. In the new repo: **Settings → Pages** (sidebar section "Code, planning, and automation").
+   - Publishing source: deploy from the branch **`main`**, folder **`/ (root)`**
+   - Click **Save**
+   - *(Exact source labels: verify at use; the cited page links to a separate article for them.)*
+3. Wait for REL-006 to be marked ready. The current draft still has `{{…}}` placeholders and is **not** to be published until HUM-013 fills them and Release removes the DRAFT banner. Then copy the pages so the URL keeps the app's folder:
+   ```sh
+   git clone https://github.com/lordtetsu/lordtetsu.github.io.git ~/lordtetsu.github.io
+   mkdir -p ~/lordtetsu.github.io/splitbill
+   cp -R RELEASE/site/privacy ~/lordtetsu.github.io/splitbill/      # run from the private repo root
+   touch ~/lordtetsu.github.io/.nojekyll
+   cd ~/lordtetsu.github.io && grep -rn --exclude-dir=.git "{{" . && echo "STOP: placeholders left" || (git add -A && git commit -m "Publish Split Bill privacy policy" && git push)
+   ```
+4. Within about 10 minutes, open these in a private browser window, not logged in:
+   - `https://lordtetsu.github.io/splitbill/privacy/` (English)
+   - `https://lordtetsu.github.io/splitbill/privacy/id/` (Bahasa Indonesia)
+
+   Report both URLs to lt-release-manager. The English URL goes into Play Console → **App content → Privacy policy** (REL-003) and into the app's `privacy.policy.link` (MO).
+5. **Later changes:** edit only `RELEASE/site/privacy/` in the private repo, then repeat step 3. Git history in the public repo is the record of which version was live when. Never edit the live page directly on github.com.

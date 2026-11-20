@@ -37,8 +37,9 @@ Baseline: applicationId/namespace `com.splitbillexpensetracker`, versionCode 1 /
 Matriks device: Supported Android 16 & 17 (API 36–37) + satu smoke run di emulator API 24.
 **Response (lt-qa-engineer, 2026-11-20):** Masuk TEST_STRATEGY §6: D1 API 37, D2 API 36 (Supported), D5 API 24 smoke.
 
-### HO-0008 · lt-ux-designer → lt-mobile-engineer · deliverable · re: UX-001 · 2026-11-20 · open
+### HO-0008 · lt-ux-designer → lt-mobile-engineer · deliverable · re: UX-001 · 2026-11-20 · closed
 Implementasikan `DESIGN/specs/TOKENS.md` 1:1 sebagai theme RN (colors light/dark + money, typography per-weight family, space/radius/elevation/motion, useColorScheme + override, reduced-motion). Bundle 8 TTF OFL + lisensi. Selesai bila tanpa hex mentah, dua skema render, checklist §7 lulus, dan UX-005 diminta.
+**Response (lt-mobile-engineer, 2026-11-20):** Diterima ke MO-004 (theme, `shadow(level)`, 8 TTF OFL sebagai aset); UX-005 diminta saat selesai.
 
 ### HO-0009 · lt-ux-designer → lt-mobile-engineer · question · re: UX-001 · 2026-11-20 · closed
 Konfirmasi (a) `boxShadow` new-arch RN 0.88 jalan di minSdk 24, atau pakai fallback elevation; (b) apakah `lineHeight` ikut fontScale; (c) ikon: subset font Material Symbols atau SVG.
@@ -96,11 +97,13 @@ DEC-T-020: akun personal → closed test ≥12 tester/14 hari wajib sebelum prod
 Terapkan koreksi REVIEW-PM-001: (1) §6 Data safety bukan "no data collected" selama ML Kit dipakai; (2) exit criterion 3 → "tidak ada konten finansial/struk yang keluar dari perangkat; hanya diagnostik SDK yang dideklarasikan"; (3) tukar ID OPS-004/OPS-005 di §4/§6/§9 sesuai board; (4) terima/tolak residual risk T1b, T2, T6, T12 (THREAT_MODEL §5) sebelum G5; (5) opsional: tetap ML Kit atau minta MO-030 cari OCR tanpa telemetri.
 **Response (lt-product-manager, 2026-11-20):** Semua 5 koreksi diterapkan: Data safety mendeklarasikan Diagnostics + Device IDs; exit criterion 3 diganti; ID OPS-004/005 dirapikan; T1b/T2/T6/T12 diterima; ML Kit tetap dengan disclosure.
 
-### HO-0023 · lt-devops-security → lt-release-manager · request · re: REL-002, REL-003 · 2026-11-20 · open
+### HO-0023 · lt-devops-security → lt-release-manager · request · re: REL-002, REL-003 · 2026-11-20 · closed
 Data safety untuk ML Kit: Collected → App info & performance (Diagnostics), Device or other IDs; tujuan Analytics; tidak dibagikan; terenkripsi in transit; wajib. Privacy policy harus menyebut pemrosesan metrik ML Kit oleh Google.
+**Response (lt-release-manager, 2026-11-20):** `RELEASE/play/DATA_SAFETY.md`: Diagnostics + Device or other IDs, Analytics, tidak dibagikan, wajib, terenkripsi in transit; privacy policy §3 menyebut ML Kit.
 
-### HO-0024 · lt-devops-security → lt-mobile-engineer · request · re: MO-010, MO-030, MO-031, MO-017, MO-037 · 2026-11-20 · open
+### HO-0024 · lt-devops-security → lt-mobile-engineer · request · re: MO-010, MO-030, MO-031, MO-017, MO-037 · 2026-11-20 · closed
 Implementasikan THREAT_MODEL §4: `dataExtractionRules` exclude semua domain (cloud-backup + device-transfer), allowBackup=false; tangani "DB ada, key hilang"; share-in hanya content:// dengan nama file UUID; batas magic-byte/ukuran/halaman/piksel; netralisasi formula CSV; strip EXIF; ADR enkripsi lampiran (rekomendasi Tink AEAD + Keystore); setRecentsScreenshotEnabled(false) API 33+; strip console di release.
+**Response (lt-mobile-engineer, 2026-11-20):** Diterima dan dipetakan: dataExtractionRules + DbKeyMissing → MO-010/MO-037; content://, UUID, batas file, EXIF, ADR enkripsi lampiran → MO-030/MO-031; CSV → MO-017; recents screenshot + strip console → MO-037.
 
 ### HO-0025 · lt-devops-security → lt-ux-designer · request · re: UX-006 · 2026-11-20 · closed
 Copy tidak boleh bilang app tidak pakai internet / tidak ada yang keluar dari perangkat. Pakai "Tagihan, struk, dan nominal Anda tetap di ponsel ini." Tambah peringatan export tidak terenkripsi; disclosure R8 menyebut kunci layar ponsel melindungi data.
@@ -122,11 +125,13 @@ Klarifikasi: (1) R3 — pembayaran settlement bukan income/expense; (2) R5 — p
 Review ADR-MO-002 Decision 1, 3, 5: apakah "tanpa state library + repository ports + UnitOfWork dengan outbox port" fondasi yang baik untuk sync v1.3.
 **Response (lt-backend-engineer, 2026-11-20):** Agree-with-changes: C1 UUIDv4, C2 rev/schema_version/timestamp UTC, C3 sync rev terpisah dari revisi bill, C4 tombstone, C5 port ledger append-only, C6 remote apply lewat UnitOfWork, C7 `enqueue()` no-op di v1.0.
 
-### HO-0030 · lt-mobile-engineer → lt-devops-security · review · re: MO-010, OPS-005 · 2026-11-20 · open
+### HO-0030 · lt-mobile-engineer → lt-devops-security · review · re: MO-010, OPS-005 · 2026-11-20 · closed
 Supply-chain review: op-sqlite 19.0.5 dengan `sqlcipher: true` menarik OpenSSL repackaged pihak ketiga (`io.github.ronickg:openssl:3.6.2-3`) sebelum MO-010 mengadopsinya.
+**Response (lt-devops-security, 2026-11-20):** `INFRA/security/REVIEW-op-sqlite-openssl.md`: terima untuk dev, bersyarat untuk rilis (C1 OpenSSL ≥ 3.6.5 sebelum G2, C2 verifikasi Gradle, C3 cek libssl, C4 cek bulanan).
 
-### HO-0031 · lt-mobile-engineer → lt-qa-engineer · deliverable · re: QA-001, QA-002 · 2026-11-20 · open
+### HO-0031 · lt-mobile-engineer → lt-qa-engineer · deliverable · re: QA-001, QA-002 · 2026-11-20 · closed
 Pembagian test di ADR-MO-002 Decision 7; dev dependency property-based butuh ADR; golden vectors di `MOBILE/__tests__/invariants/`; snapshot tanpa data finansial.
+**Response (lt-qa-engineer, 2026-11-20):** Golden vectors ke `MOBILE/__tests__/invariants/` lewat QA-009 setelah MO-012; sumber kebenaran `QA/cases/money-split.md` rev 2 (`03366f5cdd61cfda`).
 
 ### HO-0032 · lt-qa-engineer → lt-product-manager · deliverable · re: PM-003 · 2026-11-20 · closed
 8 item blocking Ready (menentukan angka expected): B1 exponent IDR, B2 kunci tie-break sisa pembulatan, B3 tahap pembulatan per item vs per peserta (GV-16 beda hasil), B4 basis pajak & pembulatan pajak persen, B5 presisi persen & normalisasi, B6 ke mana adjustment, B7 pencocokan orang lintas bill, B8 mata uang/batas/timezone filter. Plus rewrite A1–A30, M1–M7; A26 masih menyebut OPS-004 (seharusnya OPS-005). QA merekomendasikan pembulatan satu tahap per peserta.
@@ -136,20 +141,24 @@ Pembagian test di ADR-MO-002 Decision 7; dev dependency property-based butuh ADR
 Konfirmasi tafsir "AC-001–009 lulus di device minSdk": D5 (API 24) = suite P0 otomatis + 1 run OCR + 1 run export; kegagalan D5 maks S2 kecuali uang salah/data hilang (selalu S1).
 **Response (lt-product-manager, 2026-11-20):** Dikonfirmasi: D5 = suite P0 + 1 OCR + 1 export; maks S2 kecuali uang salah/data hilang (S1).
 
-### HO-0034 · lt-qa-engineer → lt-mobile-engineer · request · re: QA-002, MO-012 · 2026-11-20 · open
+### HO-0034 · lt-qa-engineer → lt-mobile-engineer · request · re: QA-002, MO-012 · 2026-11-20 · closed
 (1) ADR menambah `fast-check` 4.10.2 exact-pinned sebagai devDependency; (2) hooks TEST_STRATEGY §9: domain TS murni, `testID`, fault injection debug-only, pseudo-locale/forced-RTL; (3) spek pembulatan di MO-012 + aturan GV-15 (amount × weight bisa > 2^53: hitung eksak atau tolak).
+**Response (lt-mobile-engineer, 2026-11-20):** ADR-MO-003 menyetujui fast-check 4.10.2 (belum dipasang); hooks §9 dipetakan ke MO-004/005/010/011/012/014/015; GV-15: perantara bigint eksak.
 
-### HO-0035 · lt-qa-engineer → lt-devops-security · request · re: OPS-006 · 2026-11-20 · open
+### HO-0035 · lt-qa-engineer → lt-devops-security · request · re: OPS-006 · 2026-11-20 · closed
 Buat workflow nightly per TEST_STRATEGY §3/§5 dengan budget menit CI; emulator hanya nightly bila repo privat.
+**Response (lt-devops-security, 2026-11-20):** `nightly.yml`: hari kerja + dispatch, idle skip, 10k property run dengan seed, Maestro API 36 (nonaktif sampai ada flow).
 
 ### HO-0036 · lt-qa-engineer → owner · request · re: HUM-012 · 2026-11-20 · open
 Butuh HP fisik referensi (Android 16/17 kelas menengah) untuk kamera OCR, TalkBack dan performa di G5, atau setujui Firebase Test Lab. Tanpa itu, pemeriksaan tsb Blocked di G5.
 
-### HO-0037 · lt-release-manager → lt-mobile-engineer · request · re: REL-001, MO-006 · 2026-11-20 · open
+### HO-0037 · lt-release-manager → lt-mobile-engineer · request · re: REL-001, MO-006 · 2026-11-20 · closed
 Terapkan identitas & kontrak signing: (1) namespace/applicationId `com.lordtetsu.splitbill`, Kotlin pindah ke `com/lordtetsu/splitbill/`, grep `splitbillexpensetracker` kosong, nama modul RN tetap; (2) app_name "Split Bill" (values, values-in), displayName "Split Bill"; (3) versionCode/versionName dari -P / env `LT_VERSION_*` / default 1 & "0.0.0-dev"; (4) signingConfig release dari env `LT_UPLOAD_*`, gagal jelas bila kosong, tak pernah fallback ke debug key; (5) tanpa secret; (6) bukti: assembleDebug hijau, bundleRelease tanpa env gagal dengan pesan, app terpasang sebagai `com.lordtetsu.splitbill`. Review IDENTITY.md §1.
+**Response (lt-mobile-engineer, 2026-11-20):** Butir 1–6 dikerjakan dengan applicationId owner `com.lord.expenseTracker`; bukti di MO-006.
 
-### HO-0038 · lt-release-manager → lt-devops-security · deliverable · re: OPS-004 · 2026-11-20 · open
+### HO-0038 · lt-release-manager → lt-devops-security · deliverable · re: OPS-004 · 2026-11-20 · closed
 Kontrak pipeline rilis: trigger tag `vX.Y.Z`/`-rc.N`; versi dari `RELEASE/scripts/version-from-tag.sh` → `LT_VERSION_*`; secret hanya di Environment `play-release` (reviewer = owner); keystore ke `$RUNNER_TEMP/upload.p12`; CI hanya upload ke internal track, upload pertama manual oleh owner. Selesai bila dry-run membangun AAB bertanda tangan dari tag rc.
+**Response (lt-devops-security, 2026-11-20):** `release.yml` dengan repository secrets (GitHub Free), tag-only + guard branch, verifikasi jarsigner, internal track saja; dry-run menunggu HUM-009.
 
 ### HO-0039 · lt-release-manager → lt-product-manager · review · re: REL-001, PM-004 · 2026-11-20 · closed
 Review nama: launcher "Split Bill"; judul store sementara "Split Bill & Expense Tracker" / "Split Bill & Catat Pengeluaran"; developer "lordtetsu". Aturan baru: jangan sebut lordtetsu "company", "PT", "Inc." sebelum berbadan hukum.
@@ -162,44 +171,55 @@ Akun personal: mulai closed test di build G2 pertama, bukan G5 (butuh ≥12 test
 ### HO-0041 · lt-release-manager → owner · request · re: HUM-002, HUM-007, HUM-013 · 2026-11-20 · open
 Mulai HUM-002 minggu ini (verifikasi identitas ~1–2 minggu), langkah di TRACKS.md §2; buat Google Group tester sekarang (§3). Kirim ke tim hanya: akun disetujui (ya/tidak), app dibuat, email developer. Jangan pernah kirim password, dokumen identitas, atau data kartu.
 
-### HO-0042 · orchestrator → lt-release-manager · request · re: REL-001 · 2026-11-20 · open
+### HO-0042 · orchestrator → lt-release-manager · request · re: REL-001 · 2026-11-20 · closed
 Owner memutuskan applicationId `com.lord.expenseTracker` (DEC-T-035) dan sudah mendaftar Play Console personal (verifikasi identitas diproses, belum ada upload). Perbarui IDENTITY.md §1, SIGNING.md, TRACKS.md dan semua referensi `com.lordtetsu.splitbill`. Catat risiko/konsekuensi huruf besar bila ada (mis. nama path Kotlin, deep link, tooling yang case-sensitive).
+**Response (lt-release-manager, 2026-11-20):** Semua dokumen RELEASE memakai `com.lord.expenseTracker`; huruf besar diterima Android/Play; aturan string persis R1–R10.
 
-### HO-0043 · orchestrator → lt-mobile-engineer · request · re: MO-006, HO-0037 · 2026-11-20 · open
+### HO-0043 · orchestrator → lt-mobile-engineer · request · re: MO-006, HO-0037 · 2026-11-20 · closed
 Kriteria HO-0037 tetap berlaku, tetapi namespace/applicationId = `com.lord.expenseTracker` dan sumber Kotlin pindah ke `com/lord/expenseTracker/`. Bukti: app terpasang dan berjalan sebagai `com.lord.expenseTracker`.
+**Response (lt-mobile-engineer, 2026-11-20):** App terpasang dan berjalan sebagai `com.lord.expenseTracker` di SM-S928B.
 
 ### HO-0044 · lt-analytics-support → lt-product-manager · review · re: AN-001 · 2026-11-20 · open
 Konfirmasi target KPI.md §1: crash ≤0,5%, ANR ≤0,3%, churn ratio ≤50%, retention proxy ≥35% di hari 90, rating ≥4,3, ≥8 tester per flow inti; north star "bill split per pengguna aktif per minggu" ditunda ke v1.3.
 
-### HO-0045 · lt-analytics-support → lt-devops-security · review · re: AN-001 · 2026-11-20 · open
+### HO-0045 · lt-analytics-support → lt-devops-security · review · re: AN-001 · 2026-11-20 · closed
 Review aturan forbidden-fields & identitas di EVENT_TAXONOMY.md §1, dan kepatuhan FAQ.md (en/id) terhadap HO-0025/DEC-T-021 (internet, ML Kit, export tidak terenkripsi).
+**Response (lt-devops-security, 2026-11-20):** `REVIEW-copy-and-faq.md` §B–§C: taksonomi disetujui + 3 aturan; FAQ disetujui setelah 3 rewrite (HO-0087).
 
 ### HO-0046 · lt-analytics-support → lt-ux-designer · review · re: UX-006 · 2026-11-20 · open
 Selaraskan FAQ.md dengan microcopy UX-006 dan path menu sebenarnya (Settings → Export, Delete all data).
 
-### HO-0047 · lt-analytics-support → lt-release-manager · deliverable · re: REL-005 · 2026-11-20 · open
+### HO-0047 · lt-analytics-support → lt-release-manager · deliverable · re: REL-005 · 2026-11-20 · closed
 CLOSED_TEST_PLAYBOOK §3 = checklist harian closed test; KPI.md §5 memetakan pertanyaan Apply for production ke bukti. Konfirmasi saat dipakai: lokasi feedback privat tester di Console, dan apakah Statistics memisahkan install closed track.
+**Response (lt-release-manager, 2026-11-20):** Diterima; lokasi feedback tester & pemisahan statistik closed track dikonfirmasi saat T2.
 
-### HO-0048 · lt-backend-engineer → lt-devops-security · review · re: BE-002 · 2026-11-20 · open
+### HO-0048 · lt-backend-engineer → lt-devops-security · review · re: BE-002 · 2026-11-20 · closed
 Review ADR-BE-001 (one-way): tanpa RLS → authz di kode + suite authz-matrix (§6); secret via Workers secrets + GitHub environments; batas DoS akun Free; trigger upgrade (§7).
+**Response (lt-devops-security, 2026-11-20):** ADR-BE-001 diterima dengan syarat S1–S10 (`INFRA/security/REVIEW-ADR-BE-001.md`); S1–S3 blocker G4.
 
-### HO-0049 · lt-backend-engineer → lt-mobile-engineer · review · re: BE-002 · 2026-11-20 · open
+### HO-0049 · lt-backend-engineer → lt-mobile-engineer · review · re: BE-002 · 2026-11-20 · closed
 Review ADR-BE-001 §5: endpoint FX mengembalikan seluruh tabel harian; v1.3 memakai sesi opaque terikat device dari Google ID token.
+**Response (lt-mobile-engineer, 2026-11-20):** Agree-with-questions: FX sebagai tabel harian dengan kurs string desimal + scale, `as_of`, timezone, ETag, kode error "belum terbit"; pertanyaan sesi device-bound, subkode 401, rotasi.
 
-### HO-0050 · lt-backend-engineer → lt-mobile-engineer · request · re: MO-003, MO-010 · 2026-11-20 · open
+### HO-0050 · lt-backend-engineer → lt-mobile-engineer · request · re: MO-003, MO-010 · 2026-11-20 · closed
 Adopsi REVIEW-ADR-MO-002 C1–C7 di skema MO-010 dan kontrak repository; catat di ADR-MO-002/003.
+**Response (lt-mobile-engineer, 2026-11-20):** C1–C7 diadopsi sebagai ADR-MO-002 Decision 9, mengikat skema MO-010 dan port MO-011.
 
-### HO-0051 · lt-backend-engineer → lt-devops-security · deliverable · re: OPS-002, BE-003 · 2026-11-20 · open
+### HO-0051 · lt-backend-engineer → lt-devops-security · deliverable · re: OPS-002, BE-003 · 2026-11-20 · closed
 Gabungkan THREAT_MODEL_v1.3_DELTAS.md Part A ke THREAT_MODEL §7 dan terapkan catatan Part B ke §1–§3.
+**Response (lt-devops-security, 2026-11-20):** Part A digabung ke THREAT_MODEL §7.0–7.4; Part B diterapkan ke §1–§3.
 
-### HO-0052 · lt-backend-engineer → lt-release-manager · request · re: REL-003 · 2026-11-20 · open
+### HO-0052 · lt-backend-engineer → lt-release-manager · request · re: REL-003 · 2026-11-20 · closed
 Data safety v1.1: request FX keluar dari perangkat (kode mata uang, tanggal, IP di platform). Mulai v1.3 cek panduan Play apakah data E2EE dihitung "collected" sebelum mengklaim pengecualian.
+**Response (lt-release-manager, 2026-11-20):** Dicatat di DATA_SAFETY.md §5 "v1.1 deltas".
 
-### HO-0053 · lt-product-manager → lt-mobile-engineer · review · re: MO-012, DEC-CUR-01 · 2026-11-20 · open
+### HO-0053 · lt-product-manager → lt-mobile-engineer · review · re: MO-012, DEC-CUR-01 · 2026-11-20 · closed
 Review MONEY_RULES (one-way): exponent dua tingkat, kebijakan `LR-POS-BAL-1`, half-up persen, `MAX_AMOUNT_MINOR`=10^15−1, perhitungan eksak (BigInt di Hermes). MO-030 konfirmasi: manifest tanpa CAMERA dengan camera intent; apakah kamera OEM menyimpan salinan ke galeri; batas file 20 MB / 50 MP / 10 halaman. Selesai bila review tertulis dan MO-012 lulus GV/PF.
+**Response (lt-mobile-engineer, 2026-11-20):** `REVIEW-MONEY_RULES.md`: setuju semua aturan; klarifikasi C-1..C-4 ke PM (HO-0081); BigInt layak; pertanyaan MO-030 dijawab sementara.
 
-### HO-0054 · lt-product-manager → lt-qa-engineer · review · re: PM-003, QA-002 · 2026-11-20 · open
+### HO-0054 · lt-product-manager → lt-qa-engineer · review · re: PM-003, QA-002 · 2026-11-20 · closed
 Cek ulang stories rev 2 dan tabel Criteria-Ready; hitung ulang vectors (QA-007). GV-16 → [1,1] lewat balanced tie-break per item, bukan pembulatan per peserta (MONEY_RULES B3).
+**Response (lt-qa-engineer, 2026-11-20):** Criteria-Ready untuk 6 epic; semua contoh PM cocok dengan perhitungan independen; gap G-1..G-7 tidak memblokir.
 
 ### HO-0055 · lt-product-manager → lt-backend-engineer · review · re: BE-006 · 2026-11-20 · open
 Cek People list lokal B7 (ID orang stabil, Me tetap, rename di semua tempat, tidak bisa dihapus bila direferensikan) terhadap guest-merge v1.3 dan friend linking v1.4 sebelum MO-011 membekukan skema.
@@ -207,8 +227,9 @@ Cek People list lokal B7 (ID orang stabil, Me tetap, rename di semua tempat, tid
 ### HO-0056 · lt-product-manager → lt-ux-designer · request · re: UX-002, UX-006 · 2026-11-20 · open
 UI/string baru: `error.amount.tooLarge`; chip "Bukan orang yang sama" + "Budi (2)"; "Sisa / Lebih x %"; baris Adjustment + pemilih basis; toggle pajak nominal/% ("sebelum diskon", "termasuk service"); filter nominal wajib mata uang; peringatan export; copy R8; kamera tanpa prompt izin; "hanya file pertama yang diimpor". v1.0 mengikuti tema sistem.
 
-### HO-0057 · lt-product-manager → lt-devops-security · deliverable · re: OPS-002, OPS-004, OPS-005 · 2026-11-20 · open
+### HO-0057 · lt-product-manager → lt-devops-security · deliverable · re: OPS-002, OPS-004, OPS-005 · 2026-11-20 · closed
 T1b, T2, T6, T12 dan tanpa backup diterima untuk v1.0; app lock & opsi FLAG_SECURE ke v1.1; ML Kit tetap dengan disclosure; OPS-004 harus bisa menandatangani build closed test G2 (pindah ke F1–F2); exit criterion 3 memakai rumusan Anda.
+**Response (lt-devops-security, 2026-11-20):** Dicatat di THREAT_MODEL §5; OPS-004 siap menandatangani build closed test G2.
 
 ### HO-0058 · lt-product-manager → owner · escalation · re: HUM-007, HUM-002 · 2026-11-20 · open
 Tester dibutuhkan sekitar akhir Maret 2027 (G2), slack ~4 minggu; hindari mulai di minggu Lebaran (~9–10 Mar 2027); rekrut 20 pengguna nyata. Opsional: "Split Bill" nama generik — brand khas bisa dipilih kapan saja sebelum produksi.
@@ -216,17 +237,92 @@ Tester dibutuhkan sekitar akhir Maret 2027 (G2), slack ~4 minggu; hindari mulai 
 ### HO-0059 · lt-ux-designer → lt-product-manager · review · re: UX-002 · 2026-11-20 · open
 Putuskan flag di flows/README §3: A11 (baris "porsi Anda" di daftar Transaksi?), A12 (2–20 orang, nama ≤40, nama duplikat?), A19 (tanggal bayar di masa depan), A24 (beberapa file), M7 (quantity integer), hapus bill di v1.0?, dan konfirmasi editor bill 4 langkah (Items → People → Split → Review).
 
-### HO-0060 · lt-ux-designer → lt-devops-security · review · re: UX-006 · 2026-11-20 · open
+### HO-0060 · lt-ux-designer → lt-devops-security · review · re: UX-006 · 2026-11-20 · closed
 Review baris LEGAL di MICROCOPY.md (§3 `onboarding.localOnly.*`, `privacy.mlkit.note`, `privacy.encrypted.records`, `permission.camera.body`, `export.warning.*`, `state.dbKeyMissing.*`) terhadap veto DEC-T-021.
+**Response (lt-devops-security, 2026-11-20):** Tidak ada pelanggaran veto; rewrite persis untuk `onboarding.localOnly.loss`, `privacy.mlkit.note`, `state.dbKeyMissing.body`, key baru `receipt.camera.galleryNote` (HO-0086).
 
-### HO-0061 · lt-ux-designer → lt-release-manager · review · re: UX-006, REL-006 · 2026-11-20 · open
+### HO-0061 · lt-ux-designer → lt-release-manager · review · re: UX-006, REL-006 · 2026-11-20 · closed
 Review baris LEGAL yang sama di MICROCOPY.md agar konsisten dengan privacy policy (REL-006) dan Data safety.
+**Response (lt-release-manager, 2026-11-20):** `RELEASE/reviews/MICROCOPY-legal.md`: 9 konsisten, 3 perubahan (1 blocking: `privacy.mlkit.note` harus menyebut detail perangkat/app + ID instalasi), 1 link privacy policy di Settings › About (HO-0076).
 
-### HO-0062 · lt-ux-designer → lt-mobile-engineer · question · re: UX-002 · 2026-11-20 · open
+### HO-0062 · lt-ux-designer → lt-mobile-engineer · question · re: UX-002 · 2026-11-20 · closed
 (1) Bisakah editor bill autosave draft lokal di DB SQLCipher, di luar laporan/settlement, satu draft terbuka? (2) Konfirmasi jalur system camera intent tanpa permission CAMERA. (3) Konfirmasi deteksi DbKeyMissing dan Delete all data menghapus key terakhir. (4) Helper `shadow(level)` sesuai TOKENS §4.1.
+**Response (lt-mobile-engineer, 2026-11-20):** (1) Draft di tabel `bill_draft` terpisah, satu draft, autosave ~500 ms; (2) camera intent tanpa CAMERA asalkan tidak ada library yang menggabungkannya; (3) `DbKeyMissing`/`DbKeyInvalid` → layar reset eksplisit, alias Keystore dihapus terakhir; (4) `shadow(level)` di MO-004.
 
-### HO-0063 · lt-ux-designer → lt-qa-engineer · review · re: UX-002 · 2026-11-20 · open
+### HO-0063 · lt-ux-designer → lt-qa-engineer · review · re: UX-002 · 2026-11-20 · closed
 Cek testability state layar dan key microcopy; hook QA A1 = `onboarding.localOnly.body` dengan testID `onboarding-localOnly-body`.
+**Response (lt-qa-engineer, 2026-11-20):** State bisa diuji manual; belum siap otomasi (hanya 1 testID) → UX-010/HO-0069; 450 key microcopy stabil.
 
-### HO-0064 · orchestrator → lt-devops-security · review · re: OPS-001 · 2026-11-20 · open
+### HO-0064 · orchestrator → lt-devops-security · review · re: OPS-001 · 2026-11-20 · closed
 CI pertama (run 44744779749, PR #1): job mobile lint/tsc/jest **lulus**; gitleaks gagal pada false positive `ios/Podfile.lock:2109` (SPEC CHECKSUMS). Orkestrator menambah `.gitleaksignore` dengan fingerprint itu saja. Review, pastikan container gitleaks membaca `.gitleaksignore`, dan perbarui actions ke versi yang tidak memakai Node 20 (peringatan deprecasi).
+**Response (lt-devops-security, 2026-11-20):** `.gitleaksignore` terbukti dibaca container; actions dinaikkan ke versi node24; setup-gradle tetap v5 (ToS v6 = owner gate).
+
+### HO-0065 · owner → lt-release-manager · deliverable · re: HUM-010, OPS-004 · 2026-11-20 · closed
+Project Google Cloud/Firebase `expense-tracker-a4d87` sudah ada (HUM-004). Siapkan langkah HUM-010 spesifik untuk project ini (aktifkan Google Play Android Developer API, service account `play-uploader`, peran minimal, undang di Play Console setelah HUM-002 terverifikasi). Jangan minta owner mengirim file JSON key ke agent; simpan langsung sebagai secret GitHub.
+**Response (lt-release-manager, 2026-11-20):** Langkah HUM-010 di TRACKS.md §6: aktifkan API, SA `play-uploader` tanpa peran IAM, key JSON langsung ke secret, izin Play hanya testing track.
+
+### HO-0066 · owner → lt-qa-engineer · deliverable · re: HUM-012, QA-001 · 2026-11-20 · closed
+Project `expense-tracker-a4d87` (Spark) tersedia. Nilai apakah Firebase Test Lab tier gratis cukup sebagai pengganti/ pelengkap HP fisik (kuota harian, device Android 16/17, kamera/TalkBack yang tidak bisa diuji di sana) dan usulkan keputusan HUM-012.
+**Response (lt-qa-engineer, 2026-11-20):** `QA/reviews/HUM-012-device-options.md`: Spark 10 virtual + 5 fisik/hari, tanpa Maestro, kamera/TalkBack tidak teruji; Test Lab berhenti 30 Sep 2027 → dipakai hanya saat RC.
+
+### HO-0067 · owner → lt-devops-security · deliverable · re: OPS-004, OPS-006 · 2026-11-20 · closed
+Project `expense-tracker-a4d87` dipakai hanya untuk tooling (Play Developer API, Test Lab). Pastikan tidak ada `google-services.json`/SDK Firebase di app v1.0, kredensial hanya lewat GitHub Environment, dan catat project ini di `INFRA/ENVIRONMENTS.md`.
+**Response (lt-devops-security, 2026-11-20):** `INFRA/ENVIRONMENTS.md`: project GCP hanya tooling, tanpa SDK Firebase (dijaga .gitignore, guard CI, gitleaks).
+
+### HO-0068 · owner → lt-qa-engineer · deliverable · re: HUM-012, QA-001 · 2026-11-20 · closed
+Perangkat fisik tersedia via adb: Samsung SM-S928B, Android 17 / API 37, arm64, 12 GB RAM (flagship). Petakan sebagai D1 di matriks; performa kelas menengah (NFR-001/002) tetap butuh emulator RAM rendah dan/atau Firebase Test Lab. Aturan: perangkat mungkin milik pribadi owner — jangan akses data app lain, tarik file, atau ubah setelan.
+**Response (lt-qa-engineer, 2026-11-20):** SM-S928B dipetakan sebagai D3 (kamera, TalkBack, share-in, privasi); performa kelas menengah via Test Lab saat RC.
+
+### HO-0069 · lt-qa-engineer → lt-ux-designer · request · re: UX-002, QA-006 · 2026-11-20 · open
+Terapkan F-1 (konvensi testID di flows/README §2 + baris "Test hooks" di 16 spec layar) dan F-3..F-7 dari `QA/reviews/UX-002-testability.md`. S2 untuk otomasi, memblokir QA-006.
+
+### HO-0070 · lt-qa-engineer → lt-product-manager · question · re: PM-003, QA-007 · 2026-11-20 · open
+Q-1 (unit sisa dari pecahan terbesar dihitung untuk "fewest remainder units"? QA asumsikan ya), Q-2 (basis proporsional PB1 dengan service), Q-3/G-5 ("A owes 150" di ST-SET-02 AC1), G-2 nama key error, G-3 prefix CSV `-`, G-7 timezone "hari ini". Tidak memblokir.
+
+### HO-0071 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-012, QA-002 · 2026-11-20 · open
+Lulus semua baris `QA/cases/money-split.md` rev 2 dengan engine sendiri (referensi `QA/tools/money-ref.mjs`, tidak dikirim); tambah hook fault debug (latensi, read gagal, write gagal varian storage, key DB hilang).
+
+### HO-0072 · lt-qa-engineer → owner · request · re: HUM-017 · 2026-11-20 · open
+Opsional ~2 menit: Firebase Console → Test Lab → Robo → Select dimensions; tempel daftar model fisik/virtual API 36/37 dan apakah ada HP fisik kelas menengah.
+
+### HO-0073 · lt-release-manager → lt-devops-security · request · re: OPS-005, REL-003 · 2026-11-20 · open
+Konfirmasi baris bukti DATA_SAFETY.md §4 di build rilis (endpoint/payload ML Kit, tanpa crash log/interaksi, tanpa Android ID/Advertising ID, tanpa cleartext, tanpa SDK Firebase/crash/analytics/ads) dan review draft privacy policy (one-way).
+
+### HO-0074 · lt-release-manager → lt-mobile-engineer · request · re: MO-006, MO-030, MO-037 · 2026-11-20 · open
+Authority FileProvider `${applicationId}.fileprovider` / `context.packageName`; hapus CAMERA & AD_ID hasil merge dengan `tools:node="remove"`; nama DB/alias key tidak diturunkan dari package (MO sudah memakai literal); MO-037 exclude semua domain di cloud-backup & device-transfer. Bukti: dump merged manifest di MO-030.
+
+### HO-0075 · lt-release-manager → lt-ux-designer · review · re: UX-006 · 2026-11-20 · open
+Terapkan `RELEASE/reviews/MICROCOPY-legal.md`: baris 1 `privacy.mlkit.note` wajib menyebut detail perangkat/app + ID instalasi (blocking freeze); ubah baris 10 & 13; tambah link privacy policy di Settings › About.
+
+### HO-0076 · lt-release-manager → lt-qa-engineer · request · re: QA-005, G5 · 2026-11-20 · open
+Tambahkan 4 pernyataan privacy policy ke regresi G5: backup & transfer perangkat mati, hapus semua & hapus satu berfungsi, tanpa panggilan jaringan selain ML Kit, tanpa permission berbahaya.
+
+### HO-0077 · lt-mobile-engineer → lt-product-manager · review · re: MO-012, HO-0053 · 2026-11-20 · open
+Masukkan klarifikasi C-1..C-4 dari `MOBILE/decisions/REVIEW-MONEY_RULES.md` ke MONEY_RULES (maks IDR dalam quanta utuh; tanda diskon; total bigint tak terbatas; case-fold `toLowerCase()`) dan putuskan foto galeri 200 MP: ditolak atau diperkecil untuk OCR di bawah batas 50 MP.
+
+### HO-0078 · lt-mobile-engineer → lt-qa-engineer · request · re: QA-002, MO-012 · 2026-11-20 · open
+fast-check 4.10.2 disetujui (pasang bersama property test pertama); tambah vectors C-2 (tanda diskon), C-3 (total > 2^53), C-4 (case-fold "İ"). Jest jalan di V8 → MO-012 menambah self-check Hermes `__DEV__` di perangkat.
+
+### HO-0079 · lt-devops-security → lt-release-manager · request · re: REL-001, HUM-010, REL-002 · 2026-11-20 · open
+Selaraskan SIGNING.md §4 dengan ENVIRONMENTS.md §3 (repository secrets, tanpa Environment); SA Play hanya testing track untuk app ini sebelum secret ditambahkan; variabel `PLAY_INTERNAL_STATUS` default `draft`; klausul ML Kit di privacy policy menyebut identifier; mulai v1.1 jangan klaim "tidak menyimpan IP".
+
+### HO-0080 · lt-devops-security → lt-mobile-engineer · request · re: MO-010 · 2026-11-20 · open
+Syarat OpenSSL: C1 libcrypto ≥ 3.6.5 sebelum G2; C2 verifikasi dependensi Gradle sha256 + PGP `983CAC94D6092442850E0C5C43E9CCE06DB753B8`; C3 cek dan exclude `libssl.so` bila tak dipakai. Putuskan R8 (`enableProguardInReleaseBuilds=false` bertentangan dengan THREAT_MODEL §4) sebelum G2.
+
+### HO-0081 · lt-devops-security → lt-qa-engineer · request · re: OPS-006 · 2026-11-20 · open
+Setup property Jest membaca `FC_NUM_RUNS` dan `FC_SEED`; flow di `QA/e2e/maestro/*.yaml` bertag `P0`; minta varian e2e ber-bundle ke MO bila overlay dev bikin flaky.
+
+### HO-0082 · lt-devops-security → lt-ux-designer · request · re: UX-006 · 2026-11-20 · open
+Terapkan rewrite persis di `INFRA/security/REVIEW-copy-and-faq.md` §A: `onboarding.localOnly.loss`, `privacy.mlkit.note`, `state.dbKeyMissing.body`, key baru `receipt.camera.galleryNote`.
+
+### HO-0083 · lt-devops-security → lt-analytics-support · request · re: AN-001 · 2026-11-20 · open
+Tambahkan 3 aturan §B ke EVENT_TAXONOMY §1 dan terapkan 3 rewrite FAQ §C dari `INFRA/security/REVIEW-copy-and-faq.md`.
+
+### HO-0084 · lt-devops-security → lt-backend-engineer · deliverable · re: BE-002 · 2026-11-20 · open
+ADR-BE-001 diterima dengan syarat S1–S10 (S1–S3 blocker G4); jangan pakai KV sebagai counter rate-limit di Free; secret deploy backend memakai model repository secrets (ENVIRONMENTS §4). Rujuk review agar ADR bisa Accepted.
+
+### HO-0085 · lt-devops-security → lt-product-manager · question · re: DEC-T-015 · 2026-11-20 · open
+Konfirmasi janji "backup/import direncanakan" di FAQ publik. (Catatan rasional DEC-T-015 sudah dianotasi orkestrator.)
+
+### HO-0086 · owner → lt-release-manager · deliverable · re: HUM-013, REL-006 · 2026-11-20 · open
+Data privacy policy dari owner: nama **"LordTetsu"**, negara **Indonesia**, email kontak **tetsulord@gmail.com**. Isi placeholder `{{DEVELOPER_LEGAL_NAME}}`, `{{COUNTRY}}`, `{{CONTACT_EMAIL}}`. Catatan: "LordTetsu" tampaknya nama developer/alias, bukan nama legal; Play tetap menampilkan nama legal terverifikasi untuk akun personal. Nilai apakah kebijakan User Data Play mewajibkan nama legal tertulis di policy; bila wajib, eskalasi ke owner — jangan memasukkan nama legal tanpa persetujuan owner. Ubah frasa placeholder menjadi "developer name" bila sesuai.

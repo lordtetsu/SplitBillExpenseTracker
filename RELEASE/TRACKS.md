@@ -1,6 +1,6 @@
 # Play Account and Track Plan — REL-001 / HO-0017
 
-**Owner:** lt-release-manager · **Date:** 2026-11-20 · **Status:** Decided.
+**Owner:** lt-release-manager · **Date:** 2026-11-20 (rev 2: app ID `com.lord.expenseTracker`, HUM-010 in `expense-tracker-a4d87`) · **Status:** Decided. **HUM-002 progress (owner, 2026-11-20):** personal account registered, identity verification in progress, no AAB uploaded.
 **Account type:** the owner decided on HUM-001 on 2026-11-20 to use a **PERSONAL** account, because lordtetsu is not a legally registered company yet. The organization path is kept only as a future migration (§7).
 
 ## 0. Sources (official pages, all checked 2026-11-20)
@@ -54,14 +54,16 @@
 7. Accept the Developer Distribution Agreement. Pay **US$25**.
 8. **Identity verification:** upload the government ID when asked and wait for the approval email. This usually takes days; allow up to about 2 weeks *(duration not stated on the cited pages)*.
 9. Install **Google Play Console** from Play on your Android phone, sign in with the same account, and complete **device verification** (S1).
-10. **Create app:**
-    - Name: "Split Bill & Expense Tracker"
+10. **Create app**. Do this only when you are ready; the package name is locked at this click (IDENTITY.md §1.1).
+    - App name: "Split Bill & Expense Tracker"
+    - **Package name: `com.lord.expenseTracker`**. Copy and paste it from IDENTITY.md. Capital **T**, everything else lowercase. Check it twice, because it is permanent and can never be reused (answer/9859152, checked 2026-11-20).
     - Default language: English (United States)
     - App, **Free**
-    - Confirm the declarations
+    - Contact email: the developer mailbox
+    - Accept the declarations, including the Play App Signing Terms of Service
 
-    **Upload nothing** until Mobile's rename to `com.lordtetsu.splitbill` is merged (IDENTITY.md §1).
-11. Report back to lt-release-manager: account approved (yes/no), app created, and the developer email used. Do **not** send passwords, IDs or card data.
+    **Upload nothing** until Mobile's rename MO-006 is merged and Release has confirmed that the AAB's package is `com.lord.expenseTracker` (IDENTITY.md §1).
+11. Report back to lt-release-manager: account approved (yes/no), app created (send a screenshot of the dashboard header that shows the package name), and the developer email used. Do **not** send passwords, IDs or card data.
 
 Then do HUM-009 (upload key, SIGNING.md §2), HUM-010 (CI service account, §6) and HUM-011 (privacy site).
 
@@ -88,7 +90,7 @@ Then do HUM-009 (upload key, SIGNING.md §2), HUM-010 (CI service account, §6) 
 
 Pipeline (OPS-004): tag `vX.Y.Z-rc.N` → CI signed AAB → **internal** → promote.
 
-*(verify at use)* The **first** AAB is uploaded **manually** by the owner in Play Console, using the CI artifact. This locks the package name and enrolls Play App Signing. After that, CI uploads through the API.
+*(verify at use)* The **first** AAB is uploaded **manually** by the owner in Play Console, using the CI artifact. It must carry `com.lord.expenseTracker` (the name is already registered at Create app, IDENTITY.md §1.1) and it enrolls Play App Signing. After that, CI uploads through the API.
 
 | Step | Track | Entry | Exit |
 |---|---|---|---|
@@ -127,15 +129,74 @@ If T2 starts at G2, most of these weeks overlap F3/F5, and the cost after G5 is 
 
 Earliest calendar date for the account itself: registration plus ID verification is ~1–2 weeks from today (2026-11-20), so the account should be ready by early December 2026, well before the G2 build.
 
-## 6. HUM-010 — CI service account (owner, after HUM-002)
+## 6. HUM-010 — CI service account in project `expense-tracker-a4d87` (owner)
 
-*(Verify UI labels at use.)*
+**Rev 2, 2026-11-20 (HO-0065).** It replaces the rev 1 plan to create a new project `lordtetsu-play-ci`.
 
-1. At console.cloud.google.com, create the project `lordtetsu-play-ci`. No billing is needed.
-2. Enable **Google Play Android Developer API**.
-3. Under IAM → Service accounts, create `play-uploader` with no project roles.
-4. Create a JSON key and run `gh secret set PLAY_SERVICE_ACCOUNT_JSON < key.json`. Then delete the file.
-5. In Play Console → Users and permissions, invite the service-account email. Limit it to this app only, with the permission **Release to testing tracks** only. Production stays a manual owner action.
+**Sources checked 2026-11-20:**
+- S10: Google Play Developer API "Getting started", developers.google.com/android-publisher/getting_started. Covers enabling the API, "Create service account", and Play Console "Users & Permissions" → "Invite new users". It also says "You no longer need to link your developer account to a Google Cloud Project."
+- S11: Google Cloud IAM "Create and delete service account keys", docs.cloud.google.com/iam/docs/keys-create-delete. Gives the Keys tab → Add key → Create new key → JSON → Create sequence. The `iam.disableServiceAccountKeyCreation` policy is "enforced by default" only for **organizations** created on or after 3 May 2024.
+- S12: Play Console Help "Add developer account users and manage permissions", answer/9844686. Lists the app permission "**Release apps to testing tracks**" ("create and roll out releases to testing tracks, but not to production"). Leave "account admin" off.
+- S13: docs.github.com "Deployments and environments". On GitHub Free, environment secrets work only in public repos (SIGNING.md §4 caveat).
+
+**When to do it:** only after **all three** of these are true.
+1. HUM-002 identity verification is approved.
+2. The app has been created with package name `com.lord.expenseTracker`.
+3. lt-devops-security has confirmed where the secret lives (SIGNING.md §4 plan caveat).
+
+If the caveat is still open, do steps A–B now and stop before C. A key that is never created cannot leak.
+
+**What it grants:** the service account gets **no Google Cloud IAM role**. Its only power comes from the Play Console permission in step D. It can upload builds to testing tracks for this one app, but it cannot publish to production, see financial data, or manage users.
+
+### A. Enable the API (Google Cloud console)
+1. Sign in at console.cloud.google.com with the Google Account that owns `expense-tracker-a4d87`.
+2. Open the project picker at the top and select **`expense-tracker-a4d87`**.
+3. Go to **APIs & Services → Library**, search for **Google Play Android Developer API**, open it and click **Enable** (S10).
+   - No billing account is needed for this API.
+   - If the console asks for billing, stop and tell lt-release-manager.
+
+### B. Create the service account
+4. Go to **IAM & Admin → Service accounts → Create service account** (S10).
+5. Enter:
+   - Service account name: `play-uploader`
+   - ID: `play-uploader`, so the email becomes `play-uploader@expense-tracker-a4d87.iam.gserviceaccount.com`
+   - Description: `CI upload to Play testing tracks (OPS-004)`
+
+   Click **Create and continue**.
+6. **Permissions (optional)** step: **add no role**. Click **Continue**, then **Done**. Skip the "Grant users access" step too.
+
+### C. Create the JSON key and store it directly in GitHub (one sitting, about 2 minutes)
+Do this on your own computer, in a terminal where `gh` is logged in as `lordtetsu`.
+
+7. Click the `play-uploader` email → **Keys** tab → **Add key → Create new key** → **JSON** → **Create** (S11). The browser downloads a file such as `expense-tracker-a4d87-xxxx.json`.
+   - If you see "Service account key creation is disabled", an organization policy is blocking it (S11). Personal Gmail projects normally have no organization. Stop and tell lt-devops-security.
+8. Immediately store it as an **Environment** secret, straight from the file:
+   ```sh
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON --env play-release \
+     -R lordtetsu/SplitBillExpenseTracker < ~/Downloads/expense-tracker-a4d87-xxxx.json
+   ```
+   - The UI alternative is repo **Settings → Environments → `play-release` → Environment secrets → Add environment secret**, name `PLAY_SERVICE_ACCOUNT_JSON`, pasting the file content **only into that field**.
+   - If Environment `play-release` doesn't exist yet, DevOps creates it in OPS-004. Do not fall back to a repository secret unless lt-devops-security says so.
+9. Delete the downloaded file and empty the trash: `rm ~/Downloads/expense-tracker-a4d87-*.json`.
+   - **Never** paste the key into chat, an issue, a PR, email, a notes app, or any file in a repo.
+   - Do not send it to any agent. The agents only need confirmation that the secret exists. `gh secret list --env play-release` shows its name, never its value.
+10. Optional extra hardening: write down the key ID shown on the **Keys** tab (it is not secret) so a leaked key can be identified and deleted quickly.
+
+### D. Grant access in Play Console (after HUM-002 is verified and the app exists)
+11. At play.google.com/console, open the **lordtetsu** developer account → **Users and permissions** → **Invite new users** (S12).
+12. Email address: `play-uploader@expense-tracker-a4d87.iam.gserviceaccount.com`. Leave the access expiry empty and **account admin off**.
+13. **Account permissions:** leave all of them unticked.
+14. **App permissions** → **Add app** → select **Split Bill & Expense Tracker** (`com.lord.expenseTracker`) → tick **only "Release apps to testing tracks"**. Leave these unticked:
+    - "Release to production, exclude devices, and use Play App Signing"
+    - "Manage testing tracks and edit tester lists"
+    - all financial, user-management and policy permissions
+15. Click **Invite user**. Service accounts don't need to accept an email invite.
+16. Report back to lt-release-manager and lt-devops-security: "HUM-010 done: API enabled, play-uploader created with no IAM roles, secret set in play-release, Play invite with Release apps to testing tracks". Include no key content.
+
+**Notes:**
+- The **first** AAB is uploaded manually by the owner (§4). The API can only upload to an app that already has a first build. *(verify at use)*
+- Promotion to **production** stays a manual owner action in Play Console (HUM-008). CI cannot do it with this permission.
+- **Rotation or leak:** delete the key under **Keys**, create a new one (steps 7–9), and update the secret. Removing the user in Play Console cuts its access immediately.
 
 ## 7. Future migration to an organization account (when lordtetsu is incorporated)
 

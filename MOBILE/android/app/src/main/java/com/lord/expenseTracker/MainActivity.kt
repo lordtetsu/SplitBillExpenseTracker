@@ -1,5 +1,5 @@
 
-package com.splitbillexpensetracker
+package com.lord.expenseTracker
 
 import android.os.Bundle
 import com.facebook.react.ReactActivity

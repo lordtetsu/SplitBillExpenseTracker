@@ -37,17 +37,30 @@ Agents never run this script, never see the password, and never receive the keys
 
 ## 4. Secrets and Gradle contract
 
-GitHub Actions repository secrets (set by the owner with `gh secret set <NAME>` or Settings → Secrets and variables → Actions):
+GitHub Actions secrets, set by the owner (see the Environment rule and plan caveat below the table):
 
 | Secret | Value |
 |---|---|
-| `ANDROID_UPLOAD_KEYSTORE_BASE64` | contents of `splitbill-upload.p12.base64` (`gh secret set ANDROID_UPLOAD_KEYSTORE_BASE64 < ~/lordtetsu-keys/splitbill-upload.p12.base64`) |
+| `ANDROID_UPLOAD_KEYSTORE_BASE64` | contents of `splitbill-upload.p12.base64` (`gh secret set ANDROID_UPLOAD_KEYSTORE_BASE64 --env play-release < ~/lordtetsu-keys/splitbill-upload.p12.base64`) |
 | `ANDROID_UPLOAD_STORE_PASSWORD` | keystore password |
 | `ANDROID_UPLOAD_KEY_PASSWORD` | same as store password (PKCS12) |
 | `ANDROID_UPLOAD_KEY_ALIAS` | `lordtetsu-splitbill-upload` |
-| `PLAY_SERVICE_ACCOUNT_JSON` | service account key for the Play Developer API (HUM-010), used by OPS-004 upload only |
+| `PLAY_SERVICE_ACCOUNT_JSON` | JSON key of `play-uploader@expense-tracker-a4d87.iam.gserviceaccount.com` for the Play Developer API (HUM-010, TRACKS.md §6). Used by the OPS-004 upload step only |
 
-Restrict these to a GitHub **Environment** `play-release`, with required reviewer = owner, used only by the tag-triggered release job (OPS-004). PR workflows must never get them.
+All five are **Environment secrets** of Environment `play-release`, used only by the tag-triggered release job (OPS-004). PR workflows must never get them. Set them with `gh secret set <NAME> --env play-release -R lordtetsu/SplitBillExpenseTracker < file`, or under Settings → Environments → `play-release` → Environment secrets.
+
+**Plan caveat (checked 2026-11-20, docs.github.com "Deployments and environments"):**
+- "If you are using GitHub Free, environment secrets are only available in public repositories."
+- "If you are on a GitHub Free, GitHub Pro, or GitHub Team plan, required reviewers are only available for public repositories."
+
+`lordtetsu/SplitBillExpenseTracker` is a **private** repo on a user account. If that account is on GitHub Free, neither environment secrets nor a required-reviewer gate are available there. lt-devops-security decides the fallback (escalation in the cycle 3 report). Options:
+- (a) GitHub Pro: an owner cost gate. It enables environment secrets but still has no required reviewers.
+- (b) Repository secrets, read only by a workflow that runs on `v*` tags, plus a CODEOWNERS/review rule on `.github/workflows/`.
+- (c) Owner-only manual upload to Play Console of the CI-built AAB until (a) or (b) is in place.
+
+**Until that decision, the owner does not create any key or secret** (HUM-009, HUM-010), so no credential sits on disk waiting.
+
+**Rev 2 (2026-11-20, HO-0042):** the app ID is now `com.lord.expenseTracker` (IDENTITY.md §1, DEC-T-035). Signing does not depend on the package name, and no key exists yet, so §2–§3 are unchanged.
 
 CI decodes the keystore to `$RUNNER_TEMP/upload.p12` and exports the environment variables Gradle reads:
 

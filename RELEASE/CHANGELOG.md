@@ -1,4 +1,4 @@
-# Changelog — Split Bill (com.lordtetsu.splitbill)
+# Changelog — Split Bill (com.lord.expenseTracker)
 
 Format: one section per tag, newest first. versionCode from `RELEASE/scripts/version-from-tag.sh`. Play release notes (en/id, ≤500 chars each) are taken from "Release notes".
 

@@ -1,0 +1,5 @@
+# Owner review for CI/CD and security config. Not enforced on GitHub Free private repos (no branch protection);
+# kept so reviews are requested automatically and enforced once HUM-016 changes the plan.
+/.github/ @lordtetsu
+/INFRA/ @lordtetsu
+/RELEASE/scripts/ @lordtetsu

@@ -1,4 +1,4 @@
-package com.splitbillexpensetracker
+package com.lord.expenseTracker
 
 import android.app.Application
 import com.facebook.react.PackageList

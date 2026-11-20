@@ -31,6 +31,9 @@
 **/.env
 **/.env.*
 !**/.env.example
+# Cloudflare Wrangler local secrets (ADR-BE-001)
+**/.dev.vars
+**/.dev.vars.*
 
 # Signing & service credentials (never commit)
 **/*.jks

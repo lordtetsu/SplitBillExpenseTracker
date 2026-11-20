@@ -29,7 +29,7 @@
 | Edge-to-edge | `edgeToEdgeEnabled=true` | `android/gradle.properties` |
 | AGP 9 opt-outs | `android.builtInKotlin=false`, `android.newDsl=false` (removed in AGP 10) | `android/gradle.properties` |
 | ABIs | armeabi-v7a, arm64-v8a, x86, x86_64 | `android/gradle.properties` |
-| applicationId / namespace | `com.splitbillexpensetracker` (placeholder, owned by REL-001) | `android/app/build.gradle` |
+| applicationId / namespace | `com.lord.expenseTracker` (owner decision DEC-T-035, applied in MO-006, 2026-11-20; was template `com.splitbillexpensetracker`) | `android/app/build.gradle` |
 
 All of these match the RN 0.88.1 template defaults. Nothing has drifted.
 
@@ -73,7 +73,7 @@ DEC-PLAT-01 and DEC-GLOBAL-01 say we "support latest two major Android versions 
 
 ### 5. Out of scope here
 
-- applicationId and namespace rename (`com.lordtetsu.*`): REL-001.
+- applicationId and namespace rename: done in MO-006 as `com.lord.expenseTracker` (DEC-T-035).
 - versionCode and versionName strategy, and upload signing: REL-001 / lt-release-manager.
 - iOS baseline (Xcode, CocoaPods, deployment target): to be done when iOS work starts. Android comes first.
 

@@ -25,8 +25,8 @@ jobs:
       mobile: ${{ steps.filter.outputs.mobile }}
       backend: ${{ steps.filter.outputs.backend }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -43,14 +43,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Docker image instead of gitleaks-action: no license key needed for org-owned repos.
+      # .gitleaksignore is passed explicitly; verified locally that masking it makes this step fail (HO-0064).
+      # Release secrets are repo-wide on Free/private; only release.yml (tag-only) may reference them.
+      - name: Release secrets only in release.yml
+        run: "! grep -nE 'secrets\\.(ANDROID_UPLOAD_|PLAY_SERVICE_ACCOUNT_JSON)' .github/workflows/*.yml | grep -v '^.github/workflows/release.yml:'"
       - name: gitleaks (full history, redacted)
         run: >
-          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2
-          detect --source /repo --redact --verbose --no-banner
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
+          git /repo --gitleaks-ignore-path /repo/.gitleaksignore --redact --verbose --no-banner
 
   mobile:
     name: Mobile lint / typecheck / test
@@ -62,12 +66,15 @@ jobs:
       run:
         working-directory: MOBILE
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: MOBILE/.nvmrc
           cache: npm
           cache-dependency-path: MOBILE/package-lock.json
+      # DEC-T-055: no Firebase SDK / google-services plugin in the app (the GCP project is tooling only).
+      - name: No Firebase in the app
+        run: "! grep -rIlE 'com\\.google\\.firebase|google-services|@react-native-firebase' package.json android --include='*.gradle' --include='*.kts' --include='*.toml' --include='package.json'"
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit
@@ -80,18 +87,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: MOBILE/.nvmrc
           cache: npm
           cache-dependency-path: MOBILE/package-lock.json
       # RN 0.88 Gradle plugin uses jvmToolchain(17); Gradle 9 needs JDK 17+.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      # Stay on v5 (MIT, node24): v6 caching is a proprietary component with separate ToS (owner gate).
+      - uses: gradle/actions/setup-gradle@v5
       - run: npm ci
         working-directory: MOBILE
       # arm64-v8a only: ~4x fewer native builds; CI only proves it compiles.

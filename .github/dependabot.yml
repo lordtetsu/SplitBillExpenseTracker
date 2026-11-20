@@ -31,3 +31,7 @@ updates:
     groups:
       actions-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # v6 bundles a proprietary caching component under separate ToS; accepting it is an owner gate (HO-0064).
+      - dependency-name: "gradle/actions"
+        update-types: ["version-update:semver-major"]

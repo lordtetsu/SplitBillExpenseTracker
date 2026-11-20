@@ -4,6 +4,7 @@
 - **Date:** 2026-11-20 · **Owner:** lt-mobile-engineer · **Task:** MO-003
 - **Related:** ADR-MO-001, RELEASE_PLAN §3–§4 (R1–R9), REVIEW-PM-001-feasibility, `MOBILE/AGENTS.md`, DEC-ARCH-01, DESIGN/specs/TOKENS.md
 - **Dependencies added:** none.
+- **Amended 2026-11-20 (cycle 3):** Decision 9 added (BE C1–C7, HO-0050). Bigint intermediates are allowed in `domain/money` (GV-15). ADR slots renumbered: 003 = test tooling, 004 = persistence, 005 = OCR.
 
 ## Context
 
@@ -27,7 +28,7 @@ presentation ──▶ application ──▶ domain
 
 Enforced later with ESLint `no-restricted-imports` per folder (built into ESLint, no new dependency) when the first code lands in MO-011/MO-004.
 
-Rules carried from AGENTS.md: integer minor units only (`bigint`-free; amounts are safe integers, validated `Number.isSafeInteger`); a financial mutation and its future outbox row are written in **one** transaction through a `UnitOfWork` port (v1.0 writes the outbox table empty-but-present only if BE-006 asks; otherwise the port exists and the outbox lands in v1.3).
+Rules carried from AGENTS.md: integer minor units only. **Stored and displayed** amounts are safe integers (`Number.isSafeInteger`, ≤ `MAX_AMOUNT_MINOR` = 10^15 − 1). **Intermediate products and multi-row totals** (amount × weight, amount × basis points, report/settlement sums) are computed in `bigint` inside `domain/money`, per MONEY_RULES GV-15 (amended 2026-11-20, see REVIEW-MONEY_RULES). A financial mutation and its future outbox op go through **one** `UnitOfWork` transaction. In v1.0 the outbox port is a no-op (Decision 9, C7).
 
 ## Decision 2 — Folder structure under `MOBILE/src`
 
@@ -141,16 +142,32 @@ MO hands QA each risky domain area (split, ledger, revisions) with a list of inv
 - **Shortlist:** 1) `@op-engineering/op-sqlite` with `sqlcipher: true` (primary); 2) `expo-sqlite` SQLCipher build (fallback, costs Expo Modules core). Excluded: react-native-quick-sqlite (deprecated), react-native-nitro-sqlite (no SQLCipher), Realm (vendor SDK deprecated), AsyncStorage/MMKV for financial data.
 - **Key management shortlist:** random 256-bit DB key from a CSPRNG, wrapped by a non-exportable **Android Keystore AES-256-GCM** key; wrapped blob in app-private `noBackupFilesDir`. Adapter: `react-native-keychain` 11 vs a ~100-LOC custom TurboModule — pick the one with less surface after the spike.
 - **Spike exit evidence:** DB file does not start with `SQLite format 3` and cannot be opened without the key; atomic multi-table transaction survives `kill -9` mid-write (NFR-007); migration v1→v2 runs; key-loss behaviour defined (unreadable DB → explicit reset path, never silent); Auto Backup / device-transfer exclusion rules verified; 10k-row insert and filtered query timings recorded; size delta; supply-chain note on op-sqlite's OpenSSL artifact → **review handoff to lt-devops-security**.
-- Persistence driver and key design are **one-way** → ADR-MO-003 (persistence) after the spike, reviewed by DevOps-Sec, logged as DEC-ARCH-01.
+- Persistence driver and key design are **one-way** → ADR-MO-004 (persistence) after the spike, reviewed by DevOps-Sec, logged as DEC-ARCH-01. It must satisfy Decision 9. (ADR-MO-003 is now test tooling.)
 
 ### OCR and intake (MO-030)
 - **OCR shortlist:** 1) thin custom TurboModule over **bundled ML Kit Text Recognition v2, Latin only** (`com.google.mlkit:text-recognition`); 2) existing wrappers rejected (see REVIEW-PM-001 §3.2: all-scripts bundling, no codegen, or Expo-only).
 - **Intake:** Photo Picker via `react-native-image-picker` (+ backport manifest entry); camera via system camera intent (aim: no `CAMERA` permission); PDF via `PdfRenderer` (`react-native-pdf-thumbnail` or ~80 LOC custom); PDF open + export save via `@react-native-documents/picker` (SAF); share-in via intent filter + tiny custom module; crop/rotate library only if FR-011 survives the cut line.
 - **Spike exit evidence:** recognition on a self-made id/en receipt set (no third-party PII), latency on the reference device, works in airplane mode, egress capture for OPS-005, size delta, file validation (MIME, size, page count, encrypted PDF) behaviour.
-- OCR library choice is two-way behind the `OcrEngine` port → ADR-MO-004 after the spike.
+- OCR library choice is two-way behind the `OcrEngine` port → ADR-MO-005 after the spike.
 
 ### Crypto
 - v1.0 uses **no application-level cryptography**: only SQLCipher (inside the DB driver) and Keystore key wrapping. We do not write cipher code. Backup encryption (v1.1, DEC-SEC-01) gets its own ADR and DevOps-Sec review.
+
+## Decision 9 — Sync-readiness contract (adopts REVIEW-ADR-MO-002 C1–C7, HO-0050)
+
+Accepted 2026-11-20 without changes. Binding on the MO-010 schema, MO-011 repository ports and every later migration. BE-006 checks it column by column.
+
+| # | Rule MO-010/MO-011 must follow |
+|---|---|
+| C1 | `IdGenerator` returns a client-generated UUIDv4 (CSPRNG) for every syncable entity and every ledger event. Never autoincrement as public ID, never content-derived, never reused. Not UUIDv7 (it leaks creation time). Branded `EntityId` type in `domain`. |
+| C2 | Every syncable row has `rev INTEGER NOT NULL` (starts 1, +1 per local mutation in the same UoW), `created_at`/`updated_at` (UTC), and a per-entity-type `schema_version`. |
+| C3 | Sync `rev` (concurrency token) is separate from the business **bill revision** (R4/R5). A bill revision is a new immutable row. Naming in code: `rev` vs `billRevision`. The bare word `version` is not used for either. |
+| C4 | Deletes are soft: `deleted_at` + `rev` bump, row kept. Repository reads filter tombstones by default. Hard purge only for "Delete all data" and attachment bytes. The attachment metadata tombstone stays. |
+| C5 | `payment_event` / `obligation_event` are insert-only (`rev` = 1). Corrections are reversal events that reference the original ID. Their ports expose `append` only. |
+| C6 | All writes, including the v1.3 remote apply, go through the same `UnitOfWork`. No repository gets a bypass/raw-SQL write path. |
+| C7 | No outbox rows in v1.0. `UnitOfWork.enqueue(op)` exists, and the v1.0 adapter is a no-op, so use cases do not change at v1.3. |
+
+S1–S5 are noted for v1.3 (MO-023). S3 is already covered by MONEY_RULES B1: each money row stores `currency`, `iso_exponent` and `app_digits`, and the DB stores the registry version.
 
 ## Security and privacy
 

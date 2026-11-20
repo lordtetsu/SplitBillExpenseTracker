@@ -34,3 +34,15 @@ Satu entri per siklus orkestrator.
 - **Owner:** HUM-003 Done (repo privat, `team/v1.0` di-push, draft PR #1, CI pertama berjalan). HUM-014, HUM-015 baru.
 - **Handoff:** HO-0044..0063 baru; 16 handoff ditutup.
 - **CI pertama:** mobile lint/tsc/jest lulus di GitHub; gitleaks false positive (Podfile.lock SPEC CHECKSUMS) → `.gitleaksignore` (DEC-T-054, HO-0064).
+- **OPS-001 Done:** CI hijau di run 44745317751 (commit 0753157). Siklus 2 ditutup.
+- **Owner:** HUM-004 Done — project `expense-tracker-a4d87` (DEC-T-055); HO-0065..0067 ke Release, QA, DevOps.
+
+## 2026-11-20 · Siklus 3
+- **Owner:** HUM-012 Done — Samsung SM-S928B, Android 17/API 37 via adb (DEC-T-056, HO-0068).
+- **Gelombang A:** lt-mobile-engineer (MO-006 rename + signing, review MONEY_RULES, ADR fast-check), lt-devops-security (release.yml, nightly.yml, review supply-chain/ADR-BE-001/copy, ENVIRONMENTS.md), lt-qa-engineer (QA-007 vectors, review stories rev 2 & UX, opsi Test Lab), lt-release-manager (update ke `com.lord.expenseTracker`, HUM-010, draft Data safety & privacy policy).
+- **Owner:** app sudah dibuat di Play Console dengan `com.lord.expenseTracker` (terkunci, DEC-T-057); GitHub paket Free → pipeline rilis pakai repository secrets (DEC-T-058), diteruskan ke DevOps yang sedang berjalan.
+- **Gelombang A selesai:** MO-006, MO-003, QA-007, QA-001, REL-001, OPS-002 → Done (MO-006 & QA-007 diverifikasi ulang orkestrator); OPS-001/004/006 Review; REL-002 Blocked (HUM-011, HUM-013).
+- **Penting:** package terkunci di Play; release.yml memakai repository secrets (GitHub Free); ADR-BE-001 diterima bersyarat; OpenSSL ≥ 3.6.5 wajib sebelum G2; MONEY_RULES disetujui MO → DEC-T-041..043 Accepted.
+- **Owner gates baru:** HUM-016 (sebelum G6), HUM-017 (opsional). Handoff baru HO-0069..0085; 30 ditutup. Keputusan DEC-T-059..075.
+- **Gate G1:** belum — menunggu ADR persistence (MO-010) dan OCR (MO-030).
+- **Owner:** HUM-013 Done — "LordTetsu", Indonesia, tetsulord@gmail.com (DEC-T-076, HO-0086).

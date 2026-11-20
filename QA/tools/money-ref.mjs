@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+// QA independent BigInt reference for MONEY_RULES v1.0 (policy LR-POS-BAL-1, calculation_version 1).
+// Review artifact only: NOT the product engine and never shipped. Run: node QA/tools/money-ref.mjs
+// Exit code 0 = every vector matches PM/QA expected values and invariants; 1 = at least one mismatch.
+import { createHash } from 'node:crypto';
+
+export const CALCULATION_VERSION = 1;
+export const POLICY_ID = 'LR-POS-BAL-1';
+export const MAX_AMOUNT_MINOR = 999_999_999_999_999n; // GV-15 rule, ISO minor units
+const B = (x) => BigInt(x);
+
+// Largest remainder (PRD §6.4). weights: BigInt >= 0. tieKey(i) -> array compared lexicographically (lower wins).
+// Default tie key = position (B2).
+export function lr(total, weights, tieKey = (i) => [i]) {
+  if (total < 0n) return lr(-total, weights, tieKey).map((v) => -v); // B6: allocate |x| then negate
+  const W = weights.reduce((a, w) => a + w, 0n);
+  if (W === 0n) throw new Error('basis sums to 0 (blocked per B4)');
+  const out = weights.map((w) => (total * w) / W);
+  const rem = weights.map((w) => (total * w) % W);
+  let left = total - out.reduce((a, v) => a + v, 0n);
+  const cmpKey = (a, b) => { for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] < b[k] ? -1 : 1; return 0; };
+  const order = weights.map((_, i) => i).filter((i) => weights[i] > 0n)
+    .sort((a, b) => (rem[a] === rem[b] ? cmpKey(tieKey(a), tieKey(b)) : rem[a] > rem[b] ? -1 : 1));
+  for (const i of order) { if (left === 0n) break; out[i] += 1n; left -= 1n; }
+  return out;
+}
+
+// B3 step 1: items in item order, balanced tie-break = (remainder units received from earlier items, position).
+// QA interpretation (Q-1): every remainder unit counts, whether won by largest fraction or by tie.
+export function allocItems(items, n) {
+  const got = Array(n).fill(0);
+  const totals = Array(n).fill(0n);
+  for (const it of items) {
+    const w = it.weights.map(B);
+    const W = w.reduce((a, x) => a + x, 0n);
+    const base = W === 0n ? w.map(() => 0n) : w.map((x) => (B(it.net) * x) / W);
+    const share = B(it.net) === 0n ? w.map(() => 0n) : lr(B(it.net), w, (i) => [got[i], i]);
+    share.forEach((s, i) => { if (s > base[i]) got[i] += 1; totals[i] += s; });
+  }
+  return totals;
+}
+
+// B4: half-up once, rate in basis points (0..10000).
+export const pctHalfUp = (basis, bp) => (B(basis) * B(bp) + 5000n) / 10000n;
+
+// B1 parse. locale id: group '.', decimal ','; en-US: group ',', decimal '.'.
+const REG = { IDR: { iso: 2, app: 0 }, USD: { iso: 2, app: 2 }, KWD: { iso: 3, app: 3 } };
+export function parse(locale, cur, input) {
+  const { iso, app } = REG[cur];
+  const s = (input ?? '').trim();
+  const [g, d] = locale === 'id' ? ['.', ','] : [',', '.'];
+  if (!s || /^[+-]/.test(s)) return null;
+  const parts = s.split(d);
+  if (parts.length > 2) return null;
+  const [ip, fp = ''] = parts;
+  if (parts.length === 2 && fp === '') return null;
+  const groups = ip.split(g);
+  if (groups.length > 1 && !(/^\d{1,3}$/.test(groups[0]) && groups.slice(1).every((x) => /^\d{3}$/.test(x)))) return null;
+  const digits = groups.join('');
+  if (!/^\d+$/.test(digits) || !/^\d*$/.test(fp) || fp.length > app) return null; // reject, never round
+  const minor = B(digits) * 10n ** B(iso) + B(fp.padEnd(iso, '0') || '0');
+  if (minor <= 0n || minor > MAX_AMOUNT_MINOR) return null;
+  return minor;
+}
+
+// Ledger status (GV-06, 17-20)
+export function status(obligation, payments) {
+  const paid = payments.reduce((a, p) => a + B(p), 0n);
+  const out = B(obligation) - paid;
+  return { outstanding: out, status: out === 0n ? 'PAID' : out < 0n ? `OVERPAID ${-out}` : paid > 0n ? 'PARTIAL' : 'UNPAID' };
+}
+
+const eq = (n) => Array(n).fill(1n);
+const sum = (a) => a.reduce((x, y) => x + y, 0n);
+const fmt = (v) => (Array.isArray(v) ? `[${v.map(String).join(', ')}]` : typeof v === 'object' && v ? JSON.stringify(v, (_, x) => (typeof x === 'bigint' ? String(x) : x)) : String(v));
+
+function gv14() {
+  const items = [100n, 300n];
+  const disc = lr(40n, items);
+  const net = items.map((v, i) => v - disc[i]);
+  const tax = pctHalfUp(sum(net), 1000);
+  const taxS = lr(tax, net);
+  const fee = lr(15n, eq(2));
+  const tot = net.map((v, i) => v + taxS[i] + fee[i]);
+  return { disc, net, tax, taxS, fee, tot, grand: sum(tot) };
+}
+function hybrid() {
+  const sub = allocItems([{ net: 120, weights: [0, 1, 0] }, { net: 100, weights: [1, 1, 1] }], 3);
+  const tax = pctHalfUp(sum(sub), 1000);
+  const taxS = lr(tax, sub);
+  return { sub, tax, taxS, tot: sub.map((v, i) => v + taxS[i]) };
+}
+function pb1() { const svc = pctHalfUp(200000, 500); const tax = pctHalfUp(200000n + svc, 1000); return { svc, tax, grand: 200000n + svc + tax }; }
+
+// [id, trace, computed, expected(string form), invariant check]
+const V = [
+  ['GV-01', 'B2 equal', lr(100n, eq(3)), '[34, 33, 33]'],
+  ['GV-02', 'multi-share', lr(90n, [1n, 2n]), '[30, 60]'],
+  ['GV-03', 'pct 50/50', lr(101n, [5000n, 5000n]), '[51, 50]'],
+  ['GV-04', 'item disc', lr(100n - 10n, eq(3)), '[30, 30, 30]'],
+  ['GV-05', 'txn disc', lr(40n, [100n, 300n]), '[10, 30]'],
+  ['GV-07', 'zero price', allocItems([{ net: 0, weights: [1, 1, 1] }], 3), '[0, 0, 0]'],
+  ['GV-08', 'edge', lr(1n, eq(3)), '[1, 0, 0]'],
+  ['GV-09', 'edge', lr(2n, eq(3)), '[1, 1, 0]'],
+  ['GV-10', 'LR fraction first', lr(7n, [3n, 3n, 4n]), '[2, 2, 3]'],
+  ['GV-11', 'pct B5', lr(100n, [3333n, 3333n, 3334n]), '[33, 33, 34]'],
+  ['GV-12', 'pct B5', lr(10000n, [3333n, 3333n, 3334n]), '[3333, 3333, 3334]'],
+  ['GV-13', '5 among 7', lr(5n, eq(7)), '[1, 1, 1, 1, 1, 0, 0]'],
+  ['GV-14', 'composite B3/B4', ((r) => `${fmt(r.disc)} ${fmt(r.net)} ${r.tax} ${fmt(r.taxS)} ${fmt(r.fee)} ${fmt(r.tot)} ${r.grand}`)(gv14()), '[10, 30] [90, 270] 36 [9, 27] [8, 7] [107, 304] 411'],
+  ['GV-15', 'exact > 2^53', lr(10_000_000_000_000n, [1n, 999n]), '[10000000000, 9990000000000]'],
+  ['GV-15 intermediate', 'amount x weight > 2^53', 10_000_000_000_000n * 999n > 2n ** 53n, 'true'],
+  ['GV-15b', 'item above MAX rejected', 1_000_000_000_000_000n > MAX_AMOUNT_MINOR ? 'rejected' : 'accepted', 'rejected'],
+  ['GV-15c', 'item at MAX accepted', 999_999_999_999_999n > MAX_AMOUNT_MINOR ? 'rejected' : 'accepted', 'accepted'],
+  ['GV-15d', 'MAX at 20 people, weights 100..81, exact', ((w) => sum(lr(MAX_AMOUNT_MINOR, w)) === MAX_AMOUNT_MINOR)(Array.from({ length: 20 }, (_, i) => B(100 - i))), 'true'],
+  ['GV-16', 'B3 balanced', allocItems([{ net: 1, weights: [1, 1] }, { net: 1, weights: [1, 1] }], 2), '[1, 1]'],
+  ['GV-24', 'KWD 3dp', lr(1000n, eq(3)), '[334, 333, 333]'],
+  ['BT-01', 'B3 3x10000 equal', allocItems([1, 2, 3].map(() => ({ net: 10000, weights: [1, 1, 1] })), 3), '[10000, 10000, 10000]'],
+  ['BT-01 plain', 'B3 contrast: position-only', [1, 2, 3].map(() => lr(10000n, eq(3))).reduce((a, r) => a.map((v, i) => v + r[i])), '[10002, 9999, 9999]'],
+  ['BT-02', 'Q-1 fraction-won unit counts', allocItems([{ net: 1, weights: [2, 1, 1] }, { net: 1, weights: [1, 1, 1] }], 3), '[1, 1, 0]'],
+  ['BT-03', 'eligibility subset', allocItems([{ net: 1, weights: [1, 1, 0] }, { net: 1, weights: [0, 1, 1] }, { net: 1, weights: [1, 1, 1] }], 3), '[1, 1, 1]'],
+  ['HY-01', 'M5 / ST-SPL-02 AC9', ((r) => `${fmt(r.sub)} ${r.tax} ${fmt(r.taxS)} ${fmt(r.tot)} ${sum(r.tot)}`)(hybrid()), '[34, 153, 33] 22 [4, 15, 3] [38, 168, 36] 242'],
+  ['ADJ-01', 'B6 +11', lr(11n, [100n, 300n]), '[3, 8]'],
+  ['ADJ-02', 'B6 -7', lr(-7n, [100n, 300n]), '[-2, -5]'],
+  ['TX-01', 'B4 10% of 12345', pctHalfUp(12345, 1000), '1235'],
+  ['TX-02', 'B4 11% of 50005', pctHalfUp(50005, 1100), '5501'],
+  ['TX-03', 'B4 before discount', ((t) => `${t} ${fmt(lr(t, [100n, 300n]))}`)(pctHalfUp(400, 1000)), '40 [10, 30]'],
+  ['TX-04', 'B4 after discount (GV-14)', ((t) => `${t} ${fmt(lr(t, [90n, 270n]))}`)(pctHalfUp(360, 1000)), '36 [9, 27]'],
+  ['TX-05', 'B4 PB1 IDR (Rp units)', ((r) => `${r.svc} ${r.tax} ${r.grand}`)(pb1()), '10000 21000 231000'],
+  ['TX-06', 'B4 half-up exact .5 boundary', pctHalfUp(5, 1000), '1'],
+  ['TX-07', 'B4 just below .5', pctHalfUp(4999, 1), '0'],
+  ['TX-08', 'B4 basis 0 blocked', (() => { try { lr(10n, [0n, 0n]); return 'allowed'; } catch { return 'blocked'; } })(), 'blocked'],
+  ['B1-EX', 'IDR Rp100.000 equal 3 -> stored', lr(100000n, eq(3)).map((v) => v * 100n), '[3333400, 3333300, 3333300]'],
+  ['B5-EX', 'Rp100.000 33.33/33.33/33.34', lr(100000n, [3333n, 3333n, 3334n]), '[33330, 33330, 33340]'],
+  ['GV-06', 'partial', status(150, [50]), '{"outstanding":"100","status":"PARTIAL"}'],
+  ['GV-17', 'paid', status(100, [100]), '{"outstanding":"0","status":"PAID"}'],
+  ['GV-18', 'overpaid', status(100, [120]), '{"outstanding":"-20","status":"OVERPAID 20"}'],
+  ['GV-19', 'correction', status(150, [50, -50, 40]), '{"outstanding":"110","status":"PARTIAL"}'],
+  ['GV-20', 'revision lowers', status(100, [150]), '{"outstanding":"-50","status":"OVERPAID 50"}'],
+  ['GV-21', 'Me paid 300k IDR (Rp units)', lr(300000n, eq(3)), '[100000, 100000, 100000]'],
+  ['PF-01', 'id IDR 12.500', parse('id', 'IDR', '12.500'), '1250000'],
+  ['PF-02', 'en-US USD 12.50', parse('en-US', 'USD', '12.50'), '1250'],
+  ['PF-03', 'id USD 12,50', parse('id', 'USD', '12,50'), '1250'],
+  ['PF-04', 'id USD 1.234.567,89', parse('id', 'USD', '1.234.567,89'), '123456789'],
+  ['PF-05', 'en-US USD 12.505', parse('en-US', 'USD', '12.505'), 'null'],
+  ['PF-06', 'id IDR 12,5', parse('id', 'IDR', '12,5'), 'null'],
+  ['PF-07a', '0', parse('en-US', 'USD', '0'), 'null'],
+  ['PF-07b', '-5', parse('en-US', 'USD', '-5'), 'null'],
+  ['PF-07c', 'empty', parse('en-US', 'USD', ''), 'null'],
+  ['PF-08', 'en-US KWD 1.234', parse('en-US', 'KWD', '1.234'), '1234'],
+  ['PF-09', 'USD above MAX', parse('en-US', 'USD', '10,000,000,000,000.00'), 'null'],
+  ['PF-10', 'en-US IDR 12,500', parse('en-US', 'IDR', '12,500'), '1250000'],
+  ['PF-11', 'spaces trimmed', parse('en-US', 'USD', '  12  '), '1200'],
+  ['PF-12', '+12 rejected', parse('en-US', 'USD', '+12'), 'null'],
+  ['PF-13', 'USD at MAX', parse('en-US', 'USD', '9,999,999,999,999.99'), '999999999999999'],
+  ['PF-14', 'IDR max Rp9.999.999.999.999', parse('id', 'IDR', '9.999.999.999.999'), '999999999999900'],
+  ['PF-15', 'IDR Rp10.000.000.000.000 above MAX', parse('id', 'IDR', '10.000.000.000.000'), 'null'],
+  ['PF-16', 'id bad grouping 12.50 IDR', parse('id', 'IDR', '12.50'), 'null'],
+];
+
+// Invariant I1 on every plain allocation vector: sum of shares == amount allocated.
+const I1 = [[lr(100n, eq(3)), 100n], [lr(101n, [5000n, 5000n]), 101n], [lr(7n, [3n, 3n, 4n]), 7n], [lr(5n, eq(7)), 5n],
+  [lr(10_000_000_000_000n, [1n, 999n]), 10_000_000_000_000n], [lr(-7n, [100n, 300n]), -7n], [lr(11n, [100n, 300n]), 11n]];
+
+let fail = 0;
+const lines = [];
+console.log(`money-ref · policy ${POLICY_ID} · calculation_version ${CALCULATION_VERSION} · node ${process.version}`);
+for (const [id, trace, got, exp] of V) {
+  const g = fmt(got);
+  const ok = g === exp;
+  if (!ok) fail++;
+  lines.push(`${id}|${g}`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${id.padEnd(18)} ${trace.padEnd(40)} got ${g}${ok ? '' : `  expected ${exp}`}`);
+}
+I1.forEach(([s, t], k) => { const ok = sum(s) === t; if (!ok) fail++; console.log(`${ok ? 'ok  ' : 'FAIL'} I1#${k + 1} sum ${fmt(s)} = ${t}`); });
+console.log(`vector fingerprint (sha256 of id|result lines, calc v${CALCULATION_VERSION}): ${createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 16)}`);
+console.log(`${V.length + I1.length - fail} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
