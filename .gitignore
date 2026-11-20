@@ -31,3 +31,32 @@
 **/.env
 **/.env.*
 !**/.env.example
+
+# Signing & service credentials (never commit)
+**/*.jks
+**/*.keystore
+!MOBILE/android/app/debug.keystore
+**/*service-account*.json
+**/play-*.json
+**/*.p12
+**/*.pfx
+**/*.pem
+**/*.key
+**/*.p8
+**/*.mobileprovision
+**/keystore.properties
+**/signing.properties
+**/credentials.json
+**/client_secret*.json
+# Firebase config is injected by CI from secrets, not committed
+**/google-services.json
+**/GoogleService-Info.plist
+**/.secrets
+**/*.secret
+
+# Build outputs & IDE
+**/*.apk
+**/*.aab
+**/*.hprof
+**/.idea/
+**/*.iml
