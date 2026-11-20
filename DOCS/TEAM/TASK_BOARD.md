@@ -27,6 +27,8 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | HUM-016 | Sebelum G6: putuskan GitHub Pro (berbayar) atau repo publik agar environment secrets, reviewer & branch protection tersedia; sampai itu berlaku model Free (`INFRA/ENVIRONMENTS.md` §3) | owner | — | Todo | |
 | HUM-017 | (Opsional, ~2 menit) Firebase Console → Test Lab → Robo → Select dimensions: tempel daftar model fisik/virtual API 36/37 | owner | — | Todo | |
 | HUM-018 | Pastikan nama developer di Play Console (Settings → Developer account → Account details) persis `LordTetsu` agar sama dengan privacy policy | owner | HUM-002 | Done | Owner 2026-11-20: nama developer Play Console = `LordTetsu` (sama dengan privacy policy) |
+| HUM-019 | Pasang PCAPdroid di D3; nanti pinjamkan HP Android 12+ kedua yang boleh di-reset untuk uji transfer antar-perangkat | owner | OPS-008 | Todo | |
+| HUM-020 | (Opsional) Ajukan permintaan build OpenSSL 3.6.5 ke ronickg/ndkports atau op-sqlite dari akun GitHub owner | owner | — | Todo | |
 
 ## F0 — Align
 
@@ -47,13 +49,13 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | UX-003 | Inventaris komponen | lt-ux-designer | UX-001 | Review | `DESIGN/specs/COMPONENTS.md` v0.2 (38 komponen) |
 | UX-006 | Microcopy v1.0 en/id (disclosure lokal, OCR draft, empty/error) | lt-ux-designer | UX-002 | Review | `MICROCOPY.md` rev 2: 475 key, 0 duplikat, en+id lengkap; rewrite legal diterapkan; DevOps konfirmasi ulang `privacy.mlkit.note` (HO-0100) |
 | OPS-001 | `.gitignore`, CI PR, Dependabot | lt-devops-security | — | Done | CI hijau run 44748349800 (commit deb21bc): gitleaks v8.30.1, mobile lint/tsc/jest lulus, 0 peringatan Node 20; guard Firebase & secret rilis aktif |
-| OPS-002 | Threat model scope lokal (bersama BE) | lt-devops-security | PM-001 | Done | `INFRA/security/THREAT_MODEL.md` rev 2: §7 delta cloud dari BE digabung, residual risk diterima PM (DEC-T-047) |
+| OPS-002 | Threat model scope lokal (bersama BE) | lt-devops-security | PM-001 | Done | `INFRA/security/THREAT_MODEL.md` rev 3: T4 batas baru (I1–I11), §7.5 input PoP/refresh |
 | MO-002 | Toolchain baseline, API level, build variants | lt-mobile-engineer | — | Done | `MOBILE/decisions/ADR-MO-001-…`, `MOBILE/DEVELOPMENT.md`; lint 0 error, tsc OK, jest 1/1, assembleDebug OK (diverifikasi ulang orkestrator) |
 | MO-002a | Bereskan warning lint `no-unstable-nested-components` | lt-mobile-engineer | MO-004 | Todo | |
 | MO-003 | ADR arsitektur mobile | lt-mobile-engineer | PM-001 | Done | `ADR-MO-002` + Decision 9 (C1–C7 dari BE, HO-0029/0050), `ADR-MO-003-test-tooling.md` |
-| MO-010 | Spike persistence terenkripsi (SQLCipher + Keystore) | lt-mobile-engineer | MO-003 | In progress | |
+| MO-010 | Spike persistence terenkripsi (SQLCipher + Keystore) | lt-mobile-engineer | MO-003 | Review | `MOBILE/decisions/ADR-MO-004-persistence.md` (Proposed): op-sqlite 19.0.5 + SQLCipher 4.19.0 di SM-S928B — DB terenkripsi, persist setelah force-stop, DB_KEY_MISSING/INVALID, 9/9 probe skema, zipalign 16 KB OK; review DevOps HO-0119 |
 | MO-030 | Spike receipt/OCR (ML Kit, Photo Picker, PdfRenderer, share-in) + salinan kerja ≤4096 px tanpa EXIF, ukur file 200 MP di D3 | lt-mobile-engineer | MO-003 | Todo |  |
-| MO-012 | Money & currency domain | lt-mobile-engineer | MO-003, PM-003 | In progress | `MOBILE/decisions/REVIEW-MONEY_RULES.md`: setuju semua aturan + klarifikasi C-1..C-4; BigInt dikompilasi hermesc, 10k split 20 orang = 26 ms di Node |
+| MO-012 | Money & currency domain | lt-mobile-engineer | MO-003, PM-003 | Review | Merge dfa338a: `src/domain/money|split|ledger|people`; 90 test (83 golden + 6 property), FC 10k run lulus, diferensial 40.012 kasus 0 selisih; setelah merge jest 105 lulus (diverifikasi orkestrator). Done setelah self-check Hermes di perangkat (MO-012a) |
 | QA-002 | Golden vectors + property-based invariant suite | lt-qa-engineer | PM-003, MO-012 | In progress | `QA/cases/money-split.md` rev 2 final (calculation_version 1); port Jest menunggu MO-012 (QA-009) |
 | REL-001 | Package `com.lord.expenseTracker` (owner), versioning, signing, track plan | lt-release-manager | PM-001 | Done | `RELEASE/IDENTITY.md` §1 rev 2 (`com.lord.expenseTracker`, aturan R1–R10), `SIGNING.md`, `TRACKS.md`; diimplementasikan MO-006. Cek AAB → REL-008 |
 | REL-002 | Privacy policy + hosting gratis (Pages privat berbayar) | lt-release-manager | OPS-001 | Done | **Tayang:** https://lordtetsu.github.io/splitbill/privacy/ dan /id/ — HTTP 200 keduanya; review DevOps PASS (`INFRA/security/REVIEW-privacy-policy.md`); commit publik c6d029e |
@@ -63,6 +65,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | OPS-004 | Pipeline rilis: AAB bertanda tangan, versionCode, upload ke Play internal — harus siap untuk build closed test G2 (dipindah ke F1–F2) | lt-devops-security | OPS-001, REL-001, HUM-003 | Review | `.github/workflows/release.yml`: repository secrets (GitHub Free, DEC-T-071), tag harus di main/release/*, internal track saja; dry-run menunggu HUM-009 |
 | QA-007 | Hitung ulang vectors sesuai MONEY_RULES (PF-01, GV-15/15b, tie-break, hybrid, adjustment, pajak) | lt-qa-engineer | PM-003 | Done | `node QA/tools/money-ref.mjs` → 68 passed, 0 failed, fingerprint `03366f5cdd61cfda` (dijalankan ulang orkestrator) |
 | REL-008 | Sebelum upload pertama: cek AAB = `com.lord.expenseTracker` (`bundletool dump manifest`), tanpa CAMERA/AD_ID, authority FileProvider dari `${applicationId}` | lt-release-manager | MO-006, MO-030, OPS-004 | Todo | |
+| MO-044 | Build AAR OpenSSL 3.6.5 sendiri (verifikasi PGP), Maven in-repo, dependencySubstitution + verification — syarat C1 sebelum G2 | lt-mobile-engineer | MO-010 | Todo | |
 
 ## F2 — Local-first core
 
@@ -88,8 +91,11 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | QA-009 | Port vectors ke Jest (`MOBILE/__tests__/invariants/`) + generator property | lt-qa-engineer | MO-012 | Todo | |
 | UX-010 | Konvensi testID + daftar hook per layar di spec UX-002 (QA F-1) | lt-ux-designer | UX-002 | Review | Konvensi testID di `flows/README.md` §2.1, fault hook §2.2, bagian "Test hooks" di 16 spec layar; QA review (HO-0098) |
 | OPS-007 | Cek patch OpenSSL di review dependensi bulanan | lt-devops-security | MO-010 | Todo | |
-| QA-010 | Vectors baru C-3, C-4, TX-09, NEG-01 + test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6 | lt-qa-engineer | PM-003 | In progress | |
+| QA-010 | Vectors baru C-3, C-4, TX-09, NEG-01 + test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6 | lt-qa-engineer | PM-003 | Review | `QA/cases/money-split.md` rev 3, `money-ref.mjs` 82/82, fingerprint suite `d2afb79b70ae43b7`, rev 2 terkunci `03366f5cdd61cfda` (diverifikasi orkestrator); PM konfirmasi C-2a/b, NEG-01b (HO-0109) |
 | MO-038 | Hapus bill tanpa catatan pembayaran (ST-SPL-04 AC5) | lt-mobile-engineer | MO-015, MO-011 | Todo | |
+| MO-012a | Baca log `[money-self-check] 12/12 PASS` di perangkat (Hermes) | lt-mobile-engineer | MO-012 | Todo | |
+| MO-005a | Helper list formatter `{names}` (Hermes tanpa `Intl.ListFormat`) | lt-mobile-engineer | MO-005 | Todo | |
+| QA-011 | Setup property `fc.configureGlobal` dari FC_NUM_RUNS/FC_SEED + port vectors rev 3 ke Jest | lt-qa-engineer | MO-012 | Todo | |
 
 ## F3 — Bill & receipt
 
@@ -97,8 +103,8 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 |---|---|---|---|---|---|
 | MO-031 | Receipt review flow + hapus lampiran saja | lt-mobile-engineer | MO-030, MO-015 | Todo | |
 | MO-017 | Export CSV + JSON, share ringkasan bill | lt-mobile-engineer | MO-014, MO-016 | Todo | |
-| MO-037 | Settings & lifecycle data lokal, exclude Auto Backup | lt-mobile-engineer | MO-013, OPS-005 | Todo | |
-| OPS-005 | Review privasi & trafik jaringan v1.0 → jawaban Data safety | lt-devops-security | MO-010, MO-030, OPS-002 | In progress | Bagian supply-chain: `INFRA/security/REVIEW-op-sqlite-openssl.md` (dev OK, rilis butuh OpenSSL ≥ 3.6.5 sebelum G2) |
+| MO-037 | Settings & lifecycle data lokal, exclude Auto Backup | lt-mobile-engineer | MO-013, OPS-005 | In progress | Backup & device-transfer exclusion selesai (`data_extraction_rules.xml`, `backup_rules.xml`), urutan wipe; UI hapus-semua & recents screenshot belum |
+| OPS-005 | Review privasi & trafik jaringan v1.0 → jawaban Data safety | lt-devops-security | MO-010, MO-030, OPS-002 | In progress | `INFRA/security/OPS-005-PLAN.md` siap; eksekusi = OPS-008 |
 | QA-004 | Set struk uji sendiri + acceptance G3 | lt-qa-engineer | MO-031, MO-017 | Todo | |
 | BE-032 | Spike sumber FX untuk v1.1 | lt-backend-engineer | BE-002 | Todo | |
 | PM-005 | Tetapkan ambang akurasi OCR X (sementara 80%) untuk ST-RCP-03 | lt-product-manager | MO-030, QA-004 | Todo | |
@@ -112,7 +118,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-041 | Verifikasi platform & UX di matriks QA | lt-mobile-engineer | MO-031, MO-037 | Todo | |
 | MO-042 | Release review privasi/keamanan scope lokal | lt-mobile-engineer | OPS-005, MO-041 | Todo | |
 | PM-004 | Input copy listing en/id + negara | lt-product-manager | HUM-005 | Todo | |
-| QA-005 | Regression RC + pre-launch report → verdict G5 | lt-qa-engineer | MO-041, MO-042, UX-007 | Todo | |
+| QA-005 | Regression RC + pre-launch report → verdict G5 | lt-qa-engineer | MO-041, MO-042, UX-007 | In progress | `QA/cases/privacy-claims.md` PRV-01..32 (klaim policy + C1–C5); dijalankan saat RC |
 
 ## F6 — Store release
 
@@ -126,6 +132,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | AN-003 | Review mingguan `ANALYTICS/reports/<date>.md` (mulai closed test) | lt-analytics-support | REL-005 | Todo | |
 | AN-004 | `SUPPORT/PLAYBOOK.md`, `REVIEW_REPLIES.md`, `INCIDENT_RUNBOOK.md` | lt-analytics-support | AN-001 | Todo | |
 | REL-007 | TARGET_AUDIENCE.md (13+), jawaban Financial features, Ads/Advertising ID | lt-release-manager | REL-003 | Todo | |
+| OPS-008 | Jalankan OPS-005-PLAN di D3, tulis `INFRA/security/OPS-005-RESULTS.md` (C1–C5) | lt-devops-security | MO-030, MO-037, OPS-004 | Todo | |
 
 ## Ditunda (bukan jalur v1.0)
 

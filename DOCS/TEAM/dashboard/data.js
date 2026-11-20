@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-20T14:13:32.533Z",
+ "generatedAt": "2026-11-20T14:43:33.282Z",
  "meta": {
   "phase": "F1 Foundation",
   "nextGate": "G1 (DevOps + BE + MO)",
@@ -217,6 +217,28 @@ window.LT_DATA = {
    "ready": false
   },
   {
+   "id": "HUM-019",
+   "title": "Pasang PCAPdroid di D3; nanti pinjamkan HP Android 12+ kedua yang boleh di-reset untuk uji transfer antar-perangkat",
+   "owner": "owner",
+   "depends": [
+    "OPS-008"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "Owner gates",
+   "ready": false
+  },
+  {
+   "id": "HUM-020",
+   "title": "(Opsional) Ajukan permintaan build OpenSSL 3.6.5 ke ronickg/ndkports atau op-sqlite dari akun GitHub owner",
+   "owner": "owner",
+   "depends": [],
+   "status": "Todo",
+   "evidence": "",
+   "section": "Owner gates",
+   "ready": true
+  },
+  {
    "id": "PM-001",
    "title": "Release train + scope MVP v1.0",
    "owner": "lt-product-manager",
@@ -338,7 +360,7 @@ window.LT_DATA = {
     "PM-001"
    ],
    "status": "Done",
-   "evidence": "`INFRA/security/THREAT_MODEL.md` rev 2: §7 delta cloud dari BE digabung, residual risk diterima PM (DEC-T-047)",
+   "evidence": "`INFRA/security/THREAT_MODEL.md` rev 3: T4 batas baru (I1–I11), §7.5 input PoP/refresh",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -383,8 +405,8 @@ window.LT_DATA = {
    "depends": [
     "MO-003"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "`MOBILE/decisions/ADR-MO-004-persistence.md` (Proposed): op-sqlite 19.0.5 + SQLCipher 4.19.0 di SM-S928B — DB terenkripsi, persist setelah force-stop, DB_KEY_MISSING/INVALID, 9/9 probe skema, zipalign 16 KB OK; review DevOps HO-0119",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -408,8 +430,8 @@ window.LT_DATA = {
     "MO-003",
     "PM-003"
    ],
-   "status": "In progress",
-   "evidence": "`MOBILE/decisions/REVIEW-MONEY_RULES.md`: setuju semua aturan + klarifikasi C-1..C-4; BigInt dikompilasi hermesc, 10k split 20 orang = 26 ms di Node",
+   "status": "Review",
+   "evidence": "Merge dfa338a: `src/domain/money",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -522,6 +544,18 @@ window.LT_DATA = {
     "MO-006",
     "MO-030",
     "OPS-004"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F1 — Foundation & spikes",
+   "ready": false
+  },
+  {
+   "id": "MO-044",
+   "title": "Build AAR OpenSSL 3.6.5 sendiri (verifikasi PGP), Maven in-repo, dependencySubstitution + verification — syarat C1 sebelum G2",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-010"
    ],
    "status": "Todo",
    "evidence": "",
@@ -786,8 +820,8 @@ window.LT_DATA = {
    "depends": [
     "PM-003"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "`QA/cases/money-split.md` rev 3, `money-ref.mjs` 82/82, fingerprint suite `d2afb79b70ae43b7`, rev 2 terkunci `03366f5cdd61cfda` (diverifikasi orkestrator); PM konfirmasi C-2a/b, NEG-01b (HO-0109)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -798,6 +832,42 @@ window.LT_DATA = {
    "depends": [
     "MO-015",
     "MO-011"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-012a",
+   "title": "Baca log `[money-self-check] 12/12 PASS` di perangkat (Hermes)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-012"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-005a",
+   "title": "Helper list formatter `{names}` (Hermes tanpa `Intl.ListFormat`)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-005"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "QA-011",
+   "title": "Setup property `fc.configureGlobal` dari FC_NUM_RUNS/FC_SEED + port vectors rev 3 ke Jest",
+   "owner": "lt-qa-engineer",
+   "depends": [
+    "MO-012"
    ],
    "status": "Todo",
    "evidence": "",
@@ -838,8 +908,8 @@ window.LT_DATA = {
     "MO-013",
     "OPS-005"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "Backup & device-transfer exclusion selesai (`data_extraction_rules.xml`, `backup_rules.xml`), urutan wipe; UI hapus-semua & recents screenshot belum",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -853,7 +923,7 @@ window.LT_DATA = {
     "OPS-002"
    ],
    "status": "In progress",
-   "evidence": "Bagian supply-chain: `INFRA/security/REVIEW-op-sqlite-openssl.md` (dev OK, rilis butuh OpenSSL ≥ 3.6.5 sebelum G2)",
+   "evidence": "`INFRA/security/OPS-005-PLAN.md` siap; eksekusi = OPS-008",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -968,8 +1038,8 @@ window.LT_DATA = {
     "MO-042",
     "UX-007"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "`QA/cases/privacy-claims.md` PRV-01..32 (klaim policy + C1–C5); dijalankan saat RC",
    "section": "F5 — Hardening",
    "ready": false
   },
@@ -1070,6 +1140,20 @@ window.LT_DATA = {
    "owner": "lt-release-manager",
    "depends": [
     "REL-003"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F6 — Store release",
+   "ready": false
+  },
+  {
+   "id": "OPS-008",
+   "title": "Jalankan OPS-005-PLAN di D3, tulis `INFRA/security/OPS-005-RESULTS.md` (C1–C5)",
+   "owner": "lt-devops-security",
+   "depends": [
+    "MO-030",
+    "MO-037",
+    "OPS-004"
    ],
    "status": "Todo",
    "evidence": "",
@@ -1928,9 +2012,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-012, QA-002",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Lulus semua baris `QA/cases/money-split.md` rev 2 dengan engine sendiri (referensi `QA/tools/money-ref.mjs`, tidak dikirim); tambah hook fault debug (latensi, read gagal, write gagal varian storage, key DB hilang).",
-   "response": ""
+   "response": "Semua baris money-split rev 2 lulus dengan engine sendiri (referensi hanya pembanding); GV-22/23, VC-05/06/11 sebagai test.todo milik MO-014/011/016; fault hook persistence milik MO-010."
   },
   {
    "id": "HO-0072",
@@ -1983,9 +2067,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-005, G5",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambahkan 4 pernyataan privacy policy ke regresi G5: backup & transfer perangkat mati, hapus semua & hapus satu berfungsi, tanpa panggilan jaringan selain ML Kit, tanpa permission berbahaya.",
-   "response": ""
+   "response": "`QA/cases/privacy-claims.md` PRV-01..32 memetakan 4 klaim policy ke C1–C5, masuk G5."
   },
   {
    "id": "HO-0077",
@@ -2005,9 +2089,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-002, MO-012",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "fast-check 4.10.2 disetujui (pasang bersama property test pertama); tambah vectors C-2 (tanda diskon), C-3 (total > 2^53), C-4 (case-fold \"İ\"). Jest jalan di V8 → MO-012 menambah self-check Hermes `__DEV__` di perangkat.",
-   "response": ""
+   "response": "Vectors C-2, C-3, C-4 ditambahkan (rev 3); self-check Hermes diminta ke MO."
   },
   {
    "id": "HO-0079",
@@ -2027,9 +2111,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-010",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Syarat OpenSSL: C1 libcrypto ≥ 3.6.5 sebelum G2; C2 verifikasi dependensi Gradle sha256 + PGP `983CAC94D6092442850E0C5C43E9CCE06DB753B8`; C3 cek dan exclude `libssl.so` bila tak dipakai. Putuskan R8 (`enableProguardInReleaseBuilds=false` bertentangan dengan THREAT_MODEL §4) sebelum G2.",
-   "response": ""
+   "response": "C1 belum bisa ditutup (Maven hanya punya 3.6.2-3) → catatan reachability di ADR-MO-004 D5 + rencana MO-044; C2 selesai (verification-metadata sha256 + PGP, uji negatif gagal sesuai harapan); C3 selesai (libssl.so tidak dikemas + exclude defensif); R8 ON untuk release."
   },
   {
    "id": "HO-0081",
@@ -2038,9 +2122,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "OPS-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Setup property Jest membaca `FC_NUM_RUNS` dan `FC_SEED`; flow di `QA/e2e/maestro/*.yaml` bertag `P0`; minta varian e2e ber-bundle ke MO bila overlay dev bikin flaky.",
-   "response": ""
+   "response": "Kontrak diterima; flow `QA/e2e/maestro/*.yaml` bertag P0; YAML belum di-commit sampai lulus 3× berturut-turut."
   },
   {
    "id": "HO-0082",
@@ -2115,9 +2199,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "REL-001, HO-0079",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Review SIGNING.md §4 rev 3 dan TRACKS.md §6 rev 3 terhadap ENVIRONMENTS.md §3; urutan HUM-010 kini D (batasi izin Play) sebelum C (buat key + secret). PASS atau daftar perbedaan.",
-   "response": ""
+   "response": "PASS (`INFRA/security/REVIEW-signing-docs.md`), 9 poin cocok; 3 celah kata diperbaiki di ENVIRONMENTS."
   },
   {
    "id": "HO-0089",
@@ -2126,9 +2210,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "BE-034, MO-023",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Baca ADR-BE-001 §11: kurs FX string desimal + `scale`, `date_tz`, `as_of`, `fallback`, `revision`, ETag, `FX_NOT_YET_PUBLISHED`; sesi device-bound dengan key P-256 Keystore, access 15 menit, refresh sekali pakai berotasi (30 hari idle, 180 hari maks), grace 60 detik hanya dengan tanda tangan valid; tabel kode 401. Konfirmasi/keberatan sebelum OpenAPI BE-034.",
-   "response": ""
+   "response": "Diterima; key sesi device memakai alias Keystore terpisah dari `lt_db_kek_v1` (MO-020). Review penuh sebelum BE-034."
   },
   {
    "id": "HO-0090",
@@ -2137,9 +2221,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-010, BE-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Terapkan K1 (Me = UUIDv4 acak dengan `is_self` + partial unique index, bukan ID konstan) dan K3 (participant memakai `person_id`, sufiks \"(2)\" tidak disimpan) di skema MO-010.",
-   "response": ""
+   "response": "Migration 001: K1 Me = UUID acak + `is_self` + partial unique index + trigger SELF_IMMUTABLE; K3 `bill_participant.person_id` FK, UNIQUE per revisi, tanpa kolom nama."
   },
   {
    "id": "HO-0091",
@@ -2159,9 +2243,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "BE-002, OPS-003",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "S1–S10 kini di ADR Accepted (§10); secret deploy model repository; KV dihapus. Catat desain PoP & refresh (§11.2–11.3) untuk review S3 di ADR JOSE v1.3. Tidak perlu tindakan kecuali keberatan.",
-   "response": ""
+   "response": "S1–S10 tanpa keberatan; PoP/refresh dicatat di THREAT_MODEL §7.5 dengan 6 poin untuk review S3/JOSE v1.3."
   },
   {
    "id": "HO-0093",
@@ -2170,9 +2254,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-030, THREAT_MODEL T4",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Usul kenaikan batas **gambar** dari 20 MB / 50 MP ke 64 MB / 256 MP (decode bounds-only, memori dibatasi inSampleSize + salinan kerja ≤4096 px); PDF tetap 20 MB / 10 halaman. Terima/tolak (veto berlaku); sampai diterima, batas lama berlaku.",
-   "response": ""
+   "response": "ACCEPT dengan syarat I1–I11 (`INFRA/security/REVIEW-image-caps.md`): JPEG/HEIC ≤256 MP & ≤64 MiB, PNG/WebP tetap ≤50 MP, sisi ≤32.768 px, HEIC hanya API ≥28, AVIF ditolak, bitmap ≤ min(64 MiB, maxMemory/4), timeout 15 s/30 s."
   },
   {
    "id": "HO-0094",
@@ -2181,9 +2265,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "MO-012, MO-010, MO-011, MO-016, MO-017, MO-030",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Implementasikan MONEY_RULES rev 2 (C-1..C-4, Q-1, Q-2, G-3 blok total peserta negatif, G-7); setiap baris uang menyimpan `iso_exponent` & `app_digits`; total `bigint` atau SUM dibaca TEXT; hapus bill hanya tanpa pembayaran (MO-038); jalur salinan kerja 200 MP (ST-RCP-01 AC6); beri estimasi.",
-   "response": ""
+   "response": "Bagian domain selesai: C-1, C-2, C-3 (bigint), C-4, Q-1, Q-2 (TX-09), G-3 (NEGATIVE_TOTAL). Kolom iso_exponent/app_digits di skema MO-010; G-7 → MO-016; hapus bill → MO-038; 200 MP → MO-030."
   },
   {
    "id": "HO-0095",
@@ -2192,9 +2276,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-002, QA-007, QA-010",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambah vectors C-3 (1.000 × MAX = 999.999.999.999.999.000 eksak), C-4 (\"İstanbul\" ≠ \"istanbul\", \"ISTANBUL\" = \"istanbul\"), TX-09 (pajak 44 → [12,32]), NEG-01 (total negatif diblokir); catat fingerprint suite baru di calc v1; test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6.",
-   "response": ""
+   "response": "Vectors C-3, C-4, TX-09, NEG-01, C-2 ditambahkan; fingerprint suite rev 3 `d2afb79b70ae43b7`; TC-SPL-03-06, TC-SPL-04-05, TC-RCP-01-06 ditulis."
   },
   {
    "id": "HO-0096",
@@ -2225,9 +2309,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "UX-010, QA-006",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Review README §2.1/§2.2 dan Test hooks di 16 spec. Amandemen: A1 baris list berprefiks layar `<screen>-<list>-row-<i>`; A2 ID UI bersama (`tab-*`, `appbar-*`, `stepper-step-<n>`, `dialog-<key-prefix>`, `*-sheet`, `snackbar`); A3 kebab-case penuh → `onboarding-local-only-body`.",
-   "response": ""
+   "response": "QA-006 tidak terblokir; A1–A3 diterima; 5 celah kecil G-1..G-5 (HO-0106)."
   },
   {
    "id": "HO-0099",
@@ -2305,6 +2389,193 @@ window.LT_DATA = {
    "status": "closed",
    "ask": "Halaman siap; salin ke repo publik + `.nojekyll`, push lewat github-push, verifikasi HTTP 200.",
    "response": "Dipublikasikan di path kanonik `/splitbill/privacy/` (sesuai PRIVACY_HOSTING & spec Settings), bukan `/privacy/` di root; kedua URL HTTP 200."
+  },
+  {
+   "id": "HO-0106",
+   "from": "lt-qa-engineer",
+   "to": "lt-ux-designer",
+   "type": "request",
+   "re": "UX-010",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Perbaiki celah testID: G-1 `bill-split-person-row-<i>-error` (+ ekuivalen review); G-2 rename `receipt-source-state-camera-unavailable`; G-3 indeks baris orang = posisi bill − 1 dengan Me = 0; G-5 trace `bill.split.negativeTotal` ke ST-SPL-03 AC6.",
+   "response": ""
+  },
+  {
+   "id": "HO-0107",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-012, MO-037, MO-031",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "(a) Self-check Hermes memuat C-3, C-3b, C-4a/b/c; (b) hook debug agar hapus file lampiran gagal (TC-SPL-04-05, PRV-14); (c) daftar file yang dibuat instalasi baru (PRV-13); (d) hook debug hitung baris bill/revisi/share.",
+   "response": ""
+  },
+  {
+   "id": "HO-0108",
+   "from": "lt-qa-engineer",
+   "to": "lt-devops-security",
+   "type": "request",
+   "re": "OPS-005",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Publikasikan allowlist hostname ML Kit/telemetri Google; PRV-22 menganggap host di luar daftar = FAIL.",
+   "response": ""
+  },
+  {
+   "id": "HO-0109",
+   "from": "lt-qa-engineer",
+   "to": "lt-product-manager",
+   "type": "review",
+   "re": "QA-010",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Konfirmasi vectors turunan QA: C-2a (diskon 1 pada [50,50] → [1,0], net [49,50]), C-2b (−1 → [−1,0]), NEG-01b (total tepat 0 boleh), fingerprint suite `d2afb79b70ae43b7`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0110",
+   "from": "lt-devops-security",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-030, MO-031, HO-0093",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Implementasikan intake gambar sesuai REVIEW-image-caps I1–I10 (baca terbatas 64 MiB+1 / PDF 20 MiB+1, MIME decoder = MIME sniff, HEIC API ≥28, tolak AVIF, batas MP per format, batas memori bitmap, ImageDecoder.setTargetSize + partial listener false, satu decoder serial 15 s/30 s, salinan kerja JPEG UUID tanpa EXIF lewat .tmp lalu rename, hapus staging di finally). Bukti korpus I11 di D3/D4/D5.",
+   "response": ""
+  },
+  {
+   "id": "HO-0111",
+   "from": "lt-devops-security",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "QA-004",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Tambahkan korpus I11 (12 kasus) dari REVIEW-image-caps ke korpus fuzz; partial decode di API 24–27 = residual Low (catat, jangan blokir).",
+   "response": ""
+  },
+  {
+   "id": "HO-0112",
+   "from": "lt-devops-security",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "OPS-005, MO-010, MO-037",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "(1) Sediakan slot D3 untuk OPS-005 (butuh uninstall); (2) build debuggable dari commit yang sama untuk daftar file `run-as`; (3) test instrumented MO-037: setelah Delete all, `AndroidKeyStore.aliases()` tidak memuat alias app.",
+   "response": ""
+  },
+  {
+   "id": "HO-0113",
+   "from": "lt-devops-security",
+   "to": "lt-release-manager",
+   "type": "deliverable",
+   "re": "REL-001, REL-003",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Review dokumen signing PASS. Opsional R1: header TRACKS §6 → \"Rev 3 (HO-0079, DEC-T-071)\". Daftar host ML Kit untuk DATA_SAFETY §4 datang dari hasil OPS-005. Track open testing tidak dipakai sampai G6.",
+   "response": ""
+  },
+  {
+   "id": "HO-0114",
+   "from": "lt-devops-security",
+   "to": "lt-product-manager",
+   "type": "deliverable",
+   "re": "DEC-T-086, HO-0093",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Batas dinaikkan dengan syarat: AC5 perlu diubah — PNG/WebP tetap 50 MP (hanya JPEG/HEIC 256 MP); HEIC hanya API ≥28; AVIF ditolak di v1.0. DEC-T-086 bisa Accepted (bersyarat I1–I11).",
+   "response": ""
+  },
+  {
+   "id": "HO-0115",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "review",
+   "re": "MO-012, QA-002",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Review `MOBILE/__tests__/invariants/` dan API `src/domain/split/engine.ts`. **I8 (urutan item tidak berpengaruh) tidak berlaku di LR-POS-BAL-1**: [1 equal {Me,B}], [2 Me], [5 equal semua] → [4,2,1,1]; urutan terbalik → [4,1,2,1]. Hapus atau rumuskan ulang I8.",
+   "response": ""
+  },
+  {
+   "id": "HO-0116",
+   "from": "lt-mobile-engineer",
+   "to": "lt-product-manager",
+   "type": "question",
+   "re": "MO-012, B6",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Basis adjustment proporsional = subtotal item bersih sebelum atau sesudah diskon transaksi? Engine memakai sesudah (sama dengan default B4); `beforeDiscount: true` mengubahnya. Tuliskan di B6.",
+   "response": ""
+  },
+  {
+   "id": "HO-0117",
+   "from": "lt-mobile-engineer",
+   "to": "lt-product-manager",
+   "type": "question",
+   "re": "MO-012, GV-15",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Engine juga memblokir bill dengan subtotal item > MAX (`BILL_TOO_LARGE`), bukan hanya grand total. Konfirmasi, atau bill yang turun di bawah MAX karena diskon harus diterima?",
+   "response": ""
+  },
+  {
+   "id": "HO-0118",
+   "from": "lt-mobile-engineer",
+   "to": "lt-ux-designer",
+   "type": "deliverable",
+   "re": "HO-0099",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "`remainderMinor[i]` = net bertanda dalam minor unit; positif = tambahan biaya (untuk `roundingExtra`); unit ekstra dari diskon mengurangi. Konfirmasi marker hanya tampil bila > 0.",
+   "response": ""
+  },
+  {
+   "id": "HO-0119",
+   "from": "lt-mobile-engineer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "MO-010",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Review `MOBILE/decisions/ADR-MO-004-persistence.md` (one-way, DEC-ARCH-01): (1) desain key (DEK dibungkus Keystore AES-GCM, blob di noBackupFilesDir, tanpa StrongBox, tanpa user-auth); (2) residual: literal hex key di heap JS sekali per open() (alternatif: TurboModule C++); (3) tanda tangani catatan reachability OpenSSL 3.6.3–3.6.5 sebagai pengecualian C1, atau wajibkan MO-044 sebelum G2; (4) konfirmasi C2 & C3 tertutup; (5) R8 ON; (6) lampiran AES-GCM javax.crypto dengan key terbungkus terpisah (MO-031). Tulis `INFRA/security/REVIEW-ADR-MO-004.md`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0120",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "MO-010, MO-041",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "Tambahkan ke matriks: kill -9 di tengah transaksi UoW (NFR-007); buka DB di emulator API 24; smoke test rilis bahwa DB terbuka setelah R8.",
+   "response": ""
+  },
+  {
+   "id": "HO-0121",
+   "from": "lt-mobile-engineer",
+   "to": "lt-release-manager",
+   "type": "deliverable",
+   "re": "MO-010, MO-030",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "R8 ON untuk release; build internal pertama wajib cek DB terbuka. Lisensi: op-sqlite MIT, SQLCipher Community BSD-style, OpenSSL Apache-2.0. Permission merged release: INTERNET + DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION saja.",
+   "response": ""
+  },
+  {
+   "id": "HO-0122",
+   "from": "lt-mobile-engineer",
+   "to": "owner",
+   "type": "request",
+   "re": "MO-010, MO-012a",
+   "date": "2026-11-20",
+   "status": "open",
+   "ask": "USB HP terputus setelah uji DbKeyMissing; app debug tertinggal di state key hilang (tidak crash). Sambungkan ulang HP via adb; tim akan mereset dengan `adb shell run-as com.lord.expenseTracker rm -r databases no_backup` lalu membuka app.",
+   "response": ""
   }
  ],
  "decisions": [
@@ -3247,6 +3518,126 @@ window.LT_DATA = {
    "rationale": "Sesuai PRIVACY_HOSTING & spec Settings; mencegah email kantor terekspos publik",
    "status": "Accepted",
    "doc": "`RELEASE/PRIVACY_HOSTING.md`"
+  },
+  {
+   "id": "DEC-T-095",
+   "date": "2026-11-20",
+   "agent": "lt-mobile-engineer",
+   "klass": "one-way",
+   "decision": "Persistence: op-sqlite 19.0.5 + SQLCipher 4.19.0 (Community)",
+   "rationale": "Tanpa blocker; expo-sqlite menambah Expo core, Zetetic tanpa JSI; review DevOps HO-0119",
+   "status": "Pending",
+   "doc": "`MOBILE/decisions/ADR-MO-004-persistence.md`"
+  },
+  {
+   "id": "DEC-T-096",
+   "date": "2026-11-20",
+   "agent": "lt-mobile-engineer",
+   "klass": "one-way",
+   "decision": "Key: TurboModule `LtVault` (~150 baris Kotlin) — DEK 32 byte acak dibungkus KEK AES-256-GCM Keystore, blob 61 byte di noBackupFilesDir; DB tanpa key → DB_KEY_MISSING, tak pernah re-key diam-diam; wipe: DB → file → blob → alias terakhir",
+   "rationale": "Tanpa dependensi; review DevOps",
+   "status": "Pending",
+   "doc": "ADR-MO-004 D2"
+  },
+  {
+   "id": "DEC-T-097",
+   "date": "2026-11-20",
+   "agent": "lt-mobile-engineer",
+   "klass": "one-way",
+   "decision": "Skema skeleton + migrasi forward-only `user_version`; timestamp UTC epoch ms INTEGER; baris immutable dijaga trigger; satu draft bill",
+   "rationale": "Implementasi C1–C7, B1, K1, K3",
+   "status": "Pending",
+   "doc": "ADR-MO-004 D3"
+  },
+  {
+   "id": "DEC-T-098",
+   "date": "2026-11-20",
+   "agent": "lt-mobile-engineer",
+   "klass": "one-way",
+   "decision": "Lampiran dienkripsi at-rest (AES-GCM platform, key terbungkus terpisah), tanpa Tink — implementasi di MO-031",
+   "rationale": "Menutup celah T1 lampiran",
+   "status": "Pending",
+   "doc": "ADR-MO-004 D2"
+  },
+  {
+   "id": "DEC-T-099",
+   "date": "2026-11-20",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "R8 ON untuk release; keep rules op-sqlite & LtVault",
+   "rationale": "Diminta THREAT_MODEL/OPS-004; build release arm64 hijau",
+   "status": "Accepted",
+   "doc": "ADR-MO-004 D6"
+  },
+  {
+   "id": "DEC-T-100",
+   "date": "2026-11-20",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "Format/parse angka ditulis sendiri (bukan `Intl.NumberFormat`), bekerja di string digit & bigint",
+   "rationale": "ICU Hermes bervariasi per SDK; number JS tak muat total C-3",
+   "status": "Accepted",
+   "doc": "`MOBILE/src/domain/money/decimal.ts`"
+  },
+  {
+   "id": "DEC-T-101",
+   "date": "2026-11-20",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "Registri mata uang = SIX ISO 4217 List One 2026-09-17, 155 kode aktif, versi `iso4217-2026-09-17+app-1`, override hanya IDR",
+   "rationale": "Sumber resmi, versioned",
+   "status": "Accepted",
+   "doc": "`MOBILE/src/domain/money/currency.ts`"
+  },
+  {
+   "id": "DEC-T-102",
+   "date": "2026-11-20",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "Kontrak engine: peserta diidentifikasi posisi bill; input/output safe-int, internal bigint; bobot multi-share 0–100; aturan ESLint batas domain (tanpa React/RN/Date.now/Math.random/console)",
+   "rationale": "ADR-MO-002/003",
+   "status": "Accepted",
+   "doc": "`MOBILE/src/domain/split/engine.ts`, `.eslintrc.js`"
+  },
+  {
+   "id": "DEC-T-103",
+   "date": "2026-11-20",
+   "agent": "lt-devops-security",
+   "klass": "one-way",
+   "decision": "Batas gambar dinaikkan dengan syarat I1–I11 (JPEG/HEIC ≤256 MP, PNG/WebP ≤50 MP, AVIF ditolak, HEIC API ≥28)",
+   "rationale": "Memori dibatasi ukuran output; lossless tetap 50 MP karena permukaan bom dekompresi",
+   "status": "Accepted",
+   "doc": "`INFRA/security/REVIEW-image-caps.md`"
+  },
+  {
+   "id": "DEC-T-104",
+   "date": "2026-11-20",
+   "agent": "lt-devops-security",
+   "klass": "two-way",
+   "decision": "Tanpa proses decoder terisolasi di v1.0; OPS-005 dijalankan pada APK hasil bundletool dari AAB CI sebelum upload pertama; dekripsi payload tidak diwajibkan untuk C1",
+   "rationale": "Residual Low–Medium; C1–C5 memblokir upload",
+   "status": "Accepted",
+   "doc": "`INFRA/security/OPS-005-PLAN.md`"
+  },
+  {
+   "id": "DEC-T-105",
+   "date": "2026-11-20",
+   "agent": "lt-qa-engineer",
+   "klass": "two-way",
+   "decision": "money-ref memeriksa fingerprint beku rev 2 di setiap run; suite rev 3 `d2afb79b70ae43b7`; kasus privasi diputuskan di AAB RC",
+   "rationale": "Penambahan tak bisa mengubah hasil beku diam-diam",
+   "status": "Accepted",
+   "doc": "`QA/tools/money-ref.mjs`"
+  },
+  {
+   "id": "DEC-T-106",
+   "date": "2026-11-20",
+   "agent": "orkestrator",
+   "klass": "two-way",
+   "decision": "MO-012 dikerjakan di git worktree terisolasi lalu di-merge (konflik index.js: kedua self-check dipertahankan); task OpenSSL milik MO dinomori MO-044; `.claude/worktrees/` di-gitignore",
+   "rationale": "Paralel dua agent Mobile tanpa bentrok",
+   "status": "Accepted",
+   "doc": "commit dfa338a"
   }
  ],
  "worklog": [
@@ -3324,7 +3715,10 @@ window.LT_DATA = {
    "title": "2026-11-20 · Siklus 4",
    "items": [
     "**Gelombang A (paralel):** lt-mobile-engineer ×2 — MO-012 engine uang (worktree terisolasi) dan MO-010 spike SQLCipher + Keystore di perangkat D3; lt-qa-engineer (QA-010 vectors baru, review testID, kasus G5 privasi); lt-devops-security (review batas gambar T4, dokumen signing, rencana OPS-005).",
-    "**Gelombang B (rencana):** MO-030 spike OCR (setelah MO-010 melepas perangkat), PM (HO-0091), Release (HO-0101), Analytics (FAQ HO-0083/0097/0102)."
+    "**Gelombang B (rencana):** MO-030 spike OCR (setelah MO-010 melepas perangkat), PM (HO-0091), Release (HO-0101), Analytics (FAQ HO-0083/0097/0102).",
+    "**Gelombang A selesai:** MO-012 (merge dfa338a, 105 test lulus setelah merge), MO-010 spike (ADR-MO-004 Proposed), QA-010, review batas gambar & signing (DevOps) → Review/Done sesuai board. OpenSSL C1 belum tertutup (MO-044).",
+    "**Perangkat:** USB terputus; app debug di state DB_KEY_MISSING — perlu disambung ulang (HO-0122).",
+    "**Handoff:** HO-0106..0122; 13 ditutup. Keputusan s.d. DEC-T-106. Owner gates baru HUM-019, HUM-020."
    ]
   }
  ]

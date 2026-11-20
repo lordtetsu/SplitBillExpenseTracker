@@ -60,3 +60,6 @@ Satu entri per siklus orkestrator.
 ## 2026-11-20 · Siklus 4
 - **Gelombang A (paralel):** lt-mobile-engineer ×2 — MO-012 engine uang (worktree terisolasi) dan MO-010 spike SQLCipher + Keystore di perangkat D3; lt-qa-engineer (QA-010 vectors baru, review testID, kasus G5 privasi); lt-devops-security (review batas gambar T4, dokumen signing, rencana OPS-005).
 - **Gelombang B (rencana):** MO-030 spike OCR (setelah MO-010 melepas perangkat), PM (HO-0091), Release (HO-0101), Analytics (FAQ HO-0083/0097/0102).
+- **Gelombang A selesai:** MO-012 (merge dfa338a, 105 test lulus setelah merge), MO-010 spike (ADR-MO-004 Proposed), QA-010, review batas gambar & signing (DevOps) → Review/Done sesuai board. OpenSSL C1 belum tertutup (MO-044).
+- **Perangkat:** USB terputus; app debug di state DB_KEY_MISSING — perlu disambung ulang (HO-0122).
+- **Handoff:** HO-0106..0122; 13 ditutup. Keputusan s.d. DEC-T-106. Owner gates baru HUM-019, HUM-020.
