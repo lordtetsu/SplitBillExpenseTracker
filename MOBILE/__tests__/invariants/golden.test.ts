@@ -377,7 +377,7 @@ describe('PM rev 2 additions', () => {
 
 describe('dev self-check (Hermes) vectors', () => {
   test('every embedded vector passes on Node', () => {
-    expect(runMoneySelfCheck()).toEqual({passed: 12, total: 12, failed: []});
+    expect(runMoneySelfCheck()).toEqual({passed: 15, total: 15, failed: []});
   });
 });
 

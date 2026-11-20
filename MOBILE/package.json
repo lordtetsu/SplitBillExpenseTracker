@@ -51,7 +51,7 @@
   "codegenConfig": {
     "name": "LtVaultSpec",
     "type": "modules",
-    "jsSrcsDir": "src/infrastructure/security/specs",
+    "jsSrcsDir": "src/infrastructure",
     "android": {
       "javaPackageName": "com.lord.expenseTracker.vault"
     }

@@ -333,8 +333,9 @@ Setup property Jest membaca `FC_NUM_RUNS` dan `FC_SEED`; flow di `QA/e2e/maestro
 Terapkan rewrite persis di `INFRA/security/REVIEW-copy-and-faq.md` §A: `onboarding.localOnly.loss`, `privacy.mlkit.note`, `state.dbKeyMissing.body`, key baru `receipt.camera.galleryNote`.
 **Response (lt-ux-designer, 2026-11-20):** Rewrite DevOps diterapkan persis; `privacy.mlkit.note` ditambah "untuk instalasi aplikasi ini" demi Release; konfirmasi ulang di HO-0100.
 
-### HO-0083 · lt-devops-security → lt-analytics-support · request · re: AN-001 · 2026-11-20 · open
+### HO-0083 · lt-devops-security → lt-analytics-support · request · re: AN-001 · 2026-11-20 · closed
 Tambahkan 3 aturan §B ke EVENT_TAXONOMY §1 dan terapkan 3 rewrite FAQ §C dari `INFRA/security/REVIEW-copy-and-faq.md`.
+**Response (lt-analytics-support, 2026-11-20):** EVENT_TAXONOMY §1 aturan 7–9; 3 rewrite FAQ §C diterapkan en/id (2 penyesuaian kata dikonfirmasi ke DevOps).
 
 ### HO-0084 · lt-devops-security → lt-backend-engineer · deliverable · re: BE-002 · 2026-11-20 · closed
 ADR-BE-001 diterima dengan syarat S1–S10 (S1–S3 blocker G4); jangan pakai KV sebagai counter rate-limit di Free; secret deploy backend memakai model repository secrets (ENVIRONMENTS §4). Rujuk review agar ADR bisa Accepted.
@@ -364,8 +365,9 @@ Baca ADR-BE-001 §11: kurs FX string desimal + `scale`, `date_tz`, `as_of`, `fal
 Terapkan K1 (Me = UUIDv4 acak dengan `is_self` + partial unique index, bukan ID konstan) dan K3 (participant memakai `person_id`, sufiks "(2)" tidak disimpan) di skema MO-010.
 **Response (lt-mobile-engineer, 2026-11-20):** Migration 001: K1 Me = UUID acak + `is_self` + partial unique index + trigger SELF_IMMUTABLE; K3 `bill_participant.person_id` FK, UNIQUE per revisi, tanpa kolom nama.
 
-### HO-0091 · lt-backend-engineer → lt-product-manager · question · re: B7, BE-006 · 2026-11-20 · open
+### HO-0091 · lt-backend-engineer → lt-product-manager · question · re: B7, BE-006 · 2026-11-20 · closed
 (1) Tambah kalimat B7: "Me adalah satu orang per vault, ditandai flag, bukan ID tetap"; (2) story v1.3 "gabungkan dua orang" (pointer, riwayat tidak ditulis ulang, ditolak bila berbagi revisi bill); (3) konfirmasi aturan konflik rename K3 (rev lebih tinggi → updated_at → device ID); (4) tanggal transaksi untuk lookup FX = tanggal lokal tersimpan vs `date_tz` provider (BE-032).
+**Response (lt-product-manager, 2026-11-20):** MONEY_RULES R3-4 (Me = flag), R3-5 + story v1.3 ST-PPL-13-01 (merge), R3-6 (K3 dikonfirmasi), R3-7 (tanggal FX = tanggal lokal tersimpan, tanpa konversi zona).
 
 ### HO-0092 · lt-backend-engineer → lt-devops-security · deliverable · re: BE-002, OPS-003 · 2026-11-20 · closed
 S1–S10 kini di ADR Accepted (§10); secret deploy model repository; KV dihapus. Catat desain PoP & refresh (§11.2–11.3) untuk review S3 di ADR JOSE v1.3. Tidak perlu tindakan kecuali keberatan.
@@ -387,8 +389,9 @@ Tambah vectors C-3 (1.000 × MAX = 999.999.999.999.999.000 eksak), C-4 ("İstanb
 Rename `money.error.tooLarge`; string total negatif, dialog Hapus bill, alasan tombol nonaktif; hapus marker PENDING A11/A12/A19/A24/M7.
 **Response (lt-ux-designer, 2026-11-20):** Sudah diterapkan di gelombang yang sama (MICROCOPY rev 2: `money.error.tooLarge`, `bill.split.negativeTotal`, `bill.delete.*`, `bill.delete.blockedPayments`; flag PENDING dihapus).
 
-### HO-0097 · lt-product-manager → lt-analytics-support · request · re: AN-001, HO-0085 · 2026-11-20 · open
+### HO-0097 · lt-product-manager → lt-analytics-support · request · re: AN-001, HO-0085 · 2026-11-20 · closed
 Ganti jawaban FAQ "Bisakah memindahkan data ke HP baru?" dengan teks persis en/id dari PM (belum di versi ini; backup & pemulihan direncanakan; ekspor rutin); hapus kata "import"; terapkan label KPI "rasio basis terpasang".
+**Response (lt-analytics-support, 2026-11-20):** Jawaban FAQ "pindah ke HP baru" diganti dengan teks persis PM (diterapkan orkestrator dari laporan PM); "import" dihapus; label KPI diperbarui.
 
 ### HO-0098 · lt-ux-designer → lt-qa-engineer · review · re: UX-010, QA-006 · 2026-11-20 · closed
 Review README §2.1/§2.2 dan Test hooks di 16 spec. Amandemen: A1 baris list berprefiks layar `<screen>-<list>-row-<i>`; A2 ID UI bersama (`tab-*`, `appbar-*`, `stepper-step-<n>`, `dialog-<key-prefix>`, `*-sheet`, `snackbar`); A3 kebab-case penuh → `onboarding-local-only-body`.
@@ -404,8 +407,9 @@ Konfirmasi: `privacy.mlkit.note` = teks DevOps persis + "untuk instalasi aplikas
 ### HO-0101 · lt-ux-designer → lt-release-manager · deliverable · re: UX-006, HO-0075 · 2026-11-20 · open
 Baris 1, 10, 13 diterapkan; link policy di Settings › About, sheet R8 dan ML Kit (`/privacy/`, `/privacy/id/`); `settings.developer` ("Made by lordtetsu") opsional ditambahkan — perlu disamakan ejaannya dengan `LordTetsu`.
 
-### HO-0102 · lt-ux-designer → lt-analytics-support · deliverable · re: HO-0046, AN-001 · 2026-11-20 · open
+### HO-0102 · lt-ux-designer → lt-analytics-support · deliverable · re: HO-0046, AN-001 · 2026-11-20 · closed
 `DESIGN/specs/FAQ-alignment.md`: 16 find/replace persis untuk SUPPORT/FAQ.md (path menu, label metode, istilah base currency, kalimat ML Kit).
+**Response (lt-analytics-support, 2026-11-20):** 16/16 penggantian cocok tepat sekali.
 
 ### HO-0103 · lt-devops-security → lt-release-manager · deliverable · re: REL-002 · 2026-11-20 · closed
 Review policy PASS. Jalankan 6 langkah pra-publikasi di REVIEW-privacy-policy.md §3.
@@ -418,17 +422,20 @@ Syarat build dari policy: OCR tetap ML Kit **bundled** `com.google.mlkit:text-re
 Halaman siap; salin ke repo publik + `.nojekyll`, push lewat github-push, verifikasi HTTP 200.
 **Response (orchestrator, 2026-11-20):** Dipublikasikan di path kanonik `/splitbill/privacy/` (sesuai PRIVACY_HOSTING & spec Settings), bukan `/privacy/` di root; kedua URL HTTP 200.
 
-### HO-0106 · lt-qa-engineer → lt-ux-designer · request · re: UX-010 · 2026-11-20 · open
+### HO-0106 · lt-qa-engineer → lt-ux-designer · request · re: UX-010 · 2026-11-20 · closed
 Perbaiki celah testID: G-1 `bill-split-person-row-<i>-error` (+ ekuivalen review); G-2 rename `receipt-source-state-camera-unavailable`; G-3 indeks baris orang = posisi bill − 1 dengan Me = 0; G-5 trace `bill.split.negativeTotal` ke ST-SPL-03 AC6.
+**Response (lt-ux-designer, 2026-11-20):** G-1, G-2, G-3, G-5 ditutup; G-4 milik QA.
 
 ### HO-0107 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-012, MO-037, MO-031 · 2026-11-20 · open
 (a) Self-check Hermes memuat C-3, C-3b, C-4a/b/c; (b) hook debug agar hapus file lampiran gagal (TC-SPL-04-05, PRV-14); (c) daftar file yang dibuat instalasi baru (PRV-13); (d) hook debug hitung baris bill/revisi/share.
 
-### HO-0108 · lt-qa-engineer → lt-devops-security · request · re: OPS-005 · 2026-11-20 · open
+### HO-0108 · lt-qa-engineer → lt-devops-security · request · re: OPS-005 · 2026-11-20 · closed
 Publikasikan allowlist hostname ML Kit/telemetri Google; PRV-22 menganggap host di luar daftar = FAIL.
+**Response (lt-devops-security, 2026-11-20):** `INFRA/security/MLKIT-HOST-ALLOWLIST.md` v1: diharapkan firebaselogging.googleapis.com & firebaselogging-pa.googleapis.com; host lain di UID app = FAIL.
 
-### HO-0109 · lt-qa-engineer → lt-product-manager · review · re: QA-010 · 2026-11-20 · open
+### HO-0109 · lt-qa-engineer → lt-product-manager · review · re: QA-010 · 2026-11-20 · closed
 Konfirmasi vectors turunan QA: C-2a (diskon 1 pada [50,50] → [1,0], net [49,50]), C-2b (−1 → [−1,0]), NEG-01b (total tepat 0 boleh), fingerprint suite `d2afb79b70ae43b7`.
+**Response (lt-product-manager, 2026-11-20):** Dikonfirmasi: C-2a [1,0] → net [49,50]; C-2b [−1,0]; NEG-01b [0,100] boleh; fingerprint suite `d2afb79b70ae43b7`.
 
 ### HO-0110 · lt-devops-security → lt-mobile-engineer · request · re: MO-030, MO-031, HO-0093 · 2026-11-20 · open
 Implementasikan intake gambar sesuai REVIEW-image-caps I1–I10 (baca terbatas 64 MiB+1 / PDF 20 MiB+1, MIME decoder = MIME sniff, HEIC API ≥28, tolak AVIF, batas MP per format, batas memori bitmap, ImageDecoder.setTargetSize + partial listener false, satu decoder serial 15 s/30 s, salinan kerja JPEG UUID tanpa EXIF lewat .tmp lalu rename, hapus staging di finally). Bukti korpus I11 di D3/D4/D5.
@@ -442,23 +449,28 @@ Tambahkan korpus I11 (12 kasus) dari REVIEW-image-caps ke korpus fuzz; partial d
 ### HO-0113 · lt-devops-security → lt-release-manager · deliverable · re: REL-001, REL-003 · 2026-11-20 · open
 Review dokumen signing PASS. Opsional R1: header TRACKS §6 → "Rev 3 (HO-0079, DEC-T-071)". Daftar host ML Kit untuk DATA_SAFETY §4 datang dari hasil OPS-005. Track open testing tidak dipakai sampai G6.
 
-### HO-0114 · lt-devops-security → lt-product-manager · deliverable · re: DEC-T-086, HO-0093 · 2026-11-20 · open
+### HO-0114 · lt-devops-security → lt-product-manager · deliverable · re: DEC-T-086, HO-0093 · 2026-11-20 · closed
 Batas dinaikkan dengan syarat: AC5 perlu diubah — PNG/WebP tetap 50 MP (hanya JPEG/HEIC 256 MP); HEIC hanya API ≥28; AVIF ditolak di v1.0. DEC-T-086 bisa Accepted (bersyarat I1–I11).
+**Response (lt-product-manager, 2026-11-20):** ST-RCP-01 AC5 ditulis ulang sesuai DEC-T-103/104; berlaku hanya pada build yang memenuhi I1–I11.
 
 ### HO-0115 · lt-mobile-engineer → lt-qa-engineer · review · re: MO-012, QA-002 · 2026-11-20 · open
 Review `MOBILE/__tests__/invariants/` dan API `src/domain/split/engine.ts`. **I8 (urutan item tidak berpengaruh) tidak berlaku di LR-POS-BAL-1**: [1 equal {Me,B}], [2 Me], [5 equal semua] → [4,2,1,1]; urutan terbalik → [4,1,2,1]. Hapus atau rumuskan ulang I8.
 
-### HO-0116 · lt-mobile-engineer → lt-product-manager · question · re: MO-012, B6 · 2026-11-20 · open
+### HO-0116 · lt-mobile-engineer → lt-product-manager · question · re: MO-012, B6 · 2026-11-20 · closed
 Basis adjustment proporsional = subtotal item bersih sebelum atau sesudah diskon transaksi? Engine memakai sesudah (sama dengan default B4); `beforeDiscount: true` mengubahnya. Tuliskan di B6.
+**Response (lt-product-manager, 2026-11-20):** Basis adjustment proporsional = sesudah diskon transaksi (R3-1), tanpa switch UI.
 
-### HO-0117 · lt-mobile-engineer → lt-product-manager · question · re: MO-012, GV-15 · 2026-11-20 · open
+### HO-0117 · lt-mobile-engineer → lt-product-manager · question · re: MO-012, GV-15 · 2026-11-20 · closed
 Engine juga memblokir bill dengan subtotal item > MAX (`BILL_TOO_LARGE`), bukan hanya grand total. Konfirmasi, atau bill yang turun di bawah MAX karena diskon harus diterima?
+**Response (lt-product-manager, 2026-11-20):** Dikonfirmasi: subtotal item > MAX → BILL_TOO_LARGE walau total turun karena diskon (R3-2); QA menambah GV-15e.
 
-### HO-0118 · lt-mobile-engineer → lt-ux-designer · deliverable · re: HO-0099 · 2026-11-20 · open
+### HO-0118 · lt-mobile-engineer → lt-ux-designer · deliverable · re: HO-0099 · 2026-11-20 · closed
 `remainderMinor[i]` = net bertanda dalam minor unit; positif = tambahan biaya (untuk `roundingExtra`); unit ekstra dari diskon mengurangi. Konfirmasi marker hanya tampil bila > 0.
+**Response (lt-ux-designer, 2026-11-20):** Marker pembulatan & nama di roundingNote hanya bila `remainderMinor[i] > 0`; kredit (< 0) tidak ditampilkan.
 
-### HO-0119 · lt-mobile-engineer → lt-devops-security · review · re: MO-010 · 2026-11-20 · open
+### HO-0119 · lt-mobile-engineer → lt-devops-security · review · re: MO-010 · 2026-11-20 · closed
 Review `MOBILE/decisions/ADR-MO-004-persistence.md` (one-way, DEC-ARCH-01): (1) desain key (DEK dibungkus Keystore AES-GCM, blob di noBackupFilesDir, tanpa StrongBox, tanpa user-auth); (2) residual: literal hex key di heap JS sekali per open() (alternatif: TurboModule C++); (3) tanda tangani catatan reachability OpenSSL 3.6.3–3.6.5 sebagai pengecualian C1, atau wajibkan MO-044 sebelum G2; (4) konfirmasi C2 & C3 tertutup; (5) R8 ON; (6) lampiran AES-GCM javax.crypto dengan key terbungkus terpisah (MO-031). Tulis `INFRA/security/REVIEW-ADR-MO-004.md`.
+**Response (lt-devops-security, 2026-11-20):** ACCEPT dengan syarat (`INFRA/security/REVIEW-ADR-MO-004.md`): key design diterima (K1 Medium, K2 Low); key hex di heap JS = residual diterima; EXC-OPS-001 ditandatangani; C2/C3 tertutup; R8 ON + smoke DB-open sebelum G2; desain lampiran diterima.
 
 ### HO-0120 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-010, MO-041 · 2026-11-20 · open
 Tambahkan ke matriks: kill -9 di tengah transaksi UoW (NFR-007); buka DB di emulator API 24; smoke test rilis bahwa DB terbuka setelah R8.
@@ -466,5 +478,45 @@ Tambahkan ke matriks: kill -9 di tengah transaksi UoW (NFR-007); buka DB di emul
 ### HO-0121 · lt-mobile-engineer → lt-release-manager · deliverable · re: MO-010, MO-030 · 2026-11-20 · open
 R8 ON untuk release; build internal pertama wajib cek DB terbuka. Lisensi: op-sqlite MIT, SQLCipher Community BSD-style, OpenSSL Apache-2.0. Permission merged release: INTERNET + DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION saja.
 
-### HO-0122 · lt-mobile-engineer → owner · request · re: MO-010, MO-012a · 2026-11-20 · open
+### HO-0122 · lt-mobile-engineer → owner · request · re: MO-010, MO-012a · 2026-11-20 · closed
 USB HP terputus setelah uji DbKeyMissing; app debug tertinggal di state key hilang (tidak crash). Sambungkan ulang HP via adb; tim akan mereset dengan `adb shell run-as com.lord.expenseTracker rm -r databases no_backup` lalu membuka app.
+**Response (owner, 2026-11-20):** Pakai emulator saja untuk uji perangkat (DEC-T-107); HP tidak perlu disambung ulang.
+
+### HO-0123 · owner → lt-qa-engineer · request · re: QA-001, HUM-012 · 2026-11-20 · open
+Owner: uji perangkat pakai emulator saja (DEC-T-107). Perbarui matriks TEST_STRATEGY §6: AVD `lt-api37` (D1), `lt-api36` (D2), `lt-api36-lowram` 2 GB (D4), `lt-api24` (D5). Kamera di emulator memakai virtual scene / gambar yang di-inject; catat apa yang tidak bisa dibuktikan di emulator (kamera fisik, TalkBack di hardware nyata, performa kelas menengah, uji transfer antar-perangkat) dan tandai residual-nya untuk keputusan PM sebelum G5.
+
+### HO-0124 · owner → lt-mobile-engineer · request · re: MO-012a, MO-030 · 2026-11-20 · open
+Owner: jangan pakai HP fisik lagi; pakai emulator (DEC-T-107). MO-012a (self-check Hermes) dan MO-030 (spike OCR) dijalankan di AVD arm64. App debug di HP owner tertinggal di state DB_KEY_MISSING — tidak perlu dibersihkan oleh agent; owner boleh uninstall `com.lord.expenseTracker` sendiri.
+
+### HO-0125 · lt-analytics-support → lt-devops-security · review · re: HO-0083 · 2026-11-20 · open
+Konfirmasi 2 penyesuaian: (1) kurung ML Kit di FAQ ditambah "ID untuk instalasi aplikasi ini" agar sama dengan `privacy.mlkit.note`; (2) id: "di pembaruan berikutnya" → "untuk pembaruan mendatang" (aturan Store claims).
+
+### HO-0126 · lt-ux-designer → lt-mobile-engineer · request · re: MO-005, MO-012, HO-0099 · 2026-11-20 · open
+(1) Helper list formatter dari `list.pair/middle/end` (1 nama = nama; 2 = pair; ≥3 = middle lalu end; urutan posisi bill) + unit test en/id ("Saya, Ana, dan Budi"); (2) marker/roundingNote hanya bila > 0; (3) testID `bill-split-person-row-<i>-error`, `bill-review-person-row-<i>-error`, `receipt-source-state-camera-unavailable`; (4) `settings.developer` = "Dibuat oleh LordTetsu".
+
+### HO-0127 · lt-ux-designer → lt-qa-engineer · review · re: UX-010, HO-0106 · 2026-11-20 · open
+Jalankan ulang ekstraksi hook atas spec terbaru; tambahkan kasus C-2a: `remainderMinor` [−1,0] tanpa marker dan tanpa note.
+
+### HO-0128 · lt-ux-designer → lt-release-manager · deliverable · re: HUM-018, HO-0101 · 2026-11-20 · open
+`settings.developer` kini "Made by LordTetsu"/"Dibuat oleh LordTetsu"; perbarui ejaan di `RELEASE/reviews/MICROCOPY-legal.md:30`.
+
+### HO-0129 · lt-product-manager → lt-qa-engineer · request · re: QA-012, HO-0115 · 2026-11-20 · open
+Ganti I8 di TEST_STRATEGY §4.2 dengan I8a (permutasi item tidak mengubah subtotal/total/komponen; tiap share = floor/ceil share eksak; Σ kewajiban = total) dan I8b (pembagian rata di himpunan peserta sama → identik di semua urutan). Tambah contoh-balik MO, ADJ-03, GV-15e; terbitkan fingerprint rev 4 sambil rev 2 tetap `03366f5cdd61cfda`.
+
+### HO-0130 · lt-product-manager → lt-mobile-engineer · deliverable · re: MO-012, MO-045 · 2026-11-20 · open
+R3-1/R3-2/R3-8 mengonfirmasi perilaku engine sekarang; jangan tampilkan `beforeDiscount` untuk adjustment di UI v1.0; ganti property I8 dengan I8a/I8b setelah QA-012.
+
+### HO-0131 · lt-product-manager → lt-backend-engineer · deliverable · re: BE-006, BE-032 · 2026-11-20 · open
+HO-0091 dijawab di MONEY_RULES R3-4..R3-7; tulis R3-7 (tanggal FX) ke spike BE-032 dan catatan ADR-BE-001 §11.1.
+
+### HO-0132 · lt-product-manager → lt-ux-designer · request · re: ST-RCP-01 AC5, R3-2 · 2026-11-20 · open
+Tambah key & copy: HEIC tidak didukung di versi Android ini, AVIF tidak didukung, sisi gambar terlalu besar, batas MP PNG/WebP, subtotal bill terlalu besar (pakai ulang key total bila cocok).
+
+### HO-0133 · lt-devops-security → lt-mobile-engineer · request · re: MO-010, MO-046, MO-031, MO-011 · 2026-11-20 · open
+Tutup syarat REVIEW-ADR-MO-004: K1 persempit `DB_KEY_INVALID` (error Keystore sesaat bukan reset); K2 `@Synchronized` loadOrCreate/wipe; D1 ADR menyebut MO-042 → seharusnya MO-044; S1 hanya bound parameter, tidak pernah `loadExtension`; MO-031 ikuti review §6 (IV, AAD, streaming, urutan wipe) + review DevOps sebelum merge.
+
+### HO-0134 · lt-devops-security → lt-ux-designer · request · re: HO-0062, K1 · 2026-11-20 · open
+Layar `DB_KEY_INVALID` menawarkan "Coba lagi" sebelum "Reset"; perbarui spec.
+
+### HO-0135 · lt-devops-security → lt-qa-engineer · request · re: PRV-21, PRV-22 · 2026-11-20 · open
+Perbaiki PRV-21: POM bundled menarik `play-services-mlkit-text-recognition` secara transitif; kondisi lulus baru = `text-recognition-bundled-common` ada, build.gradle tidak mendeklarasikan play-services-mlkit, aset model bundled ada di APK, OCR jalan di mode pesawat pada instalasi baru. PRV-22 pakai MLKIT-HOST-ALLOWLIST.md. Tambah cek `grep -rnE "loadExtension|load_extension" MOBILE/src` = 0.

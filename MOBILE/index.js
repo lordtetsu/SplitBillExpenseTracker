@@ -15,4 +15,6 @@ if (__DEV__) {
   require('./src/app/debug/persistenceSpike')
     .runPersistenceSpike()
     .catch(e => console.log('[MO-010] harness error', String(e && e.message).slice(0, 200)));
+  // MO-030 debug-only receipt intake/OCR harness (ADR-MO-005). ltdebug:// deep links + share-in.
+  require('./src/app/debug/receiptSpike').startReceiptSpike();
 }

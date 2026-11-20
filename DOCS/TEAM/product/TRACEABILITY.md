@@ -56,6 +56,7 @@ The evidence column says **what will prove it**. Evidence becomes a path or a te
 | AC-012, FR-022, FR-034, FR-043 suggestions, IDN-029/030, MER-002–008 local, FX (PD-02/07, CUR-006/008) | v1.1 | RELEASE_PLAN §4 |
 | LOC-006 other locales, iOS, FR-035/036 | v1.2 | RELEASE_PLAN §4 |
 | Account, sync, E2EE, recovery (FR-004, IDN-011/013/016/019/020, AC-010/011/013) | v1.3 | RELEASE_PLAN §4 |
+| Merge two people (BE K2), rename sync conflict (K3) | v1.3 | RELEASE_PLAN v1.3 ST-PPL-13-01; MONEY_RULES R3-5, R3-6 |
 | Friends, assignment, push (IDN-002–010, 015, 017, 018, 021–028, 032–036) | v1.4 | RELEASE_PLAN §4 |
 | Global merchant directory, Gmail, voice call | v1.5.a/b/c | RELEASE_PLAN §4 |
 

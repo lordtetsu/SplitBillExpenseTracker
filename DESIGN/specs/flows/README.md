@@ -57,9 +57,10 @@ Accepted from `QA/reviews/UX-002-testability.md` with three amendments (marked *
 | Hook | Format | Example |
 |---|---|---|
 | Screen root | `<screen>-screen`. `<screen>` = the screen spec file name; sub-screens add a part: `<screen>-<part>-screen` | `bill-split-screen`, `onboarding-notice-screen` |
-| State container | `<screen>-state-<loading\|empty\|filtered-empty\|error\|save-failed\|validation\|success\|draft\|permission-denied\|ocr-failed>`. At most one present at a time | `transactions-state-filtered-empty` |
+| State container | `<screen>-state-<loading\|empty\|filtered-empty\|error\|save-failed\|validation\|success\|draft\|permission-denied\|ocr-failed\|camera-unavailable>`. At most one present at a time | `transactions-state-filtered-empty` |
 | Action | `<screen>-<action>` | `bill-review-confirm`, `onboarding-finish` |
 | List row | **A1** `<screen>-<list>-row-<index>`, 0-based, display order. Screen prefix added because stacked screens stay mounted and Maestro could match a row on the screen underneath | `home-recent-row-0`, `bill-people-person-row-1` |
+| Person row index | **G-3 (HO-0106)** On every bill screen, `<i>` in `*-person-row-<i>` and `*-amount-person-<i>` = **bill position − 1** ("Me" = 0 when Me is on the bill; otherwise the first person = 0). The same person has the same index on bill-people, bill-split, bill-review and bill-detail, and it matches the golden-vector order (MONEY_RULES B2/B3) | `bill-split-person-row-0` = Me |
 | Row child | `<row id>-<element>` | `bill-detail-person-row-1-record` |
 | Amount | `<screen>-amount-<role>[-<index>]`. The text node is the formatted string; its `accessibilityLabel` is the `a11y.money.*` text, so QA asserts both | `bill-split-amount-person-0`, `bill-review-amount-grand-total` |
 | Field / error | `<screen>-field-<name>` and `<screen>-field-<name>-error` | `transaction-form-field-amount-error` |

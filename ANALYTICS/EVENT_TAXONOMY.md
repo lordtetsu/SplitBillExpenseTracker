@@ -17,6 +17,9 @@
    - file names or export contents
 5. Any new event or property is a change to this file, reviewed by DevOps-Security (PII review = none) before code.
 6. Free-text fields are **not allowed** as property values, even if "sanitised".
+7. **No dates or times from user records** (DevOps-Sec §B.1, HO-0083). Never send a transaction, bill or payment date, even bucketed. The event send time is enough; record dates plus an install ID reveal spending patterns.
+8. **Crash and error payloads** (§B.2). Exception messages and stack-trace strings count as free text (rule 6). Any crash SDK must scrub messages and breadcrumbs, or send only error codes (THREAT_MODEL T7).
+9. **SDK configuration is part of the rules** (§B.3). The chosen SDK must (a) start with collection disabled at the manifest/config level, not only in JS; (b) have advertising-ID collection and automatic screen/lifecycle events turned off; (c) not let the vendor's own instance ID be joined to any sync or account ID; (d) store no IP (or truncate it), or have its IP handling disclosed in Data safety. Turning analytics off also calls the vendor's delete/reset API where one exists; Release answers the Data safety "deletion request" question accordingly.
 
 ## 2. Events
 

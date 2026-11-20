@@ -5,8 +5,9 @@
 | Task | UX-006 (HO-0016, HO-0025) |
 | Owner | lt-ux-designer |
 | Consumers | lt-mobile-engineer (MO-005 resources `en.json` / `id.json`), lt-qa-engineer (string checks, e.g. A1 `onboarding.localOnly.body`), lt-release-manager (store/privacy wording must agree) |
-| Status | v1.0 draft rev 2, 2026-11-20 (cycle 3: UX-008, UX-010, HO-0075, HO-0082). Indonesian needs native review (HUM-006). **LEGAL** rows were reviewed by lt-devops-security (`INFRA/security/REVIEW-copy-and-faq.md` §A) and lt-release-manager (`RELEASE/reviews/MICROCOPY-legal.md`); their changes are applied below. Money rules follow `DOCS/TEAM/product/MONEY_RULES.md` (B1–B8 decided). |
+| Status | v1.0 draft rev 3, 2026-11-20 (cycle 4 wave B: HO-0106, HO-0118; rev 2 cycle 3: UX-008, UX-010, HO-0075, HO-0082). Indonesian needs native review (HUM-006). **LEGAL** rows were reviewed by lt-devops-security (`INFRA/security/REVIEW-copy-and-faq.md` §A) and lt-release-manager (`RELEASE/reviews/MICROCOPY-legal.md`); their changes are applied below. Money rules follow `DOCS/TEAM/product/MONEY_RULES.md` (B1–B8 decided). |
 | Key changes in rev 2 | Renamed: `txn.error.amountTooLarge` → `money.error.tooLarge` (PM G-2 name, stories DoD-5). Removed (meaning changed, never shipped): `bill.adjust.assignTo`, `bill.adjust.toPayer`, `receipt.shared.multiple`. Placeholder changed: `bill.split.roundingNote` `{amount}`,`{name}` → `{names}`. New keys are marked *(new)* in the Context column. |
+| Changes in rev 3 (cycle 4, HO-0106/HO-0118) | No key renamed or removed. Added `list.pair`, `list.middle`, `list.end`. Text changed: `settings.developer` "lordtetsu" → "LordTetsu" (HUM-018). Context only: `bill.split.negativeTotal` trace → ST-SPL-03 AC6; `bill.split.roundingNote` / `roundingExtra` use signed `remainderMinor[i]` > 0. testID renamed (spec, not a key): `receipt-source-camera-unavailable` → `receipt-source-state-camera-unavailable`. |
 | Specs | [flows/README.md](flows/README.md) and the screen specs reference these keys. A key used in a spec must exist here. |
 
 ## 0. Rules
@@ -14,12 +15,12 @@
 - **Format:** ICU MessageFormat. `{amount}` is always a fully formatted money string from the money formatter (format locale + currency code, e.g. `IDR 12.500` / `USD 12.50`); never build money from parts in a string. `{count}` uses `plural`. Indonesian has no grammatical plural, so `id` uses only `other`.
 - **Voice:** plain, calm, short. Second person. Indonesian uses **"Anda"** (matches HO-0025 wording and money-app norms; two-way, can change after HUM-006).
 - **Forbidden claims (DEC-T-021 veto, HO-0025):** never say or imply "no internet", "offline only, nothing is sent", "no data leaves your device", "100% on-device", "zero-knowledge", "E2EE", "bank-grade", "encrypted" (until OPS-005 evidence; then only "your records database", see `privacy.encrypted.records`). The mockups contain several of these ("Local Only • 100% On-Device", "Seluruh data terenkripsi lokal", "E2EE ACTIVE", "Zero sync latency"); they **must not ship**.
-- **Brand:** never call lordtetsu a company, "PT" or "Inc." The app has no company voice ("we") in v1.0 copy except the privacy policy link label.
+- **Brand:** written `LordTetsu` in UI copy (= Play developer name, HUM-018). Never call LordTetsu a company, "PT" or "Inc." The app has no company voice ("we") in v1.0 copy except the privacy policy link label.
 - **Money and payments:** the app *records* payments; never "pay", "send money", "transfer", "collect". Use "record a payment".
 - **Status words** are always paired with an icon and never rely on color (TOKENS §1.3). Badge strings are uppercase via style, so they are stored in sentence case here.
 - **a11y keys** (`a11y.*`) are spoken text for TalkBack. Money is spoken with direction in words, never "minus".
 - **Key stability (QA F-7):** a key is never renamed or reused for a different meaning after it is referenced by a test or shipped. Changed meaning = new key; the old key is marked *deprecated* for one release, then removed. Placeholder changes count as a changed meaning. Before freeze, renames are allowed only when listed old → new in the Status block above. QA's key-diff check (`QA/reviews/UX-002-testability.md` Method) guards this in CI.
-- **Lists of names** (`{names}`) are a list already formatted for the UI language by the app's list formatter (`Intl.ListFormat` or an equivalent helper in MO-005), e.g. "Me and Budi" / "Saya dan Budi". Never join names with commas in a string.
+- **Lists of names** (`{names}`) are a list already formatted for the UI language by the app's list formatter (MO-005 helper; Hermes has no `Intl.ListFormat`, MO-012), e.g. "Me and Budi" / "Saya dan Budi". Never join names with commas in a string. The helper builds the list from the `list.*` keys (§1): 1 name = the name; 2 = `list.pair`; 3+ = fold the first n−1 names with `list.middle`, then join the last with `list.end` (CLDR conjunction pattern, `start` = `middle` in en and id). Names keep bill position order and are never re-sorted. `{0}`/`{1}` are the two parts being joined.
 
 ---
 
@@ -28,6 +29,9 @@
 | Key | en | id | Context |
 |---|---|---|---|
 | `app.name` | Split Bill & Expense Tracker | Split Bill & Catat Pengeluaran | Launcher label = Play title (RELEASE/IDENTITY.md, provisional, REL-004). Do not hard-code. |
+| `list.pair` | {0} and {1} | {0} dan {1} | *(new)* List formatter, 2 items (§0 Lists of names). Not a UI string on its own. |
+| `list.middle` | {0}, {1} | {0}, {1} | *(new)* List formatter, joins items before the last (3+ items). |
+| `list.end` | {0}, and {1} | {0}, dan {1} | *(new)* List formatter, last join (3+ items). Serial comma per CLDR en and id: "Me, Ana, and Budi" / "Saya, Ana, dan Budi". |
 | `common.continue` | Continue | Lanjut | Primary CTA |
 | `common.back` | Back | Kembali | App bar back, a11y label too |
 | `common.cancel` | Cancel | Batal | |
@@ -325,7 +329,7 @@
 | `bill.split.basis.custom` | Custom | Atur sendiri | |
 | `bill.split.percentRemaining` | Remaining {value} % | Sisa {value} % | MONEY_RULES B5: 2 decimals, must sum to exactly 100.00, no auto-fix. `{value}` formatted with 2 decimals in the format locale. Blocks confirm. |
 | `bill.split.percentOver` | Over by {value} % | Lebih {value} % | Blocks confirm |
-| `bill.split.negativeTotal` | {name}'s total is below zero. Change how the discount or adjustment is split. | Total {name} di bawah nol. Ubah cara membagi diskon atau penyesuaian. | *(new)* MONEY_RULES rev 2 G-3, stories ST-SPL-02 AC6. Blocks confirm; links to the discount/adjustment row. A total of 0 is allowed. |
+| `bill.split.negativeTotal` | {name}'s total is below zero. Change how the discount or adjustment is split. | Total {name} di bawah nol. Ubah cara membagi diskon atau penyesuaian. | *(new)* MONEY_RULES rev 2 G-3, stories ST-SPL-03 AC6 (trace fixed, HO-0106 G-5). Blocks confirm; links to the discount/adjustment row. A total of 0 is allowed. |
 | `bill.split.basisZero` | Choose equal or custom for {component}. Nobody has items to base it on. | Pilih rata atau atur sendiri untuk {component}. Tidak ada item yang bisa dijadikan dasar. | *(new)* Proportional basis sums to 0 (B4). Blocks confirm. |
 | `bill.split.fixedRemaining` | {amount} not assigned yet | {amount} belum dibagikan | QA A14 |
 | `bill.split.fixedOver` | Assigned {amount} too much | Kelebihan {amount} | Blocks confirm |
@@ -333,8 +337,8 @@
 | `bill.split.splitRestEqually` | Split the rest equally | Bagi sisanya rata | |
 | `bill.split.unallocated` | {component} isn't assigned to anyone | {component} belum dibagikan ke siapa pun | ST-SPL-03 AC4 |
 | `bill.split.allAllocated` | Everything is assigned | Semua sudah dibagikan | Success state |
-| `bill.split.roundingNote` | Shares are rounded to whole {code} units, so some are slightly higher: {names}. | Bagian dibulatkan ke satuan {code}, jadi ada yang sedikit lebih besar: {names}. | **Placeholders changed** (QA F-5): `{names}` = formatted list (§0) of everyone the engine gave ≥1 remainder unit, in bill position order. One caption per bill, never one name. Engine output only (MONEY_RULES B2/B3). |
-| `bill.split.roundingExtra` | +{amount} rounding | +{amount} pembulatan | *(new)* Per-person marker on ExpandablePersonTotal (#24) when that person's remainder units > 0; `{amount}` = their total extra units, formatted. Icon `info` + text. |
+| `bill.split.roundingNote` | Shares are rounded to whole {code} units, so some are slightly higher: {names}. | Bagian dibulatkan ke satuan {code}, jadi ada yang sedikit lebih besar: {names}. | **Placeholders changed** (QA F-5): `{names}` = formatted list (§0) of everyone whose signed net `remainderMinor[i]` > 0 (HO-0118; credits < 0 are not listed), in bill position order. One caption per bill, never one name. Engine output only (MONEY_RULES B2/B3). |
+| `bill.split.roundingExtra` | +{amount} rounding | +{amount} pembulatan | *(new)* Per-person marker on ExpandablePersonTotal (#24) only when that person's signed net `remainderMinor[i]` > 0 (HO-0118); `{amount}` = that value, formatted. No marker and no string for a credit (< 0) or 0. Icon `info` + text. |
 | `a11y.bill.split.roundingExtra` | Includes {amount} extra from rounding | Termasuk tambahan {amount} dari pembulatan | *(new)* |
 | `bill.review.title` | Check and confirm | Periksa dan konfirmasi | |
 | `bill.review.perPerson` | Each person pays | Bagian tiap orang | |
@@ -537,7 +541,7 @@
 | `settings.version` | Version {version} | Versi {version} | |
 | `settings.categories` | Categories | Kategori | |
 | `settings.mlkit` | Receipt reading | Pembacaan struk | Opens `privacy.mlkit.note` sheet |
-| `settings.developer` | Made by lordtetsu | Dibuat oleh lordtetsu | *(new)* Release optional gap. Plain text, not a link. Never "Inc.", "PT" or "company" (§0). |
+| `settings.developer` | Made by LordTetsu | Dibuat oleh LordTetsu | *(new)* Release optional gap. Spelling = Play developer name exactly `LordTetsu` (HUM-018); not translated. Plain text, not a link. Never "Inc.", "PT" or "company" (§0). |
 
 **Settings › About order** (Release row 7, HO-0075): `settings.version`, `settings.mlkit`, `privacy.policy.link` (the privacy policy row reuses that key; Release proposed `settings.privacyPolicy`, but a second key with the same text would drift, so it is not added), `privacy.licenses.link`, `settings.developer`, caption `state.offline.note`.
 

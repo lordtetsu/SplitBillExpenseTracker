@@ -48,9 +48,17 @@ const CHECKS: ReadonlyArray<readonly [string, () => boolean]> = [
     return r.ok && r.value === 999999999999900;
   }],
   ['C-3', () =>
+    sumMinor(Array(1000).fill(MAX_AMOUNT_MINOR)) === 999_999_999_999_999_000n &&
     formatMinor(sumMinor(Array(1000).fill(MAX_AMOUNT_MINOR)), getCurrency('USD')!, numberSymbolsFor('en')!) ===
-    '9,999,999,999,999,990.00'],
-  ['C-4', () => personNameKey('ISTANBUL') === 'istanbul' && personNameKey('İstanbul') !== 'istanbul'],
+      '9,999,999,999,999,990.00'],
+  // C-3b: the same total through a JS number must be lossy (proves the bigint path is required).
+  ['C-3b', () => {
+    const exact = sumMinor(Array(1000).fill(MAX_AMOUNT_MINOR));
+    return BigInt(Number(exact)) !== exact;
+  }],
+  ['C-4a', () => personNameKey('İstanbul') !== personNameKey('istanbul')],
+  ['C-4b', () => personNameKey('ISTANBUL') === personNameKey('istanbul')],
+  ['C-4c', () => personNameKey('İstanbul') === 'i\u0307stanbul'],
 ];
 
 export function runMoneySelfCheck(): {passed: number; total: number; failed: string[]} {
@@ -67,5 +75,6 @@ export function runMoneySelfCheck(): {passed: number; total: number; failed: str
 export function logMoneySelfCheck(): void {
   const r = runMoneySelfCheck();
   const status = r.failed.length === 0 ? 'PASS' : `FAIL ${r.failed.join(' ')}`;
-  console.log(`[money-self-check] ${r.passed}/${r.total} ${status}`);
+  const engine = (globalThis as {HermesInternal?: unknown}).HermesInternal ? 'hermes' : 'non-hermes';
+  console.log(`[money-self-check] ${r.passed}/${r.total} ${status} engine=${engine}`);
 }

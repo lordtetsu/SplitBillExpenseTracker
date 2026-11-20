@@ -72,7 +72,7 @@ Pass:
 
 | Tool | Works on a release build? | What it shows | Limit |
 |---|---|---|---|
-| **PCAPdroid** (open source, uses the `VpnService` API; install from F-Droid or Play; the owner installs it) | **Yes**, and it can filter to one app | Every connection from our UID: DNS name, TLS SNI, IP, port, bytes, timing. It can export a `.pcap` | **No payload.** The release build does not trust user CAs, so TLS stays encrypted. Traffic that Google Play services sends *on our behalf* runs under the GMS UID and does not appear. This matters only for the thin ML Kit variant, which C2 rules out statically (§4). Only one VPN can run at a time. **Primary tool.** |
+| **PCAPdroid** (open source, uses the `VpnService` API; install from F-Droid or Play; the owner installs it) | **Yes**, and it can filter to one app | Every connection from our UID: DNS name, TLS SNI, IP, port, bytes, timing. It can export a `.pcap` | **No payload.** The release build does not trust user CAs, so TLS stays encrypted. Traffic that Google Play services sends *on our behalf* runs under the GMS UID and does not appear. This matters only for the thin ML Kit variant, which C2 rules out with the bundled-model checks in §4 (APK assets + S7 airplane-mode OCR). Only one VPN can run at a time. **Primary tool.** |
 | `adb shell dumpsys netstats detail` | **Yes**, no install needed | Bytes and packets per UID and interface, in time buckets | No hosts. Bucket granularity is coarse, so compare snapshots taken before and after each step. **Cross-check for volume.** |
 | Android Studio Network Inspector | **No**: it needs `debuggable=true` and only hooks OkHttp/HttpURLConnection | — | Not used for evidence |
 | `tcpdump` on the device, or mitmproxy | No: needs root, or a user-CA trust that release does not have | — | Not used |
@@ -131,14 +131,15 @@ Pass for C1:
    ```sh
    cd MOBILE/android && ./gradlew :app:dependencies --configuration releaseRuntimeClasspath > ~/ops005-evidence/deps.txt
    grep -nE 'com\.google\.mlkit:text-recognition|play-services-mlkit|firebase|crashlytics|analytics|play-services-ads|measurement|sentry|bugsnag|appcenter' ~/ops005-evidence/deps.txt
+   grep -nE 'play-services-mlkit' MOBILE/android/app/build.gradle ; echo "exit=$? (1 = not declared by us)"
    ```
    Pass:
-   - `com.google.mlkit:text-recognition` is present.
-   - `com.google.android.gms:play-services-mlkit-text-recognition` is **absent** (C2).
+   - `com.google.mlkit:text-recognition` and `com.google.mlkit:text-recognition-bundled-common` are present (C2).
+   - `com.google.android.gms:play-services-mlkit-text-recognition` (+ `-common`) **may appear transitively**: the bundled `text-recognition:16.0.1` POM declares it as a compile dependency (checked 2026-11-20, see `MLKIT-HOST-ALLOWLIST.md` §4). It is a FAIL only if our own `build.gradle` declares it, or if `text-recognition-bundled-common` is missing. The runtime proof of C2 is step 2 + S7, not its absence from the tree.
    - No Crashlytics, Analytics/measurement, ads, Sentry, Bugsnag or App Center.
    - ML Kit's own transitive internals (`com.google.android.datatransport:*` and small `com.google.firebase:firebase-components` / `firebase-encoders*` libraries) are expected. They are not a Firebase SDK integration: they carry the ML Kit diagnostics. List them in the results so that nobody flags them later.
 2. **Bundled model in the APK:** `unzip -l universal.apk | grep -iE 'mlkit|ocr'` shows the bundled OCR native library and model assets. S7 (OCR works in airplane mode on a fresh install) confirms it at runtime: the thin variant would have to download the model through Play services.
-3. **Observed endpoints:** take the host list from §3.4 and attribute each host to ML Kit by timing (S2/S5) and by the dependency tree. Hosts we expect to see include ML Kit / datatransport log endpoints under `googleapis.com`, but **record what is observed; do not assume**. Release copies the exact list into `RELEASE/play/DATA_SAFETY.md` §4.
+3. **Observed endpoints:** take the host list from §3.4 and attribute each host to ML Kit by timing (S2/S5) and by the dependency tree. Expected and to-confirm hosts are listed in `MLKIT-HOST-ALLOWLIST.md` (HO-0108); **record what is observed; do not assume**, then update that file's status column. Release copies the exact list into `RELEASE/play/DATA_SAFETY.md` §4.
 4. **Hard-coded URLs (cross-check only):** `unzip -p universal.apk 'classes*.dex' | strings -n 8 | grep -Eo 'https?://[A-Za-z0-9._/-]+' | sort -u`. Limit: R8 and the datatransport library encode or obfuscate some endpoints, so this list is incomplete and only flags surprises (third-party hosts).
 
 ## 5. No cleartext (C1)

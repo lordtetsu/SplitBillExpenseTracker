@@ -63,3 +63,8 @@ Satu entri per siklus orkestrator.
 - **Gelombang A selesai:** MO-012 (merge dfa338a, 105 test lulus setelah merge), MO-010 spike (ADR-MO-004 Proposed), QA-010, review batas gambar & signing (DevOps) → Review/Done sesuai board. OpenSSL C1 belum tertutup (MO-044).
 - **Perangkat:** USB terputus; app debug di state DB_KEY_MISSING — perlu disambung ulang (HO-0122).
 - **Handoff:** HO-0106..0122; 13 ditutup. Keputusan s.d. DEC-T-106. Owner gates baru HUM-019, HUM-020.
+- **Owner:** uji perangkat pindah ke emulator (DEC-T-107); SDK emulator 37.3.10 + image arm64 API 37/36/24 sedang dipasang; HO-0122 ditutup; HO-0123, HO-0124 baru.
+- **Owner:** "Setujui rollout produksi v1.0" dicatat sebagai niat; HUM-008 tetap Todo sampai G6 + ringkasan go/no-go (belum ada build, gate G2–G6, closed test).
+- **Gelombang B (sebagian) selesai:** PM (MONEY_RULES rev 3, I8a/I8b), UX (testID G-1..G-5, list formatter, LordTetsu), Analytics (FAQ rev 2), DevOps (**ADR-MO-004 Accepted**, EXC-OPS-001, allowlist host ML Kit). MO-010 Done.
+- **Gate G1:** sisi keamanan PASS; menunggu ADR-MO-005 (spike OCR, berjalan di emulator).
+- **Handoff:** HO-0125..0135; 12 ditutup. Keputusan s.d. DEC-T-115.

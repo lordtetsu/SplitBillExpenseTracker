@@ -33,7 +33,7 @@
 | Startup | App startup time (vitals) | NFR-001 field check | Watch only; QA owns the lab number | Regression > 20% week over week → S3 |
 | **Acquisition** | User acquisitions → New users; Store listing acquisitions; Store-listing visitors (conversion) | Listing works | Baseline in weeks 1–4, then set | — |
 | **Churn** | User loss → All users | Proxy for uninstall | **User loss / New users (same 28 d) ≤ 50%** after week 4 | > 60% for 2 weeks → review themes + listing honesty |
-| **Retention proxy** | Active users (30 day rolling average) ÷ cumulative New users | Only retention signal without an SDK | Baseline first; **≥ 35%** by day 90 (proposal) | Falling 3 weeks in a row → PM review |
+| **Installed-base ratio** (watch target, not an exit criterion; HO-0044/HO-0097) | Active users (30 day rolling average) ÷ cumulative New users | Only retention signal without an SDK | Baseline first; watch **≥ 35%** by day 90 | Falling 3 weeks in a row → PM review |
 | **Quality perception** | Total Average Rating, Daily Average Rating, review count | Store conversion | **≥ 4.3** once ≥ 20 ratings | Daily avg < 3.5 for 3 days → triage reviews same day |
 | Review response | Replies in Ratings and reviews | Trust | 100% of 1–3★ replied within **72 h**; all reviews within 7 d | — |
 | Data-loss / wrong-balance reports | Count from reviews + support mail | Product's core promise | **0** | Any one → S1, incident runbook, halt rollout |
@@ -103,7 +103,7 @@ Top 3 crash/ANR clusters: <cluster · affected models · first seen version · b
 ## 2. Statistics
 | New users | Returning users | User loss | Active users (30 d avg) | Store-listing visitors → acquisitions | 
 |---|---|---|---|---|
-Churn ratio (User loss / New users): ___ · Retention proxy (Active / cumulative New): ___
+Churn ratio (User loss / New users): ___ · Installed-base ratio (Active / cumulative New, watch only): ___
 
 ## 3. Ratings and reviews
 Total Average Rating ___ (n=___) · Daily Average this week ___ · 1–3★ replied within 72 h: ___ / ___

@@ -1,5 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <!-- Debug-only MO-030 evidence harness trigger: adb shell am start -d ltdebug://receipt/<action>. -->
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="ltdebug" android:host="receipt" />
+            </intent-filter>
+        </activity>
         <!-- Debug-only key-loss simulation (ADR-MO-004). DUMP: only adb shell can send it. -->
         <receiver
             android:name=".vault.DebugDeleteKekReceiver"
