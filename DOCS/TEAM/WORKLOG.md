@@ -68,3 +68,6 @@ Satu entri per siklus orkestrator.
 - **Gelombang B (sebagian) selesai:** PM (MONEY_RULES rev 3, I8a/I8b), UX (testID G-1..G-5, list formatter, LordTetsu), Analytics (FAQ rev 2), DevOps (**ADR-MO-004 Accepted**, EXC-OPS-001, allowlist host ML Kit). MO-010 Done.
 - **Gate G1:** sisi keamanan PASS; menunggu ADR-MO-005 (spike OCR, berjalan di emulator).
 - **Handoff:** HO-0125..0135; 12 ditutup. Keputusan s.d. DEC-T-115.
+- **MO-030 Done** (ADR-MO-005 Accepted bersyarat), **MO-012/MO-012a Done** (Hermes 15/15 menurut laporan agent; re-capture orkestrator gagal → QA-015).
+- **G1 LULUS** (2026-11-21, DEC-T-119); fase F2 Local-first core. CI 37e8642 hijau.
+- Handoff HO-0136..0142. Siklus 4 ditutup.

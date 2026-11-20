@@ -437,8 +437,9 @@ Publikasikan allowlist hostname ML Kit/telemetri Google; PRV-22 menganggap host 
 Konfirmasi vectors turunan QA: C-2a (diskon 1 pada [50,50] → [1,0], net [49,50]), C-2b (−1 → [−1,0]), NEG-01b (total tepat 0 boleh), fingerprint suite `d2afb79b70ae43b7`.
 **Response (lt-product-manager, 2026-11-20):** Dikonfirmasi: C-2a [1,0] → net [49,50]; C-2b [−1,0]; NEG-01b [0,100] boleh; fingerprint suite `d2afb79b70ae43b7`.
 
-### HO-0110 · lt-devops-security → lt-mobile-engineer · request · re: MO-030, MO-031, HO-0093 · 2026-11-20 · open
+### HO-0110 · lt-devops-security → lt-mobile-engineer · request · re: MO-030, MO-031, HO-0093 · 2026-11-20 · closed
 Implementasikan intake gambar sesuai REVIEW-image-caps I1–I10 (baca terbatas 64 MiB+1 / PDF 20 MiB+1, MIME decoder = MIME sniff, HEIC API ≥28, tolak AVIF, batas MP per format, batas memori bitmap, ImageDecoder.setTargetSize + partial listener false, satu decoder serial 15 s/30 s, salinan kerja JPEG UUID tanpa EXIF lewat .tmp lalu rename, hapus staging di finally). Bukti korpus I11 di D3/D4/D5.
+**Response (lt-mobile-engineer, 2026-11-21):** I1–I10 diimplementasikan di `ReceiptIntake.kt`/`ReceiptModule.kt`; 7 kasus tolak + jalur terima lulus di D1 emulator, cache bersih; deviasi `setTargetSampleSize` diterima DevOps; sisa I11 → QA-013.
 
 ### HO-0111 · lt-devops-security → lt-qa-engineer · request · re: QA-004 · 2026-11-20 · open
 Tambahkan korpus I11 (12 kasus) dari REVIEW-image-caps ke korpus fuzz; partial decode di API 24–27 = residual Low (catat, jangan blokir).
@@ -485,8 +486,9 @@ USB HP terputus setelah uji DbKeyMissing; app debug tertinggal di state key hila
 ### HO-0123 · owner → lt-qa-engineer · request · re: QA-001, HUM-012 · 2026-11-20 · open
 Owner: uji perangkat pakai emulator saja (DEC-T-107). Perbarui matriks TEST_STRATEGY §6: AVD `lt-api37` (D1), `lt-api36` (D2), `lt-api36-lowram` 2 GB (D4), `lt-api24` (D5). Kamera di emulator memakai virtual scene / gambar yang di-inject; catat apa yang tidak bisa dibuktikan di emulator (kamera fisik, TalkBack di hardware nyata, performa kelas menengah, uji transfer antar-perangkat) dan tandai residual-nya untuk keputusan PM sebelum G5.
 
-### HO-0124 · owner → lt-mobile-engineer · request · re: MO-012a, MO-030 · 2026-11-20 · open
+### HO-0124 · owner → lt-mobile-engineer · request · re: MO-012a, MO-030 · 2026-11-20 · closed
 Owner: jangan pakai HP fisik lagi; pakai emulator (DEC-T-107). MO-012a (self-check Hermes) dan MO-030 (spike OCR) dijalankan di AVD arm64. App debug di HP owner tertinggal di state DB_KEY_MISSING — tidak perlu dibersihkan oleh agent; owner boleh uninstall `com.lord.expenseTracker` sendiri.
+**Response (lt-mobile-engineer, 2026-11-21):** Hanya emulator-5554 dipakai; HP fisik tidak disentuh.
 
 ### HO-0125 · lt-analytics-support → lt-devops-security · review · re: HO-0083 · 2026-11-20 · open
 Konfirmasi 2 penyesuaian: (1) kurung ML Kit di FAQ ditambah "ID untuk instalasi aplikasi ini" agar sama dengan `privacy.mlkit.note`; (2) id: "di pembaruan berikutnya" → "untuk pembaruan mendatang" (aturan Store claims).
@@ -520,3 +522,25 @@ Layar `DB_KEY_INVALID` menawarkan "Coba lagi" sebelum "Reset"; perbarui spec.
 
 ### HO-0135 · lt-devops-security → lt-qa-engineer · request · re: PRV-21, PRV-22 · 2026-11-20 · open
 Perbaiki PRV-21: POM bundled menarik `play-services-mlkit-text-recognition` secara transitif; kondisi lulus baru = `text-recognition-bundled-common` ada, build.gradle tidak mendeklarasikan play-services-mlkit, aset model bundled ada di APK, OCR jalan di mode pesawat pada instalasi baru. PRV-22 pakai MLKIT-HOST-ALLOWLIST.md. Tambah cek `grep -rnE "loadExtension|load_extension" MOBILE/src` = 0.
+
+### HO-0136 · lt-mobile-engineer → lt-devops-security · review · re: MO-030 · 2026-11-21 · closed
+Review ADR-MO-005 (C2 transitif, deviasi I4, komponen merged, logging).
+**Response (lt-devops-security, 2026-11-21):** ACCEPT dengan syarat O1–O5 (`INFRA/security/REVIEW-ADR-MO-005.md`); C2 terpenuhi dengan definisi 4 bagian; I4 `setTargetSampleSize` diterima; semua komponen merged ML Kit `exported=false`; `ltdebug://` & harness tidak ada di release; G1 sisi keamanan PASS.
+
+### HO-0137 · lt-mobile-engineer → lt-release-manager · deliverable · re: MO-030, HO-0074 · 2026-11-21 · open
+Permission merged di ADR-MO-005 §6: release kini juga `ACCESS_NETWORK_STATE` (normal, telemetri ML Kit); AAB +19,0 MB; FileProvider `${applicationId}.fileprovider`; CAMERA & AD_ID dihapus dengan `tools:node="remove"`.
+
+### HO-0138 · lt-mobile-engineer → lt-qa-engineer · request · re: QA-004, MO-030 · 2026-11-21 · open
+Generator fixture & harness siap; trigger `adb shell am start -d "'ltdebug://receipt/<pick|camera|pdf|shared>?keep=1&ocr=0'"`, log tag `[MO-030]`. Jalankan sisa I11 di D4/D5 + puncak memori OCR di D4. Share-in harus lewat Share dari app Files (grant URI MediaStore via adb tidak bisa di API 37).
+
+### HO-0139 · lt-mobile-engineer → lt-product-manager · deliverable · re: PM-005, ST-RCP-03 AC1 · 2026-11-21 · open
+Baseline OCR sintetis: 6/6 token, 55–437 ms/halaman di emulator; ML Kit memisah kolom label & nominal → baris kini membawa bounding box untuk pairing; salah baca "Jl." → "JI."; X% riil butuh set struk QA-004.
+
+### HO-0140 · lt-devops-security → lt-mobile-engineer · deliverable · re: MO-030, MO-031 · 2026-11-21 · open
+ADR-MO-005 diterima. Untuk MO-031: (O2) file share hanya membuka layar review, tidak ada yang masuk ledger tanpa konfirmasi, menutup review menghapus salinan kerja; (O1, hanya bila D4 gagal) `recognizeText` decode dengan inSampleSize=2 di perangkat RAM rendah; (F1, Low, opsional) share-in PDF: sniff chunk pertama lalu terapkan batas sesuai tipe.
+
+### HO-0141 · lt-devops-security → lt-qa-engineer · request · re: QA-004, PRV-21 · 2026-11-21 · open
+Jalankan pengukuran puncak OCR D4 (O1) dan cek logcat release (O3); reproduksi PRV-21 (OCR mode pesawat pada instalasi baru build rilis) dengan definisi C2 terkoreksi (REVIEW-ADR-MO-005 §1); sisa I11 wajib sebelum batas baru dirilis.
+
+### HO-0142 · lt-devops-security → lt-release-manager · request · re: REL-008 · 2026-11-21 · open
+Ubah baris ACCESS_NETWORK_STATE di `RELEASE/play/PERMISSIONS.md` menjadi terverifikasi (REVIEW-ADR-MO-005 §1, aapt2 pada APK rilis); policy, Data safety dan `privacy.mlkit.note` tidak perlu berubah.

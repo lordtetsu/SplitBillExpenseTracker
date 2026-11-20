@@ -1,8 +1,8 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-20T15:08:35.543Z",
+ "generatedAt": "2026-11-20T22:42:26.335Z",
  "meta": {
-  "phase": "F1 Foundation",
-  "nextGate": "G1 (DevOps + BE + MO)",
+  "phase": "F2 Local-first core",
+  "nextGate": "G2 (QA)",
   "path": "F0 → F1 → F2 → F3 → F5 → F6 → F7. F4 Cloud & social dipindah ke v1.3/v1.4 (lihat [RELEASE_PLAN](product/RELEASE_PLAN.md))."
  },
  "tasks": [
@@ -417,8 +417,8 @@ window.LT_DATA = {
    "depends": [
     "MO-003"
    ],
-   "status": "In progress",
-   "evidence": "Spike OCR + intake di emulator lt-api37 (agent berjalan)",
+   "status": "Done",
+   "evidence": "ADR-MO-005 **Accepted** dengan syarat O1–O5 (`INFRA/security/REVIEW-ADR-MO-005.md`); commit 37e8642: ML Kit bundled 16.0.1, intake I1–I10, OCR 6/6 + mode pesawat, 200 MP → 4080×3060 puncak +83,7 MiB, izin rilis tanpa CAMERA/AD_ID (diverifikasi orkestrator)",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -430,8 +430,8 @@ window.LT_DATA = {
     "MO-003",
     "PM-003"
    ],
-   "status": "Review",
-   "evidence": "Merge dfa338a: `src/domain/money",
+   "status": "Done",
+   "evidence": "Engine uang lulus golden + property (Jest/V8) dan self-check Hermes 15/15 (laporan agent); jest 108 lulus di HEAD 37e8642",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -799,7 +799,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": false
+   "ready": true
   },
   {
    "id": "UX-010",
@@ -857,8 +857,8 @@ window.LT_DATA = {
    "depends": [
     "MO-012"
    ],
-   "status": "In progress",
-   "evidence": "Self-check Hermes di emulator lt-api37 (agent berjalan)",
+   "status": "Done",
+   "evidence": "Laporan agent: `[money-self-check] 15/15 PASS engine=hermes` di emulator lt-api37; re-capture orkestrator gagal (JS tidak termuat via Metro) → verifikasi independen QA-015",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -884,7 +884,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": false
+   "ready": true
   },
   {
    "id": "QA-012",
@@ -897,7 +897,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": false
+   "ready": true
   },
   {
    "id": "MO-045",
@@ -917,6 +917,18 @@ window.LT_DATA = {
    "owner": "lt-mobile-engineer",
    "depends": [
     "MO-010"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "QA-015",
+   "title": "Verifikasi independen self-check Hermes & harness MO-010 pada build debug ber-JS bundel (tanpa Metro) di emulator",
+   "owner": "lt-qa-engineer",
+   "depends": [
+    "MO-012"
    ],
    "status": "Todo",
    "evidence": "",
@@ -1028,6 +1040,31 @@ window.LT_DATA = {
    "ready": false
   },
   {
+   "id": "QA-013",
+   "title": "Kasus I11 tersisa (256 MP terima / +1 tolak, PNG 50 MP+1, HEIC API ≥28 & D5, AVIF, stream 64 MiB+1, multi-file share) + puncak memori OCR di D4 (O1)",
+   "owner": "lt-qa-engineer",
+   "depends": [
+    "MO-030"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F3 — Bill & receipt",
+   "ready": true
+  },
+  {
+   "id": "MO-047",
+   "title": "Smoke test build rilis: OCR & intake jalan setelah R8",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-030",
+    "MO-031"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F3 — Bill & receipt",
+   "ready": false
+  },
+  {
    "id": "UX-007",
    "title": "Review aksesibilitas + kesiapan RTL build v1.0",
    "owner": "lt-ux-designer",
@@ -1089,6 +1126,18 @@ window.LT_DATA = {
    ],
    "status": "In progress",
    "evidence": "`QA/cases/privacy-claims.md` PRV-01..32 (klaim policy + C1–C5); dijalankan saat RC",
+   "section": "F5 — Hardening",
+   "ready": false
+  },
+  {
+   "id": "QA-014",
+   "title": "Logcat build rilis saat OCR (semua tag termasuk ML Kit): tanpa teks OCR, nama file, URI (O3)",
+   "owner": "lt-qa-engineer",
+   "depends": [
+    "MO-031"
+   ],
+   "status": "Todo",
+   "evidence": "",
    "section": "F5 — Hardening",
    "ready": false
   },
@@ -2490,9 +2539,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-030, MO-031, HO-0093",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Implementasikan intake gambar sesuai REVIEW-image-caps I1–I10 (baca terbatas 64 MiB+1 / PDF 20 MiB+1, MIME decoder = MIME sniff, HEIC API ≥28, tolak AVIF, batas MP per format, batas memori bitmap, ImageDecoder.setTargetSize + partial listener false, satu decoder serial 15 s/30 s, salinan kerja JPEG UUID tanpa EXIF lewat .tmp lalu rename, hapus staging di finally). Bukti korpus I11 di D3/D4/D5.",
-   "response": ""
+   "response": "I1–I10 diimplementasikan di `ReceiptIntake.kt`/`ReceiptModule.kt`; 7 kasus tolak + jalur terima lulus di D1 emulator, cache bersih; deviasi `setTargetSampleSize` diterima DevOps; sisa I11 → QA-013."
   },
   {
    "id": "HO-0111",
@@ -2644,9 +2693,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-012a, MO-030",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Owner: jangan pakai HP fisik lagi; pakai emulator (DEC-T-107). MO-012a (self-check Hermes) dan MO-030 (spike OCR) dijalankan di AVD arm64. App debug di HP owner tertinggal di state DB_KEY_MISSING — tidak perlu dibersihkan oleh agent; owner boleh uninstall `com.lord.expenseTracker` sendiri.",
-   "response": ""
+   "response": "Hanya emulator-5554 dipakai; HP fisik tidak disentuh."
   },
   {
    "id": "HO-0125",
@@ -2767,6 +2816,83 @@ window.LT_DATA = {
    "date": "2026-11-20",
    "status": "open",
    "ask": "Perbaiki PRV-21: POM bundled menarik `play-services-mlkit-text-recognition` secara transitif; kondisi lulus baru = `text-recognition-bundled-common` ada, build.gradle tidak mendeklarasikan play-services-mlkit, aset model bundled ada di APK, OCR jalan di mode pesawat pada instalasi baru. PRV-22 pakai MLKIT-HOST-ALLOWLIST.md. Tambah cek `grep -rnE \"loadExtension|load_extension\" MOBILE/src` = 0.",
+   "response": ""
+  },
+  {
+   "id": "HO-0136",
+   "from": "lt-mobile-engineer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "MO-030",
+   "date": "2026-11-21",
+   "status": "closed",
+   "ask": "Review ADR-MO-005 (C2 transitif, deviasi I4, komponen merged, logging).",
+   "response": "ACCEPT dengan syarat O1–O5 (`INFRA/security/REVIEW-ADR-MO-005.md`); C2 terpenuhi dengan definisi 4 bagian; I4 `setTargetSampleSize` diterima; semua komponen merged ML Kit `exported=false`; `ltdebug://` & harness tidak ada di release; G1 sisi keamanan PASS."
+  },
+  {
+   "id": "HO-0137",
+   "from": "lt-mobile-engineer",
+   "to": "lt-release-manager",
+   "type": "deliverable",
+   "re": "MO-030, HO-0074",
+   "date": "2026-11-21",
+   "status": "open",
+   "ask": "Permission merged di ADR-MO-005 §6: release kini juga `ACCESS_NETWORK_STATE` (normal, telemetri ML Kit); AAB +19,0 MB; FileProvider `${applicationId}.fileprovider`; CAMERA & AD_ID dihapus dengan `tools:node=\"remove\"`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0138",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "QA-004, MO-030",
+   "date": "2026-11-21",
+   "status": "open",
+   "ask": "Generator fixture & harness siap; trigger `adb shell am start -d \"'ltdebug://receipt/<pick|camera|pdf|shared>?keep=1&ocr=0'\"`, log tag `[MO-030]`. Jalankan sisa I11 di D4/D5 + puncak memori OCR di D4. Share-in harus lewat Share dari app Files (grant URI MediaStore via adb tidak bisa di API 37).",
+   "response": ""
+  },
+  {
+   "id": "HO-0139",
+   "from": "lt-mobile-engineer",
+   "to": "lt-product-manager",
+   "type": "deliverable",
+   "re": "PM-005, ST-RCP-03 AC1",
+   "date": "2026-11-21",
+   "status": "open",
+   "ask": "Baseline OCR sintetis: 6/6 token, 55–437 ms/halaman di emulator; ML Kit memisah kolom label & nominal → baris kini membawa bounding box untuk pairing; salah baca \"Jl.\" → \"JI.\"; X% riil butuh set struk QA-004.",
+   "response": ""
+  },
+  {
+   "id": "HO-0140",
+   "from": "lt-devops-security",
+   "to": "lt-mobile-engineer",
+   "type": "deliverable",
+   "re": "MO-030, MO-031",
+   "date": "2026-11-21",
+   "status": "open",
+   "ask": "ADR-MO-005 diterima. Untuk MO-031: (O2) file share hanya membuka layar review, tidak ada yang masuk ledger tanpa konfirmasi, menutup review menghapus salinan kerja; (O1, hanya bila D4 gagal) `recognizeText` decode dengan inSampleSize=2 di perangkat RAM rendah; (F1, Low, opsional) share-in PDF: sniff chunk pertama lalu terapkan batas sesuai tipe.",
+   "response": ""
+  },
+  {
+   "id": "HO-0141",
+   "from": "lt-devops-security",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "QA-004, PRV-21",
+   "date": "2026-11-21",
+   "status": "open",
+   "ask": "Jalankan pengukuran puncak OCR D4 (O1) dan cek logcat release (O3); reproduksi PRV-21 (OCR mode pesawat pada instalasi baru build rilis) dengan definisi C2 terkoreksi (REVIEW-ADR-MO-005 §1); sisa I11 wajib sebelum batas baru dirilis.",
+   "response": ""
+  },
+  {
+   "id": "HO-0142",
+   "from": "lt-devops-security",
+   "to": "lt-release-manager",
+   "type": "request",
+   "re": "REL-008",
+   "date": "2026-11-21",
+   "status": "open",
+   "ask": "Ubah baris ACCESS_NETWORK_STATE di `RELEASE/play/PERMISSIONS.md` menjadi terverifikasi (REVIEW-ADR-MO-005 §1, aapt2 pada APK rilis); policy, Data safety dan `privacy.mlkit.note` tidak perlu berubah.",
    "response": ""
   }
  ],
@@ -3258,7 +3384,7 @@ window.LT_DATA = {
    "klass": "two-way",
    "decision": "Kamera lewat system camera intent tanpa permission CAMERA",
    "rationale": "Menunggu konfirmasi MO-030",
-   "status": "Pending",
+   "status": "Accepted (MO-030: intent tanpa prompt, tanpa CAMERA)",
    "doc": "RELEASE_PLAN"
   },
   {
@@ -3920,6 +4046,46 @@ window.LT_DATA = {
    "rationale": "Mengoreksi kesalahan orkestrator",
    "status": "Accepted",
    "doc": "[TASK_BOARD](TASK_BOARD.md)"
+  },
+  {
+   "id": "DEC-T-116",
+   "date": "2026-11-21",
+   "agent": "lt-mobile-engineer",
+   "klass": "one-way",
+   "decision": "OCR & intake: satu TurboModule `LtReceipt` kustom (tanpa library picker/PDF), ML Kit text-recognition bundled 16.0.1; baris OCR membawa bounding box",
+   "rationale": "Tak ada library yang memenuhi I1–I7; hemat 3–4 dependensi",
+   "status": "Accepted",
+   "doc": "`MOBILE/decisions/ADR-MO-005-ocr-intake.md`"
+  },
+  {
+   "id": "DEC-T-117",
+   "date": "2026-11-21",
+   "agent": "lt-devops-security",
+   "klass": "one-way",
+   "decision": "ADR-MO-005 diterima dengan syarat O1–O5; definisi C2 untuk ML Kit bundled = tanpa deklarasi langsung play-services-mlkit + tanpa meta-data DEPENDENCIES + model & engine bundled di APK + OCR mode pesawat; artefak thin transitif dari POM Google tidak menggagalkan C2",
+   "rationale": "Diverifikasi aapt2 pada APK rilis",
+   "status": "Accepted",
+   "doc": "`INFRA/security/REVIEW-ADR-MO-005.md`"
+  },
+  {
+   "id": "DEC-T-118",
+   "date": "2026-11-21",
+   "agent": "lt-devops-security",
+   "klass": "two-way",
+   "decision": "I4 mengizinkan `setTargetSize` atau `setTargetSampleSize`, mana yang terukur dalam I3",
+   "rationale": "+83,7 vs +136,6 MiB pada 200 MP",
+   "status": "Accepted",
+   "doc": "`INFRA/security/REVIEW-image-caps.md` I4"
+  },
+  {
+   "id": "DEC-T-119",
+   "date": "2026-11-21",
+   "agent": "orkestrator",
+   "klass": "gate",
+   "decision": "**G1 lulus**: ADR fondasi Accepted (MO-001..005, BE-001), CI hijau di 37e8642, DevOps PASS sisi keamanan; fase maju ke F2. Syarat terbawa ke G2: MO-046 (K1/K2), smoke DB-open R8, EXC-OPS-001 masih berlaku, QA-015 verifikasi Hermes independen",
+   "rationale": "Verdict pemilik gate + bukti",
+   "status": "Accepted",
+   "doc": "[TASK_BOARD](TASK_BOARD.md)"
   }
  ],
  "worklog": [
@@ -4005,7 +4171,10 @@ window.LT_DATA = {
     "**Owner:** \"Setujui rollout produksi v1.0\" dicatat sebagai niat; HUM-008 tetap Todo sampai G6 + ringkasan go/no-go (belum ada build, gate G2–G6, closed test).",
     "**Gelombang B (sebagian) selesai:** PM (MONEY_RULES rev 3, I8a/I8b), UX (testID G-1..G-5, list formatter, LordTetsu), Analytics (FAQ rev 2), DevOps (**ADR-MO-004 Accepted**, EXC-OPS-001, allowlist host ML Kit). MO-010 Done.",
     "**Gate G1:** sisi keamanan PASS; menunggu ADR-MO-005 (spike OCR, berjalan di emulator).",
-    "**Handoff:** HO-0125..0135; 12 ditutup. Keputusan s.d. DEC-T-115."
+    "**Handoff:** HO-0125..0135; 12 ditutup. Keputusan s.d. DEC-T-115.",
+    "**MO-030 Done** (ADR-MO-005 Accepted bersyarat), **MO-012/MO-012a Done** (Hermes 15/15 menurut laporan agent; re-capture orkestrator gagal → QA-015).",
+    "**G1 LULUS** (2026-11-21, DEC-T-119); fase F2 Local-first core. CI 37e8642 hijau.",
+    "Handoff HO-0136..0142. Siklus 4 ditutup."
    ]
   }
  ]

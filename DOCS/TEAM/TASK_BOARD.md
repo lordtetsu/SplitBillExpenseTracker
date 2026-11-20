@@ -1,6 +1,6 @@
 # Task Board
 
-**Fase aktif:** F1 Foundation · **Gate berikutnya:** G1 (DevOps + BE + MO)
+**Fase aktif:** F2 Local-first core · **Gate berikutnya:** G2 (QA)
 **Jalur v1.0 (disetujui owner, HUM-005):** F0 → F1 → F2 → F3 → F5 → F6 → F7. F4 Cloud & social dipindah ke v1.3/v1.4 (lihat [RELEASE_PLAN](product/RELEASE_PLAN.md)).
 **Writer:** orkestrator `/lordtetsu-team` saja. Status: `Todo` · `In progress` · `Blocked` · `Review` · `Done`.
 Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | Depends | Status | Evidence |`.
@@ -54,8 +54,8 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-002a | Bereskan warning lint `no-unstable-nested-components` | lt-mobile-engineer | MO-004 | Todo | |
 | MO-003 | ADR arsitektur mobile | lt-mobile-engineer | PM-001 | Done | `ADR-MO-002` + Decision 9 (C1–C7 dari BE, HO-0029/0050), `ADR-MO-003-test-tooling.md` |
 | MO-010 | Spike persistence terenkripsi (SQLCipher + Keystore) | lt-mobile-engineer | MO-003 | Done | ADR-MO-004 **Accepted** dengan syarat (`INFRA/security/REVIEW-ADR-MO-004.md`): K1/K2 → MO-046, smoke DB-open R8 sebelum G2, pengecualian OpenSSL EXC-OPS-001 s.d. 2026-12-20 |
-| MO-030 | Spike receipt/OCR (ML Kit, Photo Picker, PdfRenderer, share-in) + salinan kerja ≤4096 px tanpa EXIF, ukur file 200 MP di D3 | lt-mobile-engineer | MO-003 | In progress | Spike OCR + intake di emulator lt-api37 (agent berjalan) |
-| MO-012 | Money & currency domain | lt-mobile-engineer | MO-003, PM-003 | Review | Merge dfa338a: `src/domain/money|split|ledger|people`; 90 test (83 golden + 6 property), FC 10k run lulus, diferensial 40.012 kasus 0 selisih; setelah merge jest 105 lulus (diverifikasi orkestrator). Done setelah self-check Hermes di perangkat (MO-012a) |
+| MO-030 | Spike receipt/OCR (ML Kit, Photo Picker, PdfRenderer, share-in) + salinan kerja ≤4096 px tanpa EXIF, ukur file 200 MP di D3 | lt-mobile-engineer | MO-003 | Done | ADR-MO-005 **Accepted** dengan syarat O1–O5 (`INFRA/security/REVIEW-ADR-MO-005.md`); commit 37e8642: ML Kit bundled 16.0.1, intake I1–I10, OCR 6/6 + mode pesawat, 200 MP → 4080×3060 puncak +83,7 MiB, izin rilis tanpa CAMERA/AD_ID (diverifikasi orkestrator) |
+| MO-012 | Money & currency domain | lt-mobile-engineer | MO-003, PM-003 | Done | Engine uang lulus golden + property (Jest/V8) dan self-check Hermes 15/15 (laporan agent); jest 108 lulus di HEAD 37e8642 | split | ledger | people`; 90 test (83 golden + 6 property), FC 10k run lulus, diferensial 40.012 kasus 0 selisih; setelah merge jest 105 lulus (diverifikasi orkestrator). Done setelah self-check Hermes di perangkat (MO-012a) |
 | QA-002 | Golden vectors + property-based invariant suite | lt-qa-engineer | PM-003, MO-012 | In progress | `QA/cases/money-split.md` rev 2 final (calculation_version 1); port Jest menunggu MO-012 (QA-009) |
 | REL-001 | Package `com.lord.expenseTracker` (owner), versioning, signing, track plan | lt-release-manager | PM-001 | Done | `RELEASE/IDENTITY.md` §1 rev 2 (`com.lord.expenseTracker`, aturan R1–R10), `SIGNING.md`, `TRACKS.md`; diimplementasikan MO-006. Cek AAB → REL-008 |
 | REL-002 | Privacy policy + hosting gratis (Pages privat berbayar) | lt-release-manager | OPS-001 | Done | **Tayang:** https://lordtetsu.github.io/splitbill/privacy/ dan /id/ — HTTP 200 keduanya; review DevOps PASS (`INFRA/security/REVIEW-privacy-policy.md`); commit publik c6d029e |
@@ -94,12 +94,13 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | OPS-007 | Cek patch OpenSSL di review dependensi bulanan | lt-devops-security | MO-010 | Todo | |
 | QA-010 | Vectors baru C-3, C-4, TX-09, NEG-01 + test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6 | lt-qa-engineer | PM-003 | Review | `QA/cases/money-split.md` rev 3, `money-ref.mjs` 82/82, fingerprint suite `d2afb79b70ae43b7`, rev 2 terkunci `03366f5cdd61cfda` (diverifikasi orkestrator); PM konfirmasi C-2a/b, NEG-01b (HO-0109) |
 | MO-038 | Hapus bill tanpa catatan pembayaran (ST-SPL-04 AC5) | lt-mobile-engineer | MO-015, MO-011 | Todo | |
-| MO-012a | Baca log `[money-self-check] 12/12 PASS` di perangkat (Hermes) | lt-mobile-engineer | MO-012 | In progress | Self-check Hermes di emulator lt-api37 (agent berjalan) |
+| MO-012a | Baca log `[money-self-check] 12/12 PASS` di perangkat (Hermes) | lt-mobile-engineer | MO-012 | Done | Laporan agent: `[money-self-check] 15/15 PASS engine=hermes` di emulator lt-api37; re-capture orkestrator gagal (JS tidak termuat via Metro) → verifikasi independen QA-015 |
 | MO-005a | Helper list formatter `{names}` (Hermes tanpa `Intl.ListFormat`) | lt-mobile-engineer | MO-005 | Todo | |
 | QA-011 | Setup property `fc.configureGlobal` dari FC_NUM_RUNS/FC_SEED + port vectors rev 3 ke Jest | lt-qa-engineer | MO-012 | Todo | |
 | QA-012 | Ganti I8 dengan I8a/I8b di TEST_STRATEGY + vectors ADJ-03, GV-15e, contoh-balik MO; terbitkan fingerprint rev 4 | lt-qa-engineer | PM-003, MO-012 | Todo | |
 | MO-045 | Test engine R3-1 (basis adjustment setelah diskon), R3-2 (BILL_TOO_LARGE subtotal), I8a/I8b | lt-mobile-engineer | QA-012 | Todo | |
 | MO-046 | K1 persempit pemetaan DB_KEY_INVALID di VaultModule.unwrap; K2 `@Synchronized` loadOrCreate/wipe; tanpa loadExtension (S1) — sebelum G2 | lt-mobile-engineer | MO-010 | Todo | |
+| QA-015 | Verifikasi independen self-check Hermes & harness MO-010 pada build debug ber-JS bundel (tanpa Metro) di emulator | lt-qa-engineer | MO-012 | Todo | |
 
 ## F3 — Bill & receipt
 
@@ -113,6 +114,8 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | BE-032 | Spike sumber FX untuk v1.1 | lt-backend-engineer | BE-002 | Todo | |
 | PM-005 | Tetapkan ambang akurasi OCR X (sementara 80%) untuk ST-RCP-03 | lt-product-manager | MO-030, QA-004 | Todo | |
 | BE-034 | Kontrak OpenAPI proxy FX `GET /v1/fx/daily` | lt-backend-engineer | BE-002, BE-032 | Todo | |
+| QA-013 | Kasus I11 tersisa (256 MP terima / +1 tolak, PNG 50 MP+1, HEIC API ≥28 & D5, AVIF, stream 64 MiB+1, multi-file share) + puncak memori OCR di D4 (O1) | lt-qa-engineer | MO-030 | Todo | |
+| MO-047 | Smoke test build rilis: OCR & intake jalan setelah R8 | lt-mobile-engineer | MO-030, MO-031 | Todo | |
 
 ## F5 — Hardening
 
@@ -123,6 +126,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-042 | Release review privasi/keamanan scope lokal | lt-mobile-engineer | OPS-005, MO-041 | Todo | |
 | PM-004 | Input copy listing en/id + negara | lt-product-manager | HUM-005 | Todo | |
 | QA-005 | Regression RC + pre-launch report → verdict G5 | lt-qa-engineer | MO-041, MO-042, UX-007 | In progress | `QA/cases/privacy-claims.md` PRV-01..32 (klaim policy + C1–C5); dijalankan saat RC |
+| QA-014 | Logcat build rilis saat OCR (semua tag termasuk ML Kit): tanpa teks OCR, nama file, URI (O3) | lt-qa-engineer | MO-031 | Todo | |
 
 ## F6 — Store release
 
