@@ -1,5 +1,7 @@
 module.exports = {
   root: true,
+  // Gradle outputs (e.g. the JVM unit-test HTML report from :app:testDebugUnitTest) are not our code.
+  ignorePatterns: ['android/**/build/'],
   extends: '@react-native',
   overrides: [
     {

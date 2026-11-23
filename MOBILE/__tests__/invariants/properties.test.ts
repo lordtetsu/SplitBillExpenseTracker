@@ -162,6 +162,113 @@ describe('split engine invariants', () => {
   });
 });
 
+/** Exact-share weights of an item split, as bigint (I8a floor/ceil check). */
+function bigWeights(split: Split, n: number): bigint[] {
+  const w = Array<bigint>(n).fill(0n);
+  if (split.method === 'equal') {
+    split.participants.forEach(p => (w[p] = 1n));
+  } else if (split.method === 'shares') {
+    split.shares.forEach((x, i) => (w[i] = BigInt(x)));
+  } else if (split.method === 'percent') {
+    split.bp.forEach((x, i) => (w[i] = BigInt(x)));
+  } else if (split.method === 'assign') {
+    w[split.participant] = 1n;
+  }
+  return w;
+}
+
+/** Items-only bills plus components, each with one random permutation of the items (QA I8a generator shape). */
+const permutedArb = billArb.chain(b =>
+  fc
+    .shuffledSubarray(
+      b.items.map((_, i) => i),
+      {minLength: b.items.length, maxLength: b.items.length},
+    )
+    .map(order => ({b, order})),
+);
+
+describe('I8a / I8b: item order (MONEY_RULES R3-8; the old strict I8 is withdrawn)', () => {
+  test('I8a: any permutation keeps subtotal, grand total and component amounts; per-item shares are floor/ceil; subtotals move <= fractional items', () => {
+    fc.assert(
+      fc.property(permutedArb, ({b, order}) => {
+        const p: BillInput = {...b, items: order.map(i => b.items[i])};
+        const r1 = allocateBill(b);
+        const r2 = allocateBill(p);
+        if (!r1.ok || !r2.ok) {
+          // Only a per-person sign check may differ with order; every other block is order-free.
+          const codes = [r1, r2].map(r => (r.ok ? 'OK' : r.error.code));
+          if (!codes.includes('NEGATIVE_TOTAL')) {
+            expect(codes[0]).toBe(codes[1]);
+          }
+          return;
+        }
+        const n = b.participantCount;
+        const q = BigInt(b.quantum);
+        expect(r2.value.grandTotal).toBe(r1.value.grandTotal);
+        expect(r2.value.components.map(c => c.amount)).toEqual(r1.value.components.map(c => c.amount));
+        expect(sum(r2.value.totals)).toBe(r2.value.grandTotal);
+        const sub = (r: {itemShares: number[][]}, i: number) => sum(r.itemShares.map(s => s[i]));
+        expect(sum(Array.from({length: n}, (_, i) => sub(r2.value, i)))).toBe(
+          sum(Array.from({length: n}, (_, i) => sub(r1.value, i))),
+        );
+        const fractional = Array(n).fill(0);
+        b.items.forEach((it, k) => {
+          const w = bigWeights(it.split, n);
+          const W = w.reduce((a, x) => a + x, 0n);
+          const units = BigInt(it.net) / q;
+          const shares2 = r2.value.itemShares[order.indexOf(k)];
+          w.forEach((wi, i) => {
+            const lo = (units * wi) / W;
+            const frac = (units * wi) % W !== 0n;
+            if (frac) {
+              fractional[i]++;
+            }
+            const got = BigInt(shares2[i]) / q;
+            expect(got === lo || (frac && got === lo + 1n)).toBe(true);
+          });
+        });
+        for (let i = 0; i < n; i++) {
+          expect(Math.abs(sub(r2.value, i) - sub(r1.value, i)) / b.quantum).toBeLessThanOrEqual(fractional[i]);
+        }
+      }),
+    );
+  });
+
+  test('I8b: every item equal among the same set -> identical item subtotals and totals for every order', () => {
+    const arb = fc
+      .record({n: fc.integer({min: 2, max: 20}), quantum: fc.constantFrom(1, 100)})
+      .chain(({n, quantum}) =>
+        fc.record({
+          n: fc.constant(n),
+          quantum: fc.constant(quantum),
+          set: fc.uniqueArray(fc.integer({min: 0, max: n - 1}), {minLength: 1, maxLength: n}),
+          nets: fc.array(fc.integer({min: 0, max: 1e6}).map(u => u * quantum), {minLength: 1, maxLength: 12}),
+        }),
+      )
+      .chain(x =>
+        fc
+          .shuffledSubarray(x.nets, {minLength: x.nets.length, maxLength: x.nets.length})
+          .map(perm => ({...x, perm})),
+      );
+    fc.assert(
+      fc.property(arb, ({n, quantum, set, nets, perm}) => {
+        const mk = (ns: number[]): BillInput => ({
+          participantCount: n,
+          quantum,
+          items: ns.map(net => ({net, split: {method: 'equal', participants: set}})),
+          components: [],
+        });
+        const r1 = allocateBill(mk(nets));
+        const r2 = allocateBill(mk(perm));
+        expect(r1.ok && r2.ok).toBe(true);
+        if (r1.ok && r2.ok) {
+          expect(r2.value.totals).toEqual(r1.value.totals);
+        }
+      }),
+    );
+  });
+});
+
 describe('largest remainder (I6)', () => {
   const lrArb = fc.record({
     total: fc.bigInt({min: 0n, max: BigInt(MAX_AMOUNT_MINOR)}),

@@ -1,9 +1,15 @@
 // Pushed / modal shells for the remaining v1.0 screen specs (MO-004). Root testIDs and the
 // navigation actions are final; content arrives with the owning task (MO-013..MO-037).
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
+import {StyleSheet, TextInput} from 'react-native';
+import {listCurrencyCodes} from '../../../domain/money/currency';
 import {useRootNavigation} from '../../../navigation/types';
 import {AppText, Button, EmptyState, ListRow, MoneyInput, ScreenFrame, Stepper} from '../../components';
 import {MessageKey, useI18n} from '../../i18n';
+import {useSession} from '../../session';
+import {layout, radius, space, typography, useTheme} from '../../theme';
+import {OnboardingDraft} from '../onboarding/OnboardingScreens';
+import {DataDeleteStep2} from './DataDeleteStep2';
 
 export function PeriodOverviewScreen() {
   const {t} = useI18n();
@@ -37,12 +43,57 @@ export function TransactionFormScreen() {
   );
 }
 
+// shortcut: no "Suggested" section or currency names yet (currency-picker spec); codes + search only.
 export function CurrencyPickerScreen() {
   const {t} = useI18n();
+  const {colors} = useTheme();
   const nav = useRootNavigation();
+  const {prefs, savePrefs} = useSession();
+  const draft = useContext(OnboardingDraft);
+  const onboarding = prefs.onboardedAt == null;
+  const selected = onboarding ? draft.baseCurrency : prefs.baseCurrency;
+  const [query, setQuery] = useState('');
+  const codes = listCurrencyCodes().filter(c => c.includes(query.trim().toUpperCase()));
+  const pick = async (code: string) => {
+    if (onboarding) {
+      draft.setBaseCurrency(code);
+    } else {
+      // shortcut: the ONB §3 change dialog (existing data) is MO-013; Settings saves directly for now.
+      await savePrefs({baseCurrency: code}).catch(() => undefined);
+    }
+    nav.goBack();
+  };
   return (
     <ScreenFrame testID="currency-picker-screen" title={t('currency.picker.title')}>
       <Button testID="currency-picker-close" variant="text" label={t('common.close')} onPress={() => nav.goBack()} />
+      <TextInput
+        testID="currency-picker-field-search"
+        value={query}
+        onChangeText={setQuery}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        placeholder={t('currency.picker.search')}
+        placeholderTextColor={colors.onSurfaceVariant}
+        accessibilityLabel={t('currency.picker.search')}
+        style={[styles.search, typography.bodyLg, {color: colors.onSurface, borderColor: colors.outline}]}
+      />
+      {codes.length === 0 ? (
+        <EmptyState
+          testID="currency-picker-state-empty"
+          title={t('currency.picker.noResults', {query: query.trim()})}
+          compact
+        />
+      ) : (
+        codes.map((code, i) => (
+          <ListRow
+            key={code}
+            testID={`currency-picker-all-row-${i}`}
+            title={code}
+            selected={code === selected}
+            onPress={() => pick(code)}
+          />
+        ))
+      )}
     </ScreenFrame>
   );
 }
@@ -160,24 +211,11 @@ export function CategoriesScreen() {
 }
 
 export function DeleteStep2Screen() {
-  const {t} = useI18n();
   const nav = useRootNavigation();
-  return (
-    <ScreenFrame
-      testID="settings-delete-step2-screen"
-      title={t('dataDelete.step2.title')}
-      onBack={() => nav.goBack()}
-      footer={
-        // Enabled only when the typed word matches (MO-037); disabled in the shell.
-        <Button
-          testID="settings-delete-step2-confirm"
-          variant="destructive"
-          label={t('dataDelete.step2.confirm')}
-          disabled
-          onPress={() => {}}
-        />
-      }>
-      {null}
-    </ScreenFrame>
-  );
+  const {resetAppData} = useSession();
+  return <DataDeleteStep2 onCancel={() => nav.goBack()} onConfirm={resetAppData} />;
 }
+
+const styles = StyleSheet.create({
+  search: {minHeight: layout.minTouchTarget, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md},
+});

@@ -20,6 +20,8 @@ import {formatMoney} from '../../src/presentation/format/money';
 
 // Without initial metrics the real provider renders nothing under Jest.
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+// The composition root needs op-sqlite and the vault TurboModule; UI tests use in-memory services.
+jest.mock('../../src/app/container', () => require('../helpers/fakeServices').containerMock);
 
 const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
 afterEach(async () => {
@@ -161,6 +163,11 @@ describe('navigation', () => {
     byId(r, 'onboarding-local-only-body');
     await press(r, 'onboarding-local-only-ack');
     byId(r, 'onboarding-prefs-screen');
+    await press(r, 'onboarding-finish');
+    byId(r, 'onboarding-field-base-currency-error');
+    await press(r, 'onboarding-field-base-currency');
+    byId(r, 'currency-picker-screen');
+    await press(r, 'currency-picker-all-row-0');
     await press(r, 'onboarding-finish');
     byId(r, 'home-screen');
     byId(r, 'appbar-local-only-chip');

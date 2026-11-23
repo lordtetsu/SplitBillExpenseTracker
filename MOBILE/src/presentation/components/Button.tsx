@@ -15,6 +15,8 @@ interface Props {
   icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
+  /** Shown while loading instead of common.saving (e.g. state.dbKey.retrying). */
+  loadingLabel?: string;
   accessibilityLabel?: string;
   accessibilityHint?: string;
 }
@@ -28,6 +30,7 @@ export function Button({
   icon,
   disabled = false,
   loading = false,
+  loadingLabel,
   accessibilityLabel,
   accessibilityHint,
 }: Props) {
@@ -48,7 +51,7 @@ export function Button({
       onPress={onPress}
       disabled={inactive}
       accessibilityRole="button"
-      accessibilityLabel={loading ? t('common.saving') : accessibilityLabel ?? label}
+      accessibilityLabel={loading ? loadingLabel ?? t('common.saving') : accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{disabled: inactive, busy: loading}}
       style={({pressed}) => [
@@ -66,7 +69,7 @@ export function Button({
           <Icon name={icon} color={palette.fg} />
         ) : null}
         <AppText variant="bodyMdStrong" style={{color: palette.fg}}>
-          {loading ? t('common.saving') : label}
+          {loading ? loadingLabel ?? t('common.saving') : label}
         </AppText>
       </View>
     </Pressable>

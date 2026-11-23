@@ -26,12 +26,12 @@ import {
   TransactionFormScreen,
 } from '../presentation/screens/flows/FlowScreens';
 import {
-  DbKeyMissingScreen,
   NoticeScreen,
-  OnboardingGate,
+  OnboardingDraft,
   PrefsScreen,
   WelcomeScreen,
 } from '../presentation/screens/onboarding/OnboardingScreens';
+import {useSession} from '../presentation/session';
 import {layout, typography, useTheme} from '../presentation/theme';
 import {MainTabParamList, RootStackParamList, useRootNavigation} from './types';
 
@@ -97,9 +97,10 @@ function MainTabs() {
 
 export default function RootNavigator() {
   const {scheme, colors} = useTheme();
-  // shortcut: onboarding completion is in memory until MO-013 persists it in the prefs repository.
-  const [onboarded, setOnboarded] = useState(false);
-  const gate = useMemo(() => ({finish: () => setOnboarded(true)}), []);
+  // Completion and base currency are read from the vault DB preferences row (MO-054).
+  const onboarded = useSession().prefs.onboardedAt != null;
+  const [baseCurrency, setBaseCurrency] = useState<string | null>(null);
+  const draft = useMemo(() => ({baseCurrency, setBaseCurrency}), [baseCurrency]);
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
@@ -113,7 +114,7 @@ export default function RootNavigator() {
     },
   };
   return (
-    <OnboardingGate.Provider value={gate}>
+    <OnboardingDraft.Provider value={draft}>
       <NavigationContainer theme={navTheme}>
         <Stack.Navigator screenOptions={{headerShown: false}}>
           {onboarded ? (
@@ -139,13 +140,12 @@ export default function RootNavigator() {
               <Stack.Screen name="OnboardingWelcome" component={WelcomeScreen} />
               <Stack.Screen name="OnboardingNotice" component={NoticeScreen} />
               <Stack.Screen name="OnboardingPrefs" component={PrefsScreen} />
-              <Stack.Screen name="DbKeyMissing" component={DbKeyMissingScreen} />
             </>
           )}
           {/* Reachable from onboarding (base currency) and Settings. */}
           <Stack.Screen name="CurrencyPicker" component={CurrencyPickerScreen} options={{presentation: 'modal'}} />
         </Stack.Navigator>
       </NavigationContainer>
-    </OnboardingGate.Provider>
+    </OnboardingDraft.Provider>
   );
 }

@@ -147,6 +147,8 @@ Decisions only. The OpenAPI text is written in BE-034 (FX) and the v1.3 auth tas
 
 ### 11.1 FX daily table (v1.1, BE-034 / BE-032)
 
+> **Note (2026-11-23, HO-0131):** the rate-date rule is now decided in MONEY_RULES **R3-7**: the client sends the row's stored local date (`occurred_on`) unchanged, the server serves the provider's table for that date in `date_tz`, and an unpublished or not-yet-reached date stays `CONVERSION_PENDING` (never another date). Details and one contract refinement are in [`BE-032-fx-spike-notes.md`](BE-032-fx-spike-notes.md) §2: a date up to `today(date_tz) + 1` returns 404 `FX_NOT_YET_PUBLISHED` (users ahead of `date_tz`); 400 `FX_DATE_IN_FUTURE` is only for later dates. BE-034 writes the OpenAPI to match.
+
 `GET /v1/fx/daily?base=XXX&date=YYYY-MM-DD` → 200:
 
 | Field | Decision |

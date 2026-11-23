@@ -14,7 +14,6 @@ export type RootStackParamList = {
   OnboardingWelcome: undefined;
   OnboardingNotice: undefined;
   OnboardingPrefs: undefined;
-  DbKeyMissing: undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   PeriodOverview: undefined;
   TransactionForm: {transactionId?: string} | undefined;

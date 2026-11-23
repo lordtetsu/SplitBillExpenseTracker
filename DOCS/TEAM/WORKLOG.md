@@ -84,3 +84,7 @@ Satu entri per siklus orkestrator.
 - **Gelombang A siklus 5 selesai:** MO-046, MO-011, MO-004, MO-005 → Review; MO-005a, MO-002a, QA-015 (Hermes 15/15 terverifikasi independen), QA-012 → Done; QA-013 Review; bug **D-1 (S2)** PdfRenderer API 24; temuan D-3 (load_extension) & F2 (sisa WebView).
 - **HUM-014 Done** (Form + Group `split-bill-tester@googlegroups.com`); link dimasukkan ke kit rekrutmen.
 - Handoff HO-0151..0168; 16 ditutup. Keputusan s.d. DEC-T-127 (6 baris sempat bernomor 108–113 karena bug penomoran, dikoreksi).
+- **Gelombang B siklus 5:** DevOps (tutup K1/K2, D-3 load_extension, F2 WebView, copy legal, OPS-005 §6.4), Mobile (MO-054 composition root + routing state key + smoke DB-open R8, MO-056 D-1, kode intake native, port I8a/I8b, test JVM copyBounded), BE (review migrasi 002, catatan FX R3-7), PM (residual emulator, keputusan D-1, OCR baseline).
+- **Gelombang B siklus 5 selesai:** MO-046 Done (K1/K2 ditutup DevOps); MO-054 (composition root + **smoke R8: DB terbuka di build rilis**), MO-056 (fix D-1 via process `:pdf`), BE-006 Review; residual emulator diputuskan PM; D-3 & F2 WebView dinyatakan residual/debug-only. Verifikasi orkestrator: lint 0 warning, tsc OK, jest 208, JVM 4/4, i18n tanpa drift.
+- **Blocker freeze baru:** F1/F2 migrasi (→ MO-059, sebelum rilis v1.0).
+- Handoff HO-0169..0184; 21 ditutup. Keputusan s.d. DEC-T-135. Owner gate opsional baru: HUM-021, HUM-022.

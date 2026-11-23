@@ -24,8 +24,11 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** Rejection code only (AC5 key mapping in JS). Never carries a path, URI or dimension (I10). */
-class IntakeException(val code: String) : Exception(code)
+/**
+ * Rejection code only (AC5 key mapping in JS). Never carries a path, URI or dimension (I10).
+ * `limit`: the cap that rejected the file in whole MB / megapixels / pages (RCP §1.1), never the file's value.
+ */
+class IntakeException(val code: String, val limit: Int? = null) : Exception(code)
 
 /**
  * Receipt intake per INFRA/security/REVIEW-image-caps.md I1–I9 (ADR-MO-005).
@@ -83,7 +86,7 @@ object ReceiptIntake {
       val n = i.read(buf, 0, min(buf.size.toLong(), cap + 1 - total).toInt())
       if (n < 0) break
       total += n
-      if (total > cap) throw IntakeException("TOO_LARGE")
+      if (total > cap) throw IntakeException("TOO_LARGE", (cap shr 20).toInt())
       o.write(buf, 0, n)
     }
     if (total == 0L) throw IntakeException("CORRUPT")
@@ -108,9 +111,10 @@ object ReceiptIntake {
         var off = 16
         while (off + 4 <= boxEnd) { brands += String(h, off, 4, Charsets.US_ASCII); off += 4 }
         when {
-          brands.any { it in AVIF_BRANDS } -> throw IntakeException("UNSUPPORTED")
-          brands.any { it in HEIC_BRANDS } && Build.VERSION.SDK_INT >= 28 -> Kind.HEIC
-          else -> throw IntakeException("UNSUPPORTED") // HEIC on API 24–27 included (I2)
+          brands.any { it in AVIF_BRANDS } -> throw IntakeException("UNSUPPORTED_AVIF")
+          brands.any { it in HEIC_BRANDS } ->
+            if (Build.VERSION.SDK_INT >= 28) Kind.HEIC else throw IntakeException("UNSUPPORTED_HEIC_OS") // I2
+          else -> throw IntakeException("UNSUPPORTED")
         }
       }
       else -> throw IntakeException("UNSUPPORTED")
@@ -132,9 +136,12 @@ object ReceiptIntake {
 
   private fun checkBounds(kind: Kind, w: Int, h: Int) {
     if (w < 1 || h < 1) throw IntakeException("CORRUPT")
-    if (w > MAX_SIDE || h > MAX_SIDE) throw IntakeException("TOO_LARGE")
-    val maxArea = if (kind == Kind.JPEG || kind == Kind.HEIC) MAX_AREA_CAMERA else MAX_AREA_LOSSLESS
-    if (w.toLong() * h > maxArea) throw IntakeException("TOO_LARGE")
+    if (w > MAX_SIDE || h > MAX_SIDE) throw IntakeException("TOO_LARGE_SIDE")
+    if (kind == Kind.JPEG || kind == Kind.HEIC) {
+      if (w.toLong() * h > MAX_AREA_CAMERA) throw IntakeException("TOO_MANY_PIXELS", (MAX_AREA_CAMERA / 1_000_000).toInt())
+    } else if (w.toLong() * h > MAX_AREA_LOSSLESS) {
+      throw IntakeException("TOO_MANY_PIXELS_PNG_WEBP", (MAX_AREA_LOSSLESS / 1_000_000).toInt())
+    }
   }
 
   /** Smallest integer sample with longest side ≤ 4096 and (w/s) × (h/s) × 4 ≤ budget. */
@@ -236,22 +243,31 @@ object ReceiptIntake {
   }
 
   /** I9: PdfRenderer only; ≤ 10 pages; a password-protected file is ENCRYPTED. */
-  fun openPdf(staged: File): PdfRenderer {
+  fun openPdf(ctx: Context, staged: File): PdfRenderer {
     if (sniff(staged) != Kind.PDF) throw IntakeException("UNSUPPORTED")
-    val renderer = try {
-      PdfRenderer(ParcelFileDescriptor.open(staged, ParcelFileDescriptor.MODE_READ_ONLY))
-    } catch (e: SecurityException) {
-      throw IntakeException("ENCRYPTED")
-    } catch (e: IOException) {
-      throw IntakeException("CORRUPT")
-    }
+    // D-1: on API < 26 a failed PdfRenderer constructor breaks pdfium for the whole process, so the
+    // file is first opened in the :pdf process; only files that open there are opened here.
+    if (Build.VERSION.SDK_INT < 26) PdfProbeProvider.check(ctx, staged)
+    val renderer = createRenderer(staged)
     if (renderer.pageCount !in 1..MAX_PDF_PAGES) {
-      val code = if (renderer.pageCount > MAX_PDF_PAGES) "TOO_MANY_PAGES" else "CORRUPT"
+      val tooMany = renderer.pageCount > MAX_PDF_PAGES
       renderer.close()
-      throw IntakeException(code)
+      throw if (tooMany) IntakeException("TOO_MANY_PAGES", MAX_PDF_PAGES) else IntakeException("CORRUPT")
     }
     return renderer
   }
+
+  internal fun createRenderer(staged: File): PdfRenderer = try {
+    PdfRenderer(ParcelFileDescriptor.open(staged, ParcelFileDescriptor.MODE_READ_ONLY))
+  } catch (e: SecurityException) {
+    throw IntakeException("ENCRYPTED")
+  } catch (e: IOException) {
+    throw IntakeException("CORRUPT")
+  }
+
+  /** Only files in our staging dir may be probed or opened by path (the probe provider's input). */
+  internal fun isStagingFile(ctx: Context, f: File): Boolean =
+      f.canonicalFile.parentFile == File(ctx.cacheDir, STAGING_DIR).canonicalFile
 
   /** One page at a time; longest side ≤ 4096 and within the I3 budget whatever the page's point size. */
   fun renderPdfPage(ctx: Context, renderer: PdfRenderer, index: Int): WorkingCopy {

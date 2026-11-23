@@ -53,3 +53,11 @@ Removal means deleting the `*.property.test.ts` files and the devDependency. The
 ## GV-15 rule (answer to HO-0034 item 3)
 
 Stored and entered amounts are integers within `MAX_AMOUNT_MINOR` = 10^15 − 1, which is below 2^53. **Every intermediate product and every multi-row total is computed exactly in `bigint`**: amount × weight, amount × basis points, Σ weights, and report/settlement sums. The engine never rejects a valid bill because of an internal overflow. It never uses floats. Generators must therefore exercise amounts up to `MAX_AMOUNT_MINOR` together with weights up to 10,000 bp, which gives products near 10^19, above both 2^53 and 2^63.
+
+## Native JVM tests (addendum 2026-11-23, HO-0167)
+
+**Context.** Some native intake rules cannot be exercised on an emulator, e.g. a content provider that declares `OpenableColumns.SIZE = 1024` but streams more (`ReceiptIntake.copyBounded`, I1).
+**Decision.** `android/app/src/test` runs plain JVM unit tests with `testImplementation("junit:junit:4.13.2")`. It is the JUnit 4 version the React Native template and AndroidX test artifacts already use (it was already in the Gradle cache). No Robolectric and no mocking library: tests cover pure-Kotlin code (`java.io` only).
+**Security and privacy.** Test scope only: it is never packaged into the APK/AAB and has no runtime or permission effect. Fixtures are synthetic byte streams.
+**Bundle impact.** None (testImplementation). Run with `cd android && ./gradlew :app:testDebugUnitTest` (JDK 17).
+**Migration path.** If DevOps adds CI for it, the task is `:app:testDebugUnitTest`. Moving to JUnit 5 later is a test-only change.

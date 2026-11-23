@@ -66,3 +66,6 @@
 
 # Agent worktrees (orchestrator merges branches)
 .claude/worktrees/
+
+# Watchman transient cookies
+**/.watchman-cookie-*

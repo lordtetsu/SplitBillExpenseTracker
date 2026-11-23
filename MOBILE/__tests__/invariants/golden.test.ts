@@ -171,6 +171,42 @@ describe('§1 golden vectors (allocation units)', () => {
     expect(r.components[0]).toEqual({amount: -7, shares: [-2, -5]});
     expect(r.grandTotal).toBe(393);
   });
+  // QA/cases/money-split.md rev 4 §7b (fingerprint 79edfd8d633cacc4), MONEY_RULES R3-1, R3-2, R3-8.
+  const cx = [item(1, equal(0, 2)), item(2, assign(0)), item(5, all(4))];
+  test('I8-CX [Me, A, B, C]: 1 equal {Me, B}; 2 to Me; 5 equal all -> [4, 2, 1, 1]', () => {
+    expect(run(bill(4, cx)).totals).toEqual([4, 2, 1, 1]);
+  });
+  test('I8-CX rev: same items reversed -> [4, 1, 2, 1] (item order is input)', () => {
+    const rev = run(bill(4, [...cx].reverse())).totals;
+    expect(rev).toEqual([4, 1, 2, 1]);
+    // I8-CX I8a: each participant moves by at most 1 unit between the two orders.
+    expect(rev.every((v, i) => Math.abs(v - [4, 2, 1, 1][i]) <= 1)).toBe(true);
+  });
+  test('ADJ-03 txn discount 40 to A, adjustment +36 proportional -> [10, 26], totals [110, 286] = 396', () => {
+    const r = run(bill(2, [item(100, assign(0)), item(300, assign(1))], [
+      {kind: 'discount', amount: {fixed: 40}, split: assign(1)},
+      {kind: 'adjustment', amount: {fixed: 36}, split: proportional},
+    ]));
+    expect(r.components).toEqual([
+      {amount: -40, shares: [0, -40]},
+      {amount: 36, shares: [10, 26]},
+    ]);
+    expect(r.components[1].shares).not.toEqual([9, 27]); // ADJ-03 contrast: before-discount basis is wrong
+    expect(r.totals).toEqual([110, 286]);
+    expect(r.grandTotal).toBe(396);
+  });
+  test('GV-15e items 2 × 600T, txn discount 300T -> BILL_TOO_LARGE (subtotal 1.2Q > MAX)', () => {
+    const input = bill(2, [item(600_000_000_000_000, all(2)), item(600_000_000_000_000, all(2))], [
+      {kind: 'discount', amount: {fixed: 300_000_000_000_000}, split: proportional},
+    ]);
+    expect(errorOf(input)).toEqual({code: 'BILL_TOO_LARGE'});
+  });
+  test('GV-15e control: item = MAX, txn discount 1 -> accepted, grand total MAX - 1', () => {
+    const r = run(bill(2, [item(MAX_AMOUNT_MINOR, all(2))], [
+      {kind: 'discount', amount: {fixed: 1}, split: proportional},
+    ]));
+    expect(r.grandTotal).toBe(999_999_999_999_998);
+  });
   test('B1-EX Rp100.000 equal 3 -> stored [3333400, 3333300, 3333300]', () => {
     const idr = getCurrency('IDR')!;
     const r = run(bill(3, [item(10_000_000, all(3))], [], idr.quantum));

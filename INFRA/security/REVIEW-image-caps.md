@@ -44,8 +44,9 @@ A bomb is a small file that declares huge dimensions. Three limits stop it befor
 ### 2.3 Truncated and malformed files
 
 - **API ≥ 28:** the partial-image listener turns truncation into an error (I5).
-- **API 24–27 (residual, Low):** `BitmapFactory` may return a picture whose lower part is gray. The user sees the working copy on the review screen before saving, OCR simply finds less text, and the user's picked original is still in the gallery. This is a correctness annoyance, not a security issue. QA records it on the D5 smoke run and does not block on it.
+- **API 24–27 (residual, Low; widened cycle 5, D-2):** `BitmapFactory` may return a partially decoded **JPEG, PNG or WebP** whose lower part is gray. QA saw all three on D5 (API 24), `QA/reports/2026-11-23-intake-corpus.md` D-2. The user sees the working copy on the review screen before saving, OCR simply finds less text, and the user's picked original is still in the gallery. This is a correctness annoyance, not a security issue. QA records it on the D5 smoke run and does not block on it.
 - **Parser exploits (residual, Low–Medium):** the platform's Skia, libjpeg-turbo, libpng, libwebp and HEIF decoders run inside our process. A memory-corruption bug in a codec would run with our app's permissions, which means access to the user's own ledger. Mitigations: the allowlist (I2), the caps (I3), no AVIF (§2.4), and OS security patches. An `isolatedProcess` decoder service would contain such a bug, but it adds IPC and complexity. It is **not required for v1.0**; reconsider it if a codec CVE affects minSdk-era devices we support. The caps change does not alter this risk: the same decoders already run under the 20 MB / 50 MP caps.
+- **PDF on API 24–25 (cycle 5, D-1):** after a rejected PDF, the system `libpdfium` on Android 7.0 crashes on the next render. This is a near-null read of torn-down global state, so it is an availability bug, not an exploit finding. API 24–25 no longer get platform security patches. Security prefers disabling PDF intake on API 24–25, or a separate `:pdf` process. See `REVIEW-cycle5.md` §2.5.
 
 ### 2.4 HEIC and AVIF
 

@@ -2,7 +2,8 @@
 
 - **Task:** OPS-005 (prep only, **nothing has been run yet**) · **Owner:** lt-devops-security · **Date:** 2026-11-20
 - **Proves:** conditions C1–C5 of `INFRA/security/REVIEW-privacy-policy.md` §4, plus THREAT_MODEL §6 items 2–4. They **block the first upload to any Play track** (HO-0104).
-- **Device:** D3 = Samsung SM-S928B (Galaxy S24 Ultra), API 37, no root. It is in use by MO-010 now. Start only after MO confirms it is free (§0.4).
+- **Rev 2 (2026-11-23, HO-0149):** emulator only (DEC-T-107). Real device-to-device transfer is an accepted residual (DEC-T-121).
+- **Device:** **D1 = `lt-api37` emulator (`emulator-5554`)**, API 37, `google_apis` userdebug, so `adb root` is available. **Never the physical phone.** Wherever this plan says "D3" or "the phone", read it as D1. Optional cross-check on D2 (`lt-api36`, 5556) when Mobile is not using it.
 - **Package:** `com.lord.expenseTracker`.
 
 ## 0. Preconditions
@@ -12,7 +13,7 @@
 3. **Host tools:** `adb`, `bundletool` (≥ 1.17), `aapt2` and `apkanalyzer` (Android SDK build-tools / cmdline-tools), `tshark` (Wireshark CLI), `exiftool`, JDK 17.
 4. **Device sharing.**
    - Installing a differently signed build requires `adb uninstall com.lord.expenseTracker`, which wipes MO-010's test data. Agree on a slot with lt-mobile-engineer first.
-   - D3 is a real phone that may hold personal data. Therefore:
+   - Rev 2: D1 is an emulator with no personal data, so the following are kept as good practice only:
      - capture **only** our app (PCAPdroid app filter);
      - run `bmgr` **only** with our package name;
      - restore the backup transport and settings at the end (§6.3 step 8).
@@ -72,7 +73,7 @@ Pass:
 
 | Tool | Works on a release build? | What it shows | Limit |
 |---|---|---|---|
-| **PCAPdroid** (open source, uses the `VpnService` API; install from F-Droid or Play; the owner installs it) | **Yes**, and it can filter to one app | Every connection from our UID: DNS name, TLS SNI, IP, port, bytes, timing. It can export a `.pcap` | **No payload.** The release build does not trust user CAs, so TLS stays encrypted. Traffic that Google Play services sends *on our behalf* runs under the GMS UID and does not appear. This matters only for the thin ML Kit variant, which C2 rules out with the bundled-model checks in §4 (APK assets + S7 airplane-mode OCR). Only one VPN can run at a time. **Primary tool.** |
+| **PCAPdroid** (open source, uses the `VpnService` API). Rev 2: **lt-devops-security installs it on D1** from the official GitHub release (`emanuele-f/PCAPdroid`, latest non-pre-release). Record the version, the APK SHA-256 and the `apksigner verify --print-certs` signer SHA-256. The signer must match the one on the F-Droid build of the same app, a second independent source. Install with `adb -s emulator-5554 install`. Do not install it from an unofficial mirror | **Yes**, and it can filter to one app | Every connection from our UID: DNS name, TLS SNI, IP, port, bytes, timing. It can export a `.pcap` | **No payload.** The release build does not trust user CAs, so TLS stays encrypted. Traffic that Google Play services sends *on our behalf* runs under the GMS UID and does not appear. This matters only for the thin ML Kit variant, which C2 rules out with the bundled-model checks in §4 (APK assets + S7 airplane-mode OCR). Only one VPN can run at a time. **Primary tool.** |
 | `adb shell dumpsys netstats detail` | **Yes**, no install needed | Bytes and packets per UID and interface, in time buckets | No hosts. Bucket granularity is coarse, so compare snapshots taken before and after each step. **Cross-check for volume.** |
 | Android Studio Network Inspector | **No**: it needs `debuggable=true` and only hooks OkHttp/HttpURLConnection | — | Not used for evidence |
 | `tcpdump` on the device, or mitmproxy | No: needs root, or a user-CA trust that release does not have | — | Not used |
@@ -180,7 +181,7 @@ Pass:
 - The `.ab` file is header-only (well under 1 KB) or the command is refused (`adb backup` is deprecated on API 37).
 
 ### 6.3 Device-transfer simulation (Android "Test backup and restore": local transport)
-Only if `bmgr list transports` lists `com.android.localtransport/.LocalTransport`. If it does not (some Samsung builds), skip to §6.4.
+**Mandatory on D1** (rev 2). On 2026-11-23, D1 listed `com.android.localtransport/.LocalTransport` and `com.google.android.gms/.backup.migrate.service.D2dTransport`; Backup Manager was disabled. On the emulator, run `adb shell bmgr enable true` first, and set it back at step 8. The `is_device_transfer=true` run below is the C3 evidence for device-to-device transfer (DEC-T-121).
 1. `adb shell settings get secure backup_local_transport_parameters` — record the original value.
 2. `adb shell bmgr transport com.android.localtransport/.LocalTransport`
 3. `adb shell settings put secure backup_local_transport_parameters 'is_device_transfer=true'`
@@ -190,12 +191,16 @@ Only if `bmgr list transports` lists `com.android.localtransport/.LocalTransport
 7. Repeat steps 3–6 with `'is_encrypted=true'` (cloud backup with end-to-end encryption) and with an empty value (plain cloud).
 8. Restore the device: `adb shell bmgr transport <the original transport from §6.2>`, then `adb shell settings delete secure backup_local_transport_parameters` (or put back the value from step 1).
 
-### 6.4 Real device-to-device transfer (owner, needs a second phone)
-This needs a second Android 12+ phone that can be factory-reset. Do it after the build is on the internal track, so the target phone can install the app from Play during setup. On the target phone, in the setup wizard, choose **Copy apps & data** (cable or wireless) from D3, or use Samsung Smart Switch. Then open Split Bill on the target. **Pass:** onboarding appears, with no data and no key-missing screen. This becomes a HUM task when scheduled.
+### 6.4 Real device-to-device transfer: accepted residual (DEC-T-121)
+The owner accepted this residual on 2026-11-23 (HUM-019, DEC-T-121). No real transfer between two phones is run for v1.0. The C3 evidence is: (1) the §6.1 static review of `dataExtractionRules` (`<device-transfer>` excludes every domain) and `fullBackupContent`; (2) §6.2 `bmgr` on the release build; (3) the §6.3 local-transport run with `is_device_transfer=true`, then `is_encrypted=true`, then empty, on D1. Record all three as passed in OPS-005-RESULTS and list this row in the RELEASE_PLAN residuals next to DEC-T-107. **Reopen trigger:** a second test phone becomes available, a vitals or support report shows a key-missing screen after a phone migration, or the backup rules change.
 
 ## 7. No files left after delete (C5)
 
-The release build is not debuggable and the device is not rooted, so the app's private directory cannot be listed. Three layers cover it:
+Rev 2: D1 is a userdebug emulator, so **`adb root` lists the release build's private files directly**. This is the authoritative layer (layer 0 below). Layers 1-3 remain as cross-checks.
+
+0. **Release build, exact (emulator root).** `adb -s emulator-5554 root`, then at B0, B1, B2 and B3: `adb shell "find /data/data/com.lord.expenseTracker /data/user_de/0/com.lord.expenseTracker -type f -exec ls -ln {} \\;"`. Finish with `adb unroot`. Pass: the same as layer 3. Also: **no `app_webview/` and no `shared_prefs/WebViewChromiumPrefs.xml` at any point** (HO-0152, MO-055). Baseline from 2026-11-23, release cold start, fresh install: only `files/profileInstalled` and `cache/oat_primary/arm64/base.art`.
+
+The original layers:
 
 1. **Release build, coarse (sizes).** Use Settings › Apps › Split Bill › Storage; opening this page refreshes the numbers. Optionally cross-check with `adb shell dumpsys diskstats | grep -A3 -i expensetracker` (this may be cached). Record "Data" and "Cache" at four points:
    - B0: after the first launch and onboarding;

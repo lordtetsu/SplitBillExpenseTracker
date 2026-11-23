@@ -15,10 +15,12 @@ interface Props {
   chevron?: boolean;
   destructive?: boolean;
   accessibilityLabel?: string;
+  /** Picker rows: exposes accessibilityState.selected and a check mark. */
+  selected?: boolean;
 }
 
 /** SettingsRow / generic list row (COMPONENTS #27). One focus stop, ≥48dp. */
-export function ListRow({title, testID, subtitle, trailing, icon, onPress, chevron, destructive, accessibilityLabel}: Props) {
+export function ListRow({title, testID, subtitle, trailing, icon, onPress, chevron, destructive, accessibilityLabel, selected}: Props) {
   const {colors} = useTheme();
   const body = (
     <>
@@ -40,6 +42,7 @@ export function ListRow({title, testID, subtitle, trailing, icon, onPress, chevr
       ) : (
         trailing
       )}
+      {selected ? <Icon name="check" color={colors.primary} /> : null}
       {chevron ? <Icon name="chevron_right" color={colors.onSurfaceVariant} /> : null}
     </>
   );
@@ -56,6 +59,7 @@ export function ListRow({title, testID, subtitle, trailing, icon, onPress, chevr
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={selected === undefined ? undefined : {selected}}
       style={({pressed}) => [styles.row, pressed ? {backgroundColor: colors.surfaceContainerHigh} : null]}>
       {body}
     </Pressable>

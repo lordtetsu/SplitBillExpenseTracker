@@ -51,7 +51,7 @@ export function ScreenFrame({testID, title, children, onBack, onLocalOnlyPress, 
           />
         ) : null}
       </View>
-      <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">{children}</ScrollView>
       {footer ? (
         <View
           style={[

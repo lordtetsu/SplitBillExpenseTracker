@@ -97,6 +97,8 @@ Severity is likelihood × impact for a guest-only local app: **H** must be fixed
 - T6: screenshots allowed in-app.
 - T12: sideloaded repackaged APKs.
 - No backup at all, so device loss means data loss (R8, which is a product choice).
+- D-3 (Low, DevOps-Sec ruling 2026-11-23, HO-0165; PM to log): op-sqlite enables the SQLite `load_extension()` SQL function on every connection. It is unreachable because all SQL is constant or bound (S1 guard), and the function is DIRECTONLY, so schema objects cannot call it. Reopen on any dynamic SQL, any release SQL console, or any op-sqlite bump (`REVIEW-cycle5.md` §2.3).
+- K1 flip side (Low, 2026-11-23): a permanent non-tag Keystore failure keeps the user on DbOpenFailed with no in-app reset. This avoids data loss; the FAQ covers it (`REVIEW-cycle5.md` §1).
 
 ## 6. Verification checklist (OPS-005 evidence, release build)
 

@@ -53,6 +53,12 @@
             android:name="android.support.FILE_PROVIDER_PATHS"
             android:resource="@xml/file_paths" />
       </provider>
+      <!-- D-1 (MO-056): PDFs are first opened in this separate process on API < 26; not exported. -->
+      <provider
+        android:name=".receipt.PdfProbeProvider"
+        android:authorities="${applicationId}.pdfprobe"
+        android:process=":pdf"
+        android:exported="false" />
       <!-- Photo Picker backport for API < 30 via Google Play services (no dependency added). -->
       <service
         android:name="com.google.android.gms.metadata.ModuleDependencies"

@@ -176,4 +176,20 @@ const m002: Migration = {
   ],
 };
 
-export const MIGRATIONS: readonly Migration[] = [m001, m002];
+// MO-054/MO-013: device preferences live in the vault DB (one row), never in AsyncStorage.
+// onboarded_at implies the R8 ack and a base currency (ONB §1 step 4).
+const m003: Migration = {
+  version: 3,
+  name: 'preferences',
+  statements: [
+    `CREATE TABLE preferences (
+      slot INTEGER PRIMARY KEY NOT NULL CHECK (slot = 1),
+      base_currency TEXT CHECK (base_currency IS NULL OR (length(base_currency) = 3 AND base_currency = upper(base_currency))),
+      r8_acknowledged_at INTEGER CHECK (r8_acknowledged_at IS NULL OR typeof(r8_acknowledged_at) = 'integer'),
+      onboarded_at INTEGER CHECK (onboarded_at IS NULL OR typeof(onboarded_at) = 'integer'),
+      updated_at INTEGER NOT NULL CHECK (typeof(updated_at) = 'integer'),
+      CHECK (onboarded_at IS NULL OR (base_currency IS NOT NULL AND r8_acknowledged_at IS NOT NULL)))`,
+  ],
+};
+
+export const MIGRATIONS: readonly Migration[] = [m001, m002, m003];

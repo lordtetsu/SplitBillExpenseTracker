@@ -215,13 +215,25 @@ describe('migrations on a real SQLite engine', () => {
         [randomUUID(), rev, pid],
       );
     }
-    expect(await migrate(db, MIGRATIONS)).toEqual({ ok: true, value: [2] });
+    expect(await migrate(db, MIGRATIONS)).toEqual({ ok: true, value: [2, 3] });
     const rows = (await db.execute('SELECT person_id, position FROM bill_participant ORDER BY rowid')).rows;
     expect(rows.map(r => [r.person_id, r.position])).toEqual([
       [me, 0],
       [a, 1],
     ]);
     await expect(db.execute('UPDATE bill_participant SET position = 5')).rejects.toThrow('IMMUTABLE_ROW');
+  });
+});
+
+describe('PreferencesRepository', () => {
+  it('defaults to empty, merges updates, and refuses onboarding without currency and R8 ack', async () => {
+    const s = await setup();
+    expect(await s.repos.preferences.get()).toEqual({ baseCurrency: null, r8AcknowledgedAt: null, onboardedAt: null });
+    await s.uow.run(tx => s.repos.preferences.update(tx, { r8AcknowledgedAt: 5 }));
+    await expect(s.uow.run(tx => s.repos.preferences.update(tx, { onboardedAt: 6 }))).rejects.toThrow();
+    await s.uow.run(tx => s.repos.preferences.update(tx, { baseCurrency: 'IDR', onboardedAt: 6 }));
+    expect(await s.repos.preferences.get()).toEqual({ baseCurrency: 'IDR', r8AcknowledgedAt: 5, onboardedAt: 6 });
+    await expect(s.uow.run(tx => s.repos.preferences.update(tx, { baseCurrency: 'idr' }))).rejects.toThrow();
   });
 });
 

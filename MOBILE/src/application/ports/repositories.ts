@@ -146,3 +146,17 @@ export interface BillDraftRepository {
   get(tx?: TxScope): Promise<BillDraft | null>;
   clear(tx: TxScope): Promise<void>;
 }
+
+/** Device preferences (MO-013). Device-local, never synced, so nothing is enqueued. */
+export interface Preferences {
+  baseCurrency: string | null;
+  r8AcknowledgedAt: number | null;
+  onboardedAt: number | null;
+}
+
+export interface PreferencesRepository {
+  /** Defaults (all null) when the row does not exist yet. */
+  get(tx?: TxScope): Promise<Preferences>;
+  /** Merges the given fields into the single row. */
+  update(tx: TxScope, patch: Partial<Preferences>): Promise<Preferences>;
+}

@@ -1,17 +1,21 @@
 /**
  * MO-010/MO-011/MO-046 on-device evidence harness and QA hooks. DEBUG ONLY (called from index.js
- * under __DEV__; the ltdebug:// intent filter exists only in the debug manifest). Opens the ledger at
- * start, then: adb shell am start -d 'ltdebug://db/<action>[?query]'
+ * under __DEV__; the ltdebug:// intent filter exists only in the debug manifest). The app's own
+ * connection is opened by the composition root (MO-054); `fault` acts on it too, because
+ * withDbFaults reads the shared dbFaults flags. Harness-only actions need `open` first (a second
+ * connection): adb shell am start -d 'ltdebug://db/<action>[?query]'
  *   open        reopen; on failure also logs the native vault code (K1: KEYSTORE_FAILED vs reset codes)
  *   roundtrip   write + read back one of each entity through the repositories (synthetic rows)
  *   counts      row counts per table (HO-0107 d)
  *   bench       10k transaction inserts via insertMany in one unit, then rolled back
  *   fault       ?read=1&write=full|io&latency=<ms>&attach=1 ; no query clears all (HO-0071)
  *   wipe        Delete all data path (close DB → native wipe); then check aliases (HO-0112 3)
+ *   reload      reload JS in the same process, so the app relaunches (MO-054) while native debug
+ *               flags such as unwrap-fault-on survive (a force-stop would clear them)
  * Logs codes, counts and timings only (tag [MO-011]). All rows are synthetic.
  */
 import { open } from '@op-engineering/op-sqlite';
-import { Linking } from 'react-native';
+import { DevSettings, Linking } from 'react-native';
 import type { EntityId } from '../../domain/shared/entityId';
 import {
   CURRENCY_REGISTRY_REVISION,
@@ -205,6 +209,9 @@ async function run(url?: string | null) {
   if (action === 'open') {
     return openDb();
   }
+  if (action === 'reload') {
+    return DevSettings.reload();
+  }
   if (action === 'fault') {
     clearDbFaults();
     dbFaults.readFail = q('read') === '1';
@@ -242,9 +249,13 @@ async function run(url?: string | null) {
 /** Name kept for index.js. */
 export async function runPersistenceSpike(): Promise<void> {
   const fail = (e: unknown) => log('harness error', String((e as Error)?.message).slice(0, 80));
-  await openDb();
+  // No open at start: a second key unwrap here would race the composition root's launch (MO-054).
   Linking.addEventListener('url', ({ url }) => {
     run(url).catch(fail);
   });
-  await run(await Linking.getInitialURL());
+  const initial = await Linking.getInitialURL();
+  // The launch URL survives a reload, so `reload` from it would loop forever.
+  if (!initial?.startsWith('ltdebug://db/reload')) {
+    await run(initial);
+  }
 }

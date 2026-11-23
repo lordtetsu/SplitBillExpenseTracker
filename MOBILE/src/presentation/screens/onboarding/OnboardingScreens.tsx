@@ -1,13 +1,18 @@
-// Shells for screens/onboarding.md (MO-004). Behaviour (prefs persistence, base-currency validation) is MO-013.
-import React, {createContext, useContext} from 'react';
-import {StyleSheet, View} from 'react-native';
+// screens/onboarding.md §1–3. MO-054 persists the R8 ack, base currency and completion in the vault
+// DB; language/format locale/timezone/week start pickers are still MO-013.
+import React, {createContext, useContext, useState} from 'react';
+import {AccessibilityInfo, StyleSheet, View} from 'react-native';
 import {useRootNavigation} from '../../../navigation/types';
-import {AppText, Button, Icon, IconName, ListRow, ScreenFrame} from '../../components';
+import {AppText, Button, EmptyState, Icon, IconName, ListRow, ScreenFrame} from '../../components';
 import {MessageKey, useI18n} from '../../i18n';
+import {useSession} from '../../session';
 import {space, useTheme} from '../../theme';
 
-/** Set by the root navigator; finishing onboarding swaps the stack to MainTabs. */
-export const OnboardingGate = createContext<{finish: () => void}>({finish: () => {}});
+/** In-memory onboarding choices until Finish writes them (ONB §1: killing the app restarts at step 1). */
+export const OnboardingDraft = createContext<{baseCurrency: string | null; setBaseCurrency: (code: string) => void}>({
+  baseCurrency: null,
+  setBaseCurrency: () => {},
+});
 
 function Step({n}: {n: number}) {
   const {t} = useI18n();
@@ -21,6 +26,7 @@ function Step({n}: {n: number}) {
 export function WelcomeScreen() {
   const {t} = useI18n();
   const nav = useRootNavigation();
+  const {prefs} = useSession();
   return (
     <ScreenFrame
       testID="onboarding-welcome-screen"
@@ -29,7 +35,7 @@ export function WelcomeScreen() {
         <Button
           testID="onboarding-start"
           label={t('onboarding.welcome.start')}
-          onPress={() => nav.navigate('OnboardingNotice')}
+          onPress={() => nav.navigate(prefs.r8AcknowledgedAt ? 'OnboardingPrefs' : 'OnboardingNotice')}
         />
       }>
       <Step n={1} />
@@ -52,6 +58,16 @@ export function NoticeScreen() {
   const {t} = useI18n();
   const {colors} = useTheme();
   const nav = useRootNavigation();
+  const {savePrefs, services} = useSession();
+  const [failed, setFailed] = useState(false);
+  const ack = async () => {
+    try {
+      await savePrefs({r8AcknowledgedAt: services.clock.nowMs()});
+      nav.navigate('OnboardingPrefs');
+    } catch {
+      setFailed(true);
+    }
+  };
   return (
     <ScreenFrame
       testID="onboarding-notice-screen"
@@ -61,10 +77,19 @@ export function NoticeScreen() {
         <Button
           testID="onboarding-local-only-ack"
           label={t('onboarding.localOnly.ack')}
-          onPress={() => nav.navigate('OnboardingPrefs')}
+          onPress={ack}
         />
       }>
       <Step n={2} />
+      {failed ? (
+        <EmptyState
+          testID="onboarding-state-save-failed"
+          icon="error"
+          title={t('state.saveFailed.title')}
+          body={t('state.saveFailed.body')}
+          action={{testID: 'onboarding-save-retry', label: t('common.retry'), onPress: ack}}
+        />
+      ) : null}
       <AppText variant="headlineMd" accessibilityRole="header">
         {t('onboarding.localOnly.title')}
       </AppText>
@@ -86,43 +111,63 @@ export function NoticeScreen() {
 export function PrefsScreen() {
   const {t} = useI18n();
   const nav = useRootNavigation();
-  const gate = useContext(OnboardingGate);
+  const {savePrefs, services} = useSession();
+  const {baseCurrency} = useContext(OnboardingDraft);
+  const [missing, setMissing] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const finish = async () => {
+    if (!baseCurrency) {
+      setMissing(true);
+      AccessibilityInfo.announceForAccessibility(t('onboarding.prefs.baseCurrencyMissing'));
+      return;
+    }
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      // One unit: currency + completion (ONB §1 step 4); the stack swaps to MainTabs on success.
+      await savePrefs({baseCurrency, onboardedAt: services.clock.nowMs()});
+    } catch {
+      setSaveFailed(true);
+      setSaving(false);
+    }
+  };
   return (
     <ScreenFrame
       testID="onboarding-prefs-screen"
       title={t('onboarding.prefs.title')}
       onBack={() => nav.goBack()}
-      footer={<Button testID="onboarding-finish" label={t('onboarding.finish')} onPress={gate.finish} />}>
+      footer={<Button testID="onboarding-finish" label={t('onboarding.finish')} loading={saving} onPress={finish} />}>
       <Step n={3} />
       <AppText>{t('onboarding.prefs.body')}</AppText>
+      {saveFailed ? (
+        <EmptyState
+          testID="onboarding-state-save-failed"
+          icon="error"
+          title={t('state.saveFailed.title')}
+          body={t('state.saveFailed.body')}
+          action={{testID: 'onboarding-save-retry', label: t('common.retry'), onPress: finish}}
+        />
+      ) : null}
       <ListRow
         testID="onboarding-field-base-currency"
         title={t('prefs.baseCurrency')}
         subtitle={t('prefs.baseCurrency.hint')}
-        trailing={t('common.required')}
+        trailing={baseCurrency ?? t('common.required')}
         chevron
         onPress={() => nav.navigate('CurrencyPicker')}
       />
+      {missing && !baseCurrency ? (
+        <View testID="onboarding-state-validation">
+          <AppText testID="onboarding-field-base-currency-error" color="error" accessibilityLiveRegion="polite">
+            {t('onboarding.prefs.baseCurrencyMissing')}
+          </AppText>
+        </View>
+      ) : null}
       <ListRow testID="onboarding-field-language" title={t('prefs.language')} subtitle={t('prefs.language.hint')} chevron />
       <ListRow testID="onboarding-field-format-locale" title={t('prefs.formatLocale')} chevron />
       <ListRow testID="onboarding-field-timezone" title={t('prefs.timezone')} chevron />
       <ListRow testID="onboarding-field-week-start" title={t('prefs.weekStart')} chevron />
-    </ScreenFrame>
-  );
-}
-
-export function DbKeyMissingScreen() {
-  const {t} = useI18n();
-  const {colors} = useTheme();
-  return (
-    <ScreenFrame testID="db-key-missing-screen" title={t('app.name')}>
-      <Icon name="lock_reset" size={48} color={colors.onSurfaceVariant} />
-      <AppText variant="headlineMd" accessibilityRole="header">
-        {t('state.dbKeyMissing.title')}
-      </AppText>
-      <AppText>{t('state.dbKeyMissing.body')}</AppText>
-      {/* shortcut: reset does nothing until the delete-all use case lands (MO-037); keep the hook stable. */}
-      <Button testID="db-key-missing-reset" variant="destructive" label={t('state.dbKeyMissing.reset')} onPress={() => {}} />
     </ScreenFrame>
   );
 }

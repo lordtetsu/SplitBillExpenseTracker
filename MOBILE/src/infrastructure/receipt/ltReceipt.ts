@@ -13,27 +13,33 @@ const KNOWN: ReadonlySet<string> = new Set<IntakeErrorCode>([
   'CANCELLED',
   'NO_CAMERA_APP',
   'UNSUPPORTED',
+  'UNSUPPORTED_HEIC_OS',
+  'UNSUPPORTED_AVIF',
   'CORRUPT',
   'ENCRYPTED',
   'TOO_LARGE',
+  'TOO_LARGE_SIDE',
+  'TOO_MANY_PIXELS',
+  'TOO_MANY_PIXELS_PNG_WEBP',
   'TOO_MANY_PAGES',
   'NO_SPACE',
   'TIMEOUT',
   'BUSY',
 ]);
 
-/** Native rejection code → typed error. Messages are never read or forwarded (I10). */
+/**
+ * Native rejection code → typed error. Messages are never read or forwarded (I10); only a whole,
+ * positive `userInfo.limit` passes through. NO_ACTIVITY, NOT_FOUND, OCR_FAILED and unknown → FAILED.
+ */
 export function mapIntakeError(e: unknown): IntakeError {
-  const code = (e as { code?: unknown })?.code;
-  if (code === 'OCR_FAILED' || code === 'NOT_FOUND') {
+  const { code, userInfo } = (e ?? {}) as { code?: unknown; userInfo?: { limit?: unknown } };
+  if (typeof code !== 'string' || !KNOWN.has(code)) {
     return { code: 'FAILED' };
   }
-  return {
-    code:
-      typeof code === 'string' && KNOWN.has(code)
-        ? (code as IntakeErrorCode)
-        : 'FAILED',
-  };
+  const limit = userInfo?.limit;
+  return Number.isInteger(limit) && (limit as number) > 0
+    ? { code: code as IntakeErrorCode, limit: limit as number }
+    : { code: code as IntakeErrorCode };
 }
 
 const copy = (c: NativeWorkingCopy): WorkingCopy => ({

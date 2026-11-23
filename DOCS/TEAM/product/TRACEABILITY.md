@@ -29,7 +29,7 @@ The evidence column says **what will prove it**. Evidence becomes a path or a te
 | FR-010, FR-015, SRC-001, SRC-006, MO-036 (camera) | ST-RCP-01 | Scan receipt | MO-030, MO-031 | ST-RCP-01 AC1–3, AC5, AC6 (200 MP working copy, EXIF stripped); T4 fuzz corpus | Planned (G3) |
 | FR-011 (cut-line 2) | ST-RCP-01 AC4 | Crop/rotate | MO-030, MO-031 | Fixture R-CROP | Planned (G3) or v1.1 |
 | SRC-002/007 (share), SRC-003, SRC-004 (cut-line 1) | ST-RCP-02 | Share-in, PDF pages | MO-030, MO-031 | ST-RCP-02 AC1–2; T5 tests | Planned (G3) |
-| FR-012, FR-013, FR-014, FR-016, SRC-005, MER-001, MER-004 lite, AC-002, AC-003 (R7) | ST-RCP-03 | OCR review | MO-031, QA-004, PM-005 | QA-004 receipt set, X % threshold, NFR-001 | Planned (G3) |
+| FR-012, FR-013, FR-014, FR-016, SRC-005, MER-001, MER-004 lite, AC-002, AC-003 (R7) | ST-RCP-03 | OCR review | MO-031, QA-004, PM-005 | QA-004 synthetic gate set, X = 85 % (clean ≥ 95, degraded ≥ 70; P5-5), NFR-001 proxy p95 ≤ 0.75 s on D4 (R-E3) | Planned (G3) |
 | FR-017 (local), SRC-009, DEC-ATTACH-01 (local) | ST-RCP-04 | Bill detail | MO-031 | ST-RCP-04 AC1–2 | Planned (G3) |
 | PRD §5.6 export, AC-009 | ST-DAT-01 | Export | MO-017 | ST-DAT-01 AC1–3; CSV injection test | Planned (G3) |
 | PRD §5.6 basic share | ST-DAT-02 | Share summary | MO-017 | ST-DAT-02 AC1 | Planned (G3) |

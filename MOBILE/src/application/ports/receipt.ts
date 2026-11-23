@@ -4,17 +4,23 @@ import type { Result } from '../../domain/shared/result';
 export type IntakeErrorCode =
   | 'CANCELLED' // picker/camera dismissed: no message (receipt-source "Picker cancelled")
   | 'NO_CAMERA_APP' // receipt.camera.unavailable
-  | 'UNSUPPORTED' // receipt.error.unsupported (magic bytes, AVIF, HEIC < API 28, MIME mismatch)
+  | 'UNSUPPORTED' // receipt.error.unsupported (magic bytes, MIME mismatch, non-content URI)
+  | 'UNSUPPORTED_HEIC_OS' // receipt.error.heicUnsupported (HEIC/HEIF on API < 28)
+  | 'UNSUPPORTED_AVIF' // receipt.error.avifUnsupported
   | 'CORRUPT' // receipt.error.corrupt (truncated/malformed, decoder failure, out of memory)
   | 'ENCRYPTED' // receipt.error.encrypted
-  | 'TOO_LARGE' // receipt.error.tooLarge (bytes, megapixels or side)
-  | 'TOO_MANY_PAGES' // receipt.error.tooManyPages
+  | 'TOO_LARGE' // receipt.error.tooLarge, limit = MB (64 image / 20 PDF)
+  | 'TOO_LARGE_SIDE' // receipt.error.sideTooLong (side > 32,768 px)
+  | 'TOO_MANY_PIXELS' // receipt.error.tooManyPixels, limit = MP (JPEG/HEIC)
+  | 'TOO_MANY_PIXELS_PNG_WEBP' // receipt.error.tooManyPixelsPngWebp, limit = MP
+  | 'TOO_MANY_PAGES' // receipt.error.tooManyPages, limit = pages
   | 'NO_SPACE'
   | 'TIMEOUT' // I6: decode 15 s / OCR 30 s; shown as corrupt ("could not read")
   | 'BUSY'
   | 'FAILED'; // anything unexpected; never "nothing happened"
 
-export type IntakeError = { code: IntakeErrorCode };
+/** `limit`: the cap that rejected the file, in whole MB / megapixels / pages (RCP §1.1, A23). */
+export type IntakeError = { code: IntakeErrorCode; limit?: number };
 
 /** EXIF-free JPEG, longest side ≤ 4096 px, stored under app-private files/ (the receipt attachment). */
 export interface WorkingCopy {

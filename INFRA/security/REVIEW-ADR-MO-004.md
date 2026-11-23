@@ -113,13 +113,25 @@ Per-file AES-256-GCM through platform `javax.crypto`, with a separate Keystore-w
 
 | ID | Condition | Owner | Due |
 |---|---|---|---|
-| K1 | Narrow the `DB_KEY_INVALID` mapping (tag/invalidated/format only). Everything else maps to `KEYSTORE_FAILED` → `DB_OPEN_FAILED`. UX offers retry before reset. | lt-mobile-engineer (+ UX) | before G2 |
-| K2 | `@Synchronized` on `loadOrCreate` / `wipe` | lt-mobile-engineer | before G2 |
+| K1 | Narrow the `DB_KEY_INVALID` mapping (tag/invalidated/format only). Everything else maps to `KEYSTORE_FAILED` → `DB_OPEN_FAILED`. UX offers retry before reset. | lt-mobile-engineer (+ UX) | **Closed 2026-11-23** (§Closure) |
+| K2 | `@Synchronized` on `loadOrCreate` / `wipe` | lt-mobile-engineer | **Closed 2026-11-23** |
 | R1 | The key literal never outlives `openLedgerDb`, is never in state, logs or errors. Release is non-debuggable. | lt-mobile-engineer, verified in OPS-005 | ongoing |
 | EXC-OPS-001 | C1 exception (see §3). MO-044 merged before 2026-12-20 or before G6, whichever is first. | lt-mobile-engineer / DevOps-Sec | 2026-12-20 |
 | R8 | DB-open smoke test on the first R8 internal build | lt-release-manager / QA | before G2 |
-| S1 | Bound parameters only, no `loadExtension`; grep check in QA/CI | lt-mobile-engineer / QA | MO-011 |
+| S1 | Bound parameters only, no `loadExtension`; grep check in QA/CI | lt-mobile-engineer / QA | **Closed 2026-11-23** (guard `sqlSafety.test.ts`; native capability = residual D-3, REVIEW-cycle5 §2.3) |
 | A1 | MO-031 follows §6 and gets a DevOps-Sec review before merge | lt-mobile-engineer | MO-031 |
-| D1 | ADR text: own-AAR task is MO-044, not MO-042 | lt-mobile-engineer | next edit |
+| D1 | ADR text: own-AAR task is MO-044, not MO-042 | lt-mobile-engineer | **Closed 2026-11-23** |
+| D2 | `VaultModule.debugUnwrapFault` comment says R8 folds it; it does not (NativeModule keep rule). Fix the comment; optionally move the seam out of the module class | lt-mobile-engineer | next edit (not G2) |
 
 **Effect on gates.** From the security side, ADR-MO-004 is Accepted and **does not block G1**. G2 requires K1, K2, the R8 smoke test, and EXC-OPS-001 still being in force.
+
+## Closure (cycle 5, HO-0151, 2026-11-23, commit `a9469ee`)
+
+K1, K2, D1 and S1 are **closed**. The evidence is in `REVIEW-cycle5.md` §1. In short:
+
+- **K1:** `unwrap()` maps only a bad blob format, `AEADBadTagException` and `KeyPermanentlyInvalidatedException` to `DB_KEY_INVALID`. Every other exception becomes `KEYSTORE_FAILED`, which JS maps to `DB_OPEN_FAILED` (retry only). UX: DbOpenFailed never offers reset, and DbKeyMissing offers reset only after a failed retry. Mobile's runtime proof is the `unwrap-fault-on` run on emulator 5556.
+- **K2:** `@Synchronized` on `loadOrCreate` and `wipe`.
+- **D1:** the ADR names MO-044.
+- **S1:** `__tests__/infrastructure/sqlSafety.test.ts`. The SQL function op-sqlite still enables natively is ruled an accepted Low residual (D-3, `REVIEW-cycle5.md` §2.3).
+- **Residual (Informational, accepted):** `debugUnwrapFault` stays in the release dex. `dexdump` shows the field, a getter read once in `unwrap()`, and a setter with 0 callers. Only code already running in-process could set it. See D2.
+- **Still open for G2:** the R8 DB-open smoke test, and EXC-OPS-001 still being in force.

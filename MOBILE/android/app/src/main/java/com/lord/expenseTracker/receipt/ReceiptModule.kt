@@ -180,7 +180,7 @@ class ReceiptModule(private val rc: ReactApplicationContext) : NativeLtReceiptSp
         // The camera app wrote this file: same untrusted-input path as any other image (I1–I8).
         runBounded(p.promise, DECODE_LIMIT_MS, onLate = ::discardCopy, cleanup = { file.delete() }) {
           try {
-            if (file.length() > ReceiptIntake.IMAGE_CAP) throw IntakeException("TOO_LARGE")
+            if (file.length() > ReceiptIntake.IMAGE_CAP) throw IntakeException("TOO_LARGE", (ReceiptIntake.IMAGE_CAP shr 20).toInt())
             val kind = ReceiptIntake.sniff(file)
             if (kind == ReceiptIntake.Kind.PDF) throw IntakeException("UNSUPPORTED")
             copyMap(ReceiptIntake.importImage(rc, file, kind))
@@ -211,7 +211,8 @@ class ReceiptModule(private val rc: ReactApplicationContext) : NativeLtReceiptSp
     } catch (e: ActivityNotFoundException) {
       pending = null
       p.cameraFile?.delete()
-      p.promise.reject(if (p.request == REQ_CAMERA) "NO_CAMERA_APP" else "UNSUPPORTED", "UNAVAILABLE")
+      // A missing picker is not "file type unsupported" (RCP §1.1): NO_ACTIVITY maps to FAILED in JS.
+      p.promise.reject(if (p.request == REQ_CAMERA) "NO_CAMERA_APP" else "NO_ACTIVITY", "UNAVAILABLE")
     }
   }
 
@@ -232,7 +233,7 @@ class ReceiptModule(private val rc: ReactApplicationContext) : NativeLtReceiptSp
     val staged = ReceiptIntake.newStagingFile(rc, "pdf")
     try {
       ReceiptIntake.stage(rc, uri, ReceiptIntake.PDF_CAP, staged)
-      return registerPdf(ReceiptIntake.openPdf(staged), staged)
+      return registerPdf(ReceiptIntake.openPdf(rc, staged), staged)
     } catch (t: Throwable) {
       staged.delete()
       throw t
@@ -246,8 +247,8 @@ class ReceiptModule(private val rc: ReactApplicationContext) : NativeLtReceiptSp
       ReceiptIntake.stage(rc, uri, ReceiptIntake.IMAGE_CAP, staged)
       val kind = ReceiptIntake.sniff(staged)
       if (kind != ReceiptIntake.Kind.PDF) return copyMap(ReceiptIntake.importImage(rc, staged, kind))
-      if (staged.length() > ReceiptIntake.PDF_CAP) throw IntakeException("TOO_LARGE")
-      val map = registerPdf(ReceiptIntake.openPdf(staged), staged)
+      if (staged.length() > ReceiptIntake.PDF_CAP) throw IntakeException("TOO_LARGE", (ReceiptIntake.PDF_CAP shr 20).toInt())
+      val map = registerPdf(ReceiptIntake.openPdf(rc, staged), staged)
       keep = true
       return map
     } finally {
@@ -312,7 +313,10 @@ class ReceiptModule(private val rc: ReactApplicationContext) : NativeLtReceiptSp
         val code = (t as? IntakeException)?.code ?: "CORRUPT"
         // I10: code + exception class only, never the message (it can carry a path or URI).
         Log.w(NAME, "job rejected $code ${t.javaClass.simpleName}")
-        if (settled.compareAndSet(false, true)) promise.reject(code, code)
+        val info = (t as? IntakeException)?.limit?.let { Arguments.createMap().apply { putInt("limit", it) } }
+        if (settled.compareAndSet(false, true)) {
+          if (info != null) promise.reject(code, code, info) else promise.reject(code, code)
+        }
       } finally {
         timeout.cancel(false)
       }

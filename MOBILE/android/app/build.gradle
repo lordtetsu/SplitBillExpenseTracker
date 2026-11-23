@@ -144,6 +144,9 @@ dependencies {
     // Never switch to com.google.android.gms:play-services-mlkit-text-recognition without DevOps + Release review.
     implementation("com.google.mlkit:text-recognition:16.0.1")
 
+    // JVM unit tests only (src/test, HO-0167); never packaged. ADR-MO-003 §Native JVM tests.
+    testImplementation("junit:junit:4.13.2")
+
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
