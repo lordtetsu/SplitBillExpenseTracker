@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.lord.thirdparty</groupId>
+  <artifactId>openssl</artifactId>
+  <version>3.6.5-lt1</version>
+  <packaging>aar</packaging>
+  <name>OpenSSL libcrypto 3.6.5 (prefab)</name>
+  <description>libcrypto only, built from the PGP-verified openssl-3.6.5 release by MOBILE/scripts/openssl/build-openssl-aar.sh (ADR-MO-006).</description>
+  <licenses><license><name>Apache-2.0</name><url>https://www.apache.org/licenses/LICENSE-2.0</url></license></licenses>
+</project>

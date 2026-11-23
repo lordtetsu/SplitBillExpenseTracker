@@ -123,6 +123,12 @@ android {
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
+        // Never shipped: release + R8 exactly, plus src/releaseVerify (adb-only OCR self-check, MO-068 / F-R8-1).
+        releaseVerify {
+            initWith release
+            matchingFallbacks = ["release"]
+            manifestPlaceholders = [usesCleartextTraffic: "false"] // the RN plugin sets this for debug/release only
+        }
     }
 }
 
