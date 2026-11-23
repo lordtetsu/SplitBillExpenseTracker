@@ -1,158 +1,151 @@
+import React, {useMemo, useState} from 'react';
+import {DarkTheme, DefaultTheme, NavigationContainer} from '@react-navigation/native';
+import {BottomTabNavigationOptions, createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {Icon, IconName} from '../presentation/components';
+import {MessageKey, useI18n} from '../presentation/i18n';
+import {
+  HomeScreen,
+  SettingsScreen,
+  SettlementsScreen,
+  TransactionsScreen,
+} from '../presentation/screens/main/MainScreens';
+import {
+  BillDetailScreen,
+  BillItemsScreen,
+  BillPeopleScreen,
+  BillReviewScreen,
+  BillSplitScreen,
+  CategoriesScreen,
+  CurrencyPickerScreen,
+  DeleteStep2Screen,
+  ExportScreen,
+  PeriodOverviewScreen,
+  ReceiptSourceScreen,
+  RecordPaymentScreen,
+  TransactionFormScreen,
+} from '../presentation/screens/flows/FlowScreens';
+import {
+  DbKeyMissingScreen,
+  NoticeScreen,
+  OnboardingGate,
+  PrefsScreen,
+  WelcomeScreen,
+} from '../presentation/screens/onboarding/OnboardingScreens';
+import {layout, typography, useTheme} from '../presentation/theme';
+import {MainTabParamList, RootStackParamList, useRootNavigation} from './types';
 
-import React from 'react';
-import {View, Text, StyleSheet} from 'react-native';
-import {NavigationContainer} from '@react-navigation/native';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<MainTabParamList>();
 
-type RootTabParamList = {
-  Dashboard: undefined;
-  Expenses: undefined;
-  SplitBill: undefined;
-  Settlements: undefined;
-  Settings: undefined;
-};
+const TABS = {
+  Home: {icon: 'home', label: 'nav.home', testID: 'tab-home'},
+  Transactions: {icon: 'receipt_long', label: 'nav.transactions', testID: 'tab-transactions'},
+  Split: {icon: 'call_split', label: 'nav.splitBill', testID: 'tab-split'},
+  Settlements: {icon: 'account_balance_wallet', label: 'nav.settlements', testID: 'tab-settlements'},
+  Settings: {icon: 'settings', label: 'nav.settings', testID: 'tab-settings'},
+} as const satisfies Record<keyof MainTabParamList, {icon: IconName; label: MessageKey; testID: string}>;
 
-const Tab = createBottomTabNavigator<RootTabParamList>();
-
-type PlaceholderProps = {
-  title: string;
-  description: string;
-};
-
-function PlaceholderScreen({title, description}: PlaceholderProps) {
-  return (
-    <View style={styles.screen}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
-    </View>
-  );
+// Module-level renderer, not an inline component (MO-002a: react/no-unstable-nested-components).
+function tabIcon(name: IconName): BottomTabNavigationOptions['tabBarIcon'] {
+  return ({color}) => <Icon name={name} size={24} color={color} />;
 }
 
-function DashboardScreen() {
+// The Split tab is the FAB entry: it opens the receipt-source sheet and never renders.
+const SplitPlaceholder = () => null;
+
+function MainTabs() {
+  const {t} = useI18n();
+  const {colors} = useTheme();
+  const rootNav = useRootNavigation();
+  const option = (name: keyof MainTabParamList): BottomTabNavigationOptions => ({
+    title: t(TABS[name].label),
+    tabBarButtonTestID: TABS[name].testID,
+    tabBarIcon: tabIcon(TABS[name].icon),
+  });
   return (
-    <PlaceholderScreen
-      title="Dashboard"
-      description="Ringkasan saldo dan pengeluaran Anda akan tampil di sini."
-    />
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.onSurfaceVariant,
+        tabBarLabelStyle: typography.caption,
+        tabBarStyle: {
+          minHeight: layout.tabBarHeight,
+          backgroundColor: colors.surfaceContainerLowest,
+          borderTopColor: colors.outlineVariant,
+        },
+      }}>
+      <Tab.Screen name="Home" component={HomeScreen} options={option('Home')} />
+      <Tab.Screen name="Transactions" component={TransactionsScreen} options={option('Transactions')} />
+      <Tab.Screen
+        name="Split"
+        component={SplitPlaceholder}
+        options={option('Split')}
+        listeners={{
+          tabPress: e => {
+            e.preventDefault();
+            rootNav.navigate('ReceiptSource');
+          },
+        }}
+      />
+      <Tab.Screen name="Settlements" component={SettlementsScreen} options={option('Settlements')} />
+      <Tab.Screen name="Settings" component={SettingsScreen} options={option('Settings')} />
+    </Tab.Navigator>
   );
 }
-
-function ExpensesScreen() {
-  return (
-    <PlaceholderScreen
-      title="Expenses"
-      description="Daftar transaksi pengeluaran Anda."
-    />
-  );
-}
-
-function SplitBillScreen() {
-  return (
-    <PlaceholderScreen
-      title="Split Bill"
-      description="Buat dan kelola pembagian tagihan."
-    />
-  );
-}
-
-function SettlementsScreen() {
-  return (
-    <PlaceholderScreen
-      title="Settlements"
-      description="Pantau dan selesaikan utang piutang."
-    />
-  );
-}
-
-function SettingsScreen() {
-  return (
-    <PlaceholderScreen
-      title="Settings"
-      description="Pengaturan akun, mata uang, dan aplikasi."
-    />
-  );
-}
-
-const tabIcons: Record<keyof RootTabParamList, string> = {
-  Dashboard: '⌂',
-  Expenses: '↕',
-  SplitBill: '⇄',
-  Settlements: '✓',
-  Settings: '⚙',
-};
 
 export default function RootNavigator() {
+  const {scheme, colors} = useTheme();
+  // shortcut: onboarding completion is in memory until MO-013 persists it in the prefs repository.
+  const [onboarded, setOnboarded] = useState(false);
+  const gate = useMemo(() => ({finish: () => setOnboarded(true)}), []);
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.primary,
+      background: colors.surface,
+      card: colors.surfaceContainerLowest,
+      text: colors.onSurface,
+      border: colors.outlineVariant,
+    },
+  };
   return (
-    <NavigationContainer>
-      <Tab.Navigator
-        screenOptions={({route}) => ({
-          headerShown: false,
-          tabBarActiveTintColor: '#2563EB',
-          tabBarInactiveTintColor: '#94A3B8',
-          tabBarLabelStyle: {
-            fontSize: 11,
-            fontWeight: '500',
-          },
-          tabBarStyle: {
-            height: 64,
-            paddingTop: 6,
-            paddingBottom: 6,
-            backgroundColor: '#FFFFFF',
-            borderTopColor: '#E2E8F0',
-          },
-          tabBarIcon: ({color, size}) => (
-            <Text style={{color, fontSize: size}}>
-              {tabIcons[route.name]}
-            </Text>
-          ),
-        })}>
-        <Tab.Screen
-          name="Dashboard"
-          component={DashboardScreen}
-          options={{title: 'Dashboard'}}
-        />
-        <Tab.Screen
-          name="Expenses"
-          component={ExpensesScreen}
-          options={{title: 'Expenses'}}
-        />
-        <Tab.Screen
-          name="SplitBill"
-          component={SplitBillScreen}
-          options={{title: 'Split Bill'}}
-        />
-        <Tab.Screen
-          name="Settlements"
-          component={SettlementsScreen}
-          options={{title: 'Settlements'}}
-        />
-        <Tab.Screen
-          name="Settings"
-          component={SettingsScreen}
-          options={{title: 'Settings'}}
-        />
-      </Tab.Navigator>
-    </NavigationContainer>
+    <OnboardingGate.Provider value={gate}>
+      <NavigationContainer theme={navTheme}>
+        <Stack.Navigator screenOptions={{headerShown: false}}>
+          {onboarded ? (
+            <>
+              <Stack.Screen name="MainTabs" component={MainTabs} />
+              <Stack.Screen name="PeriodOverview" component={PeriodOverviewScreen} />
+              <Stack.Screen name="TransactionForm" component={TransactionFormScreen} />
+              <Stack.Screen name="BillItems" component={BillItemsScreen} />
+              <Stack.Screen name="BillPeople" component={BillPeopleScreen} />
+              <Stack.Screen name="BillSplit" component={BillSplitScreen} />
+              <Stack.Screen name="BillReview" component={BillReviewScreen} />
+              <Stack.Screen name="BillDetail" component={BillDetailScreen} />
+              <Stack.Screen name="Export" component={ExportScreen} />
+              <Stack.Screen name="SettingsCategories" component={CategoriesScreen} />
+              <Stack.Screen name="SettingsDeleteStep2" component={DeleteStep2Screen} />
+              <Stack.Group screenOptions={{presentation: 'modal'}}>
+                <Stack.Screen name="ReceiptSource" component={ReceiptSourceScreen} />
+                <Stack.Screen name="RecordPayment" component={RecordPaymentScreen} />
+              </Stack.Group>
+            </>
+          ) : (
+            <>
+              <Stack.Screen name="OnboardingWelcome" component={WelcomeScreen} />
+              <Stack.Screen name="OnboardingNotice" component={NoticeScreen} />
+              <Stack.Screen name="OnboardingPrefs" component={PrefsScreen} />
+              <Stack.Screen name="DbKeyMissing" component={DbKeyMissingScreen} />
+            </>
+          )}
+          {/* Reachable from onboarding (base currency) and Settings. */}
+          <Stack.Screen name="CurrencyPicker" component={CurrencyPickerScreen} options={{presentation: 'modal'}} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </OnboardingGate.Provider>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 10,
-  },
-  description: {
-    fontSize: 14,
-    color: '#64748B',
-    textAlign: 'center',
-  },
-});
