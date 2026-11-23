@@ -116,7 +116,7 @@ Per-file AES-256-GCM through platform `javax.crypto`, with a separate Keystore-w
 | K1 | Narrow the `DB_KEY_INVALID` mapping (tag/invalidated/format only). Everything else maps to `KEYSTORE_FAILED` → `DB_OPEN_FAILED`. UX offers retry before reset. | lt-mobile-engineer (+ UX) | **Closed 2026-11-23** (§Closure) |
 | K2 | `@Synchronized` on `loadOrCreate` / `wipe` | lt-mobile-engineer | **Closed 2026-11-23** |
 | R1 | The key literal never outlives `openLedgerDb`, is never in state, logs or errors. Release is non-debuggable. | lt-mobile-engineer, verified in OPS-005 | ongoing |
-| EXC-OPS-001 | C1 exception (see §3). MO-044 merged before 2026-12-20 or before G6, whichever is first. | lt-mobile-engineer / DevOps-Sec | 2026-12-20 |
+| EXC-OPS-001 | C1 exception (see §3). MO-044 merged before 2026-12-20 or before G6, whichever is first. | lt-mobile-engineer / DevOps-Sec | **Closed 2026-11-23** (MO-044 `74050da`, `REVIEW-ADR-MO-006.md`) |
 | R8 | DB-open smoke test on the first R8 internal build | lt-release-manager / QA | before G2 |
 | S1 | Bound parameters only, no `loadExtension`; grep check in QA/CI | lt-mobile-engineer / QA | **Closed 2026-11-23** (guard `sqlSafety.test.ts`; native capability = residual D-3, REVIEW-cycle5 §2.3) |
 | A1 | MO-031 follows §6 and gets a DevOps-Sec review before merge | lt-mobile-engineer | MO-031 |
@@ -151,3 +151,9 @@ EXC-OPS-001 expires on **2026-12-20**. MO-044 is in progress this wave. If MO-04
 **No renewal, and EXC-OPS-001 lapses**, if any RN item fails, if a High or Critical OpenSSL advisory touches libcrypto in a way I cannot rule out per path, or if this would be a second renewal. A lapse means no new closed or production build may ship with this libcrypto. Builds already installed on testers' phones stay as they are, because the exception covers how a build is shipped, not data at rest. MO-044 then becomes a blocker for the next build. A second renewal needs the owner's decision (owner gate), because by then the closed-test date (late March 2027) is at risk.
 
 Monthly C4 watch: I re-check the OpenSSL advisories at each cycle until MO-044 merges. The next check is due by 2026-12-20 at the latest.
+
+## EXC-OPS-001 CLOSED (cycle 7, HO-0212, 2026-11-23)
+
+MO-044 is merged on `team/v1.0` (`74050da`, merge `ce5a57a`). Gradle substitutes `io.github.ronickg:openssl:3.6.2-3` with `com.lord.thirdparty:openssl:3.6.5-lt1`, which is pinned by sha256 and which I rebuilt byte for byte from the PGP-verified OpenSSL 3.6.5 tarball (`REVIEW-ADR-MO-006.md` §1). The ronickg 3.6.2 libcrypto that this exception covered is no longer resolved, so a fall-back fails dependency verification. **EXC-OPS-001 is closed. The renewal conditions RN1–RN5 above no longer apply.**
+
+Carried forward: OpenSSL 3.6 reached end of life on 2026-11-01. There is no advisory after 3.6.5, but there will be no further 3.6 fixes, so condition **M1** in `REVIEW-ADR-MO-006.md` (retarget to the 3.5 LTS line before G6, by 2027-01-31 at the latest) replaces this exception's deadline. For G2, the OpenSSL item is now satisfied by MO-044 rather than by this exception.

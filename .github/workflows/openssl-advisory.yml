@@ -1,0 +1,55 @@
+name: OpenSSL advisory watch
+
+# OPS-011 / C4 (INFRA/security/REVIEW-op-sqlite-openssl.md, REVIEW-ADR-MO-006.md): Dependabot cannot see the OpenSSL
+# version pinned in MOBILE/scripts/openssl/build-openssl-aar.sh. Once a month, open an issue when the pinned line has
+# a newer release (OpenSSL ships every security fix as a patch release) or the line is past end of life.
+# Quiet months only write a job summary. ~1 min per run.
+on:
+  schedule:
+    - cron: '0 1 1 * *' # 1st of each month, 08:00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Check pinned OpenSSL
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: MOBILE/scripts/openssl
+      - name: Compare pin with upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pinned=$(sed -n 's/^VERSION=//p' MOBILE/scripts/openssl/build-openssl-aar.sh)
+          line=${pinned%.*}
+          latest=$(gh api 'repos/openssl/openssl/releases?per_page=100' --jq '.[] | select(.prerelease | not) | .tag_name' \
+            | sed -n "s/^openssl-\(${line//./\\.}\.[0-9][0-9]*\)$/\1/p" | sort -V | tail -1)
+          eol=$(curl -sSfL "https://endoflife.date/api/openssl/$line.json" | jq -r '.eol')
+          [ -n "$pinned" ] && [ -n "$latest" ] && [ -n "$eol" ] || { echo "::error::could not read pin/upstream ($pinned/$latest/$eol)"; exit 1; }
+          echo "Pinned $pinned · latest $line.x $latest · $line end of life $eol" | tee -a "$GITHUB_STEP_SUMMARY"
+
+          problems=""
+          [ "$latest" != "$pinned" ] && problems="$problems- OpenSSL **$latest** is out; we ship **$pinned**.\n"
+          # endoflife.date gives a date, or true/false; ISO dates compare as strings.
+          { [ "$eol" = true ] || { [ "$eol" != false ] && [[ ! "$eol" > "$(date -u +%F)" ]]; }; } && problems="$problems- OpenSSL **$line** reached end of life on **$eol**; it gets no more security fixes.\n"
+          [ -z "$problems" ] && { echo "Nothing to do." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+
+          title="OpenSSL watch: pinned $pinned needs action ($(date -u +%Y-%m))"
+          if [ "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"OpenSSL watch: pinned $pinned\" in:title" --json number --jq length)" != 0 ]; then
+            echo "An open issue already tracks $pinned." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          printf '%b\n' "Monthly C4 check (OPS-011) found:\n\n$problems" \
+            "Owner: lt-devops-security (triage), lt-mobile-engineer (bump).\n" \
+            "- [ ] Read the advisories since $pinned: https://openssl-library.org/news/vulnerabilities/" \
+            "- [ ] Map each CVE to SQLCipher's libcrypto paths (EVP AES-256-CBC, HMAC-SHA512, PBKDF2-HMAC-SHA512, RAND_bytes, generic EVP/BIO); record in INFRA/security/" \
+            "- [ ] Bump per ADR-MO-006 §6 (script pins, build.gradle AAR_VERSION, verification-metadata.xml) on a supported line" \
+            "- [ ] \`OpenSSL AAR rebuild\` workflow green on the PR" \
+            > body.md
+          gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file body.md | tee -a "$GITHUB_STEP_SUMMARY"

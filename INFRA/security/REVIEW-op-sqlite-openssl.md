@@ -65,3 +65,14 @@ gpg --list-packets openssl-3.6.2-3.aar.asc
 unzip -l openssl-3.6.2-3.aar; unzip -p openssl-3.6.2-3.aar prefab/modules/crypto/include/openssl/opensslv.h | grep VERSION_
 gh api repos/openssl/openssl/releases/tags/openssl-3.6.5 --jq .body | head -3
 ```
+
+## Status update (cycle 7, HO-0212, 2026-11-23)
+
+| # | Status |
+|---|---|
+| C1 | **Closed for G2 and closed testing.** MO-044 / ADR-MO-006 ships our own libcrypto-only OpenSSL **3.6.5** AAR, rebuilt and verified in `REVIEW-ADR-MO-006.md`. EXC-OPS-001 is closed. **Before G6:** 3.6 reached end of life on 2026-11-01, so condition M1 (retarget to the 3.5 LTS line, by 2027-01-31 at the latest) must close so that the "supported line" part of C1 holds in production. |
+| C2 | Closed earlier. It now pins `com.lord.thirdparty:openssl` instead of ronickg, and a fall-back to ronickg fails verification (tested). |
+| C3 | Closed earlier. The new AAR contains no `libssl.so` at all, and the `jniLibs` exclude stays as a guard. |
+| C4 | **Permanent monthly advisory check (OPS-011).** Dependabot cannot see our pin. `.github/workflows/openssl-advisory.yml` runs on the 1st of each month and opens an issue when the pinned line has a newer patch release or is past end of life. DevOps-Sec triages within 7 days. See `INFRA/README.md` "Security calendar". |
+
+F1 (outdated OpenSSL) is resolved by MO-044. F2 (libssl) is resolved, because the AAR is libcrypto only. F3 (single-maintainer dependency) is resolved, because provenance is now the official OpenSSL release, verified by us, and `openssl-aar.yml` (OPS-010) rebuilds it in CI.

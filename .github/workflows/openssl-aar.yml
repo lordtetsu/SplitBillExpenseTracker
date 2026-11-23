@@ -1,0 +1,78 @@
+name: OpenSSL AAR rebuild
+
+# OPS-010 / ADR-MO-006 (INFRA/security/REVIEW-ADR-MO-006.md): rebuild the committed libcrypto prefab AAR from the
+# PGP-verified OpenSSL release on a clean Linux runner (gpg required) and fail unless it matches the committed one
+# (byte-identical, or identical except each .so's .comment; see the compare step) and the committed files are the
+# ones pinned in verification-metadata.xml. Runs only when those inputs change (~15 min per run, 2-core runner).
+on:
+  pull_request:
+    paths: &inputs
+      - 'MOBILE/scripts/openssl/**'
+      - 'MOBILE/android/third-party-maven/**'
+      - 'MOBILE/android/gradle/verification-metadata.xml'
+      - '.github/workflows/openssl-aar.yml'
+      - '.github/scripts/compare-openssl-aar.sh'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openssl-aar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    name: Rebuild and compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NDK_VERSION: 27.1.12297006 # = build-openssl-aar.sh NDK_VERSION = android ndkVersion
+      MAVEN_DIR: MOBILE/android/third-party-maven
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "OBJCOPY=$ANDROID_HOME/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-objcopy" >> "$GITHUB_ENV"
+
+      # The script uses gpg when it is on PATH (full self-sig/expiry/revocation checks); the PGPy fallback is
+      # for dev machines only. Fail rather than silently drop to the weaker path.
+      - name: Require gpg
+        run: gpg --version | head -1
+
+      - name: Keep the committed files
+        run: cp -R "$MAVEN_DIR" "$RUNNER_TEMP/committed"
+
+      - name: Build from the verified tarball
+        run: MOBILE/scripts/openssl/build-openssl-aar.sh
+
+      # Byte-identical is the goal. A committed AAR built on macOS differs from a Linux rebuild only in each .so's
+      # .comment section: the NDK's Darwin clang identifies as "-bolt, -mlgo", the Linux one as "+bolt, +mlgo" (same
+      # clang 18.0.2, same commit). Verified 2026-11-23: with .comment removed all 4 libcrypto.so are byte-identical.
+      # So: every entry must be equal, and .so files are compared with .comment removed. Nothing else is excused.
+      - name: Rebuilt AAR/POM must equal the committed files
+        run: .github/scripts/compare-openssl-aar.sh "$RUNNER_TEMP/committed" "$MAVEN_DIR"
+
+      - name: Committed files must be pinned in verification-metadata.xml
+        run: |
+          for f in "$MAVEN_DIR"/com/lord/thirdparty/openssl/*/*.aar "$MAVEN_DIR"/com/lord/thirdparty/openssl/*/*.pom; do
+            sum=$(sha256sum "$f" | cut -d' ' -f1); echo "$sum  $f"
+            grep -q "sha256 value=\"$sum\"" MOBILE/android/gradle/verification-metadata.xml \
+              || { echo "::error::$f ($sum) is not pinned in verification-metadata.xml"; exit 1; }
+          done
+
+      - name: Upload rebuilt files for diagnosis
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rebuilt-openssl
+          path: MOBILE/android/third-party-maven/
+          retention-days: 7
