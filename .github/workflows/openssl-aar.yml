@@ -61,9 +61,10 @@ jobs:
       - name: Rebuilt AAR/POM must equal the committed files
         run: .github/scripts/compare-openssl-aar.sh "$RUNNER_TEMP/committed" "$MAVEN_DIR"
 
+      # Hash the saved committed copy: the rebuild above overwrote $MAVEN_DIR with Linux bytes (.comment differs).
       - name: Committed files must be pinned in verification-metadata.xml
         run: |
-          for f in "$MAVEN_DIR"/com/lord/thirdparty/openssl/*/*.aar "$MAVEN_DIR"/com/lord/thirdparty/openssl/*/*.pom; do
+          for f in "$RUNNER_TEMP"/committed/com/lord/thirdparty/openssl/*/*.aar "$RUNNER_TEMP"/committed/com/lord/thirdparty/openssl/*/*.pom; do
             sum=$(sha256sum "$f" | cut -d' ' -f1); echo "$sum  $f"
             grep -q "sha256 value=\"$sum\"" MOBILE/android/gradle/verification-metadata.xml \
               || { echo "::error::$f ($sum) is not pinned in verification-metadata.xml"; exit 1; }
