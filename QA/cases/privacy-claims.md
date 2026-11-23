@@ -1,6 +1,6 @@
 # Test cases — Privacy-policy claims (G5 regression, HO-0076)
 
-**Owner:** lt-qa-engineer · **Rev:** 1, 2026-11-20 · **Gate:** G5 (QA-005), repeated at every RC and on any change to the manifest, Gradle dependencies, storage or delete code.
+**Owner:** lt-qa-engineer · **Rev:** 2 (HO-0135, DEC-T-107), 2026-11-23 · **Gate:** G5 (QA-005), repeated at every RC and on any change to the manifest, Gradle dependencies, storage or delete code.
 **Sources:** privacy policy v1.0 (`RELEASE/site/privacy/index.html`, id version alongside), DevOps build conditions C1–C5 (`INFRA/security/REVIEW-privacy-policy.md` §4), ST-SPL-04 AC5, ST-RCP-01 AC6, ST-RCP-0x AC5 (no receipt egress).
 
 **Rule.** These cases test what the published policy promises. If one fails, the build does not ship until the code is fixed **or** the policy (and Data safety) is updated first (C-conditions, §4 of the review). QA cannot accept the risk; PM + owner can, and it must be logged.
@@ -11,15 +11,17 @@
 |---|---|---|---|
 | S1 | "The app also turns off Android backup and device-to-device transfer for its data." | C3 | PRV-01, PRV-02, PRV-03 |
 | S2 | "You can delete a single record or receipt file, or use Settings → Delete all data to erase everything the app has stored." | C5 | PRV-10 … PRV-14 |
-| S3 | "The app makes no other network connections." / "Internet: used only by ML Kit" / ML Kit sends "identifiers for this installation" | C1, C2 | PRV-20 … PRV-24 |
+| S3 | "The app makes no other network connections." / "Internet: used only by ML Kit" / ML Kit sends "identifiers for this installation" | C1, C2 | PRV-20 … PRV-25 |
 | S4 | §5 Permissions lists Internet only; camera through the camera app | C4 | PRV-30 … PRV-32 |
 
-## Setup (D3 = Samsung SM-S928B, Android 17 / API 37, over adb)
+## Setup (emulator only, DEC-T-107)
+
+**Rev 2:** the owner ruled that devices are emulators only (DEC-T-107). Every "D3" below now means **D1 `lt-api37`** (API 37, `google_apis`, arm64), with D4/D5 where stated. PCAPdroid runs on the emulator the same way (install its APK with `adb install`). What an emulator cannot prove is listed in [TEST_STRATEGY §6.1](../TEST_STRATEGY.md#61-emulator-residuals-pm-decision-before-g5).
 
 ```
 export PKG=com.lord.expenseTracker
 export AAB=MOBILE/android/app/build/outputs/bundle/release/app-release.aab   # the RC bundle under test
-adb devices -l                                                  # D3 listed
+adb devices -l                                                  # emulator-5554 (D1) listed
 adb shell getprop ro.build.version.sdk                          # 37
 ```
 Two builds are used. Results must be recorded for **each** build:
@@ -133,16 +135,26 @@ bundletool dump manifest --bundle $AAB --xpath /manifest/application/@android:ne
 ```
 Expected: `false`, or the attribute is absent with no network security config that permits cleartext. The source manifest uses the placeholder `${usesCleartextTraffic}`, so this check must run on the **release** AAB, never on source.
 
-### PRV-21 · Bundled ML Kit and no other networking SDK (C2)
+### PRV-21 · Bundled ML Kit (corrected C2, REVIEW-ADR-MO-005 §1, HO-0135)
+**Rev 2 change.** Google's POM for the bundled `com.google.mlkit:text-recognition:16.0.1` pulls in `com.google.android.gms:play-services-mlkit-text-recognition:19.0.1` (and `-common:19.1.0`) **transitively**. That artifact name therefore appears in every correct bundled build, and the rev 1 rule "no `play-services-mlkit-text-recognition`" gave a false FAIL (MLKIT-HOST-ALLOWLIST §4). C2 now passes only when **all four** hold:
+
+| # | Check | Command | Pass |
+|---|---|---|---|
+| 1 | Our Gradle file declares only the bundled artifact | `grep -nE "mlkit\|play-services" MOBILE/android/app/build.gradle` and `grep -E "text-recognition-bundled-common" deps.txt` (deps.txt as below) | the only dependency line is `com.google.mlkit:text-recognition:<exact>`; **no** direct `com.google.android.gms:play-services-mlkit-*` line; `text-recognition-bundled-common` present in the release classpath |
+| 2 | No on-demand model download | `aapt2 dump xmltree --file AndroidManifest.xml <release apk> \| grep -c com.google.mlkit.vision.DEPENDENCIES` | `0` |
+| 3 | Engine and models are inside the app | `unzip -l <release apk> \| grep -E "lib/.*/libmlkit_google_ocr_pipeline.so\|assets/mlkit-google-ocr-models/"` (for an AAB: `bundletool dump` / `unzip -l` of the base module) | the `.so` for every shipped ABI and the `assets/mlkit-google-ocr-models/**` files are present |
+| 4 | OCR works offline on a fresh install | uninstall; `adb shell cmd connectivity airplane-mode enable` **before** install and first launch; install; run OCR on the synthetic receipt | text recognized (fixture tokens 6/6); no "model downloading" or network error |
+
+Dependency tree for check 1:
 ```
 cd MOBILE/android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath > deps.txt
 grep -E "com.google.mlkit:text-recognition|play-services-mlkit" deps.txt
 grep -iE "firebase-(analytics|crashlytics|messaging)|play-services-ads|sentry|appsflyer|adjust|facebook|amplitude|segment|okhttp" deps.txt
 ```
-Expected:
-- `com.google.mlkit:text-recognition` (bundled) is present.
-- **No** `play-services-mlkit-text-recognition`. If it is present, C2 fails, and the policy §3, `privacy.mlkit.note` and Data safety must add "a device identifier" before shipping.
+- Seeing `play-services-mlkit-text-recognition` **under** `com.google.mlkit:text-recognition` in the tree is expected and is **not** a failure. It is a FAIL only if `build.gradle` declares it directly, or if check 2, 3 or 4 fails. Then policy §3, `privacy.mlkit.note` and Data safety must add "a device identifier" before shipping (REVIEW-privacy-policy C2).
 - The second grep shows only `okhttp` pulled in by React Native core, if any. Any analytics, ads or crash SDK is a FAIL.
+
+**Check 4 needs an OCR entry point in the release build.** Until MO-031 ships the receipt screen, the release build has none (the `ltdebug://` harness exists only in debug). Meanwhile, check 4 runs on a fresh **debug** install (same dependency set and same assets). The release-build run becomes mandatory at G5. Evidence for 2026-11-23 is in [`../reports/2026-11-23-intake-corpus.md`](../reports/2026-11-23-intake-corpus.md) §5.
 
 ### PRV-22 · Traffic capture during all journeys (RC build on D3)
 1. Get the app's uid with `adb shell pm list packages -U $PKG`.
@@ -151,8 +163,8 @@ Expected:
 4. Stop the capture and export the CSV.
 5. Cross-check: `adb shell dumpsys netstats detail | grep -A4 "uid=<UID>"`. The byte counts must be consistent with the capture.
 
-Expected: every destination host belongs to the ML Kit / Google telemetry allowlist that OPS-005 publishes. Until it is published, record every host and hand the list to OPS-005. Any host outside that set is a FAIL. In particular:
-- No connection is opened during J1–J5 before the first OCR.
+Expected: every destination host is an **Expected** row of [`INFRA/security/MLKIT-HOST-ALLOWLIST.md`](../../INFRA/security/MLKIT-HOST-ALLOWLIST.md) §2 (today `firebaselogging.googleapis.com` and the fallback `firebaselogging-pa.googleapis.com`), and the rules of its §1 apply: **exact hostnames, no wildcards**; app UID only; a "to confirm" row (`firebaseinstallations`, `firebaseremoteconfig`) counts as a FAIL until DevOps-Sec promotes it; port 443 TLS only (UDP only for DNS on 53; QUIC to an allowed host is recorded as a finding); a redirect target is a new host. Record DNS name and TLS SNI per host and the build SHA-256. Any §3 host (system/GMS) seen under **our** UID is a FAIL. In particular:
+- No connection is opened during J1–J5 before the first OCR (allowlist rule 5: QA records an allowlisted host before the first OCR as a FAIL; DevOps-Sec classifies it).
 - No request body contains marker strings. Check this with a decrypting proxy only on an emulator with a user CA (D2, debug build). D3 is checked by hostnames only.
 
 ### PRV-23 · Everything works offline
@@ -167,6 +179,13 @@ grep -cE "QA-(NOTE|BILL)|Rp ?[0-9]|IDR [0-9]|[0-9]{6,}" log.txt
 adb shell dumpsys notification --noredact | grep -A5 $PKG
 ```
 Expected: 0 hits for markers or amounts (review any number hits by hand), and no notifications from the app.
+
+### PRV-25 · No SQLite extension loading (HO-0135)
+```
+grep -rnE "loadExtension|load_extension" MOBILE/src | wc -l                         # app code
+unzip -o -q <release apk> 'lib/arm64-v8a/libop-sqlite.so' -d /tmp/x && strings /tmp/x/lib/arm64-v8a/libop-sqlite.so | grep -xE "load_extension"   # native library
+```
+Expected: the source grep is `0`. **That grep alone is not enough.** op-sqlite 19.0.5 calls `sqlite3_enable_load_extension(db, 1)` on every connection it opens, unless it is built with `OP_SQLITE_USE_PHONE_VERSION` (`cpp/OPBridge.cpp`). That call also turns on the SQL function `load_extension()`, which a SQL-injection bug could reach. So the native check must show either that `SQLITE_OMIT_LOAD_EXTENSION` is in the build flags (the string `load_extension` is then absent from the `.so`), or that the app turns extension loading off after opening the DB. DevOps-Sec decides which (finding QA-F-01, 2026-11-23).
 
 ## S4 — No dangerous permission (C4)
 

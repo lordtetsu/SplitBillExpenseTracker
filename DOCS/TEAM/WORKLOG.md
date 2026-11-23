@@ -77,3 +77,10 @@ Satu entri per siklus orkestrator.
 - **Perangkat:** emulator saja; port 5554 QA, 5556 Mobile #1, 5558/5560 QA (D4/D5).
 - **Owner:** minta HUM-014 (Google Form + Group). Tanpa akses Forms/Groups API; diserahkan skrip Apps Script pembuat Form (10 pertanyaan dwibahasa, email hanya bila opt-in) + langkah pengaturan Group.
 - **Owner:** HUM-006 Done (DEC-T-120); MICROCOPY rev 5, i18n diregenerasi. Handoff HO-0143..0147.
+- **Owner:** HUM-019 Done — residual uji D2D nyata diterima (DEC-T-121); handoff ke PM, DevOps, QA.
+- **Owner:** HUM-007 dimulai; kit rekrutmen dibuat (`SUPPORT/closed-test/RECRUITMENT_KIT.md`).
+- **Owner:** Form feedback closed test dibuat & live (https://docs.google.com/forms/d/e/1FAIpQLSfm-W6rmSw7AA5cwHk36E67by-trXolkKuuVkTDK3NDHB6Txw/viewform); skrip diperbaiki (Q5 tanpa "saldo"); menunggu alamat Group untuk menutup HUM-014.
+- **Owner:** Form dibuat ulang dengan skrip terkoreksi (tanpa "saldo"); link lama diganti di repo.
+- **Gelombang A siklus 5 selesai:** MO-046, MO-011, MO-004, MO-005 → Review; MO-005a, MO-002a, QA-015 (Hermes 15/15 terverifikasi independen), QA-012 → Done; QA-013 Review; bug **D-1 (S2)** PdfRenderer API 24; temuan D-3 (load_extension) & F2 (sisa WebView).
+- **HUM-014 Done** (Form + Group `split-bill-tester@googlegroups.com`); link dimasukkan ke kit rekrutmen.
+- Handoff HO-0151..0168; 16 ditutup. Keputusan s.d. DEC-T-113.

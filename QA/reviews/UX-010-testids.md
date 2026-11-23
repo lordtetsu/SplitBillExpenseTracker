@@ -51,3 +51,25 @@ Inconsistencies left as they are (consistent within each sheet, so testable): th
 ## §2.2 debug fault hooks
 
 The map of debug hook → state is complete for F-2. One addition for G5 and TC-SPL-04-05 step 8: a **failing file delete** hook (attachment unlink fails after the DB delete commits). It shows whether the app leaves an orphan file or retries on the next launch. Needed by MO (TEST_STRATEGY §9), not UX.
+
+## Re-run 2026-11-23 (HO-0127)
+
+Same method as above, over the specs as of HEAD `de7fa63`. Output kept in the cycle report.
+
+- **16/16 specs** still have a Test hooks line. **432** backticked tokens (was 415). **Nothing was removed.**
+- **Added (17):**
+  - onboarding: `db-key-missing-no-export`, `db-key-missing-retry`, `db-key-missing-state-error`, `db-key-missing-state-loading`, `db-open-failed-screen`, `db-open-failed-retry`, `db-open-failed-state-loading`, `dialog-data-delete-step1`;
+  - receipt-source: `receipt-source-state-camera-unavailable` (G-2), `dialog-receipt-error-<reason>` with the suffixes `-heic-unsupported` and `-too-many-pixels-png-webp`;
+  - bill-split/bill-review: the `<i>` index note and `-error` on person rows (G-1).
+  - The extractor splits on backticks, so some added tokens are suffix fragments (`-error`, `<i>`, `-heic-unsupported`, `-too-many-pixels-png-webp`), not new IDs.
+- **Non-kebab tokens:** the same context-only set as before, plus `retryFailed`. That is a MICROCOPY key fragment quoted in the onboarding hooks line (the `db-key-missing-state-error` container holds the `…retryFailed` text), not a testID. **No camelCase ID.** `onboarding-localOnly-body` still appears only in the rename note.
+
+| Gap | Status 2026-11-23 | Evidence |
+|---|---|---|
+| G-1 | **Fixed** | `bill-split-person-row-<i>` (+ `-rounding`, `-error`) and `bill-review-person-row-<i>` (+ `-rounding`, `-error`) |
+| G-2 | **Fixed** | `receipt-source-state-camera-unavailable` |
+| G-3 | **Fixed** | "`<i>` = bill position − 1, Me = 0" on bill-split and bill-review; bill-split §6 "bill position order" |
+| G-4 | QA rule, unchanged | `QA/e2e/README.md` |
+| G-5 | **Fixed** | MICROCOPY `bill.split.negativeTotal` now traces to ST-SPL-03 AC6 |
+
+New hooks are used by: TC-SPL-03-06 step 2 (`bill-split-person-row-0-error`) and the new **TC-SPL-02-07** (C-2a: `remainderMinor` [−1, 0] → no `-rounding` marker and no `bill-split-rounding-note`), both in `QA/cases/money-split.md` §8. The receipt-error dialog IDs map to the I11 rejection codes measured in `QA/reports/2026-11-23-intake-corpus.md` (TOO_LARGE, UNSUPPORTED, CORRUPT, TOO_MANY_PAGES, ENCRYPTED). Before MO-031 picks dialog IDs, MO must confirm the code → `<reason>` mapping, for example `TOO_LARGE` from a PNG area → `-too-many-pixels-png-webp`.

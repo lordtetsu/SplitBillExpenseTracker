@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-23T12:21:47.402Z",
+ "generatedAt": "2026-11-23T12:39:08.552Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -84,8 +84,8 @@ window.LT_DATA = {
    "depends": [
     "HUM-002"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "2026-11-23: kit rekrutmen siap kirim `SUPPORT/closed-test/RECRUITMENT_KIT.md` (pesan id/en per tahap + checklist); target ≥20 bergabung sebelum G2 (~akhir Mar 2027)",
    "section": "Owner gates",
    "ready": false
   },
@@ -167,8 +167,8 @@ window.LT_DATA = {
     "HUM-002",
     "HUM-007"
    ],
-   "status": "In progress",
-   "evidence": "2026-11-23: skrip Apps Script `SUPPORT/closed-test/create_feedback_form.gs` + langkah Group diserahkan; menunggu owner menjalankan",
+   "status": "Done",
+   "evidence": "Form: https://docs.google.com/forms/d/e/1FAIpQLSfm-W6rmSw7AA5cwHk36E67by-trXolkKuuVkTDK3NDHB6Txw/viewform (HTTP 200, tanpa \"saldo\"); Group `split-bill-tester@googlegroups.com` (\"Split Bill Testers\", HTTP 200, deskripsi berisi link Form)",
    "section": "Owner gates",
    "ready": false
   },
@@ -218,13 +218,13 @@ window.LT_DATA = {
   },
   {
    "id": "HUM-019",
-   "title": "Pasang PCAPdroid di emulator D1 (bisa dipasang agent via adb) dan, bila tetap ingin uji transfer antar-perangkat nyata, pinjamkan 2 HP — atau terima residual (keputusan PM)",
+   "title": "PCAPdroid + HP kedua untuk uji transfer antar-perangkat",
    "owner": "owner",
    "depends": [
     "OPS-008"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "Owner 2026-11-23: **terima residual** — tanpa uji D2D nyata (dua HP fisik); diganti review `dataExtractionRules` + simulasi local transport di emulator; PCAPdroid dipasang agent di emulator saat OPS-008",
    "section": "Owner gates",
    "ready": false
   },
@@ -280,7 +280,7 @@ window.LT_DATA = {
     "PM-001"
    ],
    "status": "Done",
-   "evidence": "`QA/TEST_STRATEGY.md`; D5 dikonfirmasi PM (HO-0033); hooks dipetakan MO (HO-0034); D3 = SM-S928B API 37",
+   "evidence": "TEST_STRATEGY §6 matriks emulator + §6.1 residual R-E1..R-E7 untuk PM",
    "section": "F0 — Align",
    "ready": false
   },
@@ -337,8 +337,8 @@ window.LT_DATA = {
    "depends": [
     "UX-002"
    ],
-   "status": "In progress",
-   "evidence": "`MICROCOPY.md` rev 3: `list.pair/middle/end`, `settings.developer` \"LordTetsu\", marker pembulatan hanya bila > 0",
+   "status": "Review",
+   "evidence": "MICROCOPY rev 5: kunci error intake (16 kode → 1 key), DbKeyMissing 2 tahap, HUM-006 disetujui; baris LEGAL dikonfirmasi ulang (HO-0144/0145)",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -381,8 +381,8 @@ window.LT_DATA = {
    "depends": [
     "MO-004"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "`tabIcon()` level modul; eslint 0 warning",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -581,8 +581,8 @@ window.LT_DATA = {
    "depends": [
     "MO-010"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "b475c83: entity domain + port repository + repository SQLCipher + migrasi 002 + event UoW; test di `node:sqlite` dengan migrasi asli; round-trip 6 entity di emulator, insert 10k 135 ms; BE review m002 (HO-0155)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -606,8 +606,8 @@ window.LT_DATA = {
     "UX-001",
     "UX-002"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "f8e8185: theme 1:1 TOKENS, font OFL statis (sha256 dipin), ikon subset 7,3 KB, komponen inti, navigasi + testID 16 layar; lint 0 warning; UX-005 design review di emulator",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -642,8 +642,8 @@ window.LT_DATA = {
    "depends": [
     "MO-004"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "f8e8185 + 1600b20 + 33d74f7: `t()` ICU-lite tanpa dependensi, 495 key en/id dari MICROCOPY rev 5, tes drift; native review HUM-006 Done",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -869,8 +869,8 @@ window.LT_DATA = {
    "depends": [
     "MO-005"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "`formatList()` + tes en/id (\"Saya, Ana, dan Budi\")",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -894,8 +894,8 @@ window.LT_DATA = {
     "PM-003",
     "MO-012"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "`money-ref.mjs` 92/0; rev 2 `03366f5cdd61cfda` OK, rev 3 `d2afb79b70ae43b7` OK, rev 4 `79edfd8d633cacc4` (diverifikasi orkestrator); I8 → I8a/I8b di TEST_STRATEGY",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -909,7 +909,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": false
+   "ready": true
   },
   {
    "id": "MO-046",
@@ -918,8 +918,8 @@ window.LT_DATA = {
    "depends": [
     "MO-010"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "b475c83: K1 (hanya bad tag/key invalidated/format → DB_KEY_INVALID; lainnya KEYSTORE_FAILED → DB_OPEN_FAILED, tidak reset), K2 `@Synchronized`, S1 guard jest; bukti emulator 5556; DevOps menutup syarat (HO-0151)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -930,7 +930,67 @@ window.LT_DATA = {
    "depends": [
     "MO-012"
    ],
-   "status": "In progress",
+   "status": "Done",
+   "evidence": "`[money-self-check] 15/15 PASS engine=hermes` + harness MO-010 di D1, D4, D5 (bundle aset, tanpa Metro); `ledger.db` yang ditarik → \"file is not a database\"",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-054",
+   "title": "Composition root: buka ledger, bangun repository & UoW, bungkus `withDbFaults` di __DEV__",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-011",
+    "MO-004"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-055",
+   "title": "Hapus-semua juga menghapus `app_webview/` & `WebViewChromiumPrefs.xml`, atau cegah inisialisasi WebView (temuan F2)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-037"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-048",
+   "title": "Layar lisensi OSS (OFL & Apache dari `assets/fonts`)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-004",
+    "MO-037"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "UX-011",
+   "title": "Desain state peluncuran `DB_SCHEMA_TOO_NEW` (downgrade diblokir)",
+   "owner": "lt-ux-designer",
+   "depends": [],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "QA-017",
+   "title": "Jalankan PER-02 (kill -9 di tengah UoW ×20) & PER-04 (DB open di build R8)",
+   "owner": "lt-qa-engineer",
+   "depends": [
+    "MO-054"
+   ],
+   "status": "Todo",
    "evidence": "",
    "section": "F2 — Local-first core",
    "ready": false
@@ -970,7 +1030,7 @@ window.LT_DATA = {
     "OPS-005"
    ],
    "status": "In progress",
-   "evidence": "Backup & device-transfer exclusion selesai (`data_extraction_rules.xml`, `backup_rules.xml`), urutan wipe; UI hapus-semua & recents screenshot belum",
+   "evidence": "Exclusion backup/D2D selesai; alias Keystore 0 setelah wipe (emulator); UI hapus-semua & sisa WebView (MO-055) belum",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -1046,8 +1106,8 @@ window.LT_DATA = {
    "depends": [
     "MO-030"
    ],
-   "status": "In progress",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "`QA/reports/2026-11-23-intake-corpus.md`: D4 25/25, D1 19/19, D5 22/26 (D-1, D-2); O1 D4 PASS (+116,3 MiB tanpa crash/LMK/ANR); SIZE-lie & foto 200 MP nyata Blocked",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -1057,6 +1117,42 @@ window.LT_DATA = {
    "owner": "lt-mobile-engineer",
    "depends": [
     "MO-030",
+    "MO-031"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F3 — Bill & receipt",
+   "ready": false
+  },
+  {
+   "id": "MO-056",
+   "title": "Perbaiki D-1 (S2): crash PdfRenderer API 24 setelah PDF gagal dibuka",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-030"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F3 — Bill & receipt",
+   "ready": true
+  },
+  {
+   "id": "QA-016",
+   "title": "PRV-21 cek 4 + O3 di build rilis",
+   "owner": "lt-qa-engineer",
+   "depends": [
+    "MO-031"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F3 — Bill & receipt",
+   "ready": false
+  },
+  {
+   "id": "QA-018",
+   "title": "Ulang D4 dengan `ro.config.low_ram=true` + skin 360dp untuk cabang O1",
+   "owner": "lt-qa-engineer",
+   "depends": [
     "MO-031"
    ],
    "status": "Todo",
@@ -1135,6 +1231,18 @@ window.LT_DATA = {
    "owner": "lt-qa-engineer",
    "depends": [
     "MO-031"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F5 — Hardening",
+   "ready": false
+  },
+  {
+   "id": "MO-049",
+   "title": "`fontsFor(locale)` ar/hi/zh + alpha bayangan light scheme",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-005"
    ],
    "status": "Todo",
    "evidence": "",
@@ -1325,6 +1433,18 @@ window.LT_DATA = {
    "depends": [
     "BE-034",
     "HUM-015"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "Ditunda (bukan jalur v1.0)",
+   "ready": false
+  },
+  {
+   "id": "MO-053",
+   "title": "Registrasi font iOS (v1.2)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-004"
    ],
    "status": "Todo",
    "evidence": "",
@@ -2506,9 +2626,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-012, MO-037, MO-031",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "(a) Self-check Hermes memuat C-3, C-3b, C-4a/b/c; (b) hook debug agar hapus file lampiran gagal (TC-SPL-04-05, PRV-14); (c) daftar file yang dibuat instalasi baru (PRV-13); (d) hook debug hitung baris bill/revisi/share.",
-   "response": ""
+   "response": "(a) self-check 15/15; (b) withDeleteFault; (c) hook `files` + allowlist (PASS, temuan F1 WebView); (d) hook `counts` 9 tabel."
   },
   {
    "id": "HO-0108",
@@ -2550,9 +2670,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-004",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambahkan korpus I11 (12 kasus) dari REVIEW-image-caps ke korpus fuzz; partial decode di API 24–27 = residual Low (catat, jangan blokir).",
-   "response": ""
+   "response": "Korpus diperluas; kasus over-cap = 256.000.004 px (256.000.001 tak bisa dengan sisi ≤32.768); partial decode API 24 = residual Low."
   },
   {
    "id": "HO-0112",
@@ -2561,9 +2681,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "OPS-005, MO-010, MO-037",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "(1) Sediakan slot D3 untuk OPS-005 (butuh uninstall); (2) build debuggable dari commit yang sama untuk daftar file `run-as`; (3) test instrumented MO-037: setelah Delete all, `AndroidKeyStore.aliases()` tidak memuat alias app.",
-   "response": ""
+   "response": "(3) harness `wipe` lalu `aliases` → 0 alias app (PASS); (1)(2) dijadwalkan dengan OPS-008."
   },
   {
    "id": "HO-0113",
@@ -2594,9 +2714,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-012, QA-002",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Review `MOBILE/__tests__/invariants/` dan API `src/domain/split/engine.ts`. **I8 (urutan item tidak berpengaruh) tidak berlaku di LR-POS-BAL-1**: [1 equal {Me,B}], [2 Me], [5 equal semua] → [4,2,1,1]; urutan terbalik → [4,1,2,1]. Hapus atau rumuskan ulang I8.",
-   "response": ""
+   "response": "Contoh-balik MO direproduksi; I8 ditarik, diganti I8a/I8b."
   },
   {
    "id": "HO-0116",
@@ -2649,9 +2769,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-010, MO-041",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambahkan ke matriks: kill -9 di tengah transaksi UoW (NFR-007); buka DB di emulator API 24; smoke test rilis bahwa DB terbuka setelah R8.",
-   "response": ""
+   "response": "`QA/cases/persistence.md`: PER-01 10/10, PER-03 lulus; PER-02/04 Blocked → QA-017."
   },
   {
    "id": "HO-0121",
@@ -2682,9 +2802,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-001, HUM-012",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Owner: uji perangkat pakai emulator saja (DEC-T-107). Perbarui matriks TEST_STRATEGY §6: AVD `lt-api37` (D1), `lt-api36` (D2), `lt-api36-lowram` 2 GB (D4), `lt-api24` (D5). Kamera di emulator memakai virtual scene / gambar yang di-inject; catat apa yang tidak bisa dibuktikan di emulator (kamera fisik, TalkBack di hardware nyata, performa kelas menengah, uji transfer antar-perangkat) dan tandai residual-nya untuk keputusan PM sebelum G5.",
-   "response": ""
+   "response": "TEST_STRATEGY §6 matriks emulator + §6.1 residual R-E1..R-E7."
   },
   {
    "id": "HO-0124",
@@ -2715,9 +2835,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-005, MO-012, HO-0099",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "(1) Helper list formatter dari `list.pair/middle/end` (1 nama = nama; 2 = pair; ≥3 = middle lalu end; urutan posisi bill) + unit test en/id (\"Saya, Ana, dan Budi\"); (2) marker/roundingNote hanya bila > 0; (3) testID `bill-split-person-row-<i>-error`, `bill-review-person-row-<i>-error`, `receipt-source-state-camera-unavailable`; (4) `settings.developer` = \"Dibuat oleh LordTetsu\".",
-   "response": ""
+   "response": "(1) formatList + tes; (4) \"Dibuat oleh LordTetsu\"; (2) marker = view-model MO-015; (3) testID baris orang di MO-015/MO-031."
   },
   {
    "id": "HO-0127",
@@ -2726,9 +2846,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "UX-010, HO-0106",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Jalankan ulang ekstraksi hook atas spec terbaru; tambahkan kasus C-2a: `remainderMinor` [−1,0] tanpa marker dan tanpa note.",
-   "response": ""
+   "response": "Ekstraksi hook ulang: 16/16 spec, 432 token, 0 hilang; G-1..G-5 tertutup; TC-SPL-02-07 ditambahkan."
   },
   {
    "id": "HO-0128",
@@ -2748,9 +2868,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-012, HO-0115",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Ganti I8 di TEST_STRATEGY §4.2 dengan I8a (permutasi item tidak mengubah subtotal/total/komponen; tiap share = floor/ceil share eksak; Σ kewajiban = total) dan I8b (pembagian rata di himpunan peserta sama → identik di semua urutan). Tambah contoh-balik MO, ADJ-03, GV-15e; terbitkan fingerprint rev 4 sambil rev 2 tetap `03366f5cdd61cfda`.",
-   "response": ""
+   "response": "I8a/I8b persis R3-8; rev 4 `79edfd8d633cacc4`, 92/0."
   },
   {
    "id": "HO-0130",
@@ -2781,9 +2901,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "ST-RCP-01 AC5, R3-2",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambah key & copy: HEIC tidak didukung di versi Android ini, AVIF tidak didukung, sisi gambar terlalu besar, batas MP PNG/WebP, subtotal bill terlalu besar (pakai ulang key total bila cocok).",
-   "response": ""
+   "response": "9 key intake baru + `bill.error.totalTooLarge`; tabel kode→key RCP §1.1; butuh kode native baru (HO-0152)."
   },
   {
    "id": "HO-0133",
@@ -2803,9 +2923,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "HO-0062, K1",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Layar `DB_KEY_INVALID` menawarkan \"Coba lagi\" sebelum \"Reset\"; perbarui spec.",
-   "response": ""
+   "response": "DbOpenFailed (KEYSTORE_FAILED) hanya \"Coba lagi\"; DbKeyMissing 2 tahap, Reset setelah retry gagal; testID sesuai §2.1."
   },
   {
    "id": "HO-0135",
@@ -2814,9 +2934,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "PRV-21, PRV-22",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Perbaiki PRV-21: POM bundled menarik `play-services-mlkit-text-recognition` secara transitif; kondisi lulus baru = `text-recognition-bundled-common` ada, build.gradle tidak mendeklarasikan play-services-mlkit, aset model bundled ada di APK, OCR jalan di mode pesawat pada instalasi baru. PRV-22 pakai MLKIT-HOST-ALLOWLIST.md. Tambah cek `grep -rnE \"loadExtension|load_extension\" MOBILE/src` = 0.",
-   "response": ""
+   "response": "PRV-21 pakai C2 4 bagian, PRV-22 ke allowlist, PRV-25 grep + cek .so native (temuan D-3)."
   },
   {
    "id": "HO-0136",
@@ -2847,9 +2967,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-004, MO-030",
    "date": "2026-11-21",
-   "status": "open",
+   "status": "closed",
    "ask": "Generator fixture & harness siap; trigger `adb shell am start -d \"'ltdebug://receipt/<pick|camera|pdf|shared>?keep=1&ocr=0'\"`, log tag `[MO-030]`. Jalankan sisa I11 di D4/D5 + puncak memori OCR di D4. Share-in harus lewat Share dari app Files (grant URI MediaStore via adb tidak bisa di API 37).",
-   "response": ""
+   "response": "D4 25/25, D5 22/26 (D-1, D-2); multi-share via Files: firstOnly OK."
   },
   {
    "id": "HO-0139",
@@ -2880,9 +3000,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-004, PRV-21",
    "date": "2026-11-21",
-   "status": "open",
+   "status": "closed",
    "ask": "Jalankan pengukuran puncak OCR D4 (O1) dan cek logcat release (O3); reproduksi PRV-21 (OCR mode pesawat pada instalasi baru build rilis) dengan definisi C2 terkoreksi (REVIEW-ADR-MO-005 §1); sisa I11 wajib sebelum batas baru dirilis.",
-   "response": ""
+   "response": "O1 PASS di D4; PRV-21 cek 1–3 lulus di release, cek 4 lulus di debug; release Blocked → QA-016."
   },
   {
    "id": "HO-0142",
@@ -2948,6 +3068,237 @@ window.LT_DATA = {
    "date": "2026-11-23",
    "status": "open",
    "ask": "Setelah id.json diregenerasi, cek `receipt.ocr.cancel` (\"Berhenti dan isi manual\", 23 karakter) di font 200% pada layar 360dp: harus wrap, tidak terpotong.",
+   "response": ""
+  },
+  {
+   "id": "HO-0148",
+   "from": "owner",
+   "to": "lt-product-manager",
+   "type": "request",
+   "re": "HUM-019, C3",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Owner menerima residual uji D2D nyata (DEC-T-121). Catat di daftar residual RELEASE_PLAN (bersama residual emulator DEC-T-107) agar terlihat di keputusan go/no-go G5/G6.",
+   "response": ""
+  },
+  {
+   "id": "HO-0149",
+   "from": "owner",
+   "to": "lt-devops-security",
+   "type": "request",
+   "re": "HUM-019, C3",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Owner menerima residual uji D2D nyata (DEC-T-121). Perbarui OPS-005-PLAN §6.4: real D2D = residual diterima; pakai simulasi local transport/bmgr di emulator bila tersedia; pasang PCAPdroid sendiri di emulator D1 (dari rilis resmi, cek checksum) untuk OPS-008.",
+   "response": ""
+  },
+  {
+   "id": "HO-0150",
+   "from": "owner",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "HUM-019, C3",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Owner menerima residual uji D2D nyata (DEC-T-121). Tandai kasus PRV terkait D2D nyata sebagai residual diterima (bukan Blocked), sisakan cek konfigurasi + simulasi emulator.",
+   "response": ""
+  },
+  {
+   "id": "HO-0151",
+   "from": "lt-mobile-engineer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "MO-046, HO-0133",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Tutup K1, K2, D1, S1 (diff VaultModule, bukti emulator, guard `sqlSafety.test.ts`); residual: nama field `debugUnwrapFault` dorman tersisa di dex rilis (tak ada yang menulisnya).",
+   "response": ""
+  },
+  {
+   "id": "HO-0152",
+   "from": "lt-mobile-engineer",
+   "to": "lt-devops-security",
+   "type": "request",
+   "re": "OPS-005, PRV-13, MO-037",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Temuan F1/F2: instalasi baru membuat `app_webview/…` & `shared_prefs/WebViewChromiumPrefs.xml` (kemungkinan CookieManager RN), tidak terhapus oleh Delete-all. Konfirmasi di build rilis (OPS-005) dan apakah PRV-13 menerimanya, atau hapus lewat MO-055.",
+   "response": ""
+  },
+  {
+   "id": "HO-0153",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "deliverable",
+   "re": "HO-0107, HO-0071, HO-0112",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Hook debug: `adb shell am start -d \"'ltdebug://db/<open|roundtrip|counts|bench|wipe|fault?read=1&write=full|io&latency=<ms>&attach=1>'\"` (tag `[MO-011]`); broadcast `-n com.lord.expenseTracker/.vault.DebugHooksReceiver --es cmd <files|aliases|unwrap-fault-on|unwrap-fault-off>` (tag `LtDebug`). Jalankan TC-SPL-04-05, PRV-13, PRV-14, langkah alias.",
+   "response": ""
+  },
+  {
+   "id": "HO-0154",
+   "from": "lt-mobile-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "deliverable",
+   "re": "MO-004, MO-054",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Port siap di `src/application/ports/{repositories,persistence}.ts`; `UnitOfWork.subscribe` untuk `useLiveQuery`; `DB_OPEN_FAILED` retryable; rakit `fromOpSqlite(open(..))` → `makeSqlRepositories({db, ids, clock})` → `new SqlUnitOfWork(db)` di MO-054.",
+   "response": ""
+  },
+  {
+   "id": "HO-0155",
+   "from": "lt-mobile-engineer",
+   "to": "lt-backend-engineer",
+   "type": "review",
+   "re": "BE-006, MO-011",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Review migrasi 002: `bill_revision.{merchant,note,occurred_on,occurred_tz,allocation_input}`, `bill_participant.position` UNIQUE per revisi (backfill), tabel immutable `bill_item`, `bill_item_share` dengan kolom C1/C2; anak mewarisi mata uang/exponent/digits revisi; `enqueue` di setiap tulis. Beri OK per kolom atau daftar perubahan.",
+   "response": ""
+  },
+  {
+   "id": "HO-0156",
+   "from": "lt-mobile-engineer",
+   "to": "lt-ux-designer",
+   "type": "review",
+   "re": "MO-004, UX-005",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Review theme & component kit di `MOBILE/src/presentation/` terhadap TOKENS §7 dan COMPONENTS #4/#17/#33/#35–#38, dengan screenshot dua skema warna di emulator.",
+   "response": ""
+  },
+  {
+   "id": "HO-0157",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "deliverable",
+   "re": "QA-006",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Hook yang sudah hidup: root testID 16 spec, aksi onboarding, `tab-*`, `appbar-back`, `appbar-local-only-chip`, `stepper-step-<i>`, `snackbar(-action)`, `dialog-<name>(-confirm|-cancel)`, `settings-developer/version`. Hook baris/nominal/field datang per fitur.",
+   "response": ""
+  },
+  {
+   "id": "HO-0158",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-030, HO-0132",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Implementasikan RCP §1.1: kode native baru (`UNSUPPORTED_AVIF`, `UNSUPPORTED_HEIC_OS`, `TOO_LARGE_SIDE`, `TOO_MANY_PIXELS(_PNG_WEBP)`), `limit?: number` di IntakeError, `NO_ACTIVITY` untuk picker hilang, error recognize → state `receipt.ocr.failed.*`, sumber dinonaktifkan saat proses, testID `dialog-receipt-error-<reason>`, `bill.error.totalTooLarge` pada BILL_TOO_LARGE.",
+   "response": ""
+  },
+  {
+   "id": "HO-0159",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-010, HO-0134, K1",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Implementasikan onboarding §4–5: DB_OPEN_FAILED → DbOpenFailed (retry saja); DB_KEY_* → DbKeyMissing tahap 1 tanpa reset, tahap 2 setelah retry gagal; Reset lewat alur DAT §3 dengan `dataDelete.step1.bodyNoExport`; retry tidak pernah wipe/regenerate key.",
+   "response": ""
+  },
+  {
+   "id": "HO-0160",
+   "from": "lt-ux-designer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "HO-0134, K1",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Review copy `state.dbKeyMissing.retryBody`, `state.dbKeyMissing.noExport`, `state.dbOpenFailed.body`, `dataDelete.step1.bodyNoExport`; konfirmasi tahap 1 retry-only memenuhi K1.",
+   "response": ""
+  },
+  {
+   "id": "HO-0161",
+   "from": "lt-ux-designer",
+   "to": "lt-release-manager",
+   "type": "review",
+   "re": "HO-0134",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Cek `dataDelete.step1.bodyNoExport` dan label `state.dbKeyMissing.reset` \"Reset data aplikasi\" sesuai privacy policy §7.",
+   "response": ""
+  },
+  {
+   "id": "HO-0162",
+   "from": "lt-ux-designer",
+   "to": "lt-qa-engineer",
+   "type": "deliverable",
+   "re": "QA-004, ST-RCP-01 AC5",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Assert \"key sendiri\" AC5 via `dialog-receipt-error-<reason>`; hook state DB di onboarding.md & README §2.2; test gagal bila `db-key-missing-reset` muncul sebelum retry gagal atau hook reset muncul di `db-open-failed-screen`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0163",
+   "from": "lt-ux-designer",
+   "to": "lt-product-manager",
+   "type": "question",
+   "re": "R3-2",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "`BILL_TOO_LARGE` memakai key baru `bill.error.totalTooLarge` (bukan `money.error.tooLarge`) — satu key untuk subtotal & total, aturan R3-2 tetap. Konfirmasi atau minta revert.",
+   "response": ""
+  },
+  {
+   "id": "HO-0164",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-030, QA-013, MO-056",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "**Bug D-1 (S2):** di API 24, setelah PDF terenkripsi/rusak ditolak, render PDF berikutnya SIGSEGV di `libpdfium.so CPDF_ColorSpace::GetStockCS+20` via `PdfRenderer.nativeRenderPage` (2/2, 1/1). Selesai bila D5 encrypted → 2 halaman → truncated → 2 halaman tanpa crash; opsi perbaikan di laporan §7.",
+   "response": ""
+  },
+  {
+   "id": "HO-0165",
+   "from": "lt-qa-engineer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "PRV-25, HO-0135",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "D-3 (S3): op-sqlite 19.0.5 `OPBridge.cpp:183` memanggil `sqlite3_enable_load_extension(db,1)` di setiap koneksi; `libop-sqlite.so` rilis memuat fungsi SQL `load_extension`. Putuskan apakah v1.0 harus mematikannya; review D-1 di bawah T4; perluas residual REVIEW-image-caps §2.3 ke PNG/WebP partial di API 24 (D-2).",
+   "response": ""
+  },
+  {
+   "id": "HO-0166",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-012, QA-012",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Port I8-CX, I8-CX rev, ADJ-03, GV-15e dengan nilai persis; ganti I8 lama dengan I8a/I8b di `MOBILE/__tests__/invariants/`; fingerprint referensi rev 4 `79edfd8d633cacc4`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0167",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-030 I1",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Tambah test JVM `copyBounded` membaca cap+1 byte dari provider yang melaporkan SIZE=1024 (emulator tak bisa); konfirmasi pemetaan kode tolak → `dialog-receipt-error-<reason>`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0168",
+   "from": "lt-qa-engineer",
+   "to": "lt-product-manager",
+   "type": "question",
+   "re": "HO-0123, G5",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Putuskan residual R-E1..R-E7 (TEST_STRATEGY §6.1) sebelum G5, dan D-1: perbaiki sebelum G3 atau nonaktifkan intake PDF di API 24–25.",
    "response": ""
   }
  ],
@@ -4151,6 +4502,76 @@ window.LT_DATA = {
    "rationale": "Review UX + persetujuan owner sebagai penutur asli; baris LEGAL dikonfirmasi ulang DevOps/Release",
    "status": "Accepted",
    "doc": "`DESIGN/specs/HUM-006-id-review.md`, MICROCOPY rev 5"
+  },
+  {
+   "id": "DEC-T-121",
+   "date": "2026-11-23",
+   "agent": "owner",
+   "klass": "owner gate",
+   "decision": "**Residual diterima:** uji transfer antar-perangkat nyata (2 HP fisik) tidak dilakukan untuk v1.0; bukti C3 = review konfigurasi `dataExtractionRules`/`fullBackupContent` + simulasi local transport/bmgr di emulator. PCAPdroid dipasang agent di emulator untuk OPS-008",
+   "rationale": "Keputusan owner; mengikuti pola residual emulator DEC-T-107",
+   "status": "Accepted",
+   "doc": "`INFRA/security/OPS-005-PLAN.md` §6.4, `QA/cases/privacy-claims.md`"
+  },
+  {
+   "id": "DEC-T-108",
+   "date": "2026-11-23",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "Tes repository memakai `node:sqlite` bawaan Node 22 terhadap migrasi asli; bulk write = prepared statement di dalam UoW (bukan `executeBatch`, yang deadlock di dalam transaksi)",
+   "rationale": "Constraint nyata tanpa dependensi; menjaga C6",
+   "status": "Accepted",
+   "doc": "`MOBILE/__tests__/infrastructure/repositories.test.ts`"
+  },
+  {
+   "id": "DEC-T-109",
+   "date": "2026-11-23",
+   "agent": "lt-mobile-engineer",
+   "klass": "one-way",
+   "decision": "Migrasi 002: detail bill, posisi peserta, `bill_item`, `bill_item_share` (forward-only, tanpa tulis ulang)",
+   "rationale": "Review BE (HO-0155)",
+   "status": "Pending",
+   "doc": "`MOBILE/src/infrastructure/db/migrations.ts`"
+  },
+  {
+   "id": "DEC-T-110",
+   "date": "2026-11-23",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "Font brand statis di-instance dari font variabel google/fonts (sha256 dipin, deterministik); ikon subset Material Symbols (Apache-2.0); i18n `t()` ICU-lite tanpa library; tab Home/Transaksi/Split/Pelunasan/Settings",
+   "rationale": "Tanpa dependensi npm baru",
+   "status": "Accepted",
+   "doc": "`MOBILE/scripts/fonts/`, `src/presentation/`"
+  },
+  {
+   "id": "DEC-T-111",
+   "date": "2026-11-23",
+   "agent": "lt-ux-designer",
+   "klass": "two-way",
+   "decision": "DbKeyMissing 2 tahap (reset hanya setelah retry gagal); kode intake native baru satu-banding-satu dengan key; `bill.error.totalTooLarge`",
+   "rationale": "Mencegah salah klasifikasi berujung wipe (K1)",
+   "status": "Accepted",
+   "doc": "`DESIGN/specs/screens/onboarding.md`, `flows/RCP.md`"
+  },
+  {
+   "id": "DEC-T-112",
+   "date": "2026-11-23",
+   "agent": "lt-qa-engineer",
+   "klass": "two-way",
+   "decision": "Bukti JS di perangkat memakai bundle aset yang di-inject (tanpa Metro); D-1 dinilai S2",
+   "rationale": "Reproducible di semua API, tanpa ACCESS_LOCAL_NETWORK",
+   "status": "Accepted",
+   "doc": "`QA/reports/2026-11-23-intake-corpus.md`"
+  },
+  {
+   "id": "DEC-T-113",
+   "date": "2026-11-23",
+   "agent": "owner",
+   "klass": "owner gate",
+   "decision": "HUM-014 selesai: Form feedback (dwibahasa, email hanya opt-in) + Google Group `split-bill-tester@googlegroups.com` (posting owner saja)",
+   "rationale": "—",
+   "status": "Accepted",
+   "doc": "`SUPPORT/closed-test/RECRUITMENT_KIT.md`"
   }
  ],
  "worklog": [
@@ -4248,7 +4669,14 @@ window.LT_DATA = {
     "**Gelombang A (paralel):** lt-mobile-engineer #1 (MO-046 K1/K2/S1, MO-011 domain & repository, hook debug QA — tree utama), lt-mobile-engineer #2 (MO-004 theme/komponen/navigasi + testID, MO-005/005a i18n en/id + list formatter, MO-002a — worktree), lt-qa-engineer (QA-015 Hermes independen, QA-012 I8a/I8b, QA-013 korpus I11 D1/D4/D5 + O1 + PRV-21, kasus kill -9/API 24/R8), lt-ux-designer (string batas gambar, state key Keystore).",
     "**Perangkat:** emulator saja; port 5554 QA, 5556 Mobile #1, 5558/5560 QA (D4/D5).",
     "**Owner:** minta HUM-014 (Google Form + Group). Tanpa akses Forms/Groups API; diserahkan skrip Apps Script pembuat Form (10 pertanyaan dwibahasa, email hanya bila opt-in) + langkah pengaturan Group.",
-    "**Owner:** HUM-006 Done (DEC-T-120); MICROCOPY rev 5, i18n diregenerasi. Handoff HO-0143..0147."
+    "**Owner:** HUM-006 Done (DEC-T-120); MICROCOPY rev 5, i18n diregenerasi. Handoff HO-0143..0147.",
+    "**Owner:** HUM-019 Done — residual uji D2D nyata diterima (DEC-T-121); handoff ke PM, DevOps, QA.",
+    "**Owner:** HUM-007 dimulai; kit rekrutmen dibuat (`SUPPORT/closed-test/RECRUITMENT_KIT.md`).",
+    "**Owner:** Form feedback closed test dibuat & live (https://docs.google.com/forms/d/e/1FAIpQLSfm-W6rmSw7AA5cwHk36E67by-trXolkKuuVkTDK3NDHB6Txw/viewform); skrip diperbaiki (Q5 tanpa \"saldo\"); menunggu alamat Group untuk menutup HUM-014.",
+    "**Owner:** Form dibuat ulang dengan skrip terkoreksi (tanpa \"saldo\"); link lama diganti di repo.",
+    "**Gelombang A siklus 5 selesai:** MO-046, MO-011, MO-004, MO-005 → Review; MO-005a, MO-002a, QA-015 (Hermes 15/15 terverifikasi independen), QA-012 → Done; QA-013 Review; bug **D-1 (S2)** PdfRenderer API 24; temuan D-3 (load_extension) & F2 (sisa WebView).",
+    "**HUM-014 Done** (Form + Group `split-bill-tester@googlegroups.com`); link dimasukkan ke kit rekrutmen.",
+    "Handoff HO-0151..0168; 16 ditutup. Keputusan s.d. DEC-T-113."
    ]
   }
  ]

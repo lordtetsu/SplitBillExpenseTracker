@@ -1,6 +1,6 @@
 # Test cases — Money, split & settlement (QA-002 / QA-007)
 
-**Owner:** lt-qa-engineer · **Rev:** 3 (QA-010), 2026-11-20 · **Status:** Final for `calculation_version 1`, rounding policy `LR-POS-BAL-1` ([MONEY_RULES.md](../../DOCS/TEAM/product/MONEY_RULES.md) B1–B8, GV-15, rev 2 clarifications C-2..C-4, Q-2, G-3). Rev 3 only **adds** rows (§7); no rev 2 row changed. Open interpretation questions Q-1 to Q-3 (§6) do not change any PM worked example.
+**Owner:** lt-qa-engineer · **Rev:** 4 (QA-012), 2026-11-23 · **Status:** Final for `calculation_version 1`, rounding policy `LR-POS-BAL-1` ([MONEY_RULES.md](../../DOCS/TEAM/product/MONEY_RULES.md) B1–B8, GV-15, rev 2 clarifications C-2..C-4, Q-2, G-3). Rev 3 only **adds** rows (§7); rev 4 only adds rows (§7b, MONEY_RULES rev 3 R3-1, R3-2, R3-8). No earlier row changed. Open interpretation questions Q-1 to Q-3 (§6) do not change any PM worked example.
 
 **Versioning rule.** These vectors are frozen for `calculation_version 1`. Any change to an expected value needs a new `calculation_version` (and a PM decision), never an in-place edit. Bills confirmed under v1 must keep reproducing these results.
 
@@ -14,13 +14,15 @@ node QA/tools/money-ref.mjs     # exit 0 = all ok; prints a vector fingerprint
 | Rev | Rows fingerprinted | Fingerprint | Status |
 |---|---|---|---|
 | 2 (QA-007) | the 61 vector rows of §1–§4 | `03366f5cdd61cfda` | Frozen. The script recomputes it on every run and **fails if it changes**, so the rev 2 rows keep their individual results |
-| 3 (QA-010) | the same 61 rows + 13 rows of §7 = 74 | **`d2afb79b70ae43b7`** | Current suite fingerprint |
+| 3 (QA-010) | the same 61 rows + 13 rows of §7 = 74 | `d2afb79b70ae43b7` | Frozen since rev 4. The script recomputes it and fails if it changes |
+| 4 (QA-012) | the same 74 rows + 9 rows of §7b = 83 | **`79edfd8d633cacc4`** | Current suite fingerprint |
 
-Last run 2026-11-20, Node v20.20.1: **82 passed, 0 failed** (74 vector rows + 7 I1 sum checks + 1 frozen-fingerprint check; rev 2 had 68 = 61 + 7). Output tail:
+Last run 2026-11-23, Node v20.20.1: **92 passed, 0 failed** (83 vector rows + 7 I1 sum checks + rev 2 and rev 3 fingerprint checks). Output tail:
 ```
 ok   frozen rev-2 fingerprint (first 61 rows): 03366f5cdd61cfda
-suite fingerprint rev 3 (sha256 of id|result lines, 74 rows, calc v1): d2afb79b70ae43b7
-82 passed, 0 failed
+ok   suite rev-3 fingerprint (first 74 rows): d2afb79b70ae43b7
+suite fingerprint rev 4 (sha256 of id|result lines, 83 rows, calc v1): 79edfd8d633cacc4
+92 passed, 0 failed
 ```
 Mutation checks. Rev 2: replacing the balanced tie-break with position-only makes GV-16, BT-01, BT-02 and BT-03 fail. Rev 3 (each run on a scratch copy of the script):
 
@@ -31,6 +33,9 @@ Mutation checks. Rev 2: replacing the balanced tie-break with position-only make
 | Tax basis = items only (ignores service share) | TX-09 (`[11, 33]`) |
 | Negative totals allowed | NEG-01, frozen fingerprint |
 | Running sum through JS `number` | C-3 (`999999999999999872`), C-3b |
+| Rev 4: old strict I8 ("any item order gives identical obligations") on the I8a generator | violated in 252 of 2000 seeded bills (measured 2026-11-23), so the strict form is false, as R3-8 says |
+| Rev 4: position-only tie-break on the I8b generator | differs from the balanced result in 914 of 2000 equal-same-set bills (measured), so I8b can fail |
+| Rev 4: adjustment basis before the discount; grand-total-only MAX check | ADJ-03 gives `[9, 27]` (the contrast row); GV-15e gives `ok`. Both follow by construction and were not run as separate mutants |
 
 **Units.** GV/BT/HY/ADJ/TX rows are in **allocation units** (B1). For every currency except IDR that is the ISO minor unit. For IDR, 1 allocation unit = Rp1 = 100 stored minor units (multiply by 100 to get `amount_minor`). PF rows give the **stored** ISO value.
 
@@ -57,9 +62,9 @@ Mutation checks. Rev 2: replacing the balanced tie-break with position-only make
 | GV-15b | GV-15 rule, PF-09 | Item of 1,000,000,000,000,000 (> MAX_AMOUNT_MINOR) | **rejected at input** (`txn.error.amountTooLarge` / DoD-5 key, see UX review F-3) | — |
 | GV-15c | boundary | Item of 999,999,999,999,999 (= MAX) | accepted | — |
 | GV-15d | boundary | MAX split among 20 people, weights 100..81 | sums exactly to MAX | I1 |
-| GV-16 | B3, ST-SPL-02 AC8 | Items X = 1 and Y = 1, each equal [Me, A] | **[1, 1]** (position-only would give [2, 0]) | I1, I8 |
+| GV-16 | B3, ST-SPL-02 AC8 | Items X = 1 and Y = 1, each equal [Me, A] | **[1, 1]** (position-only would give [2, 0]) | I1, I8b |
 | GV-24 | three-decimal currency | 1.000 KWD (1000 minor) equal among 3 | [334, 333, 333] | I1 |
-| BT-01 | B3, ST-SPL-02 AC8 | Three items of 10000, each equal [Me, A, B] | **[10000, 10000, 10000]** (position-only: [10002, 9999, 9999]) | I1, I8 |
+| BT-01 | B3, ST-SPL-02 AC8 | Three items of 10000, each equal [Me, A, B] | **[10000, 10000, 10000]** (position-only: [10002, 9999, 9999]) | I1, I8b |
 | BT-02 | B3, Q-1 | Item 1 = 1 weights 2:1:1 [Me, A, B]; item 2 = 1 equal | [1, 1, 0] (Me's unit from item 1 was won by largest fraction and still counts) **(Q-1)** | I1 |
 | BT-03 | B3 | Item 1 = 1 equal [Me, A]; item 2 = 1 equal [A, B]; item 3 = 1 equal [Me, A, B] | [1, 1, 1] | I1 |
 | HY-01 | M5, ST-SPL-02 AC9 | Item 1 = 120 by item to A; item 2 = 100 equal [Me, A, B]; tax 10 % proportional | subtotals [34, 153, 33]; tax 22 → [4, 15, 3]; **totals [38, 168, 36] = 242** | I1, I3 |
@@ -163,7 +168,25 @@ Still `calculation_version 1`: these rows pin down rules that rev 2 wrote down, 
 | NEG-01 | rev 2 G-3, ST-SPL-03 AC6 | Me item 0, A item 100; adjustment −10 assigned to Me | totals [−10, 100] → **confirm blocked** (`bill.split.negativeTotal`) | — |
 | NEG-01b | rev 2 G-3 | Me item 10, A item 100; adjustment −10 assigned to Me | totals [0, 100] → **allowed** (exactly 0 is fine) | — |
 
-**Device check for C-4 (MO-012, HO-0078):** Jest runs on V8, not Hermes. MO-012's `__DEV__` Hermes self-check must include C-4a/b/c and C-3; QA re-runs it on D3 with the device locale set to Türkçe (`adb shell am start -a android.settings.LOCALE_SETTINGS`) and on D2. Expected: same results as here.
+**Device check for C-4 (MO-012, HO-0078):** Jest runs on V8, not Hermes. MO-012's `__DEV__` Hermes self-check must include C-4a/b/c and C-3; QA re-runs it on D1 (DEC-T-107; was D3) with the device locale set to Türkçe (`adb shell am start -a android.settings.LOCALE_SETTINGS`) and on D2. Expected: same results as here.
+
+## 7b. Rev 4 vectors (QA-012; MONEY_RULES rev 3 R3-1, R3-2, R3-8; HO-0115, HO-0129)
+
+Still `calculation_version 1`. Units as in §1. The property rows use a fixed seed (mulberry32), so they are deterministic and part of the fingerprint. The Jest port uses fast-check with random seeds (I8a, I8b in TEST_STRATEGY §4.2).
+
+| ID | Trace | Input | Expected | Inv. |
+|---|---|---|---|---|
+| I8-CX | R3-8, HO-0115 (MO's counter-example) | [Me, A, B, C]; items in order: 1 equal {Me, B}; 2 to Me; 5 equal all | **[4, 2, 1, 1]** | I1 |
+| I8-CX rev | R3-8 | The same three items in reverse order | **[4, 1, 2, 1]**. Item order is part of the input, so this is correct and not a defect | I1, I8a |
+| I8-CX I8a | R3-8 | Compare the two orders | Each participant moves by ≤ 1 unit: `true` | I8a |
+| ADJ-03 | R3-1, B6, HO-0116 | Me item 100, A item 300; txn discount 40 assigned to A; adjustment +36 proportional | net [100, 260]; adjustment **[10, 26]**; totals [110, 286]; grand total **396** | I1, I3 |
+| ADJ-03 contrast | R3-1 | The same adjustment on the before-discount basis [100, 300] | [9, 27]: the wrong rule. The app must not produce this | — |
+| GV-15e | R3-2, GV-15, HO-0117 | Two items of 600,000,000,000,000; txn discount 300,000,000,000,000 | grand total 900,000,000,000,000 ≤ MAX, but subtotal 1,200,000,000,000,000 > MAX → **`BILL_TOO_LARGE`** (same string key as a grand total above MAX) | — |
+| GV-15e control | R3-2, GV-15c | One item = MAX (999,999,999,999,999); txn discount 1 | **accepted** (grand total 999,999,999,999,998) | — |
+| I8a | R3-8 | 2,000 seeded random bills (1–6 people, 1–8 items, mixed weights 0–5 and eligibility), each against one random permutation | **0 violations** of: subtotal and total unchanged; every per-item share = floor or ceil of the exact share; each person's item subtotal moves by ≤ the number of items where their exact share is fractional; Σ = total | I8a, I1, I2 |
+| I8b | R3-8 | 2,000 seeded bills where every item is split equally among the same participant set, each against one random permutation | **0 violations**: identical totals for every order | I8b |
+
+**For MO (Jest port):** I8-CX, I8-CX rev, ADJ-03 and GV-15e must be added to `MOBILE/__tests__/invariants/` with exactly these values, and I8a/I8b replace any test of the old I8. Note: on QA's generator the old strict I8 fails in about 13 % of bills, and PM's scratch generator saw about 74 %. Both say the same thing: the strict form is false.
 
 ## 8. Story test cases (QA-010)
 
@@ -172,7 +195,7 @@ Still `calculation_version 1`: these rows pin down rules that rev 2 wrote down, 
 | Step | Action | Expected | Hook |
 |---|---|---|---|
 | 1 | Manual bill, people [Me, A], IDR. Item "X" price 0 by item to Me; item "Y" price 100 by item to A | Split shows Me 0, A 100 | `bill-split-amount-person-0/1` |
-| 2 | Add adjustment −10, basis "one person" → Me | Me's row shows error marker + `bill.split.negativeTotal` ("Me's total is below zero…"); footer lists it; `bill-split-continue` disabled with reason | `bill-split-footer-message`, `bill-split-blocked-reason` |
+| 2 | Add adjustment −10, basis "one person" → Me | Me's row shows error marker + `bill.split.negativeTotal` ("Me's total is below zero…"); footer lists it; `bill-split-continue` disabled with reason | `bill-split-person-row-0-error` (UX G-1 fixed), `bill-split-footer-message`, `bill-split-blocked-reason` |
 | 3 | Tap the footer message | Focus/scroll moves to the adjustment row; TalkBack announces the message (D3, manual) | `bill-items-component-row-<i>` / adjustment row |
 | 4 | Change the adjustment to −10 split proportional | Shares [0, −10] → totals [0, 90]; block clears, continue enabled | `bill-split-amount-person-0` = 0 |
 | 5 | Variant NEG-01b: item X = 10 to Me, adjustment −10 to Me | Total 0 → allowed, confirm succeeds | `bill-review-confirm` |
@@ -180,6 +203,20 @@ Still `calculation_version 1`: these rows pin down rules that rev 2 wrote down, 
 | 7 | Kill the app at step 2, relaunch | Draft restored, still blocked; nothing confirmed | `home-state-draft` |
 
 Also: en + id strings, 200 % font (message not truncated), pseudo-RTL (marker on the start side). No name or amount in logcat while blocked.
+
+### TC-SPL-02-07 · Rounding marker only for a positive remainder; C-2a credit shows nothing (HO-0118, HO-0127)
+
+Rule (bill-split.md "Rounding marker rule"): `remainderMinor[i]` is signed. **> 0:** marker on the row and the name in the note. **< 0 (credit):** no marker, not in the note. **= 0:** nothing. Use USD so allocation units = stored minor units.
+
+| Step | Action | Expected | Hook |
+|---|---|---|---|
+| 1 | Manual bill, people [Me, A], USD. Item X 0.50 by item to Me; item Y 0.50 by item to A. Transaction discount 0.01, proportional | Engine (C-2a): discount [1, 0] → net Me 0.49, A 0.50; `remainderMinor` **[−1, 0]** | `bill-split-amount-person-0` = 0.49, `-1` = 0.50 |
+| 2 | Look at both person rows on Split | **No** rounding marker on either row: `bill-split-person-row-0-rounding` and `bill-split-person-row-1-rounding` are **not visible**. **No** rounding note: `bill-split-rounding-note` not visible. No new or "minus rounding" string | `assertNotVisible` on the three IDs |
+| 3 | Continue to Review | Same: `bill-review-person-row-0-rounding`, `-1-rounding` and `bill-review-rounding-note` not visible. The 0.01 shows only as Me's discount line in the breakdown (`bill.review.row.discount`) | `bill-review-person-row-0` expanded |
+| 4 | Control (positive): new bill [Me, A, B], USD, one item 1.00 equal | [0.34, 0.33, 0.33]; `remainderMinor` [1, 0, 0] → marker on row 0 only; note visible and names only "Me" | `bill-split-person-row-0-rounding` visible; `-1-rounding`, `-2-rounding` not visible; `bill-split-rounding-note` visible |
+| 5 | Control (zero): bill [Me, A], one item 1.00 equal | [0.50, 0.50]; `remainderMinor` [0, 0] → no marker, no note | as step 2 |
+
+Also: TalkBack does not announce any rounding text for a credit row (step 2); en + id; pseudo-RTL (marker on the start side in step 4). Automate steps 1–5 as Maestro flow `QA/e2e/maestro/spl-rounding-marker.yaml` once the Split screen ships (MO-016).
 
 ### TC-SPL-04-05 · Delete a bill without payments (ST-SPL-04 AC5)
 

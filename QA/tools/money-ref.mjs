@@ -28,16 +28,19 @@ export function lr(total, weights, tieKey = (i) => [i]) {
 // B3 step 1: items in item order, balanced tie-break = (remainder units received from earlier items, position).
 // QA interpretation (Q-1): every remainder unit counts, whether won by largest fraction or by tie.
 export function allocItems(items, n) {
+  return allocPerItem(items, n).reduce((t, sh) => t.map((v, i) => v + sh[i]), Array(n).fill(0n));
+}
+// Same allocation, returning each item's share vector (needed by I8a: per-item floor/ceil check).
+export function allocPerItem(items, n) {
   const got = Array(n).fill(0);
-  const totals = Array(n).fill(0n);
-  for (const it of items) {
+  return items.map((it) => {
     const w = it.weights.map(B);
     const W = w.reduce((a, x) => a + x, 0n);
     const base = W === 0n ? w.map(() => 0n) : w.map((x) => (B(it.net) * x) / W);
     const share = B(it.net) === 0n ? w.map(() => 0n) : lr(B(it.net), w, (i) => [got[i], i]);
-    share.forEach((s, i) => { if (s > base[i]) got[i] += 1; totals[i] += s; });
-  }
-  return totals;
+    share.forEach((s, i) => { if (s > base[i]) got[i] += 1; });
+    return share;
+  });
 }
 
 // B4: half-up once, rate in basis points (0..10000).
@@ -193,7 +196,86 @@ const V2 = [
   ['NEG-01', 'Me 0, A 100, adjustment -10 to Me', neg([0n, 100n], -10n, 0), '[-10, 100] blocked'],
   ['NEG-01b', 'Me 10, A 100, adjustment -10 to Me (total 0)', neg([10n, 100n], -10n, 0), '[0, 100] allowed'],
 ];
-const FROZEN_FINGERPRINT_REV2 = '03366f5cdd61cfda'; // 61 rows of V, QA-007 rev 2; must never change under calc v1
+// QA-012 (cycle 5, HO-0115 / HO-0129): MONEY_RULES rev 3 R3-1, R3-2, R3-8. Appended after V2 so rev 2 and rev 3
+// fingerprints stay reproducible; the rev 4 suite fingerprint covers V + V2 + V3.
+const CX = [{ net: 1, weights: [1, 0, 1, 0] }, { net: 2, weights: [1, 0, 0, 0] }, { net: 5, weights: [1, 1, 1, 1] }];
+function adj03() {
+  const net = [100n, 300n - 40n]; // txn discount 40 assigned to A
+  const adj = lr(36n, net); // R3-1: basis after the transaction discount
+  const tot = net.map((v, i) => v + adj[i]);
+  return `${fmt(net)} ${fmt(adj)} ${fmt(tot)} ${sum(tot)}`;
+}
+// R3-2: BILL_TOO_LARGE when sum of item nets > MAX, even if the grand total after discount is <= MAX.
+function billCheck(itemNets, txnDiscount) {
+  const subtotal = sum(itemNets);
+  const grand = subtotal - txnDiscount;
+  return `${grand} ${subtotal > MAX_AMOUNT_MINOR || grand > MAX_AMOUNT_MINOR ? 'BILL_TOO_LARGE' : 'ok'}`;
+}
+// Seeded PRNG (mulberry32) so the property rows are deterministic and fingerprintable.
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const ri = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+const shuffle = (r, a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = ri(r, 0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+function randBill(r, equalSameSet) {
+  const n = ri(r, 1, 6); const k = ri(r, 1, 8);
+  const set = Array.from({ length: n }, () => (r() < 0.6 ? 1 : 0)); if (!set.includes(1)) set[ri(r, 0, n - 1)] = 1;
+  const items = Array.from({ length: k }, () => {
+    let w;
+    if (equalSameSet) w = set.slice();
+    else { w = Array.from({ length: n }, () => (r() < 0.5 ? 0 : r() < 0.5 ? 1 : ri(r, 1, 5))); if (!w.some((x) => x > 0)) w[ri(r, 0, n - 1)] = 1; }
+    return { net: ri(r, 0, 1000), weights: w };
+  });
+  return { n, items };
+}
+// I8a: under any permutation, totals are unchanged; each per-item share is floor or ceil of exact;
+// each participant's subtotal moves by at most #items where their exact share is fractional; sum = total.
+function i8a(cases, seed) {
+  const r = rng(seed); let bad = 0;
+  for (let c = 0; c < cases; c++) {
+    const { n, items } = randBill(r, false);
+    const perm = shuffle(r, items.map((_, i) => i));
+    const a = allocPerItem(items, n); const b = allocPerItem(perm.map((i) => items[i]), n);
+    const total = sum(items.map((it) => B(it.net)));
+    const ta = a.reduce((t, sh) => t.map((v, i) => v + sh[i]), Array(n).fill(0n));
+    const tb = b.reduce((t, sh) => t.map((v, i) => v + sh[i]), Array(n).fill(0n));
+    let ok = sum(ta) === total && sum(tb) === total;
+    const frac = Array(n).fill(0);
+    items.forEach((it, j) => {
+      const w = it.weights.map(B); const W = sum(w); const net = B(it.net);
+      const sb = b[perm.indexOf(j)];
+      w.forEach((x, i) => {
+        const fl = (net * x) / W; const exact = (net * x) % W === 0n;
+        if (!exact) frac[i]++;
+        for (const s of [a[j][i], sb[i]]) if (s !== fl && !(s === fl + 1n && !exact)) ok = false;
+      });
+    });
+    ta.forEach((v, i) => { const d = v > tb[i] ? v - tb[i] : tb[i] - v; if (d > B(frac[i])) ok = false; });
+    if (!ok) bad++;
+  }
+  return bad;
+}
+// I8b: every item split equally among the same participant set -> identical totals for every order.
+function i8b(cases, seed) {
+  const r = rng(seed); let bad = 0;
+  for (let c = 0; c < cases; c++) {
+    const { n, items } = randBill(r, true);
+    const perm = shuffle(r, items);
+    if (fmt(allocItems(items, n)) !== fmt(allocItems(perm, n))) bad++;
+  }
+  return bad;
+}
+const V3 = [
+  ['I8-CX', 'R3-8 MO counter-example, list order', allocItems(CX, 4), '[4, 2, 1, 1]'],
+  ['I8-CX rev', 'R3-8 same items, reversed order', allocItems(CX.slice().reverse(), 4), '[4, 1, 2, 1]'],
+  ['I8-CX I8a', 'R3-8 orders differ by <= 1 per item', ((a, b) => a.every((v, i) => (v > b[i] ? v - b[i] : b[i] - v) <= 1n))(allocItems(CX, 4), allocItems(CX.slice().reverse(), 4)), 'true'],
+  ['ADJ-03', 'R3-1 adj +36 after txn disc 40 to A', adj03(), '[100, 260] [10, 26] [110, 286] 396'],
+  ['ADJ-03 contrast', 'before-discount basis (rejected rule)', lr(36n, [100n, 300n]), '[9, 27]'],
+  ['GV-15e', 'R3-2 subtotal 1.2e15 > MAX, grand 9e14', billCheck([600_000_000_000_000n, 600_000_000_000_000n], 300_000_000_000_000n), '900000000000000 BILL_TOO_LARGE'],
+  ['GV-15e control', 'subtotal = MAX, discount 1', billCheck([MAX_AMOUNT_MINOR], 1n), '999999999999998 ok'],
+  ['I8a', '2000 seeded random bills, violations', i8a(2000, 8), '0'],
+  ['I8b', '2000 seeded equal-same-set bills, violations', i8b(2000, 9), '0'],
+];
+const FROZEN_FINGERPRINT_REV2 = '03366f5cdd61cfda';
+const SUITE_FINGERPRINT_REV3 = 'd2afb79b70ae43b7'; // 74 rows, MONEY_RULES rev 3 R3-3 // 61 rows of V, QA-007 rev 2; must never change under calc v1
 
 // Invariant I1 on every plain allocation vector: sum of shares == amount allocated.
 const I1 = [[lr(100n, eq(3)), 100n], [lr(101n, [5000n, 5000n]), 101n], [lr(7n, [3n, 3n, 4n]), 7n], [lr(5n, eq(7)), 5n],
@@ -203,8 +285,10 @@ let fail = 0;
 const lines = [];
 console.log(`money-ref · policy ${POLICY_ID} · calculation_version ${CALCULATION_VERSION} · node ${process.version}`);
 let frozenLines = null;
-for (const [id, trace, got, exp] of [...V, ...V2]) {
+let rev3Lines = null;
+for (const [id, trace, got, exp] of [...V, ...V2, ...V3]) {
   if (lines.length === V.length) frozenLines = lines.slice();
+  if (lines.length === V.length + V2.length) rev3Lines = lines.slice();
   const g = fmt(got);
   const ok = g === exp;
   if (!ok) fail++;
@@ -216,7 +300,10 @@ const fp = (l) => createHash('sha256').update(l.join('\n')).digest('hex').slice(
 const frozen = fp(frozenLines ?? lines);
 if (frozen !== FROZEN_FINGERPRINT_REV2) fail++;
 console.log(`${frozen === FROZEN_FINGERPRINT_REV2 ? 'ok  ' : 'FAIL'} frozen rev-2 fingerprint (first ${V.length} rows): ${frozen}`);
-console.log(`suite fingerprint rev 3 (sha256 of id|result lines, ${V.length + V2.length} rows, calc v${CALCULATION_VERSION}): ${fp(lines)}`);
-const total = V.length + V2.length + I1.length + 1;
+const rev3 = fp(rev3Lines);
+if (rev3 !== SUITE_FINGERPRINT_REV3) fail++;
+console.log(`${rev3 === SUITE_FINGERPRINT_REV3 ? 'ok  ' : 'FAIL'} suite rev-3 fingerprint (first ${V.length + V2.length} rows): ${rev3}`);
+console.log(`suite fingerprint rev 4 (sha256 of id|result lines, ${lines.length} rows, calc v${CALCULATION_VERSION}): ${fp(lines)}`);
+const total = V.length + V2.length + V3.length + I1.length + 2;
 console.log(`${total - fail} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

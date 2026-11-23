@@ -15,19 +15,19 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | HUM-004 | Project Google Cloud/Firebase | owner | — | Done | Owner 2026-11-20: project ID `expense-tracker-a4d87` (Spark). Dipakai untuk HUM-010 dan opsi Test Lab HUM-012; aplikasi v1.0 tidak memasang SDK Firebase (DEC-T-055) |
 | HUM-005 | Setujui release train & perubahan PD-09 (RELEASE_PLAN §1–§4) | owner | PM-001 | Done | Disetujui owner di chat 2026-11-20 |
 | HUM-006 | Review native string kritis Bahasa Indonesia | owner | UX-006, MO-005 | Done | Owner 2026-11-23 menyetujui 19 perubahan string id + glosarium (`DESIGN/specs/HUM-006-id-review.md`) dan rekomendasi Q1–Q5; MICROCOPY rev 5 + i18n diregenerasi (495 key, jest 192 lulus) |
-| HUM-007 | Rekrut ≥12 (target 20) closed tester di Google Group, siap saat build G2 (`RELEASE/TRACKS.md` §3) | owner | HUM-002 | Todo |  |
+| HUM-007 | Rekrut ≥12 (target 20) closed tester di Google Group, siap saat build G2 (`RELEASE/TRACKS.md` §3) | owner | HUM-002 | In progress | 2026-11-23: kit rekrutmen siap kirim `SUPPORT/closed-test/RECRUITMENT_KIT.md` (pesan id/en per tahap + checklist); target ≥20 bergabung sebelum G2 (~akhir Mar 2027) |
 | HUM-008 | Setujui rollout produksi v1.0 | owner | REL-005, QA-005 | Todo | 2026-11-20: owner menyatakan niat menyetujui rollout produksi v1.0; konfirmasi final tetap diminta saat G6 dengan ringkasan go/no-go (belum ada build/closed test) |
 | HUM-009 | Buat upload key dengan `RELEASE/scripts/gen-upload-key.sh`, set 4 secret `ANDROID_UPLOAD_*`, 2 backup offline | owner | HUM-003, MO-006 | Todo | |
 | HUM-010 | Service account `play-uploader` di project `expense-tracker-a4d87` (hanya rilis ke testing track) → secret `PLAY_SERVICE_ACCOUNT_JSON` | owner | HUM-002 | Todo | |
 | HUM-011 | Repo publik `lordtetsu.github.io` + Pages | owner | — | Done | Dibuat orkestrator atas permintaan owner 2026-11-20: repo PUBLIC `lordtetsu/lordtetsu.github.io` (hanya README), Pages main/root, HTTPS dipaksa |
 | HUM-012 | Perangkat uji | owner | QA-001 | Done | Diganti emulator atas permintaan owner (DEC-T-107): AVD arm64 API 37/36/36-lowram/24; HP SM-S928B tidak dipakai lagi |
 | HUM-013 | Data developer untuk privacy policy | owner | — | Done | Owner 2026-11-20: nama "LordTetsu", negara Indonesia, email kontak `tetsulord@gmail.com` (HO-0086) |
-| HUM-014 | Buat Google Form feedback closed test + atur Google Group hanya owner yang bisa posting (`SUPPORT/CLOSED_TEST_PLAYBOOK.md` §1.1) | owner | HUM-002, HUM-007 | In progress | 2026-11-23: skrip Apps Script `SUPPORT/closed-test/create_feedback_form.gs` + langkah Group diserahkan; menunggu owner menjalankan |
+| HUM-014 | Buat Google Form feedback closed test + atur Google Group hanya owner yang bisa posting (`SUPPORT/CLOSED_TEST_PLAYBOOK.md` §1.1) | owner | HUM-002, HUM-007 | Done | Form: https://docs.google.com/forms/d/e/1FAIpQLSfm-W6rmSw7AA5cwHk36E67by-trXolkKuuVkTDK3NDHB6Txw/viewform (HTTP 200, tanpa "saldo"); Group `split-bill-tester@googlegroups.com` ("Split Bill Testers", HTTP 200, deskripsi berisi link Form) |
 | HUM-015 | Akun Cloudflare gratis + MFA + API token terbatas (baru saat kerja FX v1.1) | owner | BE-002 | Todo | |
 | HUM-016 | Sebelum G6: putuskan GitHub Pro (berbayar) atau repo publik agar environment secrets, reviewer & branch protection tersedia; sampai itu berlaku model Free (`INFRA/ENVIRONMENTS.md` §3) | owner | — | Todo | |
 | HUM-017 | (Opsional, ~2 menit) Firebase Console → Test Lab → Robo → Select dimensions: tempel daftar model fisik/virtual API 36/37 | owner | — | Todo | |
 | HUM-018 | Pastikan nama developer di Play Console (Settings → Developer account → Account details) persis `LordTetsu` agar sama dengan privacy policy | owner | HUM-002 | Done | Owner 2026-11-20: nama developer Play Console = `LordTetsu` (sama dengan privacy policy) |
-| HUM-019 | Pasang PCAPdroid di emulator D1 (bisa dipasang agent via adb) dan, bila tetap ingin uji transfer antar-perangkat nyata, pinjamkan 2 HP — atau terima residual (keputusan PM) | owner | OPS-008 | Todo | |
+| HUM-019 | PCAPdroid + HP kedua untuk uji transfer antar-perangkat | owner | OPS-008 | Done | Owner 2026-11-23: **terima residual** — tanpa uji D2D nyata (dua HP fisik); diganti review `dataExtractionRules` + simulasi local transport di emulator; PCAPdroid dipasang agent di emulator saat OPS-008 |
 | HUM-020 | (Opsional) Ajukan permintaan build OpenSSL 3.6.5 ke ronickg/ndkports atau op-sqlite dari akun GitHub owner | owner | — | Todo | |
 
 ## F0 — Align
@@ -37,7 +37,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | PM-001 | Release train + scope MVP v1.0 | lt-product-manager | — | Done | `RELEASE_PLAN.md` rev 2: akun personal, koreksi REVIEW-PM-001, ML Kit + disclosure, residual risk diterima, tanggal Mei–Jun 2027 |
 | PM-002 | Traceability matrix PRD → task → acceptance | lt-product-manager | PM-001 | Review | `DOCS/TEAM/product/TRACEABILITY.md` |
 | PM-003 | User stories v1.0 Given/When/Then | lt-product-manager | PM-001 | Done | `MONEY_RULES.md` rev 3 (R3-1..R3-8: basis adjustment setelah diskon, BILL_TOO_LARGE subtotal, I8 → I8a/I8b, tanggal FX); money-ref 82/82, `03366f5cdd61cfda` OK |
-| QA-001 | Test strategy + device/locale matrix | lt-qa-engineer | PM-001 | Done | `QA/TEST_STRATEGY.md`; D5 dikonfirmasi PM (HO-0033); hooks dipetakan MO (HO-0034); D3 = SM-S928B API 37 |
+| QA-001 | Test strategy + device/locale matrix | lt-qa-engineer | PM-001 | Done | TEST_STRATEGY §6 matriks emulator + §6.1 residual R-E1..R-E7 untuk PM |
 | AN-001 | KPI v1.0 dari Play Console (tanpa SDK analytics) | lt-analytics-support | PM-001 | Review | FAQ rev 2 (16 penggantian UX, rewrite DevOps, teks persis PM, entri policy+kontak), EVENT_TAXONOMY aturan 7–9, KPI "rasio basis terpasang"; DevOps konfirmasi 2 penyesuaian kata (HO-0125) |
 
 ## F1 — Foundation & spikes
@@ -47,11 +47,11 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | UX-001 | Design tokens RN dari Ledger Flow | lt-ux-designer | — | Done | `DESIGN/specs/TOKENS.md` v1.1 (aturan shadow, lineHeight, ikon dari HO-0009) |
 | UX-002 | Flow + screen spec v1.0 (epic ONB, EXP, SPL, SET, RCP, DAT) | lt-ux-designer | PM-003 | Review | flows + 16 screens diperbarui (hooks, aturan B1–B8, jawaban PM) |
 | UX-003 | Inventaris komponen | lt-ux-designer | UX-001 | Review | `DESIGN/specs/COMPONENTS.md` v0.2 (38 komponen) |
-| UX-006 | Microcopy v1.0 en/id (disclosure lokal, OCR draft, empty/error) | lt-ux-designer | UX-002 | In progress | `MICROCOPY.md` rev 3: `list.pair/middle/end`, `settings.developer` "LordTetsu", marker pembulatan hanya bila > 0 |
+| UX-006 | Microcopy v1.0 en/id (disclosure lokal, OCR draft, empty/error) | lt-ux-designer | UX-002 | Review | MICROCOPY rev 5: kunci error intake (16 kode → 1 key), DbKeyMissing 2 tahap, HUM-006 disetujui; baris LEGAL dikonfirmasi ulang (HO-0144/0145) |
 | OPS-001 | `.gitignore`, CI PR, Dependabot | lt-devops-security | — | Done | CI hijau run 44748349800 (commit deb21bc): gitleaks v8.30.1, mobile lint/tsc/jest lulus, 0 peringatan Node 20; guard Firebase & secret rilis aktif |
 | OPS-002 | Threat model scope lokal (bersama BE) | lt-devops-security | PM-001 | Done | `INFRA/security/THREAT_MODEL.md` rev 3: T4 batas baru (I1–I11), §7.5 input PoP/refresh |
 | MO-002 | Toolchain baseline, API level, build variants | lt-mobile-engineer | — | Done | `MOBILE/decisions/ADR-MO-001-…`, `MOBILE/DEVELOPMENT.md`; lint 0 error, tsc OK, jest 1/1, assembleDebug OK (diverifikasi ulang orkestrator) |
-| MO-002a | Bereskan warning lint `no-unstable-nested-components` | lt-mobile-engineer | MO-004 | In progress | |
+| MO-002a | Bereskan warning lint `no-unstable-nested-components` | lt-mobile-engineer | MO-004 | Done | `tabIcon()` level modul; eslint 0 warning |
 | MO-003 | ADR arsitektur mobile | lt-mobile-engineer | PM-001 | Done | `ADR-MO-002` + Decision 9 (C1–C7 dari BE, HO-0029/0050), `ADR-MO-003-test-tooling.md` |
 | MO-010 | Spike persistence terenkripsi (SQLCipher + Keystore) | lt-mobile-engineer | MO-003 | Done | ADR-MO-004 **Accepted** dengan syarat (`INFRA/security/REVIEW-ADR-MO-004.md`): K1/K2 → MO-046, smoke DB-open R8 sebelum G2, pengecualian OpenSSL EXC-OPS-001 s.d. 2026-12-20 |
 | MO-030 | Spike receipt/OCR (ML Kit, Photo Picker, PdfRenderer, share-in) + salinan kerja ≤4096 px tanpa EXIF, ukur file 200 MP di D3 | lt-mobile-engineer | MO-003 | Done | ADR-MO-005 **Accepted** dengan syarat O1–O5 (`INFRA/security/REVIEW-ADR-MO-005.md`); commit 37e8642: ML Kit bundled 16.0.1, intake I1–I10, OCR 6/6 + mode pesawat, 200 MP → 4080×3060 puncak +83,7 MiB, izin rilis tanpa CAMERA/AD_ID (diverifikasi orkestrator) |
@@ -72,12 +72,12 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 
 | ID | Task | Owner | Depends | Status | Evidence |
 |---|---|---|---|---|---|
-| MO-011 | Domain model & repositories (ID siap-sync, revisi, tombstone) | lt-mobile-engineer | MO-010 | In progress | |
+| MO-011 | Domain model & repositories (ID siap-sync, revisi, tombstone) | lt-mobile-engineer | MO-010 | Review | b475c83: entity domain + port repository + repository SQLCipher + migrasi 002 + event UoW; test di `node:sqlite` dengan migrasi asli; round-trip 6 entity di emulator, insert 10k 135 ms; BE review m002 (HO-0155) |
 | BE-006 | Review model data lokal untuk kompatibilitas sync v1.3 | lt-backend-engineer | MO-011 | In progress | `BACKEND/decisions/REVIEW-MONEY_RULES-B7.md` (K1 Me = UUID + flag, K2 merge pointer, K3 person_id); cek kolom menunggu skema MO-010 |
-| MO-004 | Design system & navigasi layar v1.0 | lt-mobile-engineer | UX-001, UX-002 | In progress | |
+| MO-004 | Design system & navigasi layar v1.0 | lt-mobile-engineer | UX-001, UX-002 | Review | f8e8185: theme 1:1 TOKENS, font OFL statis (sha256 dipin), ikon subset 7,3 KB, komponen inti, navigasi + testID 16 layar; lint 0 warning; UX-005 design review di emulator |
 | UX-004 | Mockup light mode 5 layar v1.0 | lt-ux-designer | UX-001 | Todo | |
 | UX-005 | Design review implementasi tema | lt-ux-designer | MO-004 | Todo | |
-| MO-005 | i18n/a11y foundation en + id, pseudo-RTL | lt-mobile-engineer | MO-004 | In progress | |
+| MO-005 | i18n/a11y foundation en + id, pseudo-RTL | lt-mobile-engineer | MO-004 | Review | f8e8185 + 1600b20 + 33d74f7: `t()` ICU-lite tanpa dependensi, 495 key en/id dari MICROCOPY rev 5, tes drift; native review HUM-006 Done |
 | MO-013 | Guest onboarding & preferences | lt-mobile-engineer | MO-005, MO-010 | Todo | |
 | MO-014 | Expense/income + dashboard + laporan | lt-mobile-engineer | MO-011, MO-012, MO-013 | Todo | |
 | MO-015 | Bill split manual (semua metode FR-023) | lt-mobile-engineer | MO-012, MO-014 | Todo | |
@@ -95,12 +95,17 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | QA-010 | Vectors baru C-3, C-4, TX-09, NEG-01 + test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6 | lt-qa-engineer | PM-003 | Review | `QA/cases/money-split.md` rev 3, `money-ref.mjs` 82/82, fingerprint suite `d2afb79b70ae43b7`, rev 2 terkunci `03366f5cdd61cfda` (diverifikasi orkestrator); PM konfirmasi C-2a/b, NEG-01b (HO-0109) |
 | MO-038 | Hapus bill tanpa catatan pembayaran (ST-SPL-04 AC5) | lt-mobile-engineer | MO-015, MO-011 | Todo | |
 | MO-012a | Baca log `[money-self-check] 12/12 PASS` di perangkat (Hermes) | lt-mobile-engineer | MO-012 | Done | Laporan agent: `[money-self-check] 15/15 PASS engine=hermes` di emulator lt-api37; re-capture orkestrator gagal (JS tidak termuat via Metro) → verifikasi independen QA-015 |
-| MO-005a | Helper list formatter `{names}` (Hermes tanpa `Intl.ListFormat`) | lt-mobile-engineer | MO-005 | In progress | |
+| MO-005a | Helper list formatter `{names}` (Hermes tanpa `Intl.ListFormat`) | lt-mobile-engineer | MO-005 | Done | `formatList()` + tes en/id ("Saya, Ana, dan Budi") |
 | QA-011 | Setup property `fc.configureGlobal` dari FC_NUM_RUNS/FC_SEED + port vectors rev 3 ke Jest | lt-qa-engineer | MO-012 | Todo | |
-| QA-012 | Ganti I8 dengan I8a/I8b di TEST_STRATEGY + vectors ADJ-03, GV-15e, contoh-balik MO; terbitkan fingerprint rev 4 | lt-qa-engineer | PM-003, MO-012 | In progress | |
+| QA-012 | Ganti I8 dengan I8a/I8b di TEST_STRATEGY + vectors ADJ-03, GV-15e, contoh-balik MO; terbitkan fingerprint rev 4 | lt-qa-engineer | PM-003, MO-012 | Done | `money-ref.mjs` 92/0; rev 2 `03366f5cdd61cfda` OK, rev 3 `d2afb79b70ae43b7` OK, rev 4 `79edfd8d633cacc4` (diverifikasi orkestrator); I8 → I8a/I8b di TEST_STRATEGY |
 | MO-045 | Test engine R3-1 (basis adjustment setelah diskon), R3-2 (BILL_TOO_LARGE subtotal), I8a/I8b | lt-mobile-engineer | QA-012 | Todo | |
-| MO-046 | K1 persempit pemetaan DB_KEY_INVALID di VaultModule.unwrap; K2 `@Synchronized` loadOrCreate/wipe; tanpa loadExtension (S1) — sebelum G2 | lt-mobile-engineer | MO-010 | In progress | |
-| QA-015 | Verifikasi independen self-check Hermes & harness MO-010 pada build debug ber-JS bundel (tanpa Metro) di emulator | lt-qa-engineer | MO-012 | In progress | |
+| MO-046 | K1 persempit pemetaan DB_KEY_INVALID di VaultModule.unwrap; K2 `@Synchronized` loadOrCreate/wipe; tanpa loadExtension (S1) — sebelum G2 | lt-mobile-engineer | MO-010 | Review | b475c83: K1 (hanya bad tag/key invalidated/format → DB_KEY_INVALID; lainnya KEYSTORE_FAILED → DB_OPEN_FAILED, tidak reset), K2 `@Synchronized`, S1 guard jest; bukti emulator 5556; DevOps menutup syarat (HO-0151) |
+| QA-015 | Verifikasi independen self-check Hermes & harness MO-010 pada build debug ber-JS bundel (tanpa Metro) di emulator | lt-qa-engineer | MO-012 | Done | `[money-self-check] 15/15 PASS engine=hermes` + harness MO-010 di D1, D4, D5 (bundle aset, tanpa Metro); `ledger.db` yang ditarik → "file is not a database" |
+| MO-054 | Composition root: buka ledger, bangun repository & UoW, bungkus `withDbFaults` di __DEV__ | lt-mobile-engineer | MO-011, MO-004 | Todo | |
+| MO-055 | Hapus-semua juga menghapus `app_webview/` & `WebViewChromiumPrefs.xml`, atau cegah inisialisasi WebView (temuan F2) | lt-mobile-engineer | MO-037 | Todo | |
+| MO-048 | Layar lisensi OSS (OFL & Apache dari `assets/fonts`) | lt-mobile-engineer | MO-004, MO-037 | Todo | |
+| UX-011 | Desain state peluncuran `DB_SCHEMA_TOO_NEW` (downgrade diblokir) | lt-ux-designer | — | Todo | |
+| QA-017 | Jalankan PER-02 (kill -9 di tengah UoW ×20) & PER-04 (DB open di build R8) | lt-qa-engineer | MO-054 | Todo | |
 
 ## F3 — Bill & receipt
 
@@ -108,14 +113,17 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 |---|---|---|---|---|---|
 | MO-031 | Receipt review flow + hapus lampiran saja | lt-mobile-engineer | MO-030, MO-015 | Todo | |
 | MO-017 | Export CSV + JSON, share ringkasan bill | lt-mobile-engineer | MO-014, MO-016 | Todo | |
-| MO-037 | Settings & lifecycle data lokal, exclude Auto Backup | lt-mobile-engineer | MO-013, OPS-005 | In progress | Backup & device-transfer exclusion selesai (`data_extraction_rules.xml`, `backup_rules.xml`), urutan wipe; UI hapus-semua & recents screenshot belum |
+| MO-037 | Settings & lifecycle data lokal, exclude Auto Backup | lt-mobile-engineer | MO-013, OPS-005 | In progress | Exclusion backup/D2D selesai; alias Keystore 0 setelah wipe (emulator); UI hapus-semua & sisa WebView (MO-055) belum |
 | OPS-005 | Review privasi & trafik jaringan v1.0 → jawaban Data safety | lt-devops-security | MO-010, MO-030, OPS-002 | In progress | Rencana + `INFRA/security/MLKIT-HOST-ALLOWLIST.md` v1 (firebaselogging[-pa].googleapis.com); eksekusi = OPS-008 |
 | QA-004 | Set struk uji sendiri + acceptance G3 | lt-qa-engineer | MO-031, MO-017 | Todo | |
 | BE-032 | Spike sumber FX untuk v1.1 | lt-backend-engineer | BE-002 | Todo | |
 | PM-005 | Tetapkan ambang akurasi OCR X (sementara 80%) untuk ST-RCP-03 | lt-product-manager | MO-030, QA-004 | Todo | |
 | BE-034 | Kontrak OpenAPI proxy FX `GET /v1/fx/daily` | lt-backend-engineer | BE-002, BE-032 | Todo | |
-| QA-013 | Kasus I11 tersisa (256 MP terima / +1 tolak, PNG 50 MP+1, HEIC API ≥28 & D5, AVIF, stream 64 MiB+1, multi-file share) + puncak memori OCR di D4 (O1) | lt-qa-engineer | MO-030 | In progress | |
+| QA-013 | Kasus I11 tersisa (256 MP terima / +1 tolak, PNG 50 MP+1, HEIC API ≥28 & D5, AVIF, stream 64 MiB+1, multi-file share) + puncak memori OCR di D4 (O1) | lt-qa-engineer | MO-030 | Review | `QA/reports/2026-11-23-intake-corpus.md`: D4 25/25, D1 19/19, D5 22/26 (D-1, D-2); O1 D4 PASS (+116,3 MiB tanpa crash/LMK/ANR); SIZE-lie & foto 200 MP nyata Blocked |
 | MO-047 | Smoke test build rilis: OCR & intake jalan setelah R8 | lt-mobile-engineer | MO-030, MO-031 | Todo | |
+| MO-056 | Perbaiki D-1 (S2): crash PdfRenderer API 24 setelah PDF gagal dibuka | lt-mobile-engineer | MO-030 | Todo | |
+| QA-016 | PRV-21 cek 4 + O3 di build rilis | lt-qa-engineer | MO-031 | Todo | |
+| QA-018 | Ulang D4 dengan `ro.config.low_ram=true` + skin 360dp untuk cabang O1 | lt-qa-engineer | MO-031 | Todo | |
 
 ## F5 — Hardening
 
@@ -127,6 +135,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | PM-004 | Input copy listing en/id + negara | lt-product-manager | HUM-005 | Todo | |
 | QA-005 | Regression RC + pre-launch report → verdict G5 | lt-qa-engineer | MO-041, MO-042, UX-007 | In progress | `QA/cases/privacy-claims.md` PRV-01..32 (klaim policy + C1–C5); dijalankan saat RC |
 | QA-014 | Logcat build rilis saat OCR (semua tag termasuk ML Kit): tanpa teks OCR, nama file, URI (O3) | lt-qa-engineer | MO-031 | Todo | |
+| MO-049 | `fontsFor(locale)` ar/hi/zh + alpha bayangan light scheme | lt-mobile-engineer | MO-005 | Todo | |
 
 ## F6 — Store release
 
@@ -152,3 +161,4 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-039 | v1.1: void bill yang sudah ada pembayaran | lt-mobile-engineer | MO-038 | Todo | |
 | BE-035 | Kontrak auth v1.3 (OpenAPI): enrollment, refresh rotasi, PoP, kode 401/403 | lt-backend-engineer | BE-002 | Todo | |
 | BE-036 | Cek Rate Limiting binding di Free saat deploy staging pertama; fallback Durable Object | lt-backend-engineer | BE-034, HUM-015 | Todo | |
+| MO-053 | Registrasi font iOS (v1.2) | lt-mobile-engineer | MO-004 | Todo | |
