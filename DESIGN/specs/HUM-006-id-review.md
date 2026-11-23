@@ -155,3 +155,5 @@ Batch 2 questions (max 2):
 
 1. **Week chip.** "Minggu" (also means Sunday) or "Mingguan"? Recommended: "Minggu", because the chip sits next to "Bulan" and the date range is shown under it.
 2. **Groceries vs shopping.** "Kebutuhan dapur" / "Belanja" OK, or "Belanja harian" / "Belanja"? Recommended: "Kebutuhan dapur", so the two never start with the same word.
+
+**Owner approval (batch 2):** 2026-11-23 — "setuju batch 2 + ikut rekomendasi": all 35 rows OK as proposed; Q1 "Minggu"; Q2 "Kebutuhan dapur" / "Belanja".

@@ -31,7 +31,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | HUM-020 | (Opsional) Ajukan permintaan build OpenSSL 3.6.5 ke ronickg/ndkports atau op-sqlite dari akun GitHub owner | owner | — | Todo | |
 | HUM-021 | (Opsional, saat closed test) foto 1 struk Anda dengan mode 200 MP lewat app; laporkan hanya diterima/error/crash | owner | MO-031 | Todo | |
 | HUM-022 | (Opsional) ajukan issue upstream op-sqlite soal `load_extension` dengan draft di `INFRA/security/REVIEW-cycle5.md` §2.4 | owner | — | Todo | |
-| HUM-023 | Setujui batch 2 string id (35 string + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 | owner | UX-006 | Todo | |
+| HUM-023 | Setujui batch 2 string id (35 string + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 | owner | UX-006 | Done | Owner 2026-11-23: "setuju batch 2 + ikut rekomendasi" — 35 string id + kategori bawaan disetujui; Q1 "Minggu", Q2 "Kebutuhan dapur"/"Belanja" (sesuai MICROCOPY rev 7, tanpa perubahan string) |
 
 ## F0 — Align
 
@@ -116,7 +116,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-058 | Tambah ikon `hourglass_empty`, `file_download_off` ke subset font | lt-mobile-engineer | — | Todo | |
 | MO-060 | Aturan teks besar UX-005: app bar (L1), tab `nav.tab.*` + ikon saja ≥1.3 (L2), ListRow bertumpuk (L3), ConfirmDialog scroll (L4), `app.shortName` | lt-mobile-engineer | UX-005 | Todo | |
 | MO-061 | Polesan S3 UX-005 (F8–F14) + F6/F7 (baris preferensi bisa ditekan, picker mata uang nama+kode 56dp) | lt-mobile-engineer | UX-005 | Todo | |
-| MO-064 | Seed kategori bawaan saat onboarding selesai (`default_key`, label via key) | lt-mobile-engineer | UX key `category.default.*` | Todo | MICROCOPY rev 7 siap (13 kategori bawaan, `default_key` permanen); id menunggu batch 2 owner (HUM-023) |
+| MO-064 | Seed kategori bawaan saat onboarding selesai (`default_key`, label via key) | lt-mobile-engineer | UX key `category.default.*` | Todo | MICROCOPY rev 7 disetujui owner (HUM-023); siap di-seed |
 | MO-065 | Layar Settings → Kategori: tambah, ubah nama, arsip, pulihkan | lt-mobile-engineer | MO-014 | Todo | |
 | MO-066 | ADR + date picker native untuk form transaksi, filter, periode kustom | lt-mobile-engineer | — | Todo | |
 | MO-067 | Ringkasan split di Home, baris piutang/utang di laporan, DraftBanner | lt-mobile-engineer | MO-015, MO-016 | Todo | |

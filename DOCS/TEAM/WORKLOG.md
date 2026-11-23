@@ -100,3 +100,4 @@ Satu entri per siklus orkestrator.
 - **Gelombang B siklus 6 selesai:** **MO-015 split bill manual** (emulator cocok hitungan tangan), MO-038, **MO-044 OpenSSL 3.6.5 sendiri**, **MO-068 keep rule ML Kit** (tanpa rule OCR rilis gagal total) → Review; OPS-001 Done (allowlist gitleaks); MICROCOPY rev 7. CI hijau ce5a57a.
 - **Kesalahan orkestrator:** commit MICROCOPY rev 7 tanpa regenerasi i18n + review DevOps mengutip literal false positive → CI cbbb596 gagal; diperbaiki di 3e600a1.
 - Handoff HO-0204..0214; 8 ditutup. Keputusan s.d. DEC-T-147. Owner gate baru HUM-023 (batch 2 string id). Siklus 6 ditutup.
+- **Owner:** HUM-023 Done — batch 2 string id disetujui (DEC-T-148); MO-064 siap.

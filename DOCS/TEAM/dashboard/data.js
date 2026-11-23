@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-23T16:18:29.240Z",
+ "generatedAt": "2026-11-23T16:21:41.855Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -267,10 +267,10 @@ window.LT_DATA = {
    "depends": [
     "UX-006"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "Owner 2026-11-23: \"setuju batch 2 + ikut rekomendasi\" — 35 string id + kategori bawaan disetujui; Q1 \"Minggu\", Q2 \"Kebutuhan dapur\"/\"Belanja\" (sesuai MICROCOPY rev 7, tanpa perubahan string)",
    "section": "Owner gates",
-   "ready": true
+   "ready": false
   },
   {
    "id": "PM-001",
@@ -1120,7 +1120,7 @@ window.LT_DATA = {
     "UX key `category.default.*`"
    ],
    "status": "Todo",
-   "evidence": "MICROCOPY rev 7 siap (13 kategori bawaan, `default_key` permanen); id menunggu batch 2 owner (HUM-023)",
+   "evidence": "MICROCOPY rev 7 disetujui owner (HUM-023); siap di-seed",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -3951,9 +3951,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "HUM-023",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Setujui batch 2 (35 string id + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 sekaligus.",
-   "response": ""
+   "response": "\"setuju batch 2 + ikut rekomendasi\" — semua 35 string id disetujui; chip \"Minggu\"; \"Kebutuhan dapur\" / \"Belanja\"."
   },
   {
    "id": "HO-0206",
@@ -5525,6 +5525,16 @@ window.LT_DATA = {
    "rationale": "Menutup C1 EXC-OPS-001; review DevOps (HO-0212)",
    "status": "Pending",
    "doc": "`MOBILE/decisions/ADR-MO-006-own-openssl-aar.md`"
+  },
+  {
+   "id": "DEC-T-148",
+   "date": "2026-11-23",
+   "agent": "owner",
+   "klass": "owner gate",
+   "decision": "**HUM-023 disetujui:** batch 2 string id (MICROCOPY rev 6–7: tab navigasi, layar DbSchemaTooNew, tanggal, kategori bawaan, periode, baris kategori); chip mingguan \"Minggu\"; \"Kebutuhan dapur\" vs \"Belanja\"",
+   "rationale": "Persetujuan owner sebagai penutur asli; baris LEGAL-adj juga di-review DevOps/Release",
+   "status": "Accepted",
+   "doc": "`DESIGN/specs/HUM-006-id-review.md` §7"
   }
  ],
  "worklog": [
@@ -5648,7 +5658,8 @@ window.LT_DATA = {
     "**Gelombang B siklus 6:** Mobile #1 (MO-015 split bill manual, tree utama, emulator 5556), Mobile #2 (MO-068 keep rule ML Kit R8 + MO-044 OpenSSL 3.6.5 AAR, worktree, emulator 5560), UX (key kategori/tanggal, batch 2 string id untuk owner), DevOps (review probe PDF, gitleaks allowlist, I11, copy DbSchemaTooNew, pin CI, kondisi perpanjangan EXC-OPS-001).",
     "**Gelombang B siklus 6 selesai:** **MO-015 split bill manual** (emulator cocok hitungan tangan), MO-038, **MO-044 OpenSSL 3.6.5 sendiri**, **MO-068 keep rule ML Kit** (tanpa rule OCR rilis gagal total) → Review; OPS-001 Done (allowlist gitleaks); MICROCOPY rev 7. CI hijau ce5a57a.",
     "**Kesalahan orkestrator:** commit MICROCOPY rev 7 tanpa regenerasi i18n + review DevOps mengutip literal false positive → CI cbbb596 gagal; diperbaiki di 3e600a1.",
-    "Handoff HO-0204..0214; 8 ditutup. Keputusan s.d. DEC-T-147. Owner gate baru HUM-023 (batch 2 string id). Siklus 6 ditutup."
+    "Handoff HO-0204..0214; 8 ditutup. Keputusan s.d. DEC-T-147. Owner gate baru HUM-023 (batch 2 string id). Siklus 6 ditutup.",
+    "**Owner:** HUM-023 Done — batch 2 string id disetujui (DEC-T-148); MO-064 siap."
    ]
   }
  ]

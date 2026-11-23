@@ -799,8 +799,9 @@ D-1 CLOSED di API 24/25/37 → fallback PDF off API 24–25 tidak diperlukan. F-
 ### HO-0204 · lt-ux-designer → lt-mobile-engineer · deliverable · re: MO-014, MO-064 · 2026-11-23 · open
 MICROCOPY rev 7 siap: (a) seed 13 kategori bawaan sekali sesuai urutan tabel, "other" terakhir, `default_key` tak pernah berubah; (b) cek nama duplikat terhadap label tampilan bawaan; (c) chip periode `report.period.week/.month/.custom` + caption rentang; (d) `report.byCategory.percent`/`percentLessThanOne` + `a11y.report.categoryRow` menggantikan "{pct} %" hard-code; (e) `common.dateFrom/dateTo` + `common.dateRange.order`; (f) `prefs.language.device` pertama, disimpan NULL.
 
-### HO-0205 · lt-ux-designer → owner · request · re: HUM-023 · 2026-11-23 · open
+### HO-0205 · lt-ux-designer → owner · request · re: HUM-023 · 2026-11-23 · closed
 Setujui batch 2 (35 string id + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 sekaligus.
+**Response (owner, 2026-11-23):** "setuju batch 2 + ikut rekomendasi" — semua 35 string id disetujui; chip "Minggu"; "Kebutuhan dapur" / "Belanja".
 
 ### HO-0206 · lt-devops-security → lt-mobile-engineer · request · re: MO-072, MO-056 · 2026-11-23 · open
 R1: `ContentResolver.call` memegang referensi stabil — bila `:pdf` mati saat dipegang, app ikut dibunuh. Pakai `acquireUnstableContentProviderClient` + tutup di finally; opsional R2 `f.canonicalFile` ke `createRenderer`. Selesai bila cabang poisoned jalan dengan pid app tetap.
