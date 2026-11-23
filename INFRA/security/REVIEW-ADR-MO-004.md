@@ -135,3 +135,19 @@ K1, K2, D1 and S1 are **closed**. The evidence is in `REVIEW-cycle5.md` §1. In 
 - **S1:** `__tests__/infrastructure/sqlSafety.test.ts`. The SQL function op-sqlite still enables natively is ruled an accepted Low residual (D-3, `REVIEW-cycle5.md` §2.3).
 - **Residual (Informational, accepted):** `debugUnwrapFault` stays in the release dex. `dexdump` shows the field, a getter read once in `unwrap()`, and a setter with 0 callers. Only code already running in-process could set it. See D2.
 - **Still open for G2:** the R8 DB-open smoke test, and EXC-OPS-001 still being in force.
+
+## EXC-OPS-001 renewal conditions (pre-written cycle 6, 2026-11-23)
+
+EXC-OPS-001 expires on **2026-12-20**. MO-044 is in progress this wave. If MO-044 is merged before that date, the exception closes and this section does not apply. If MO-044 is **not** merged by 2026-12-20, I will renew the exception **once**, for at most **60 days** (until 2027-02-18). The renewal always ends at the first production-track upload (G6). I renew only if **all** of the following hold:
+
+| # | Condition | Evidence I need |
+|---|---|---|
+| RN1 | **New per-CVE review.** Every OpenSSL release and advisory after 3.6.5, up to the renewal date, is mapped to the four paths SQLCipher uses (EVP AES-256-CBC, HMAC-SHA512, PBKDF2-HMAC-SHA512, `RAND_bytes`) and to generic EVP/BIO memory safety. None of them is reachable. | A table like §(3), with the openssl.org release notes and advisory URLs and the date checked |
+| RN2 | **No void trigger fired.** There is no `libssl.so` in the debug or release APK/AAB. There is no other caller of this libcrypto. `grep -rnE "loadExtension\|load_extension" MOBILE/src` returns 0 (D-3 unchanged). | `unzip -l` listing of the latest release AAB, the grep output, and `sqlSafety.test.ts` green in CI |
+| RN3 | **Supply chain is unchanged.** It is still `io.github.ronickg:openssl:3.6.2-3`, with sha256 and PGP pinned in `verification-metadata.xml` (C2), and no other version is resolved. | `./gradlew :app:dependencies` excerpt, and a CI `main` build that is green with verification on |
+| RN4 | **MO-044 has a credible plan.** It has a named blocker, a next step, and a target date inside the renewal window. A renewal never replaces MO-044. | A Mobile status note on the board (MO-044) |
+| RN5 | **Scope is unchanged.** Debug, internal-test and closed-test builds only. Production and G6 are excluded. | DECISION_LOG entry (orchestrator) |
+
+**No renewal, and EXC-OPS-001 lapses**, if any RN item fails, if a High or Critical OpenSSL advisory touches libcrypto in a way I cannot rule out per path, or if this would be a second renewal. A lapse means no new closed or production build may ship with this libcrypto. Builds already installed on testers' phones stay as they are, because the exception covers how a build is shipped, not data at rest. MO-044 then becomes a blocker for the next build. A second renewal needs the owner's decision (owner gate), because by then the closed-test date (late March 2027) is at risk.
+
+Monthly C4 watch: I re-check the OpenSSL advisories at each cycle until MO-044 merges. The next check is due by 2026-12-20 at the latest.

@@ -5,8 +5,9 @@
 | Task | UX-006 (HO-0016, HO-0025) |
 | Owner | lt-ux-designer |
 | Consumers | lt-mobile-engineer (MO-005 resources `en.json` / `id.json`), lt-qa-engineer (string checks, e.g. A1 `onboarding.localOnly.body`), lt-release-manager (store/privacy wording must agree) |
-| Status | v1.0 draft rev 6, 2026-11-23 (cycle 6: UX-011, UX-005/HO-0184; additive only, see "Changes in rev 6"); rev 5 2026-11-23 (HUM-006 native id first pass, [HUM-006-id-review.md](HUM-006-id-review.md): 19 id strings changed, en and keys untouched, pending owner approval; rev 4 cycle 5 wave A: HO-0132, HO-0134; rev 3 cycle 4 wave B: HO-0106, HO-0118; rev 2 cycle 3: UX-008, UX-010, HO-0075, HO-0082). Indonesian needs native review (HUM-006). **LEGAL** rows were reviewed by lt-devops-security (`INFRA/security/REVIEW-copy-and-faq.md` §A) and lt-release-manager (`RELEASE/reviews/MICROCOPY-legal.md`); their changes are applied below. Money rules follow `DOCS/TEAM/product/MONEY_RULES.md` (B1–B8 decided). |
+| Status | v1.0 draft rev 7, 2026-11-23 (cycle 6 wave B: HO-0197; additive only, see "Changes in rev 7"); rev 6 2026-11-23 (cycle 6: UX-011, UX-005/HO-0184; additive only); rev 5 2026-11-23 (HUM-006 native id first pass, [HUM-006-id-review.md](HUM-006-id-review.md): 19 id strings changed, en and keys untouched, pending owner approval; rev 4 cycle 5 wave A: HO-0132, HO-0134; rev 3 cycle 4 wave B: HO-0106, HO-0118; rev 2 cycle 3: UX-008, UX-010, HO-0075, HO-0082). Indonesian needs native review (HUM-006). **LEGAL** rows were reviewed by lt-devops-security (`INFRA/security/REVIEW-copy-and-faq.md` §A) and lt-release-manager (`RELEASE/reviews/MICROCOPY-legal.md`); their changes are applied below. Money rules follow `DOCS/TEAM/product/MONEY_RULES.md` (B1–B8 decided). |
 | Key changes in rev 2 | Renamed: `txn.error.amountTooLarge` → `money.error.tooLarge` (PM G-2 name, stories DoD-5). Removed (meaning changed, never shipped): `bill.adjust.assignTo`, `bill.adjust.toPayer`, `receipt.shared.multiple`. Placeholder changed: `bill.split.roundingNote` `{amount}`,`{name}` → `{names}`. New keys are marked *(new)* in the Context column. |
+| Changes in rev 7 (cycle 6 wave B, HO-0197) | **Additive only: no key renamed or removed, no existing en/id text or placeholder changed.** **Added (22):** date range labels `common.dateFrom`, `common.dateTo`, `common.dateRange.order` (filter and custom period); `prefs.language.device`; default categories (permanent `default_key` list in [screens/transaction-form.md](screens/transaction-form.md) §Default categories) expense `category.default.food`, `.groceries`, `.transport`, `.utilities`, `.shopping`, `.entertainment`, `.health`, `.education`, `.other`, income `category.default.salary`, `.gift`, `.refund` (income "Other" reuses `category.default.other`); period chips `report.period.week`, `report.period.month`, `report.period.custom`; category percent `report.byCategory.percent`, `report.byCategory.percentLessThanOne`, `a11y.report.categoryRow`. None is LEGAL. id is a first draft, queued for the owner in [HUM-006-id-review.md](HUM-006-id-review.md) §7. |
 | Changes in rev 3 (cycle 4, HO-0106/HO-0118) | No key renamed or removed. Added `list.pair`, `list.middle`, `list.end`. Text changed: `settings.developer` "lordtetsu" → "LordTetsu" (HUM-018). Context only: `bill.split.negativeTotal` trace → ST-SPL-03 AC6; `bill.split.roundingNote` / `roundingExtra` use signed `remainderMinor[i]` > 0. testID renamed (spec, not a key): `receipt-source-camera-unavailable` → `receipt-source-state-camera-unavailable`. |
 | Changes in rev 6 (cycle 6, UX-011 / UX-005) | **Additive only: no key renamed or removed, no existing en/id text or placeholder changed.** **Added (13):** `app.shortName` (root app-bar title, COMPONENTS §L1); tab labels `nav.tab.home`, `nav.tab.transactions`, `nav.tab.splitBill`, `nav.tab.settlements`, `nav.tab.settings` (≤10 characters, COMPONENTS §L2; `nav.*` stay as screen titles); DB newer than app `state.dbTooNew.title`, `.body`, `.keep`, `.ref`, `.update`, `.noStore`, `a11y.state.dbTooNew.update` (onboarding §6). Usage change, not a key change: the root app bar shows `app.shortName` instead of `app.name`. **LEGAL-adjacent** (data-loss wording, needs DevOps-Sec + Release review): `state.dbTooNew.body`, `state.dbTooNew.keep`. id is a first draft for HUM-006. |
 | Changes in rev 5 (HUM-006, id only) | **No key, en text or placeholder changed.** Indonesian text changed in 19 keys (list and reasons in [HUM-006-id-review.md](HUM-006-id-review.md) §2). LEGAL/LEGAL-adjacent id rows changed (re-confirm, meaning identical to approved en): `onboarding.localOnly.loss`, `onboarding.localOnly.screenLock`, `dataDelete.step1.body`, `dataDelete.step1.bodyNoExport`, `state.dbKeyMissing.retryBody`, `state.dbKeyMissing.noExport`. id glossary: HUM-006-id-review.md §1. |
@@ -57,6 +58,9 @@
 | `common.required` | Required | Wajib | Field suffix (also spoken) |
 | `common.today` | Today | Hari ini | |
 | `common.yesterday` | Yesterday | Kemarin | |
+| `common.dateFrom` | From | Dari | *(new rev 7)* Start-date field label: Transactions filter (`filter.dateRange`) and Report custom period. Always inside a group headed by the range label, so TalkBack reads the header first. |
+| `common.dateTo` | To | Sampai | *(new rev 7)* End-date field label, same places as `common.dateFrom`. Both dates are inclusive. |
+| `common.dateRange.order` | "To" must be the same as or after "From" | "Sampai" harus sama dengan atau setelah "Dari" | *(new rev 7)* Inline error under the "To" date when it is before "From". No automatic swap (same rule as `filter.amount.minMax`). Apply / period change is blocked until fixed. |
 | `common.me` | Me | Saya | The device-owner participant (R1). Shown wherever "Me" appears in a bill. |
 | `common.meSuffix` | {name} (me) | {name} (saya) | Only if the user renames "Me" (PM to confirm renaming is allowed) |
 | `a11y.common.moreFor` | More options for {name} | Opsi lain untuk {name} | Overflow buttons on rows |
@@ -129,6 +133,7 @@
 | `onboarding.finish` | Start using the app | Mulai pakai aplikasi | |
 | `prefs.language` | App language | Bahasa aplikasi | |
 | `prefs.language.hint` | Text in menus and screens | Teks di menu dan layar | |
+| `prefs.language.device` | Follow phone language | Ikuti bahasa ponsel | *(new rev 7)* First option in the language picker; default (stored as NULL). If the phone language is neither English nor Indonesian, the app shows English. The two languages below it keep their endonyms (not translated). |
 | `prefs.formatLocale` | Number and date format | Format angka dan tanggal | Separate from language (LOC-003) |
 | `prefs.formatLocale.example` | Example: {number} · {date} | Contoh: {number} · {date} | Live preview, e.g. `12.500,50 · 20/11/2026` |
 | `prefs.timezone` | Time zone | Zona waktu | |
@@ -239,14 +244,32 @@
 | `category.archive.body` | It won't be offered for new entries. Existing transactions keep it. | Kategori tidak ditawarkan untuk catatan baru. Transaksi lama tetap memakainya. | ST-EXP-02 AC2 |
 | `category.error.nameRequired` | Enter a name | Masukkan nama | |
 | `category.error.duplicate` | You already have a category with this name | Nama kategori ini sudah ada | |
+| `category.default.food` | Food & drink | Makan & minum | *(new rev 7)* Default expense category. Key is permanent (transaction-form.md §Default categories); the label follows the UI language until the user renames it. |
+| `category.default.groceries` | Groceries | Kebutuhan dapur | *(new rev 7)* Default expense. id avoids "Belanja", which is `shopping`. |
+| `category.default.transport` | Transport | Transportasi | *(new rev 7)* Default expense. |
+| `category.default.utilities` | Bills & utilities | Tagihan rutin | *(new rev 7)* Default expense. id says "rutin" so it is not confused with a split bill ("tagihan", glossary). |
+| `category.default.shopping` | Shopping | Belanja | *(new rev 7)* Default expense. |
+| `category.default.entertainment` | Entertainment | Hiburan | *(new rev 7)* Default expense. |
+| `category.default.health` | Health | Kesehatan | *(new rev 7)* Default expense. |
+| `category.default.education` | Education | Pendidikan | *(new rev 7)* Default expense. |
+| `category.default.other` | Other | Lainnya | *(new rev 7)* Default **expense and income** category (one row per kind, same key and label). Always last in the picker. |
+| `category.default.salary` | Salary | Gaji | *(new rev 7)* Default income. |
+| `category.default.gift` | Gift | Hadiah | *(new rev 7)* Default income. |
+| `category.default.refund` | Refund | Pengembalian dana | *(new rev 7)* Default income. A refund from a shop, not a settlement payment from a friend (R3: payments never count as income). |
 | `report.title` | Report | Laporan | |
 | `report.period` | Period | Periode | |
 | `report.period.prev` | Previous period | Periode sebelumnya | IconButton label; icon mirrors in RTL |
 | `report.period.next` | Next period | Periode berikutnya | |
+| `report.period.week` | Week | Minggu | *(new rev 7)* Period SegmentedControl option. The selected range is shown as a date caption under the control (date formatter), not in the chip. Week follows `prefs.weekStart`. |
+| `report.period.month` | Month | Bulan | *(new rev 7)* Period option. |
+| `report.period.custom` | Custom | Atur sendiri | *(new rev 7)* Period option; shows `common.dateFrom` / `common.dateTo` fields. id matches `bill.split.basis.custom`. |
 | `report.income` | Income | Pemasukan | |
 | `report.expense` | Spending | Pengeluaran | |
 | `report.net` | Net | Bersih | |
 | `report.byCategory` | By category | Per kategori | |
+| `report.byCategory.percent` | {pct}% | {pct}% | *(new rev 7)* Share of spending on a category row. `{pct}` is a whole number formatted by the number formatter in the **format locale** (digits/grouping), rounded half-up; rows may not add up to exactly 100. No space before % in en and id (CLDR). A locale that puts the sign elsewhere changes only this string. |
+| `report.byCategory.percentLessThanOne` | <1% | <1% | *(new rev 7)* Used instead of `report.byCategory.percent` when the share is above 0 but rounds to 0. Never show "0%" for a category that has spending. |
+| `a11y.report.categoryRow` | {category}, {amount}, {percent} of spending | {category}, {amount}, {percent} dari pengeluaran | *(new rev 7)* One focus stop per category row. `{percent}` = the rendered `report.byCategory.percent` / `percentLessThanOne` string. |
 | `report.perCurrency` | Totals in {code} | Total dalam {code} | One section per currency (R6, CUR-007) |
 | `report.notCombined` | Different currencies are never added together. | Mata uang berbeda tidak pernah dijumlahkan. | Caption when >1 section |
 | `report.shareNote` | Split bills count only your share. | Tagihan patungan hanya dihitung bagian Anda. | R3 |

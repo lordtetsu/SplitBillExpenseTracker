@@ -48,13 +48,14 @@ jobs:
           fetch-depth: 0
       # Docker image instead of gitleaks-action: no license key needed for org-owned repos.
       # .gitleaksignore is passed explicitly; verified locally that masking it makes this step fail (HO-0064).
+      # .github/gitleaks.toml = default rules + two narrow false-positive allowlists (HO-0185).
       # Release secrets are repo-wide on Free/private; only release.yml (tag-only) may reference them.
       - name: Release secrets only in release.yml
         run: "! grep -nE 'secrets\\.(ANDROID_UPLOAD_|PLAY_SERVICE_ACCOUNT_JSON)' .github/workflows/*.yml | grep -v '^.github/workflows/release.yml:'"
       - name: gitleaks (full history, redacted)
         run: >
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
-          git /repo --gitleaks-ignore-path /repo/.gitleaksignore --redact --verbose --no-banner
+          git /repo --config /repo/.github/gitleaks.toml --gitleaks-ignore-path /repo/.gitleaksignore --redact --verbose --no-banner
 
   mobile:
     name: Mobile lint / typecheck / test

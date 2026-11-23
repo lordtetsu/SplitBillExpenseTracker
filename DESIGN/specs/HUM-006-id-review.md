@@ -108,3 +108,50 @@ The en text is unchanged and the claims are identical. Only Indonesian grammar a
 3. **cadangan vs backup.** The app uses "cadangan" (as Android does); the FAQ uses "backup". OK to standardize on **cadangan**?
 4. **Unpaid badge.** Keep **"Belum dibayar"** (exact: nothing paid yet), or **"Belum lunas"**? "Belum lunas" also fits partly paid, so it is less precise. Recommended: keep.
 5. **Full-amount chip.** Is **"Lunas ({amount})"** clear to you as "fill in the full amount", or would you prefer **"Semua ({amount})"**?
+
+## 7. Batch 2 (pending owner)
+
+Added 2026-11-23 (cycle 6 wave B, HO-0197). **35 new id strings** that have not had an owner review: the 13 added in MICROCOPY rev 6 and the 22 added in rev 7. Written with the §1 glossary. Approve the batch in one go, or mark the rows to change in the "Owner" column. Keys and en are fixed (additive only); only the id text can change.
+
+| # | Rev | Key | en | Proposed id | Note | Owner (OK / change) |
+|---|---|---|---|---|---|---|
+| 1 | 6 | `app.shortName` | Split Bill | Split Bill |  | |
+| 2 | 6 | `nav.tab.home` | Home | Beranda |  | |
+| 3 | 6 | `nav.tab.transactions` | History | Transaksi | id keeps "Transaksi" (fits 10 chars); en is "History" | |
+| 4 | 6 | `nav.tab.splitBill` | Split bill | Split bill | Product term kept (glossary: nav tab "Split bill") | |
+| 5 | 6 | `nav.tab.settlements` | Settle up | Pelunasan |  | |
+| 6 | 6 | `nav.tab.settings` | Settings | Pengaturan |  | |
+| 7 | 6 | `state.dbTooNew.title` | Update the app to open your records | Perbarui aplikasi untuk membuka catatan Anda |  | |
+| 8 | 6 | `state.dbTooNew.body` | Your records were saved by a newer version of this app, so this version can't open them. Nothing has been deleted. Update to the latest version, then open the app again. | Catatan Anda disimpan oleh versi aplikasi yang lebih baru, jadi versi ini tidak bisa membukanya. Tidak ada yang dihapus. Perbarui ke versi terbaru, lalu buka aplikasi lagi. | LEGAL-adj (data-loss wording; DevOps-Sec + Release too) | |
+| 9 | 6 | `state.dbTooNew.keep` | Don't uninstall the app or clear its storage. That deletes your records for good. | Jangan copot pemasangan aplikasi atau hapus penyimpanannya. Itu akan menghapus catatan Anda secara permanen. | LEGAL-adj (data-loss wording; DevOps-Sec + Release too) | |
+| 10 | 6 | `state.dbTooNew.ref` | Reference: data version {found}, app supports {supported} | Referensi: versi data {found}, aplikasi mendukung {supported} |  | |
+| 11 | 6 | `state.dbTooNew.update` | Update app | Perbarui aplikasi |  | |
+| 12 | 6 | `state.dbTooNew.noStore` | Google Play couldn't be opened on this phone. Install the latest version of this app from where you got it. | Google Play tidak bisa dibuka di ponsel ini. Pasang versi terbaru aplikasi ini dari tempat Anda mendapatkannya. |  | |
+| 13 | 6 | `a11y.state.dbTooNew.update` | Update app, opens Google Play | Perbarui aplikasi, membuka Google Play |  | |
+| 14 | 7 | `common.dateFrom` | From | Dari |  | |
+| 15 | 7 | `common.dateTo` | To | Sampai |  | |
+| 16 | 7 | `common.dateRange.order` | "To" must be the same as or after "From" | "Sampai" harus sama dengan atau setelah "Dari" | Same pattern as `filter.amount.minMax` | |
+| 17 | 7 | `prefs.language.device` | Follow phone language | Ikuti bahasa ponsel | Same pattern as `prefs.timezone.device` "Ikuti zona waktu ponsel" | |
+| 18 | 7 | `category.default.food` | Food & drink | Makan & minum |  | |
+| 19 | 7 | `category.default.groceries` | Groceries | Kebutuhan dapur | Not "Belanja" (that is `shopping`) | |
+| 20 | 7 | `category.default.transport` | Transport | Transportasi |  | |
+| 21 | 7 | `category.default.utilities` | Bills & utilities | Tagihan rutin | "rutin" separates it from a split bill ("tagihan") | |
+| 22 | 7 | `category.default.shopping` | Shopping | Belanja |  | |
+| 23 | 7 | `category.default.entertainment` | Entertainment | Hiburan |  | |
+| 24 | 7 | `category.default.health` | Health | Kesehatan |  | |
+| 25 | 7 | `category.default.education` | Education | Pendidikan |  | |
+| 26 | 7 | `category.default.other` | Other | Lainnya |  | |
+| 27 | 7 | `category.default.salary` | Salary | Gaji |  | |
+| 28 | 7 | `category.default.gift` | Gift | Hadiah |  | |
+| 29 | 7 | `category.default.refund` | Refund | Pengembalian dana | Play Store id term | |
+| 30 | 7 | `report.period.week` | Week | Minggu | "Minggu" is also "Sunday"; clear next to "Bulan" (Google Calendar id uses it). Alt: "Mingguan" | |
+| 31 | 7 | `report.period.month` | Month | Bulan |  | |
+| 32 | 7 | `report.period.custom` | Custom | Atur sendiri | Same as `bill.split.basis.custom` | |
+| 33 | 7 | `report.byCategory.percent` | {pct}% | {pct}% | No space before % (CLDR id) | |
+| 34 | 7 | `report.byCategory.percentLessThanOne` | <1% | <1% |  | |
+| 35 | 7 | `a11y.report.categoryRow` | {category}, {amount}, {percent} of spending | {category}, {amount}, {percent} dari pengeluaran |  | |
+
+Batch 2 questions (max 2):
+
+1. **Week chip.** "Minggu" (also means Sunday) or "Mingguan"? Recommended: "Minggu", because the chip sits next to "Bulan" and the date range is shown under it.
+2. **Groceries vs shopping.** "Kebutuhan dapur" / "Belanja" OK, or "Belanja harian" / "Belanja"? Recommended: "Kebutuhan dapur", so the two never start with the same word.

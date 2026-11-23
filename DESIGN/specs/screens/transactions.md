@@ -10,8 +10,9 @@ Stories: ST-EXP-01 (list side), ST-EXP-03 · Flow: [EXP](../flows/EXP.md) §1, �
 5. Tap row → edit form; bill-share row → [bill-detail](bill-detail.md).
 
 ## Filter sheet (bottom sheet, sheet elevation)
-Order: `filter.dateRange` (two date fields, `filter.dateRange.hint`) → `filter.type` (segmented `filter.type.all` / `txn.type.expense` / `txn.type.income`) → `filter.category` (multi-select chips incl. archived, archived marked `category.archived`) → `filter.amount`: `filter.amount.currency` (opens currency picker; **min/max stay disabled until a currency is picked**, MONEY_RULES B8), `filter.amount.min`, `filter.amount.max` (MoneyInput compact: `txn.error.tooManyDecimals`, `money.error.tooLarge`), hints `filter.amount.hint` + `filter.amount.billShareHint` → sticky: `common.clear`, `common.apply`.
-Validation: bound set without currency → `filter.amount.currencyRequired`; min > max → swap is not automatic; show `filter.amount.minMax` under "To".
+v1.0 also accepts an **inline expandable panel** under the filter row instead of a bottom sheet (HO-0197), with the same order, the same actions at its end, and the same testID `filter-sheet`. Focus moves to its first field on open and back to `transactions-filter-open` on close.
+Order: `filter.dateRange` (header; two date fields `common.dateFrom` / `common.dateTo`, `filter.dateRange.hint`) → `filter.type` (segmented `filter.type.all` / `txn.type.expense` / `txn.type.income`) → `filter.category` (multi-select chips incl. archived, archived marked `category.archived`) → `filter.amount`: `filter.amount.currency` (opens currency picker; **min/max stay disabled until a currency is picked**, MONEY_RULES B8), `filter.amount.min`, `filter.amount.max` (MoneyInput compact: `txn.error.tooManyDecimals`, `money.error.tooLarge`), hints `filter.amount.hint` + `filter.amount.billShareHint` → sticky: `common.clear`, `common.apply`.
+Validation: bound set without currency → `filter.amount.currencyRequired`; min > max → swap is not automatic; show `filter.amount.minMax` under "To". Date "To" before "From" → `common.dateRange.order` under the "To" date; no swap.
 
 ## States
 | State | Design |
