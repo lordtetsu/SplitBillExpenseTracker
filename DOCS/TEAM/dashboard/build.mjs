@@ -59,6 +59,8 @@ const worklog = read('WORKLOG.md').split('\n## ').slice(1).map(b => {
 assert.ok(tasks.length > 0, 'no tasks parsed from TASK_BOARD.md');
 assert.ok(tasks.every(t => t.owner && t.status), 'task row missing owner/status');
 assert.equal(new Set(tasks.map(t => t.id)).size, tasks.length, 'duplicate task IDs on board');
+assert.equal(new Set(handoffs.map(h => h.id)).size, handoffs.length, 'duplicate handoff IDs');
+assert.equal(new Set(decisions.map(d => d.id)).size, decisions.length, 'duplicate decision IDs');
 
 const data = { generatedAt: new Date().toISOString(), meta, tasks, handoffs, decisions, worklog };
 writeFileSync(join(TEAM, 'dashboard', 'data.js'), `window.LT_DATA = ${JSON.stringify(data, null, 1)};\n`);
