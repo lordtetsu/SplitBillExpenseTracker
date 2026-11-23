@@ -110,7 +110,7 @@ async function roundtrip(d: SqlDb) {
   check('person', !!p && p.displayName === 'Harness friend' && !p.isSelf && p.rev === 1 && (await repos.people.getSelf())?.id === me);
 
   const txnId = ids.newId();
-  const fields = { kind: 'expense' as const, amountMinor: 1250000, money: idr, occurredOn: '2026-11-23', occurredTz: 'Asia/Jakarta' };
+  const fields = { kind: 'expense' as const, amountMinor: 1250000, money: idr, occurredOn: '2026-11-23', occurredTz: 'Asia/Jakarta', categoryId: null, note: '' };
   await uow.run(tx => repos.transactions.insert(tx, { id: txnId, ...fields }));
   const t = await repos.transactions.get(txnId);
   const retry = await uow.run(tx => repos.transactions.insert(tx, { id: txnId, ...fields }));
@@ -128,7 +128,7 @@ async function roundtrip(d: SqlDb) {
     roundingPolicyId: ROUNDING_POLICY_ID,
     calculationVersion: CALCULATION_VERSION,
     registryRevision: CURRENCY_REGISTRY_REVISION,
-    allocationInput: { items: [{ split: { method: 'equal', participants: [0, 1] } }] },
+    allocationInput: { items: [{ split: { method: 'equal' as const, participants: [0, 1] } }], components: [] },
     participants: [
       { personId: me as EntityId, position: 0, shareMinor: 1000000 },
       { personId: friend, position: 1, shareMinor: 1000000 },
@@ -162,7 +162,7 @@ async function roundtrip(d: SqlDb) {
   check('bill_revision', rev2.ok && rev2.value.rev === 2 && same(history.map(h => [h.billRevision, h.merchant]), [[1, 'Harness'], [2, 'Harness 2']]));
 
   const ev = ids.newId();
-  const evFields = { billId, payerPersonId: friend, payeePersonId: me as EntityId, amountMinor: 500000, money: idr, occurredAt: clock.nowMs(), reversesEventId: null };
+  const evFields = { billId, payerPersonId: friend, payeePersonId: me as EntityId, amountMinor: 500000, money: idr, occurredAt: clock.nowMs(), occurredOn: '2026-11-23', occurredTz: 'Asia/Jakarta', reversesEventId: null };
   await uow.run(tx => repos.payments.append(tx, { id: ev, ...evFields }));
   const events = await repos.payments.listByBill(billId);
   check('payment_event', events.length === 1 && events[0].id === ev && events[0].amountMinor === 500000 && events[0].rev === 1);
@@ -183,6 +183,8 @@ async function bench(d: SqlDb) {
     money: idr,
     occurredOn: `2026-10-${String(1 + (i % 28)).padStart(2, '0')}`,
     occurredTz: 'UTC',
+    categoryId: null,
+    note: '',
   }));
   try {
     await new SqlUnitOfWork(d).run(async tx => {

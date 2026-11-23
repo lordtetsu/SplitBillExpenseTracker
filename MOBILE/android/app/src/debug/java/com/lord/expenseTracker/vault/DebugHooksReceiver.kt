@@ -67,10 +67,11 @@ class DebugHooksReceiver : BroadcastReceiver() {
         Regex("shared_prefs/com\\.lord\\.expenseTracker_preferences\\.xml"), // debug: RN dev settings
         Regex("files/profileInstalled"),
         Regex("files/BridgelessReactNativeDevBundle\\.js"), // debug only: Metro bundle copy
-        // Observed: WebView data dir created at startup (RN networking's CookieManager initialises
-        // WebView). Empty cookie store; whether release creates it too is checked in OPS-005/PRV-13.
-        Regex("shared_prefs/WebViewChromiumPrefs\\.xml"),
-        Regex("app_webview/(variations_seed(_new)?|variations_stamp|Default/Cookies(-journal)?)"),
+        // Debug only (MO-055, HO-0177): RN dev tooling's fetches make NetworkingModule create
+        // CookieManager, which initialises WebView. A release fresh install has neither file
+        // (REVIEW-cycle5 D1); PRV-13 judges release with no WebView entry allowed.
+        Regex("shared_prefs/WebViewChromiumPrefs\\.xml"), // debug only
+        Regex("app_webview/(variations_seed(_new)?|variations_stamp|Default/Cookies(-journal)?)"), // debug only
     )
   }
 }

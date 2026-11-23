@@ -10,15 +10,18 @@ import type {
   BillRevisionError,
 } from '../../domain/bill/bill';
 import type { PaymentEvent, PaymentEventFields } from '../../domain/ledger/paymentEvent';
+import type { MoneyMeta } from '../../domain/money/currency';
 import type { Person } from '../../domain/people/person';
 import type { EntityId } from '../../domain/shared/entityId';
 import type { Result } from '../../domain/shared/result';
+import type { DateRange } from '../../domain/shared/period';
 import type { LocalDate } from '../../domain/shared/sync';
 import type {
   Transaction,
   TransactionFields,
   TransactionKind,
 } from '../../domain/transaction/transaction';
+import type { Category } from '../../domain/transaction/category';
 import type { TxScope } from './persistence';
 
 export type InsertError = { code: 'ALREADY_EXISTS' };
@@ -48,17 +51,27 @@ export interface PersonRepository {
   listLive(tx?: TxScope): Promise<Person[]>;
 }
 
-export interface DateRange {
-  /** Inclusive local dates (ST-EXP-03 AC1). */
-  from: LocalDate;
-  to: LocalDate;
-}
+/** Inclusive local dates (ST-EXP-03 AC1). */
+export type { DateRange };
 
 export interface TransactionTotal {
   currency: string;
   kind: TransactionKind;
   /** C-3: exact and unbounded; read from SQL as TEXT. */
   totalMinor: bigint;
+}
+
+export interface TransactionCategoryTotal extends TransactionTotal {
+  categoryId: EntityId | null;
+}
+
+/** SQL-side filters (ST-EXP-03, B8). Text search runs in the use case (translated category labels). */
+export interface TransactionQuery {
+  range: DateRange;
+  kind?: TransactionKind;
+  categoryIds?: readonly EntityId[];
+  /** B8: one currency; inclusive bounds in ISO minor units. */
+  amount?: { currency: string; minMinor?: number; maxMinor?: number };
 }
 
 export interface TransactionRepository {
@@ -82,10 +95,46 @@ export interface TransactionRepository {
     id: EntityId,
     expectedRev: number,
   ): Promise<Result<void, UpdateError>>;
+  /** Undo of a tombstone (EXP §1 snackbar); bumps rev like any mutation. */
+  restore(
+    tx: TxScope,
+    id: EntityId,
+    expectedRev: number,
+  ): Promise<Result<Transaction, UpdateError>>;
   get(id: EntityId, tx?: TxScope): Promise<Transaction | null>;
   /** Live rows, newest date first. */
   listByDate(range: DateRange, tx?: TxScope): Promise<Transaction[]>;
+  search(q: TransactionQuery, tx?: TxScope): Promise<Transaction[]>;
   totalsByDate(range: DateRange, tx?: TxScope): Promise<TransactionTotal[]>;
+  totalsByCategory(range: DateRange, tx?: TxScope): Promise<TransactionCategoryTotal[]>;
+  countLive(tx?: TxScope): Promise<number>;
+}
+
+export interface CategoryRepository {
+  insert(
+    tx: TxScope,
+    c: { id: EntityId; kind: TransactionKind; name: string | null; defaultKey: string | null },
+  ): Promise<Result<Category, InsertError>>;
+  rename(tx: TxScope, id: EntityId, expectedRev: number, name: string): Promise<Result<Category, UpdateError>>;
+  setArchived(
+    tx: TxScope,
+    id: EntityId,
+    expectedRev: number,
+    archived: boolean,
+  ): Promise<Result<Category, UpdateError>>;
+  /** Live categories incl. archived (they still label old rows, A10), in creation order. */
+  list(tx?: TxScope): Promise<Category[]>;
+}
+
+/** One bill row in Me's view (R3, A11): Me's share of the current revision of a live bill. */
+export interface BillShareRow {
+  billId: EntityId;
+  merchant: string;
+  note: string;
+  occurredOn: LocalDate;
+  money: MoneyMeta;
+  shareMinor: number;
+  createdAt: number;
 }
 
 export interface BillSummary {
@@ -124,6 +173,8 @@ export interface BillRepository {
   listRevisions(billId: EntityId, tx?: TxScope): Promise<BillRevision[]>;
   /** Live bills with their current revision header, newest date first. */
   listLive(tx?: TxScope): Promise<BillSummary[]>;
+  /** AC6: bills where Me is not a participant give no row. Newest date first. */
+  listMeShares(range: DateRange, tx?: TxScope): Promise<BillShareRow[]>;
 }
 
 export interface PaymentEventRepository {
@@ -152,6 +203,14 @@ export interface Preferences {
   baseCurrency: string | null;
   r8AcknowledgedAt: number | null;
   onboardedAt: number | null;
+  /** UI language; null = follow the device, English fallback (ST-ONB-02 AC1). */
+  language: string | null;
+  /** Number/date format locale; null = same as the UI language. */
+  formatLocale: string | null;
+  /** IANA zone for "today" and new entries; null = the phone's zone. */
+  timeZone: string | null;
+  /** ISO weekday 1 = Monday .. 7 = Sunday; null = format-locale default. */
+  weekStart: number | null;
 }
 
 export interface PreferencesRepository {

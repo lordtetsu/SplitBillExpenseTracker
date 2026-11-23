@@ -5,7 +5,7 @@
 | Task | UX-001 |
 | Owner | lt-ux-designer |
 | Consumer | lt-mobile-engineer (implement 1:1 as `MOBILE/src/theme/`, or wherever Mobile decides) |
-| Status | v1.1, 2026-11-20 (cycle 2: HO-0009 answers applied in §2.3, §2.4, §4.1, §6) |
+| Status | v1.2, 2026-11-23 (cycle 6, UX-005: `layout.largeTextScale` in §2.3, light shadow values in §4.1). v1.1 cycle 2: HO-0009 answers applied in §2.3, §2.4, §4.1, §6 |
 | Sources | `DESIGN/ledger_flow/DESIGN.md`; the Tailwind config and classes in the 10 `DESIGN/*/code.html` files; the `screen.png` files |
 
 This is the token set the app uses. Where the sources disagree, this file decides. Each conflict and how it was settled is listed in §0.
@@ -152,6 +152,7 @@ RN `letterSpacing` is in dp, not em, so the values are converted below as `fontS
 - Leave `allowFontScaling` on everywhere. Do not set `maxFontSizeMultiplier` below 2.
 - `lineHeight` already scales with the font scale in RN 0.88 (confirmed by Mobile, HO-0009). Use the token value as is. **Do not multiply it by `PixelRatio.getFontScale()`**: that would scale it twice and open large gaps at 200%.
 - At large scale, layouts wrap (amount moves below the title) rather than truncate. Money is **never truncated or ellipsized**. If space runs out, the amount moves to its own line.
+- **`layout.largeTextScale = 1.3`** (v1.2): the one font-scale threshold at which components switch layout (icon-only tabs, icon-only app-bar chip, stacked list-row values). The rules are in COMPONENTS "Large-text rules" L1–L4. It never caps scaling.
 - `caption` and `labelBadge` (11px) are the minimum sizes. Don't go smaller. The mockups use `text-[9px]` and `text-[10px]` in places; implement those as `caption`.
 
 **Non-Latin locales** (the app ships ar, hi, zh-Hans and zh-Hant per the Localization spec). The three brand fonts cover Latin only.
@@ -216,7 +217,7 @@ Layout: screen margin 16, tablet (≥600dp wide) margin 24 with a two-pane split
 
 **Shadow rule (HO-0009):** on Android **API 28+ use `boxShadow`**; on **API < 28 use the `elevation` token**. **Never set both** on the same view (they stack and double the shadow). Outset `boxShadow` needs API 28, inset needs API 29; no token uses inset. Pick once, in the theme, e.g. `const shadow = (l) => Platform.OS === 'android' && Platform.Version < 28 ? { elevation: elevation[l].elevation } : { boxShadow: elevation[l].boxShadow };`. Components never read `elevation[...]` directly. On API < 28, `elevation` shadows are grey and ignore the color, so the FAB glow becomes a plain shadow; that is accepted. Tonal surfaces (§1) carry the hierarchy either way.
 
-Light-mode shadows use 40–60% of the dark alpha (e.g. app bar `rgba(15,23,42,0.08)`). Blur is optional. If `@react-native-community/blur` isn't adopted, use the solid color at 97% alpha. Never use blur for anything that carries meaning.
+Light-mode shadows use 40–60% of the dark alpha. Exact light values (v1.2, UX-005 F12): card `0 1px 2px rgba(0,0,0,0.05)` (same), app bar `0 1px 8px rgba(15,23,42,0.08)`, bottom nav `0 -1px 12px rgba(15,23,42,0.10)`, sheet `0 -4px 16px rgba(2,6,23,0.16)`, FAB glow `0 4px 16px rgba(0,106,97,0.20)`. `shadow(level)` picks by scheme. The `elevation` fallback is the same in both schemes. Blur is optional. If `@react-native-community/blur` isn't adopted, use the solid color at 97% alpha. Never use blur for anything that carries meaning.
 
 ### 4.2 Touch targets
 

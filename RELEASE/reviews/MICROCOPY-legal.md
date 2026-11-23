@@ -26,8 +26,8 @@
 | 12 | `export.warning.title` / `.body` | Consistent | Matches policy §6 ("not encrypted", survives uninstall) | none |
 | 13 | `dataDelete.step1.body` | **Change (minor)** | "This deletes all … in this app" is correct, but users may expect exported files to be deleted too. The policy §7 says they are not | Append: en "Files you've already exported aren't affected." · id "File yang sudah Anda ekspor tidak ikut terhapus." |
 
-## Gap: developer identity in the app (optional)
-No row names the developer. The policy and the store listing say **lordtetsu**. Optional: `settings.developer` = "Made by lordtetsu" / "Dibuat oleh lordtetsu" in About. Never write "lordtetsu Inc./PT/company" (MICROCOPY §0, DEC-T-032).
+## Gap: developer identity in the app — closed (HO-0101, HO-0128)
+`settings.developer` = "Made by LordTetsu" / "Dibuat oleh LordTetsu" in Settings › About. The spelling matches the Play developer name **LordTetsu** (HUM-018, DEC-T-076) and the privacy policy §1/§13 exactly. Checked 2026-11-23 in `MOBILE/src/presentation/i18n/en.json` and `id.json` (key `settings.developer`) and MICROCOPY.md. Never write "LordTetsu Inc./PT/company" (MICROCOPY §0, DEC-T-032).
 
 ## Cross-check: things the policy says that the app must make true (for QA at G5)
 - Android backup and device-to-device transfer are off for all app data (MO-037).
@@ -36,3 +36,21 @@ No row names the developer. The policy and the store listing say **lordtetsu**. 
 - No `CAMERA`, location, contacts, microphone or `AD_ID` permission in the merged manifest (PERMISSIONS.md).
 
 If any of these changes, the policy and Data safety change in the same release. Otherwise Release blocks G6.
+
+## Re-check after HUM-006 (id rev 5) and HO-0134 (rev 4) — HO-0145, HO-0161
+
+**Reviewer:** lt-release-manager · **Date:** 2026-11-23 · **Checked against:** live policy https://lordtetsu.github.io/splitbill/privacy/ and `/id/` (source `RELEASE/site/privacy/index.html`, `id/index.html`, v1.0 effective 2026-11-20) §2, §7 (and §8 where the row touches it). Text read from `MOBILE/src/presentation/i18n/en.json` / `id.json`, which match `DESIGN/specs/MICROCOPY.md` rev 5.
+
+**Result: all 7 rows APPROVED in en and id. No rewrite. The live policy does not change.**
+
+| Key | Policy clause | en | id | Note |
+|---|---|---|---|---|
+| `onboarding.localOnly.loss` | §2 last sentence ("uninstall, reset or lose it → gone unless exported") | Approved | Approved | id "terhapus permanen" (uninstall/reset) and "tidak bisa dikembalikan" (lost phone) keep DevOps-Sec's split (HO-0082): a lost phone does not delete the data. Still depends on MO-037 (no backup, no D2D) |
+| `onboarding.localOnly.screenLock` | §8 ("Keep your phone's screen lock on") | Approved | Approved | "membantu melindungi": no absolute claim |
+| `dataDelete.step1.body` | §7 bullets 1–2 | Approved | Approved | Lists what is deleted and that exported files stay ("File yang sudah Anda ekspor tidak ikut terhapus" = policy id §7 "tidak menghapus file yang sudah Anda ekspor") |
+| `dataDelete.step1.bodyNoExport` | §7 bullets 1–2; §2 | Approved | Approved | Correctly drops "Export first", which is impossible when the key is gone. Same deleted-items list and exported-files sentence as `.body` |
+| `state.dbKeyMissing.reset` "Reset app data" / "Reset data aplikasi" | §7 bullet 1 | Approved | Approved | It leads to the same two-step `dataDelete` confirm flow, so it is a second entry point to "erase everything the app has stored". The policy names Settings → Delete all data as one way to do this; it does not claim it is the only way, so no policy change. "Reset" is a common loanword in id UI and matches `onboarding.localOnly.loss` ("di-reset") |
+| `state.dbKeyMissing.retryBody` | §2 | Approved | Approved | "Nothing has been deleted" / "Tidak ada yang dihapus" is true at stage 1 (no wipe before the reset flow, HO-0134) |
+| `state.dbKeyMissing.noExport` | §6, §7 | Approved | Approved | True: export reads the DB, which can't be opened |
+
+**Condition for QA (PRV cases at G5):** the reset path must wipe the same scope as Settings → Delete all data (DB, receipt files, settings, Keystore alias). If the two paths ever diverge, the `.bodyNoExport` list becomes inaccurate and this approval lapses.

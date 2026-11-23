@@ -4,7 +4,7 @@
 |---|---|
 | Task | UX-002 (HO-0016), scoped to v1.0 "Local Ledger" epics ONB, EXP, SPL, SET, RCP, DAT |
 | Owner | lt-ux-designer |
-| Status | v1.0 draft rev 3, 2026-11-23 (cycle 5: HO-0132 intake error table in RCP §1.1, HO-0134 DB open states in ONB §4; rev 2 cycle 3: UX-008, UX-010) |
+| Status | v1.0 draft rev 4, 2026-11-23 (cycle 6: UX-011 DbSchemaTooNew in §1/§2.2, tab labels `nav.tab.*` and large-text rules COMPONENTS §L1–L4; cycle 5: HO-0132 intake error table in RCP §1.1, HO-0134 DB open states in ONB §4; rev 2 cycle 3: UX-008, UX-010) |
 | Inputs | `DOCS/TEAM/product/stories/v1.0_stories.md` (PM-003), `QA/reviews/PM-003-testability.md`, RELEASE_PLAN §3 (R1–R9), [TOKENS](../TOKENS.md), [COMPONENTS](../COMPONENTS.md), [MICROCOPY](../MICROCOPY.md), mockups `DESIGN/*/code.html` |
 
 Every user-facing string in these specs is a key from [MICROCOPY.md](../MICROCOPY.md). Component numbers (`#12`) refer to [COMPONENTS.md](../COMPONENTS.md).
@@ -17,9 +17,10 @@ Every user-facing string in these specs is a key from [MICROCOPY.md](../MICROCOP
 Launch ─┬─ first launch / after Delete all ──> ONB flow ──> Home
         ├─ DB_KEY_MISSING / DB_KEY_INVALID ──> DbKeyMissing (blocking): Try again ──(fails)──> Try again | Reset app data ──> Delete all ──> ONB
         ├─ DB_OPEN_FAILED (KEYSTORE_FAILED) ─> DbOpenFailed (blocking): Try again only, never reset
+        ├─ DB_SCHEMA_TOO_NEW ────────────────> DbSchemaTooNew (blocking): Update app (Google Play) only; no retry, never reset, DB untouched
         └─ normal ───────────────────────────> Home
 
-Bottom tabs (COMPONENTS #14, labels always visible):
+Bottom tabs (COMPONENTS #14; labels `nav.tab.*`, icon-only at font scale ≥1.3 per §L2):
   Home | Transactions | [Split bill FAB] | Settlements | Settings
 Home ──> Report (pushed screen, PRD §4.1 "Reports are part of Dashboard")
 Split bill FAB ──> receipt-source sheet ──> Bill editor stepper (Items → People → Split → Review) ──> Bill detail
@@ -87,6 +88,8 @@ Rules:
 | Invalid DB key (bad tag / blob format) | Same as missing key; after `db-key-missing-retry` fails, stage 2 (`db-key-missing-state-error` + `db-key-missing-reset`) | launch |
 | Transient Keystore failure (`KEYSTORE_FAILED`) | DbOpenFailed (`db-open-failed-screen`, `db-open-failed-retry`; **no** reset hook anywhere) | launch |
 | Failing delete-all | `dataDelete.failed` with retry | settings delete step 2 |
+| Schema newer than app (`user_version` > supported; MO-057 debug hook) | DbSchemaTooNew (`db-schema-too-new-screen`, `db-schema-too-new-update`; **no** retry/reset/delete hook; DB file byte-identical after the launch) | launch |
+| Schema newer + no store app (intent rejected) | `db-schema-too-new-state-error` with `state.dbTooNew.noStore` | launch |
 
 ## 3. Product rules applied (MONEY_RULES B1–B8, decided)
 

@@ -1,15 +1,16 @@
 import React, {useMemo, useState} from 'react';
+import {AppUiProvider} from '../presentation/appUi';
 import {DarkTheme, DefaultTheme, NavigationContainer} from '@react-navigation/native';
 import {BottomTabNavigationOptions, createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {Icon, IconName} from '../presentation/components';
-import {MessageKey, useI18n} from '../presentation/i18n';
-import {
-  HomeScreen,
-  SettingsScreen,
-  SettlementsScreen,
-  TransactionsScreen,
-} from '../presentation/screens/main/MainScreens';
+import {I18nProvider, MessageKey, resolveLanguage, useI18n} from '../presentation/i18n';
+import {HomeScreen} from '../presentation/screens/expense/HomeScreen';
+import {PeriodOverviewScreen} from '../presentation/screens/expense/PeriodOverviewScreen';
+import {TransactionFormScreen} from '../presentation/screens/expense/TransactionFormScreen';
+import {TransactionsScreen} from '../presentation/screens/expense/TransactionsScreen';
+import {SettingsScreen, SettlementsScreen} from '../presentation/screens/main/MainScreens';
+import {EMPTY_PREFS_DRAFT, OnboardingDraft, PrefPickerScreen, PrefsDraft} from '../presentation/screens/prefs/PrefScreens';
 import {
   BillDetailScreen,
   BillItemsScreen,
@@ -20,17 +21,10 @@ import {
   CurrencyPickerScreen,
   DeleteStep2Screen,
   ExportScreen,
-  PeriodOverviewScreen,
   ReceiptSourceScreen,
   RecordPaymentScreen,
-  TransactionFormScreen,
 } from '../presentation/screens/flows/FlowScreens';
-import {
-  NoticeScreen,
-  OnboardingDraft,
-  PrefsScreen,
-  WelcomeScreen,
-} from '../presentation/screens/onboarding/OnboardingScreens';
+import {NoticeScreen, PrefsScreen, WelcomeScreen} from '../presentation/screens/onboarding/OnboardingScreens';
 import {useSession} from '../presentation/session';
 import {layout, typography, useTheme} from '../presentation/theme';
 import {MainTabParamList, RootStackParamList, useRootNavigation} from './types';
@@ -98,9 +92,15 @@ function MainTabs() {
 export default function RootNavigator() {
   const {scheme, colors} = useTheme();
   // Completion and base currency are read from the vault DB preferences row (MO-054).
-  const onboarded = useSession().prefs.onboardedAt != null;
-  const [baseCurrency, setBaseCurrency] = useState<string | null>(null);
-  const draft = useMemo(() => ({baseCurrency, setBaseCurrency}), [baseCurrency]);
+  const {prefs} = useSession();
+  const onboarded = prefs.onboardedAt != null;
+  const [values, setValues] = useState<PrefsDraft>(EMPTY_PREFS_DRAFT);
+  const draft = useMemo(
+    () => ({values, set: (patch: Partial<PrefsDraft>) => setValues(v => ({...v, ...patch}))}),
+    [values],
+  );
+  // UI language: the saved (or onboarding) choice, else the device with English fallback (LOC-007).
+  const chosen = onboarded ? prefs.language : values.language;
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
@@ -114,38 +114,43 @@ export default function RootNavigator() {
     },
   };
   return (
-    <OnboardingDraft.Provider value={draft}>
-      <NavigationContainer theme={navTheme}>
-        <Stack.Navigator screenOptions={{headerShown: false}}>
-          {onboarded ? (
-            <>
-              <Stack.Screen name="MainTabs" component={MainTabs} />
-              <Stack.Screen name="PeriodOverview" component={PeriodOverviewScreen} />
-              <Stack.Screen name="TransactionForm" component={TransactionFormScreen} />
-              <Stack.Screen name="BillItems" component={BillItemsScreen} />
-              <Stack.Screen name="BillPeople" component={BillPeopleScreen} />
-              <Stack.Screen name="BillSplit" component={BillSplitScreen} />
-              <Stack.Screen name="BillReview" component={BillReviewScreen} />
-              <Stack.Screen name="BillDetail" component={BillDetailScreen} />
-              <Stack.Screen name="Export" component={ExportScreen} />
-              <Stack.Screen name="SettingsCategories" component={CategoriesScreen} />
-              <Stack.Screen name="SettingsDeleteStep2" component={DeleteStep2Screen} />
-              <Stack.Group screenOptions={{presentation: 'modal'}}>
-                <Stack.Screen name="ReceiptSource" component={ReceiptSourceScreen} />
-                <Stack.Screen name="RecordPayment" component={RecordPaymentScreen} />
-              </Stack.Group>
-            </>
-          ) : (
-            <>
-              <Stack.Screen name="OnboardingWelcome" component={WelcomeScreen} />
-              <Stack.Screen name="OnboardingNotice" component={NoticeScreen} />
-              <Stack.Screen name="OnboardingPrefs" component={PrefsScreen} />
-            </>
-          )}
-          {/* Reachable from onboarding (base currency) and Settings. */}
-          <Stack.Screen name="CurrencyPicker" component={CurrencyPickerScreen} options={{presentation: 'modal'}} />
-        </Stack.Navigator>
-      </NavigationContainer>
-    </OnboardingDraft.Provider>
+    <I18nProvider language={chosen ? resolveLanguage(chosen) : undefined}>
+      <OnboardingDraft.Provider value={draft}>
+        <AppUiProvider>
+          <NavigationContainer theme={navTheme}>
+            <Stack.Navigator screenOptions={{headerShown: false}}>
+              {onboarded ? (
+                <>
+                  <Stack.Screen name="MainTabs" component={MainTabs} />
+                  <Stack.Screen name="PeriodOverview" component={PeriodOverviewScreen} />
+                  <Stack.Screen name="TransactionForm" component={TransactionFormScreen} />
+                  <Stack.Screen name="BillItems" component={BillItemsScreen} />
+                  <Stack.Screen name="BillPeople" component={BillPeopleScreen} />
+                  <Stack.Screen name="BillSplit" component={BillSplitScreen} />
+                  <Stack.Screen name="BillReview" component={BillReviewScreen} />
+                  <Stack.Screen name="BillDetail" component={BillDetailScreen} />
+                  <Stack.Screen name="Export" component={ExportScreen} />
+                  <Stack.Screen name="SettingsCategories" component={CategoriesScreen} />
+                  <Stack.Screen name="SettingsDeleteStep2" component={DeleteStep2Screen} />
+                  <Stack.Group screenOptions={{presentation: 'modal'}}>
+                    <Stack.Screen name="ReceiptSource" component={ReceiptSourceScreen} />
+                    <Stack.Screen name="RecordPayment" component={RecordPaymentScreen} />
+                  </Stack.Group>
+                </>
+              ) : (
+                <>
+                  <Stack.Screen name="OnboardingWelcome" component={WelcomeScreen} />
+                  <Stack.Screen name="OnboardingNotice" component={NoticeScreen} />
+                  <Stack.Screen name="OnboardingPrefs" component={PrefsScreen} />
+                </>
+              )}
+              {/* Reachable from onboarding (base currency) and Settings. */}
+              <Stack.Screen name="CurrencyPicker" component={CurrencyPickerScreen} options={{presentation: 'modal'}} />
+              <Stack.Screen name="PrefPicker" component={PrefPickerScreen} options={{presentation: 'modal'}} />
+            </Stack.Navigator>
+          </NavigationContainer>
+        </AppUiProvider>
+      </OnboardingDraft.Provider>
+    </I18nProvider>
   );
 }

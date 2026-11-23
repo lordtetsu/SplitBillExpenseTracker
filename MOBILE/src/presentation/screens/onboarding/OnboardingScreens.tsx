@@ -1,18 +1,14 @@
-// screens/onboarding.md §1–3. MO-054 persists the R8 ack, base currency and completion in the vault
-// DB; language/format locale/timezone/week start pickers are still MO-013.
-import React, {createContext, useContext, useState} from 'react';
+// screens/onboarding.md §1–3. MO-054 persists the R8 ack; Finish writes base currency, language,
+// format locale, time zone and week start with completion in one unit (MO-013).
+import React, {useContext, useState} from 'react';
 import {AccessibilityInfo, StyleSheet, View} from 'react-native';
 import {useRootNavigation} from '../../../navigation/types';
 import {AppText, Button, EmptyState, Icon, IconName, ListRow, ScreenFrame} from '../../components';
 import {MessageKey, useI18n} from '../../i18n';
 import {useSession} from '../../session';
 import {space, useTheme} from '../../theme';
-
-/** In-memory onboarding choices until Finish writes them (ONB §1: killing the app restarts at step 1). */
-export const OnboardingDraft = createContext<{baseCurrency: string | null; setBaseCurrency: (code: string) => void}>({
-  baseCurrency: null,
-  setBaseCurrency: () => {},
-});
+import {useAppUi} from '../../appUi';
+import {OnboardingDraft, PrefRows} from '../prefs/PrefScreens';
 
 function Step({n}: {n: number}) {
   const {t} = useI18n();
@@ -112,7 +108,9 @@ export function PrefsScreen() {
   const {t} = useI18n();
   const nav = useRootNavigation();
   const {savePrefs, services} = useSession();
-  const {baseCurrency} = useContext(OnboardingDraft);
+  const draft = useContext(OnboardingDraft);
+  const ui = useAppUi();
+  const {baseCurrency} = draft.values;
   const [missing, setMissing] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -126,7 +124,7 @@ export function PrefsScreen() {
     setSaveFailed(false);
     try {
       // One unit: currency + completion (ONB §1 step 4); the stack swaps to MainTabs on success.
-      await savePrefs({baseCurrency, onboardedAt: services.clock.nowMs()});
+      await savePrefs({...draft.values, baseCurrency, onboardedAt: services.clock.nowMs()});
     } catch {
       setSaveFailed(true);
       setSaving(false);
@@ -155,7 +153,10 @@ export function PrefsScreen() {
         subtitle={t('prefs.baseCurrency.hint')}
         trailing={baseCurrency ?? t('common.required')}
         chevron
-        onPress={() => nav.navigate('CurrencyPicker')}
+        onPress={() => {
+          ui.currencyRequest.current = {selected: baseCurrency, onPick: code => draft.set({baseCurrency: code})};
+          nav.navigate('CurrencyPicker');
+        }}
       />
       {missing && !baseCurrency ? (
         <View testID="onboarding-state-validation">
@@ -164,10 +165,7 @@ export function PrefsScreen() {
           </AppText>
         </View>
       ) : null}
-      <ListRow testID="onboarding-field-language" title={t('prefs.language')} subtitle={t('prefs.language.hint')} chevron />
-      <ListRow testID="onboarding-field-format-locale" title={t('prefs.formatLocale')} chevron />
-      <ListRow testID="onboarding-field-timezone" title={t('prefs.timezone')} chevron />
-      <ListRow testID="onboarding-field-week-start" title={t('prefs.weekStart')} chevron />
+      <PrefRows prefix="onboarding-field" />
     </ScreenFrame>
   );
 }

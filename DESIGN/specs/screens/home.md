@@ -3,7 +3,7 @@
 Stories: ST-ONB-01 AC3, ST-EXP-01 AC1, ST-EXP-04 (entry) · Mockup: `dashboard_*` · Flow: [EXP](../flows/EXP.md)
 
 ## Layout (reading order)
-1. **AppBar** (#1 root): `app.name`; end: `privacy.localOnly.chip` (StatusBadge #4 local-only, tappable, opens R8 sheet). No ProfileButton in v1.0 (no account).
+1. **AppBar** (#1 root): `app.shortName` (COMPONENTS §L1; was `app.name`); end: `privacy.localOnly.chip` (StatusBadge #4 local-only, tappable, opens R8 sheet). No ProfileButton in v1.0 (no account).
 2. **DraftBanner** (#34), only when a bill draft exists: `state.draft.restored`, actions `state.draft.continue` / `state.draft.discard`.
 3. **BalanceHeroCard** (#7) for the **base currency**: label `home.net` + period chip `home.period.thisMonth`; value `numeralLg` with sign; below, two StatTiles (#8) `home.income` / `home.expense`. Tap → Report. If other currencies exist in the period: text button `home.otherCurrencies` (→ Report, scrolled to those sections). Never add them in.
 4. **Split summary row**: two StatTiles `home.owedToYou` / `home.youOwe` (base currency; other currencies via Settlements). Tap → Settlements. Hidden when no bills.

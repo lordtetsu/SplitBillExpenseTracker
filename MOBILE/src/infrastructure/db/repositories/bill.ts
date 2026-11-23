@@ -85,7 +85,7 @@ async function loadRevision(sql: SqlExec, r: Row): Promise<BillRevision> {
     roundingPolicyId: String(r.rounding_policy_id),
     calculationVersion: Number(r.calculation_version),
     registryRevision: Number(r.registry_version),
-    allocationInput: JSON.parse(String(r.allocation_input)),
+    allocationInput: JSON.parse(String(r.allocation_input)) as BillRevision['allocationInput'],
     createdAt: Number(r.created_at),
     participants,
     items,
@@ -125,7 +125,7 @@ export function makeBillRepository({
         c.note,
         c.occurredOn,
         c.occurredTz,
-        JSON.stringify(c.allocationInput ?? null),
+        JSON.stringify(c.allocationInput),
         SCHEMA_VERSION,
         now,
         now,
@@ -235,6 +235,8 @@ export function makeBillRepository({
       }
       await insertRevision(tx, billId, revisionId, 1, content, now);
       enqueue(tx, ids, 'bill', billId, 'upsert', 1);
+      // E1: the immutable revision aggregate travels as its own never-coalesced append op.
+      enqueue(tx, ids, 'bill_revision', revisionId, 'append', 1);
       return ok((await get(billId, tx)) as Bill);
     },
     async addRevision(tx, billId, expectedRev, revisionId, content) {
@@ -266,6 +268,7 @@ export function makeBillRepository({
       );
       await insertRevision(tx, billId, revisionId, next, content, now);
       enqueue(tx, ids, 'bill', billId, 'upsert', expectedRev + 1);
+      enqueue(tx, ids, 'bill_revision', revisionId, 'append', 1);
       return ok((await get(billId, tx)) as Bill);
     },
     async tombstone(tx, billId, expectedRev) {
@@ -309,6 +312,28 @@ export function makeBillRepository({
         occurredOn: String(r.occurred_on),
         currency: String(r.currency),
         totalMinor: Number(r.total_minor),
+      }));
+    },
+    async listMeShares({ from, to }, tx) {
+      const { rows } = await readSql(db, tx).execute(
+        `SELECT b.id, b.created_at, r.merchant, r.note, r.occurred_on, r.currency, r.iso_exponent, r.app_digits,
+           p.share_minor
+         FROM bill b JOIN bill_revision r ON r.bill_id = b.id
+           AND r.bill_revision = (SELECT max(bill_revision) FROM bill_revision WHERE bill_id = b.id)
+         JOIN bill_participant p ON p.bill_revision_id = r.id
+         JOIN person me ON me.id = p.person_id AND me.is_self = 1
+         WHERE b.deleted_at IS NULL AND r.occurred_on BETWEEN ? AND ?
+         ORDER BY r.occurred_on DESC, b.created_at DESC`,
+        [from, to],
+      );
+      return rows.map(r => ({
+        billId: idOf(r.id),
+        merchant: String(r.merchant),
+        note: String(r.note),
+        occurredOn: String(r.occurred_on),
+        money: moneyOf(r),
+        shareMinor: Number(r.share_minor),
+        createdAt: Number(r.created_at),
       }));
     },
   };

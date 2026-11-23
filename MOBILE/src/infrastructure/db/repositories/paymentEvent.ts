@@ -13,7 +13,7 @@ import {
 } from './common';
 
 const SELECT = `SELECT id, bill_id, payer_person_id, payee_person_id, amount_minor, currency, iso_exponent,
-  app_digits, occurred_at, reverses_event_id, created_at FROM payment_event`;
+  app_digits, occurred_at, occurred_on, occurred_tz, reverses_event_id, created_at FROM payment_event`;
 
 const toEvent = (r: Row): PaymentEvent => ({
   id: idOf(r.id),
@@ -24,6 +24,8 @@ const toEvent = (r: Row): PaymentEvent => ({
   amountMinor: Number(r.amount_minor),
   money: moneyOf(r),
   occurredAt: Number(r.occurred_at),
+  occurredOn: String(r.occurred_on),
+  occurredTz: String(r.occurred_tz),
   reversesEventId: r.reverses_event_id == null ? null : idOf(r.reverses_event_id),
   createdAt: Number(r.created_at),
 });
@@ -45,8 +47,9 @@ export function makePaymentEventRepository({
       const now = clock.nowMs();
       const r = await writeSql(tx, 'payment_event').execute(
         `INSERT INTO payment_event (id, bill_id, payer_person_id, payee_person_id, amount_minor, currency,
-           iso_exponent, app_digits, occurred_at, reverses_event_id, schema_version, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING`,
+           iso_exponent, app_digits, occurred_at, occurred_on, occurred_tz, reverses_event_id, schema_version,
+           created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING`,
         [
           e.id,
           e.billId,
@@ -55,6 +58,8 @@ export function makePaymentEventRepository({
           e.amountMinor,
           ...moneyParams(e.money),
           e.occurredAt,
+          e.occurredOn,
+          e.occurredTz,
           e.reversesEventId,
           SCHEMA_VERSION,
           now,

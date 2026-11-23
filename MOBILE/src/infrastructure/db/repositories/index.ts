@@ -1,5 +1,6 @@
 import { makeBillRepository } from './bill';
 import { makeBillDraftRepository } from './billDraft';
+import { makeCategoryRepository } from './category';
 import type { RepoDeps } from './common';
 import { makePaymentEventRepository } from './paymentEvent';
 import { makePersonRepository } from './person';
@@ -11,6 +12,7 @@ export function makeSqlRepositories(deps: RepoDeps) {
   return {
     people: makePersonRepository(deps),
     transactions: makeTransactionRepository(deps),
+    categories: makeCategoryRepository(deps),
     bills: makeBillRepository(deps),
     payments: makePaymentEventRepository(deps),
     billDraft: makeBillDraftRepository(deps),

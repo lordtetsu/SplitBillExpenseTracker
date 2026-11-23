@@ -18,6 +18,7 @@ export type RootStackParamList = {
   PeriodOverview: undefined;
   TransactionForm: {transactionId?: string} | undefined;
   CurrencyPicker: undefined;
+  PrefPicker: {pref: 'language' | 'formatLocale' | 'timeZone' | 'weekStart'};
   ReceiptSource: undefined;
   BillItems: {draftId?: string} | undefined;
   BillPeople: {draftId?: string} | undefined;

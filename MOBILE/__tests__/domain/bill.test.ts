@@ -17,7 +17,13 @@ const valid: BillRevisionContent = {
   roundingPolicyId: 'LR-POS-BAL-1',
   calculationVersion: 1,
   registryRevision: 1,
-  allocationInput: null,
+  allocationInput: {
+    items: [
+      { split: { method: 'assign', participant: 1 } },
+      { split: { method: 'equal', participants: [0, 1, 2] } },
+    ],
+    components: [],
+  },
   participants: [
     { personId: me, position: 0, shareMinor: 34 },
     { personId: a, position: 1, shareMinor: 153 },
@@ -59,6 +65,24 @@ describe('checkRevision (persistence-boundary invariants, PRD §6.6)', () => {
     ['share for a non-participant', { items: [{ ...valid.items[0], shares: [{ personId: 'z' as EntityId, shareMinor: 120 }] }, valid.items[1]] }, 'ITEMS'],
     ['quantity 0', { items: [{ ...valid.items[0], quantity: 0 }, valid.items[1]] }, 'ITEMS'],
     ['item shares ≠ net', { items: [valid.items[0], { ...valid.items[1], discountMinor: 1 }] }, 'ITEM_SHARE_SUM'],
+    // BE-006 A4: null is refused on new revisions; A1: one split per item.
+    ['null allocation input', { allocationInput: null as never }, 'ALLOCATION_INPUT'],
+    ['missing components', { allocationInput: { items: valid.allocationInput.items } as never }, 'ALLOCATION_INPUT'],
+    ['one split short', { allocationInput: { ...valid.allocationInput, items: valid.allocationInput.items.slice(1) } }, 'ALLOCATION_INPUT'],
+    ['malformed split', { allocationInput: { ...valid.allocationInput, items: [{ split: { method: 'equal' } }, valid.allocationInput.items[1]] } as never }, 'ALLOCATION_INPUT'],
+    // A3: balanced rows that the stored input does not reproduce (shares moved between A and B).
+    [
+      'shares differ from recomputation',
+      {
+        participants: [valid.participants[0], { ...valid.participants[1], shareMinor: 154 }, { ...valid.participants[2], shareMinor: 32 }],
+        items: [
+          valid.items[0],
+          { ...valid.items[1], shares: [{ personId: me, shareMinor: 34 }, { personId: a, shareMinor: 34 }, { personId: b, shareMinor: 32 }] },
+        ],
+      },
+      'ALLOCATION_MISMATCH',
+    ],
+    ['split method differs', { allocationInput: { ...valid.allocationInput, items: [{ split: { method: 'assign', participant: 2 } }, valid.allocationInput.items[1]] } }, 'ALLOCATION_MISMATCH'],
   ])('rejects %s', (_label, over, code) => {
     const r = checkRevision({ ...valid, ...over });
     expect(r.ok ? null : r.error.code).toBe(code);

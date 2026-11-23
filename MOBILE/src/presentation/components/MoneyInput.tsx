@@ -14,8 +14,11 @@ interface Props {
   testID: string;
   onCurrencyPress?: () => void;
   currencyAccessibilityLabel?: string;
+  /** Defaults to `<testID>-currency`. */
+  currencyTestID?: string;
   /** Parse preview from the domain parser, announced politely. */
   preview?: string;
+  previewTestID?: string;
   error?: string;
   disabled?: boolean;
 }
@@ -29,7 +32,9 @@ export function MoneyInput({
   testID,
   onCurrencyPress,
   currencyAccessibilityLabel,
+  currencyTestID,
   preview,
+  previewTestID,
   error,
   disabled = false,
 }: Props) {
@@ -45,7 +50,7 @@ export function MoneyInput({
           {borderColor: error ? colors.error : colors.outline, backgroundColor: colors.surfaceContainerHigh},
         ]}>
         <Pressable
-          testID={`${testID}-currency`}
+          testID={currencyTestID ?? `${testID}-currency`}
           onPress={onCurrencyPress}
           disabled={disabled || !onCurrencyPress}
           accessibilityRole="button"
@@ -66,7 +71,7 @@ export function MoneyInput({
         />
       </View>
       {preview ? (
-        <AppText variant="caption" color="onSurfaceVariant" accessibilityLiveRegion="polite">
+        <AppText testID={previewTestID} variant="caption" color="onSurfaceVariant" accessibilityLiveRegion="polite">
           {preview}
         </AppText>
       ) : null}

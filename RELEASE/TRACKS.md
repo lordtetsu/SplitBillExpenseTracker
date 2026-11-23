@@ -19,14 +19,14 @@
 
 ## 1. What the personal account means for lordtetsu
 
-- **Public identity (S2).** Play publicly shows the owner's **legal name**, **country** and the **developer email**, next to the developer name "lordtetsu".
+- **Public identity (S2).** Play publicly shows the owner's **legal name**, **country** and the **developer email**, next to the developer name "LordTetsu" (DEC-T-076, IDENTITY.md §2).
   - v1.0 is **free with no in-app purchases or ads**, so the **full address is not shown**. Monetizing later, through a paid app or in-app purchases, would publish the full home address. That is a reason to incorporate (§7) before monetizing.
   - The phone is not shown unless the owner has trader status (EEA/UK rule; it does not apply to an Indonesian individual who is not a trader).
   - Use a **dedicated developer mailbox**, not the owner's personal address, because it is public.
-- **Developer name "lordtetsu" is allowed (S2, S7).**
+- **Developer name "LordTetsu" is allowed (S2, S7).**
   - S2 says it can differ from the legal name.
-  - S7 forbids only impersonation or a false affiliation. "lordtetsu" is the owner's own brand and implies no other company.
-  - Restriction we apply: never call it "lordtetsu Inc./PT/Ltd" or say "company" in the listing, the privacy policy or the app until it is incorporated. That would misrepresent the developer identity. Use "lordtetsu" alone.
+  - S7 forbids only impersonation or a false affiliation. "LordTetsu" is the owner's own brand and implies no other company.
+  - Restriction we apply: never call it "LordTetsu Inc./PT/Ltd" or say "company" in the listing, the privacy policy or the app until it is incorporated. That would misrepresent the developer identity. Use "LordTetsu" alone, spelled exactly as on the Play profile.
 - **The closed-test rule applies (S4):** at least 12 testers, opted in continuously for 14 consecutive days, then Apply for production (≤7 days usual).
 - **Device verification (S1, S3):** before the first release, the owner must verify an Android phone in the Play Console app.
 - **R1 (financial policy wording, S9).**
@@ -48,7 +48,7 @@
 1. Sign in to the new Google Account and open **play.google.com/console/signup**.
 2. Choose **Personal** ("for yourself").
 3. **Payments profile:** create an *individual* profile. Enter your legal name and address exactly as on your KTP or passport (S3: documents must match exactly).
-4. **Developer name: `lordtetsu`.**
+4. **Developer name: `LordTetsu`** (exact spelling; the privacy policy and `settings.developer` use it).
 5. Fill in the contact email and phone (private), and the developer email (public) = the developer mailbox. Enter each one-time code.
 6. Answer the questions about experience and intended apps truthfully: one free finance-tracking app, no ads, no in-app purchases.
 7. Accept the Developer Distribution Agreement. Pay **US$25**.
@@ -69,6 +69,11 @@ Then do HUM-009 (upload key, SIGNING.md §2), HUM-010 (CI service account, §6) 
 
 ## 3. HUM-007 — Recruit ≥12 closed testers for 14 days (owner, exact steps)
 
+**Live now (HUM-014 done, 2026-11-23):**
+- Google Group: **`split-bill-tester@googlegroups.com`** ("Split Bill Testers"), join page https://groups.google.com/g/split-bill-tester. Only the owner can post. This group is the tester list for the closed track (T2): in Play Console → Closed testing → Testers, add the **group email**, not individual emails (S5).
+- Feedback Form: https://docs.google.com/forms/d/e/1FAIpQLSfm-W6rmSw7AA5cwHk36E67by-trXolkKuuVkTDK3NDHB6Txw/viewform. Set it as the track's **feedback URL** so it shows on the opt-in page (S5).
+- Ready-to-send messages (id/en, per stage) and the owner checklist: [SUPPORT/closed-test/RECRUITMENT_KIT.md](../SUPPORT/closed-test/RECRUITMENT_KIT.md). Day-by-day plan: [SUPPORT/CLOSED_TEST_PLAYBOOK.md](../SUPPORT/CLOSED_TEST_PLAYBOOK.md) §3. Use the kit's wording; the steps below are the rules it follows.
+
 **Target: 20 testers.** That leaves a buffer for people who opt out, lose their phone or never open the app. Each person needs an Android phone and a Google Account. The phone must be able to install the app (Android 7.0+ / API 24+).
 
 **Free recruiting channels, best first** (our judgment):
@@ -78,12 +83,11 @@ Then do HUM-009 (upload key, SIGNING.md §2), HUM-010 (CI service account, §6) 
 4. *Last resort:* reciprocal "12 testers" swap communities. They are free, but testers there rarely use the app, and S4 asks whether testers used all features. Never pay a tester service.
 
 **Steps:**
-1. At groups.google.com, create a group, e.g. `splitbill-testers` (from the lordtetsu Google Account). Set who can join to **anyone can ask** or **anyone with the link**, and the member list to private.
-2. Prepare the message (en/id). Template:
-   > "Bantu tes app Split Bill (catat & bagi tagihan, offline, gratis). Butuh HP Android. 1) Gabung grup: <link grup> 2) Buka link tes: <opt-in link> → Become a tester → install dari Play Store. 3) **Jangan keluar dari tes minimal 14 hari** dan pakai app beberapa kali seminggu. Feedback: <email/form>."
+1. ~~Create the Google Group~~ **Done** (`split-bill-tester@googlegroups.com`, HUM-014). Keep the member list private.
+2. ~~Prepare the message~~ **Done**: use RECRUITMENT_KIT.md §1 (invite now) and its later stages (opt-in link, reminders).
 3. Send the group link now, so people can join early. The **opt-in link** only works after the first closed release is published (S5). lt-release-manager gives it to you when it is live.
 4. Day 0 of the closed test: send the opt-in link. Within 48 hours, check in Play Console (Closed testing → Testers) that **at least 12 have opted in**. Chase anyone who hasn't.
-5. Days 1–14: ask testers twice to try specific flows: add an expense, split a bill, scan a receipt, export. Collect feedback through the feedback email or a free Google Form, and forward it to lt-release-manager and lt-qa-engineer for the S4 summary. Remind everyone **not to leave the test**.
+5. Days 1–14: ask testers twice to try specific flows: add an expense, split a bill, scan a receipt, export. Collect feedback through the live Google Form above, and forward it to lt-release-manager and lt-qa-engineer for the S4 summary. Remind everyone **not to leave the test**.
 6. Day 15 or later, with ≥12 opted in continuously for 14 days: lt-release-manager drafts the answers, and the owner submits **Apply for production** (S4).
 
 ## 4. Track plan
@@ -131,7 +135,7 @@ Earliest calendar date for the account itself: registration plus ID verification
 
 ## 6. HUM-010 — CI service account in project `expense-tracker-a4d87` (owner)
 
-**Rev 2, 2026-11-20 (HO-0065).** It replaces the rev 1 plan to create a new project `lordtetsu-play-ci`.
+**Rev 3 (HO-0079, DEC-T-071).** Rev 2 (2026-11-20, HO-0065) replaced the rev 1 plan to create a new project `lordtetsu-play-ci`; rev 3 stores the key as a repository secret (GitHub Free).
 
 **Sources checked 2026-11-20:**
 - S10: Google Play Developer API "Getting started", developers.google.com/android-publisher/getting_started. Covers enabling the API, "Create service account", and Play Console "Users & Permissions" → "Invite new users". It also says "You no longer need to link your developer account to a Google Cloud Project."

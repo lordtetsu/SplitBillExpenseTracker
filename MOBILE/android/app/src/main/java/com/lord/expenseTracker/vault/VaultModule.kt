@@ -7,6 +7,7 @@ import android.security.keystore.KeyProperties
 import android.util.AtomicFile
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
+import com.lord.expenseTracker.BuildConfig
 import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
@@ -75,7 +76,9 @@ class VaultModule(reactContext: ReactApplicationContext) : NativeLtVaultSpec(rea
 
     /**
      * Debug-harness seam only (K1 evidence): set by the debug-source-set receiver to simulate a
-     * transient Keystore error. Nothing in src/main writes it, so R8 folds it to null in release.
+     * transient Keystore error. Nothing in src/main writes it, but the field itself stays in the
+     * release dex (R8 keeps a mutable static it cannot prove unused). The call site is guarded by
+     * BuildConfig.DEBUG, so release never reads it and R8 removes the invocation (D2, HO-0177).
      */
     internal var debugUnwrapFault: (() -> Unit)? = null
 
@@ -124,7 +127,7 @@ class VaultModule(reactContext: ReactApplicationContext) : NativeLtVaultSpec(rea
       // Everything else (ProviderException, KeyStoreException, busy keystore daemon after boot/OTA)
       // propagates and becomes the retryable KEYSTORE_FAILED; it must never lead to a reset.
       return try {
-        debugUnwrapFault?.invoke()
+        if (BuildConfig.DEBUG) debugUnwrapFault?.invoke()
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, kek, GCMParameterSpec(TAG_BITS, blob, 1, IV_LEN))
         cipher.updateAAD(AAD)

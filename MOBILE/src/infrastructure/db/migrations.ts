@@ -192,4 +192,56 @@ const m003: Migration = {
   ],
 };
 
-export const MIGRATIONS: readonly Migration[] = [m001, m002, m003];
+const LOCAL_DATE_GLOB = `'[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'`;
+
+// MO-059 / BE-006 F1 (MONEY_RULES G-7): a payment stores the local date and the device's IANA zone at
+// entry, like txn and bill_revision. ADD COLUMN cannot drop its default, so the columns default to ''
+// and an insert trigger refuses any new row without a valid date and zone (new rows: NOT NULL + GLOB).
+// Backfill of existing rows (pre-004 debug rows only; no user data exists before v1.0): the UTC
+// calendar date of occurred_at, zone 'UTC'. That is the true date of the instant in the zone it
+// names; the device zone at entry was never recorded, so none is invented. The immutability trigger
+// is lifted only inside this migration's transaction and recreated unchanged (same pattern as m002).
+const m004: Migration = {
+  version: 4,
+  name: 'payment_local_date',
+  statements: [
+    `ALTER TABLE payment_event ADD COLUMN occurred_on TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE payment_event ADD COLUMN occurred_tz TEXT NOT NULL DEFAULT ''`,
+    'DROP TRIGGER payment_event_no_update',
+    `UPDATE payment_event SET occurred_on = date(occurred_at / 1000, 'unixepoch'), occurred_tz = 'UTC'`,
+    immutable('payment_event')[0],
+    `CREATE TRIGGER payment_event_local_date BEFORE INSERT ON payment_event
+      WHEN NEW.occurred_on NOT GLOB ${LOCAL_DATE_GLOB} OR length(NEW.occurred_tz) NOT BETWEEN 1 AND 64
+      BEGIN SELECT RAISE(ABORT, 'PAYMENT_LOCAL_DATE'); END`,
+    `CREATE INDEX payment_event_by_date ON payment_event (occurred_on)`,
+  ],
+};
+
+// MO-014 / MO-013: categories (ST-EXP-02), transaction category + note (ST-EXP-01 AC3), and the four
+// remaining preferences (ST-ONB-02). A default category has default_key (label translated by key,
+// AC1) and no name until the user renames it. txn.category_id is NULL only on pre-005 rows; the
+// save use case requires it. Preference NULL = follow the device / locale default.
+const m005: Migration = {
+  version: 5,
+  name: 'categories_note_preferences',
+  statements: [
+    `CREATE TABLE category (
+      ${ID_COL},
+      kind TEXT NOT NULL CHECK (kind IN ('expense', 'income')),
+      name TEXT CHECK (name IS NULL OR length(name) BETWEEN 1 AND 40),
+      default_key TEXT CHECK (default_key IS NULL OR length(default_key) BETWEEN 1 AND 40),
+      archived_at INTEGER CHECK (archived_at IS NULL OR typeof(archived_at) = 'integer'),
+      ${SYNC_COLS},
+      deleted_at INTEGER,
+      CHECK (name IS NOT NULL OR default_key IS NOT NULL))`,
+    `CREATE INDEX category_live ON category (kind) WHERE deleted_at IS NULL`,
+    `ALTER TABLE txn ADD COLUMN category_id TEXT REFERENCES category (id)`,
+    `ALTER TABLE txn ADD COLUMN note TEXT NOT NULL DEFAULT '' CHECK (length(note) <= 2000)`,
+    `ALTER TABLE preferences ADD COLUMN language TEXT CHECK (language IS NULL OR length(language) BETWEEN 2 AND 16)`,
+    `ALTER TABLE preferences ADD COLUMN format_locale TEXT CHECK (format_locale IS NULL OR length(format_locale) BETWEEN 2 AND 16)`,
+    `ALTER TABLE preferences ADD COLUMN time_zone TEXT CHECK (time_zone IS NULL OR length(time_zone) BETWEEN 1 AND 64)`,
+    `ALTER TABLE preferences ADD COLUMN week_start INTEGER CHECK (week_start IS NULL OR week_start BETWEEN 1 AND 7)`,
+  ],
+};
+
+export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004, m005];

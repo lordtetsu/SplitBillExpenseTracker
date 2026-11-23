@@ -1,77 +1,17 @@
-// Tab-root shells: screens/home.md, transactions.md, settlements.md, settings.md (MO-004).
-// Each shows its first-use empty state; data comes with MO-014/MO-016/MO-037 view-models.
+// Tab roots: settlements.md (shell until MO-016) and settings.md (MO-013 preferences, MO-037 data).
+// Home and Transactions live in ../expense (MO-014).
 import React, {useState} from 'react';
 import {Linking} from 'react-native';
+import {hasRecords} from '../../../application/transactions';
 import {useRootNavigation} from '../../../navigation/types';
-import {AppText, Button, ConfirmDialog, EmptyState, ListRow, ScreenFrame} from '../../components';
+import {useAppUi} from '../../appUi';
+import {AppText, ConfirmDialog, EmptyState, ListRow, ScreenFrame} from '../../components';
 import {useI18n} from '../../i18n';
+import {useSession} from '../../session';
+import {PrefRows} from '../prefs/PrefScreens';
 
 // shortcut: the R8 sheet (privacy-sheet) arrives with MO-013; the chip is present so the hook is stable.
 const openPrivacySheet = () => {};
-
-export function HomeScreen() {
-  const {t} = useI18n();
-  const nav = useRootNavigation();
-  return (
-    <ScreenFrame testID="home-screen" title={t('app.name')} onLocalOnlyPress={openPrivacySheet}>
-      <ListRow
-        testID="home-quick-scan"
-        icon="document_scanner"
-        title={t('home.quick.scan')}
-        subtitle={t('home.quick.scan.sub')}
-        onPress={() => nav.navigate('ReceiptSource')}
-      />
-      <ListRow
-        testID="home-quick-split-manual"
-        icon="call_split"
-        title={t('home.quick.splitManual')}
-        subtitle={t('home.quick.splitManual.sub')}
-        onPress={() => nav.navigate('BillItems')}
-      />
-      <ListRow
-        testID="home-quick-add"
-        icon="add"
-        title={t('home.quick.add')}
-        subtitle={t('home.quick.add.sub')}
-        onPress={() => nav.navigate('TransactionForm')}
-      />
-      <AppText variant="headlineSm" accessibilityRole="header">
-        {t('home.recent')}
-      </AppText>
-      <EmptyState testID="home-state-empty" title={t('home.empty.title')} body={t('home.empty.body')} />
-      <Button
-        testID="home-reports"
-        variant="text"
-        label={t('home.reports')}
-        onPress={() => nav.navigate('PeriodOverview')}
-      />
-    </ScreenFrame>
-  );
-}
-
-export function TransactionsScreen() {
-  const {t} = useI18n();
-  const nav = useRootNavigation();
-  return (
-    <ScreenFrame
-      testID="transactions-screen"
-      title={t('nav.transactions')}
-      footer={
-        <Button
-          testID="transactions-add"
-          icon="add"
-          label={t('home.quick.add')}
-          onPress={() => nav.navigate('TransactionForm')}
-        />
-      }>
-      <EmptyState
-        testID="transactions-state-empty"
-        title={t('txn.list.empty.title')}
-        body={t('txn.list.empty.body')}
-      />
-    </ScreenFrame>
-  );
-}
 
 export function SettlementsScreen() {
   const {t} = useI18n();
@@ -98,17 +38,63 @@ const PRIVACY_URL = 'https://lordtetsu.github.io/splitbill/privacy/';
 export function SettingsScreen() {
   const {t, language} = useI18n();
   const nav = useRootNavigation();
+  const ui = useAppUi();
+  const {prefs, savePrefs, services} = useSession();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pendingBase, setPendingBase] = useState<string | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  const saveBase = async (code: string) => {
+    setPendingBase(null);
+    try {
+      await savePrefs({baseCurrency: code});
+      setSaveFailed(false);
+      ui.showSnackbar(t('prefs.saved'));
+    } catch {
+      setSaveFailed(true);
+    }
+  };
+  // ONB §3: with existing data, show the impact and ask first; nothing stored is converted.
+  const pickBase = () => {
+    ui.currencyRequest.current = {
+      selected: prefs.baseCurrency,
+      onPick: async code => {
+        if (code === prefs.baseCurrency) {
+          return;
+        }
+        const any = await hasRecords(services).catch(() => true);
+        if (any) {
+          setPendingBase(code);
+        } else {
+          await saveBase(code);
+        }
+      },
+    };
+    nav.navigate('CurrencyPicker');
+  };
   return (
     <ScreenFrame testID="settings-screen" title={t('settings.title')}>
       <AppText variant="headlineSm" accessibilityRole="header">
         {t('settings.section.preferences')}
       </AppText>
-      <ListRow testID="settings-base-currency" title={t('prefs.baseCurrency')} chevron onPress={() => nav.navigate('CurrencyPicker')} />
-      <ListRow testID="settings-language" title={t('prefs.language')} chevron />
-      <ListRow testID="settings-format-locale" title={t('prefs.formatLocale')} chevron />
-      <ListRow testID="settings-timezone" title={t('prefs.timezone')} chevron />
-      <ListRow testID="settings-week-start" title={t('prefs.weekStart')} chevron />
+      {saveFailed ? (
+        <EmptyState
+          testID="settings-state-save-failed"
+          icon="error"
+          title={t('state.saveFailed.title')}
+          body={t('state.saveFailed.body')}
+          compact
+        />
+      ) : null}
+      <ListRow
+        testID="settings-base-currency"
+        title={t('prefs.baseCurrency')}
+        subtitle={t('prefs.baseCurrency.hint')}
+        trailing={prefs.baseCurrency ?? undefined}
+        chevron
+        onPress={pickBase}
+      />
+      <PrefRows prefix="settings" />
       <ListRow testID="settings-categories" title={t('settings.categories')} chevron onPress={() => nav.navigate('SettingsCategories')} />
       <AppText variant="headlineSm" accessibilityRole="header">
         {t('settings.section.data')}
@@ -121,6 +107,16 @@ export function SettingsScreen() {
         title={t('dataDelete.cta')}
         destructive
         onPress={() => setConfirmDelete(true)}
+      />
+      <ConfirmDialog
+        name="prefs-base-currency-change"
+        visible={pendingBase != null}
+        title={t('prefs.baseCurrency.changeTitle', {code: pendingBase ?? ''})}
+        body={t('prefs.baseCurrency.changeBody', {code: pendingBase ?? ''})}
+        cancelLabel={t('common.cancel')}
+        confirmLabel={t('prefs.baseCurrency.changeConfirm', {code: pendingBase ?? ''})}
+        onCancel={() => setPendingBase(null)}
+        onConfirm={() => pendingBase && saveBase(pendingBase)}
       />
       <ConfirmDialog
         name="data-delete-step1"

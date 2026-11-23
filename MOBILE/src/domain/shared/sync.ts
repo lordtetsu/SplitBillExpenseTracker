@@ -26,3 +26,11 @@ export function isLocalDate(value: string): value is LocalDate {
   const days = [31, y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   return mo >= 1 && mo <= 12 && d >= 1 && d <= days[mo - 1];
 }
+
+/**
+ * IANA zone name ("Asia/Jakarta", "America/Argentina/Buenos_Aires") or "UTC" (BE-006 S on occurred_tz).
+ * Shape check only, deterministic on every engine; it is permanent on immutable rows.
+ */
+export function isTimeZoneName(value: string): boolean {
+  return value === 'UTC' || /^[A-Za-z][A-Za-z_-]*(\/[A-Za-z0-9_+-]+){1,2}$/.test(value);
+}

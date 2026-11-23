@@ -1,67 +1,30 @@
 // Pushed / modal shells for the remaining v1.0 screen specs (MO-004). Root testIDs and the
 // navigation actions are final; content arrives with the owning task (MO-013..MO-037).
-import React, {useContext, useState} from 'react';
+import React, {useState} from 'react';
 import {StyleSheet, TextInput} from 'react-native';
 import {listCurrencyCodes} from '../../../domain/money/currency';
 import {useRootNavigation} from '../../../navigation/types';
-import {AppText, Button, EmptyState, ListRow, MoneyInput, ScreenFrame, Stepper} from '../../components';
+import {useAppUi} from '../../appUi';
+import {AppText, Button, EmptyState, ListRow, ScreenFrame, Stepper} from '../../components';
 import {MessageKey, useI18n} from '../../i18n';
 import {useSession} from '../../session';
 import {layout, radius, space, typography, useTheme} from '../../theme';
-import {OnboardingDraft} from '../onboarding/OnboardingScreens';
 import {DataDeleteStep2} from './DataDeleteStep2';
-
-export function PeriodOverviewScreen() {
-  const {t} = useI18n();
-  const nav = useRootNavigation();
-  return (
-    <ScreenFrame testID="period-overview-screen" title={t('report.title')} onBack={() => nav.goBack()}>
-      <EmptyState testID="period-overview-state-empty" title={t('report.empty')} compact />
-    </ScreenFrame>
-  );
-}
-
-export function TransactionFormScreen() {
-  const {t} = useI18n();
-  const nav = useRootNavigation();
-  const [amount, setAmount] = useState('');
-  return (
-    <ScreenFrame
-      testID="transaction-form-screen"
-      title={t('txn.add.title.expense')}
-      onBack={() => nav.goBack()}
-      footer={<Button testID="transaction-form-save" label={t('common.save')} onPress={() => nav.goBack()} />}>
-      {/* shortcut: currency/parse/preview wiring is MO-014; IDR stands in until base currency exists. */}
-      <MoneyInput
-        testID="transaction-form-field-amount"
-        label={`${t('txn.field.amount')} (IDR)`}
-        currencyCode="IDR"
-        value={amount}
-        onChangeText={setAmount}
-      />
-    </ScreenFrame>
-  );
-}
 
 // shortcut: no "Suggested" section or currency names yet (currency-picker spec); codes + search only.
 export function CurrencyPickerScreen() {
   const {t} = useI18n();
   const {colors} = useTheme();
   const nav = useRootNavigation();
-  const {prefs, savePrefs} = useSession();
-  const draft = useContext(OnboardingDraft);
-  const onboarding = prefs.onboardedAt == null;
-  const selected = onboarding ? draft.baseCurrency : prefs.baseCurrency;
+  const {currencyRequest} = useAppUi();
+  // The caller sets the request right before navigating (base currency, transaction form, filter).
+  const [request] = useState(() => currencyRequest.current);
   const [query, setQuery] = useState('');
   const codes = listCurrencyCodes().filter(c => c.includes(query.trim().toUpperCase()));
-  const pick = async (code: string) => {
-    if (onboarding) {
-      draft.setBaseCurrency(code);
-    } else {
-      // shortcut: the ONB §3 change dialog (existing data) is MO-013; Settings saves directly for now.
-      await savePrefs({baseCurrency: code}).catch(() => undefined);
-    }
+  const pick = (code: string) => {
+    currencyRequest.current = null;
     nav.goBack();
+    request?.onPick(code);
   };
   return (
     <ScreenFrame testID="currency-picker-screen" title={t('currency.picker.title')}>
@@ -89,7 +52,7 @@ export function CurrencyPickerScreen() {
             key={code}
             testID={`currency-picker-all-row-${i}`}
             title={code}
-            selected={code === selected}
+            selected={code === request?.selected}
             onPress={() => pick(code)}
           />
         ))

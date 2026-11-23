@@ -7,6 +7,7 @@ import type {
 import type {
   BillDraftRepository,
   BillRepository,
+  CategoryRepository,
   PaymentEventRepository,
   PersonRepository,
   Preferences,
@@ -19,6 +20,7 @@ export interface AppServices {
   repos: {
     people: PersonRepository;
     transactions: TransactionRepository;
+    categories: CategoryRepository;
     bills: BillRepository;
     payments: PaymentEventRepository;
     billDraft: BillDraftRepository;

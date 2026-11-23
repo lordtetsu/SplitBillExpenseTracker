@@ -21,11 +21,18 @@ import {
 } from './common';
 
 const SELECT = `SELECT id, kind, amount_minor, currency, iso_exponent, app_digits, occurred_on, occurred_tz,
-  rev, created_at, updated_at, deleted_at FROM txn`;
+  category_id, note, rev, created_at, updated_at, deleted_at FROM txn`;
 const LIVE = 'SELECT 1 FROM txn WHERE id = ? AND deleted_at IS NULL';
+const SEARCH = `${SELECT} WHERE deleted_at IS NULL AND occurred_on BETWEEN ? AND ?
+  AND (? IS NULL OR kind = ?)
+  AND (? IS NULL OR category_id IN (SELECT value FROM json_each(?)))
+  AND (? IS NULL OR currency = ?)
+  AND (? IS NULL OR amount_minor >= ?)
+  AND (? IS NULL OR amount_minor <= ?)
+  ORDER BY occurred_on DESC, created_at DESC`;
 const INSERT = `INSERT INTO txn (id, kind, amount_minor, currency, iso_exponent, app_digits, occurred_on,
-  occurred_tz, schema_version, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  ON CONFLICT (id) DO NOTHING`;
+  occurred_tz, category_id, note, schema_version, created_at, updated_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING`;
 
 const toTxn = (r: Row): Transaction => ({
   id: idOf(r.id),
@@ -34,6 +41,8 @@ const toTxn = (r: Row): Transaction => ({
   money: moneyOf(r),
   occurredOn: String(r.occurred_on),
   occurredTz: String(r.occurred_tz),
+  categoryId: r.category_id == null ? null : idOf(r.category_id),
+  note: String(r.note),
   rev: Number(r.rev),
   createdAt: Number(r.created_at),
   updatedAt: Number(r.updated_at),
@@ -50,6 +59,8 @@ const insertParams = (
   ...moneyParams(t.money),
   t.occurredOn,
   t.occurredTz,
+  t.categoryId,
+  t.note,
   SCHEMA_VERSION,
   now,
   now,
@@ -85,18 +96,29 @@ export function makeTransactionRepository({
     },
     async insertMany(tx, rows) {
       const now = clock.nowMs();
-      // Existing IDs are skipped, so replaying an import never duplicates.
-      await writeSql(tx, 'txn').executeMany(
-        INSERT,
-        rows.map(t => insertParams(t, now)),
+      const sql = writeSql(tx, 'txn');
+      // E2: existing IDs are skipped (a replayed import never duplicates) and get no op.
+      const existing = new Set(
+        (
+          await sql.execute(
+            'SELECT id FROM txn WHERE id IN (SELECT value FROM json_each(?))',
+            [JSON.stringify(rows.map(t => t.id))],
+          )
+        ).rows.map(r => String(r.id)),
       );
-      rows.forEach(t => enqueue(tx, ids, 'txn', t.id, 'upsert', 1));
+      // A repeated ID inside one batch is also inserted once.
+      const fresh = rows.filter(t => !existing.has(t.id) && !!existing.add(t.id));
+      await sql.executeMany(
+        INSERT,
+        fresh.map(t => insertParams(t, now)),
+      );
+      fresh.forEach(t => enqueue(tx, ids, 'txn', t.id, 'upsert', 1));
     },
     async update(tx, id, expectedRev, f) {
       const sql = writeSql(tx, 'txn');
       const r = await sql.execute(
         `UPDATE txn SET kind = ?, amount_minor = ?, currency = ?, iso_exponent = ?, app_digits = ?,
-           occurred_on = ?, occurred_tz = ?, rev = rev + 1, updated_at = ?
+           occurred_on = ?, occurred_tz = ?, category_id = ?, note = ?, rev = rev + 1, updated_at = ?
          WHERE id = ? AND rev = ? AND deleted_at IS NULL`,
         [
           f.kind,
@@ -104,6 +126,8 @@ export function makeTransactionRepository({
           ...moneyParams(f.money),
           f.occurredOn,
           f.occurredTz,
+          f.categoryId,
+          f.note,
           clock.nowMs(),
           id,
           expectedRev,
@@ -129,6 +153,63 @@ export function makeTransactionRepository({
         enqueue(tx, ids, 'txn', id, 'tombstone', expectedRev + 1);
       }
       return g;
+    },
+    async restore(tx, id, expectedRev) {
+      const sql = writeSql(tx, 'txn');
+      const r = await sql.execute(
+        `UPDATE txn SET deleted_at = NULL, rev = rev + 1, updated_at = ?
+         WHERE id = ? AND rev = ? AND deleted_at IS NOT NULL`,
+        [clock.nowMs(), id, expectedRev],
+      );
+      if (r.rowsAffected !== 1) {
+        return err({ code: 'NOT_FOUND' });
+      }
+      enqueue(tx, ids, 'txn', id, 'upsert', expectedRev + 1);
+      return ok((await get(id, tx)) as Transaction);
+    },
+    async search(q, tx) {
+      // Constant SQL (S1): each optional filter is "? IS NULL OR ...". B8: an amount filter keeps only
+      // rows in its one currency, inclusive bounds.
+      const cats = q.categoryIds?.length ? JSON.stringify(q.categoryIds) : null;
+      const cur = q.amount?.currency ?? null;
+      const min = q.amount?.minMinor ?? null;
+      const max = q.amount?.maxMinor ?? null;
+      const kind = q.kind ?? null;
+      const { rows } = await readSql(db, tx).execute(SEARCH, [
+        q.range.from,
+        q.range.to,
+        kind,
+        kind,
+        cats,
+        cats,
+        cur,
+        cur,
+        min,
+        min,
+        max,
+        max,
+      ]);
+      return rows.map(toTxn);
+    },
+    async totalsByCategory({ from, to }, tx) {
+      const { rows } = await readSql(db, tx).execute(
+        `SELECT currency, kind, category_id, CAST(SUM(amount_minor) AS TEXT) AS total FROM txn
+         WHERE deleted_at IS NULL AND occurred_on BETWEEN ? AND ?
+         GROUP BY currency, kind, category_id ORDER BY currency, kind`,
+        [from, to],
+      );
+      return rows.map(r => ({
+        currency: String(r.currency),
+        kind: r.kind as TransactionKind,
+        categoryId: r.category_id == null ? null : idOf(r.category_id),
+        totalMinor: BigInt(String(r.total)),
+      }));
+    },
+    async countLive(tx) {
+      const { rows } = await readSql(db, tx).execute(
+        'SELECT count(*) AS n FROM txn WHERE deleted_at IS NULL',
+      );
+      return Number(rows[0].n);
     },
     async listByDate({ from, to }, tx) {
       const { rows } = await readSql(db, tx).execute(

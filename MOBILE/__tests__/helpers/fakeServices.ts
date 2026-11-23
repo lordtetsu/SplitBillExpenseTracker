@@ -4,7 +4,16 @@ import type { Preferences } from '../../src/application/ports/repositories';
 import type { Services } from '../../src/app/container';
 
 export function fakeServices(initial: Partial<Preferences> = {}) {
-  let prefs: Preferences = { baseCurrency: null, r8AcknowledgedAt: null, onboardedAt: null, ...initial };
+  let prefs: Preferences = {
+    baseCurrency: null,
+    r8AcknowledgedAt: null,
+    onboardedAt: null,
+    language: null,
+    formatLocale: null,
+    timeZone: null,
+    weekStart: null,
+    ...initial,
+  };
   const services = {
     repos: {
       preferences: {

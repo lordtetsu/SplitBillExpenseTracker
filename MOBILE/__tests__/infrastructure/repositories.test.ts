@@ -140,7 +140,13 @@ function content(
     roundingPolicyId: ROUNDING_POLICY_ID,
     calculationVersion: CALCULATION_VERSION,
     registryRevision: CURRENCY_REGISTRY_REVISION,
-    allocationInput: { items: [{ split: { method: 'assign', participant: 0 } }] },
+    allocationInput: {
+      items: [
+        { split: { method: 'assign', participant: 0 } },
+        { split: { method: 'equal', participants: [1, 2] } },
+      ],
+      components: [],
+    },
     participants: [
       { personId: p.me, position: 0, shareMinor: 10000 },
       { personId: p.budi, position: 1, shareMinor: 15000 },
@@ -215,7 +221,7 @@ describe('migrations on a real SQLite engine', () => {
         [randomUUID(), rev, pid],
       );
     }
-    expect(await migrate(db, MIGRATIONS)).toEqual({ ok: true, value: [2, 3] });
+    expect(await migrate(db, MIGRATIONS)).toEqual({ ok: true, value: [2, 3, 4, 5] });
     const rows = (await db.execute('SELECT person_id, position FROM bill_participant ORDER BY rowid')).rows;
     expect(rows.map(r => [r.person_id, r.position])).toEqual([
       [me, 0],
@@ -228,11 +234,11 @@ describe('migrations on a real SQLite engine', () => {
 describe('PreferencesRepository', () => {
   it('defaults to empty, merges updates, and refuses onboarding without currency and R8 ack', async () => {
     const s = await setup();
-    expect(await s.repos.preferences.get()).toEqual({ baseCurrency: null, r8AcknowledgedAt: null, onboardedAt: null });
+    expect(await s.repos.preferences.get()).toEqual({ baseCurrency: null, r8AcknowledgedAt: null, onboardedAt: null, language: null, formatLocale: null, timeZone: null, weekStart: null });
     await s.uow.run(tx => s.repos.preferences.update(tx, { r8AcknowledgedAt: 5 }));
     await expect(s.uow.run(tx => s.repos.preferences.update(tx, { onboardedAt: 6 }))).rejects.toThrow();
     await s.uow.run(tx => s.repos.preferences.update(tx, { baseCurrency: 'IDR', onboardedAt: 6 }));
-    expect(await s.repos.preferences.get()).toEqual({ baseCurrency: 'IDR', r8AcknowledgedAt: 5, onboardedAt: 6 });
+    expect(await s.repos.preferences.get()).toEqual({ baseCurrency: 'IDR', r8AcknowledgedAt: 5, onboardedAt: 6, language: null, formatLocale: null, timeZone: null, weekStart: null });
     await expect(s.uow.run(tx => s.repos.preferences.update(tx, { baseCurrency: 'idr' }))).rejects.toThrow();
   });
 });
@@ -278,6 +284,8 @@ describe('TransactionRepository', () => {
     money: IDR,
     occurredOn: '2026-11-20',
     occurredTz: 'Asia/Jakarta',
+    categoryId: null,
+    note: '',
   };
 
   it('round-trips, retries without duplicating, updates by rev and tombstones', async () => {
@@ -384,6 +392,10 @@ describe('BillRepository', () => {
         content(p).items[0],
         { ...content(p).items[1], shares: [{ personId: p.budi, shareMinor: 30000 }] },
       ],
+      allocationInput: {
+        items: [{ split: { method: 'assign', participant: 0 } }, { split: { method: 'assign', participant: 1 } }],
+        components: [],
+      },
     });
     const added = await s.uow.run(tx => s.repos.bills.addRevision(tx, billId, 1, r2, edited));
     expect(added).toMatchObject({ ok: true, value: { rev: 2, current: { id: r2, billRevision: 2 } } });
@@ -430,6 +442,8 @@ describe('PaymentEventRepository', () => {
       payerPersonId: p.budi,
       payeePersonId: p.me,
       money: IDR,
+      occurredOn: '2026-11-21',
+      occurredTz: 'Asia/Jakarta',
       reversesEventId: null,
     };
     const [e1, e2, e3] = [s.ids.newId(), s.ids.newId(), s.ids.newId()];
