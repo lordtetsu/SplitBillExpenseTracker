@@ -26,7 +26,7 @@ Full review: [`REVIEW-pdf-probe.md`](REVIEW-pdf-probe.md).
 **Both fingerprints are false positives.** I checked them with local gitleaks 8.30.1 (Homebrew bottle, sha256 checked by brew, the same version as the CI image) on a clone with no `.gitleaksignore`:
 
 - `ios/Podfile.lock:2109` matched `React-cxxstableapi: <40-hex SHA-1>`. The keyword "api" in the pod name triggered `generic-api-key`. The value is a CocoaPods spec checksum.
-- `QA/reports/2026-11-23-intake-corpus.md:15` matched "API 36, `hw.ramSize=2048`". The keyword is "API", in an emulator property.
+- `QA/reports/2026-11-23-intake-corpus.md:15` matched an emulator RAM-size property that follows the text "API 36" (the keyword was "API"). The literal is not repeated here so this document does not trip the same rule.
 
 These were the only 2 findings in the full history (26 commits).
 
