@@ -1,4 +1,4 @@
-// Tab roots: settlements.md (shell until MO-016) and settings.md (MO-013 preferences, MO-037 data).
+// Tab roots: settlements.md (MO-016, ../settle) and settings.md (MO-013 preferences, MO-037 data).
 // Home and Transactions live in ../expense (MO-014).
 import React, {useState} from 'react';
 import {Linking} from 'react-native';
@@ -13,25 +13,7 @@ import {PrefRows} from '../prefs/PrefScreens';
 // shortcut: the R8 sheet (privacy-sheet) arrives with MO-013; the chip is present so the hook is stable.
 const openPrivacySheet = () => {};
 
-export function SettlementsScreen() {
-  const {t} = useI18n();
-  const nav = useRootNavigation();
-  return (
-    <ScreenFrame testID="settlements-screen" title={t('settle.title')} onLocalOnlyPress={openPrivacySheet}>
-      <EmptyState
-        testID="settlements-state-empty"
-        icon="group"
-        title={t('settle.empty.title')}
-        body={t('settle.empty.body')}
-        action={{
-          testID: 'settlements-split-bill',
-          label: t('nav.splitBill'),
-          onPress: () => nav.navigate('ReceiptSource'),
-        }}
-      />
-    </ScreenFrame>
-  );
-}
+export {SettlementsScreen} from '../settle/SettlementsScreen';
 
 const PRIVACY_URL = 'https://lordtetsu.github.io/splitbill/privacy/';
 

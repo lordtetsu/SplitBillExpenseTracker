@@ -25,7 +25,7 @@ export type RootStackParamList = {
   BillSplit: {draftId?: string} | undefined;
   BillReview: {draftId?: string} | undefined;
   BillDetail: {billId: string};
-  RecordPayment: {billId: string; paymentId?: string};
+  RecordPayment: {billId: string; personId?: string; paymentId?: string};
   Export: undefined;
   SettingsCategories: undefined;
   SettingsDeleteStep2: undefined;

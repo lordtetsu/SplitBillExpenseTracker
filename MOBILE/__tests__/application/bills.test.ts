@@ -430,7 +430,7 @@ describe('confirm, guard, draft, delete', () => {
         occurredAt: 1,
         occurredOn: '2026-11-23',
         occurredTz: 'UTC',
-        reversesEventId: null,
+        reversesEventId: null, correctsEventId: null, note: '',
       }),
     );
     expect(await deleteBill(s, billId, bill.rev)).toEqual({

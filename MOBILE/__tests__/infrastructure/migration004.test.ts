@@ -160,7 +160,7 @@ describe('F1: payment_event local date (G-7)', () => {
        VALUES (?, ?, ?, ?, 500, 'USD', 2, 2, 1700000000000, 1, 0, 0)`,
       [ev, bill, a, me],
     );
-    expect(await migrate(db, MIGRATIONS)).toEqual({ ok: true, value: [4, 5] });
+    expect(await migrate(db, MIGRATIONS)).toEqual({ ok: true, value: [4, 5, 6] });
     const row = (await db.execute('SELECT occurred_on, occurred_tz FROM payment_event')).rows[0];
     expect(row).toEqual({ occurred_on: '2023-11-14', occurred_tz: 'UTC' });
     // Still immutable after the backfill.
@@ -191,7 +191,7 @@ describe('F1: payment_event local date (G-7)', () => {
     await s.uow.run(tx =>
       s.repos.payments.append(tx, {
         id, billId, payerPersonId: a, payeePersonId: me, amountMinor: 50, money: USD,
-        occurredAt: 1, occurredOn: '2026-11-23', occurredTz: 'Asia/Jakarta', reversesEventId: null,
+        occurredAt: 1, occurredOn: '2026-11-23', occurredTz: 'Asia/Jakarta', reversesEventId: null, correctsEventId: null, note: '',
       }),
     );
     expect(await s.repos.payments.get(id)).toMatchObject({ occurredOn: '2026-11-23', occurredTz: 'Asia/Jakarta' });

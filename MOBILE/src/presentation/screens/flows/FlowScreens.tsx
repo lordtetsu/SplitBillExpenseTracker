@@ -137,18 +137,7 @@ export {BillSplitScreen} from '../bill/BillSplitScreen';
 export {BillReviewScreen} from '../bill/BillReviewScreen';
 export {BillDetailScreen} from '../bill/BillDetailScreen';
 
-export function RecordPaymentScreen() {
-  const {t} = useI18n();
-  const nav = useRootNavigation();
-  return (
-    <ScreenFrame
-      testID="record-payment-screen"
-      title={t('payment.record.title')}
-      footer={<Button testID="record-payment-save" label={t('payment.record.cta')} onPress={() => nav.goBack()} />}>
-      <Button testID="record-payment-close" variant="text" label={t('common.close')} onPress={() => nav.goBack()} />
-    </ScreenFrame>
-  );
-}
+export {RecordPaymentScreen} from '../settle/RecordPaymentScreen';
 
 export function ExportScreen() {
   const {t} = useI18n();

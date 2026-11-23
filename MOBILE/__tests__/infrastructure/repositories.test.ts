@@ -221,7 +221,7 @@ describe('migrations on a real SQLite engine', () => {
         [randomUUID(), rev, pid],
       );
     }
-    expect(await migrate(db, MIGRATIONS)).toEqual({ ok: true, value: [2, 3, 4, 5] });
+    expect(await migrate(db, MIGRATIONS)).toEqual({ ok: true, value: [2, 3, 4, 5, 6] });
     const rows = (await db.execute('SELECT person_id, position FROM bill_participant ORDER BY rowid')).rows;
     expect(rows.map(r => [r.person_id, r.position])).toEqual([
       [me, 0],
@@ -444,7 +444,7 @@ describe('PaymentEventRepository', () => {
       money: IDR,
       occurredOn: '2026-11-21',
       occurredTz: 'Asia/Jakarta',
-      reversesEventId: null,
+      reversesEventId: null, correctsEventId: null, note: '',
     };
     const [e1, e2, e3] = [s.ids.newId(), s.ids.newId(), s.ids.newId()];
     await s.uow.run(async tx => {

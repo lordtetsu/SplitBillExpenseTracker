@@ -162,7 +162,7 @@ async function roundtrip(d: SqlDb) {
   check('bill_revision', rev2.ok && rev2.value.rev === 2 && same(history.map(h => [h.billRevision, h.merchant]), [[1, 'Harness'], [2, 'Harness 2']]));
 
   const ev = ids.newId();
-  const evFields = { billId, payerPersonId: friend, payeePersonId: me as EntityId, amountMinor: 500000, money: idr, occurredAt: clock.nowMs(), occurredOn: '2026-11-23', occurredTz: 'Asia/Jakarta', reversesEventId: null };
+  const evFields = { billId, payerPersonId: friend, payeePersonId: me as EntityId, amountMinor: 500000, money: idr, occurredAt: clock.nowMs(), occurredOn: '2026-11-23', occurredTz: 'Asia/Jakarta', reversesEventId: null, correctsEventId: null, note: '' };
   await uow.run(tx => repos.payments.append(tx, { id: ev, ...evFields }));
   const events = await repos.payments.listByBill(billId);
   check('payment_event', events.length === 1 && events[0].id === ev && events[0].amountMinor === 500000 && events[0].rev === 1);

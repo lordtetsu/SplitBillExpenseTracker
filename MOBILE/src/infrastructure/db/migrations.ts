@@ -244,4 +244,18 @@ const m005: Migration = {
   ],
 };
 
-export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004, m005];
+// MO-016 (ST-SET-01/02, R4): an optional evidence note on a payment, the link from a correction's new
+// payment to the event it corrects (history label), and at most one reversal per event (A20 / idempotent
+// corrections). ADD COLUMN only: existing rows get '' and NULL, so the immutability trigger stays.
+const m006: Migration = {
+  version: 6,
+  name: 'payment_note_correction',
+  statements: [
+    `ALTER TABLE payment_event ADD COLUMN note TEXT NOT NULL DEFAULT '' CHECK (length(note) <= 2000)`,
+    `ALTER TABLE payment_event ADD COLUMN corrects_event_id TEXT REFERENCES payment_event (id)`,
+    `CREATE UNIQUE INDEX payment_event_one_reversal ON payment_event (reverses_event_id)
+      WHERE reverses_event_id IS NOT NULL`,
+  ],
+};
+
+export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004, m005, m006];

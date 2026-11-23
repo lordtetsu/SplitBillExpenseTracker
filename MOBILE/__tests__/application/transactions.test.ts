@@ -221,7 +221,7 @@ describe('ST-EXP-04 report', () => {
     await s.uow.run(tx =>
       s.repos.payments.append(tx, {
         id: s.ids.newId(), billId, payerPersonId: a, payeePersonId: me, amountMinor: 10_000_000, money: IDR,
-        occurredAt: 0, occurredOn: '2026-11-20', occurredTz: 'Asia/Jakarta', reversesEventId: null,
+        occurredAt: 0, occurredOn: '2026-11-20', occurredTz: 'Asia/Jakarta', reversesEventId: null, correctsEventId: null, note: '',
       }),
     );
     const report = await loadReport(s, monthOf('2026-11-20'), 'IDR');
