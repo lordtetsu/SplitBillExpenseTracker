@@ -5,7 +5,7 @@ import {layout, motion, radius, space, useReducedMotion, useTheme} from '../them
 import {AppText} from './AppText';
 import {Icon, IconName} from './Icon';
 
-export type ButtonVariant = 'primary' | 'tonal' | 'outline' | 'destructive' | 'text';
+export type ButtonVariant = 'primary' | 'tonal' | 'outline' | 'destructive' | 'destructiveOutline' | 'text';
 
 interface Props {
   label: string;
@@ -42,6 +42,8 @@ export function Button({
     tonal: {bg: colors.surfaceContainerHigh, fg: colors.primary, border: undefined},
     outline: {bg: 'transparent', fg: colors.primary, border: colors.outline},
     destructive: {bg: colors.errorContainer, fg: colors.onErrorContainer, border: undefined},
+    // UX-005 F10: a destructive action that must not compete with the primary one.
+    destructiveOutline: {bg: 'transparent', fg: colors.error, border: colors.error},
     text: {bg: 'transparent', fg: colors.primary, border: undefined},
   }[variant];
   const inactive = disabled || loading;

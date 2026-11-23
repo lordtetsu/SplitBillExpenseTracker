@@ -13,6 +13,8 @@ export interface Spec extends TurboModule {
   wipeVault(): Promise<void>;
   /** UUIDv4 from java.util.UUID (SecureRandom). */
   randomUuid(): string;
+  /** The installed applicationId (Context.packageName), for the Play listing link (MO-057). */
+  packageName(): string;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('LtVault');

@@ -194,6 +194,19 @@ describe('openLedgerDb typed errors', () => {
     expect(f.committed).toContain('PRAGMA foreign_keys = ON');
   });
 
+  it('refuses a DB newer than the app before any pragma that writes (HO-0207, MO-071)', async () => {
+    const f = fakeDb({ userVersion: MIGRATIONS.length + 3 });
+    const r = await openLedgerDb({ vault: vault(), openDb: () => f.db });
+    expect(r).toEqual({
+      ok: false,
+      error: { code: 'DB_SCHEMA_TOO_NEW', found: MIGRATIONS.length + 3, supported: MIGRATIONS.length },
+    });
+    // Only the key-check read ran: no journal_mode, foreign_keys or migration.
+    expect(f.committed).toEqual(['SELECT count(*) AS n FROM sqlite_master']);
+    expect(f.userVersion).toBe(MIGRATIONS.length + 3);
+    expect(f.closed).toBe(true);
+  });
+
   it('never maps an unknown error to a key error', () => {
     expect(mapVaultError(new Error('x'))).toEqual({ code: 'DB_OPEN_FAILED' });
     expect(mapVaultError(undefined)).toEqual({ code: 'DB_OPEN_FAILED' });

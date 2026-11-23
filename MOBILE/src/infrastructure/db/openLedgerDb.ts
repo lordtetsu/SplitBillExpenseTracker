@@ -57,6 +57,13 @@ export async function openLedgerDb({
   }
 
   try {
+    // HO-0207: a DB newer than this build is refused before anything that could write to it
+    // (journal_mode = WAL rewrites the header and creates -wal/-shm files).
+    const found = Number((await db.execute('PRAGMA user_version')).rows[0]?.user_version ?? 0);
+    if (found > MIGRATIONS.length) {
+      db.close();
+      return fail({ code: 'DB_SCHEMA_TOO_NEW', found, supported: MIGRATIONS.length });
+    }
     await db.execute('PRAGMA foreign_keys = ON');
     await db.execute('PRAGMA journal_mode = WAL');
     const migrated = await migrate(db, MIGRATIONS);

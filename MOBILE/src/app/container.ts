@@ -48,6 +48,9 @@ export async function openServices(): Promise<DbOpenResult<Services>> {
   };
 }
 
+/** Installed applicationId from native, never a literal (RELEASE/IDENTITY R3/R6, MO-057). */
+export const appPackageName = (): string => NativeLtVault.packageName();
+
 /** Delete all data (DAT §3): closes the DB, then native wipes DB → files → wrapped key → alias. */
 export function wipeAppData(services: Services | null): Promise<void> {
   return makeVaultLifecycle(NativeLtVault, () => services?.close()).wipeAll();

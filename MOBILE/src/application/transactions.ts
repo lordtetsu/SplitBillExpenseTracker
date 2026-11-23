@@ -8,9 +8,9 @@ import type {DateRange} from '../domain/shared/period';
 import {ALL_DATES} from '../domain/shared/period';
 import {err, ok, type Result} from '../domain/shared/result';
 import {isLocalDate, isTimeZoneName, type LocalDate} from '../domain/shared/sync';
-import {normalizeCategoryName, type Category} from '../domain/transaction/category';
+import {DEFAULT_CATEGORIES, normalizeCategoryName, type Category} from '../domain/transaction/category';
 import type {Transaction, TransactionFields, TransactionKind} from '../domain/transaction/transaction';
-import type {IdGenerator, UnitOfWork} from './ports/persistence';
+import type {IdGenerator, TxScope, UnitOfWork} from './ports/persistence';
 import type {
   BillRepository,
   BillShareRow,
@@ -149,6 +149,31 @@ export async function deleteTransaction(
 
 export function restoreTransaction(d: TxnDeps, id: EntityId, rev: number) {
   return d.uow.run(tx => d.repos.transactions.restore(tx, id, rev));
+}
+
+/**
+ * Seeds the default categories that are missing (by kind + default_key), in table order, inside the
+ * caller's unit (onboarding Finish). Idempotent: a retry or a second call inserts nothing.
+ */
+export async function seedDefaultCategories(
+  tx: TxScope,
+  categories: CategoryRepository,
+  ids: IdGenerator,
+): Promise<number> {
+  const live = await categories.list(tx);
+  const has = new Set(live.map(c => `${c.kind}:${c.defaultKey}`));
+  let added = 0;
+  for (const d of DEFAULT_CATEGORIES) {
+    if (has.has(`${d.kind}:${d.key}`)) {
+      continue;
+    }
+    const r = await categories.insert(tx, {id: ids.newId(), kind: d.kind, name: null, defaultKey: d.key});
+    if (!r.ok) {
+      throw new Error('CATEGORY_ID_COLLISION');
+    }
+    added++;
+  }
+  return added;
 }
 
 export type AddCategoryError = {code: 'NAME_REQUIRED'} | {code: 'DUPLICATE'};

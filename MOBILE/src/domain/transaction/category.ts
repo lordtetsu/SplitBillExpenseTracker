@@ -16,3 +16,15 @@ export function normalizeCategoryName(raw: string): string | null {
   const name = raw.trim().replace(/\s+/g, ' ');
   return name.length >= 1 && name.length <= MAX_CATEGORY_NAME ? name : null;
 }
+
+/**
+ * Default categories (transaction-form.md §Default categories, HO-0204), in picker order with
+ * `other` last per kind. A key is permanent once shipped: never renamed, reused or removed; a new
+ * default gets a new key and is seeded only where missing. Label: `category.default.<key>`.
+ */
+export const DEFAULT_CATEGORIES: ReadonlyArray<{readonly kind: TransactionKind; readonly key: string}> = [
+  ...['food', 'groceries', 'transport', 'utilities', 'shopping', 'entertainment', 'health', 'education', 'other'].map(
+    key => ({kind: 'expense' as const, key}),
+  ),
+  ...['salary', 'gift', 'refund', 'other'].map(key => ({kind: 'income' as const, key})),
+];
