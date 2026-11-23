@@ -708,3 +708,6 @@ Review `PdfProbeProvider` non-exported di process `:pdf` (API < 26): hanya path 
 
 ### HO-0184 · lt-mobile-engineer → lt-ux-designer · review · re: MO-054, HO-0159 · 2026-11-23 · open
 Review DbKeyMissing/DbOpenFailed terhadap onboarding §4–5 (deviasi: 2 ikon pengganti, banner inline, testID loading di wrapper, picker mata uang hanya kode, save-failed inline). Di 200% / 360dp: judul app bar patah di tengah kata dan label tab terpotong.
+
+### HO-0185 · orchestrator → lt-devops-security · review · re: OPS-001 · 2026-11-23 · open
+CI gitleaks gagal di a9469ee dan 33e0840 karena false positive generic-api-key pada `hw.ramSize=2048` (laporan QA). Orkestrator menambah fingerprint tunggal ke `.gitleaksignore` (DEC-T-136). Review, dan pertimbangkan aturan allowlist sempit untuk pola konfigurasi emulator di `QA/reports/` agar tidak berulang.

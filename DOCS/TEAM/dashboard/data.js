@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-23T13:10:57.113Z",
+ "generatedAt": "2026-11-23T13:13:35.380Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -3533,6 +3533,17 @@ window.LT_DATA = {
    "status": "open",
    "ask": "Review DbKeyMissing/DbOpenFailed terhadap onboarding §4–5 (deviasi: 2 ikon pengganti, banner inline, testID loading di wrapper, picker mata uang hanya kode, save-failed inline). Di 200% / 360dp: judul app bar patah di tengah kata dan label tab terpotong.",
    "response": ""
+  },
+  {
+   "id": "HO-0185",
+   "from": "orchestrator",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "OPS-001",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "CI gitleaks gagal di a9469ee dan 33e0840 karena false positive generic-api-key pada `hw.ramSize=2048` (laporan QA). Orkestrator menambah fingerprint tunggal ke `.gitleaksignore` (DEC-T-136). Review, dan pertimbangkan aturan allowlist sempit untuk pola konfigurasi emulator di `QA/reports/` agar tidak berulang.",
+   "response": ""
   }
  ],
  "decisions": [
@@ -4885,6 +4896,16 @@ window.LT_DATA = {
    "rationale": "Bukti PER-04; tanpa kehilangan data",
    "status": "Accepted",
    "doc": "ADR-MO-003 addendum"
+  },
+  {
+   "id": "DEC-T-136",
+   "date": "2026-11-23",
+   "agent": "orkestrator",
+   "klass": "two-way",
+   "decision": "`.gitleaksignore` + fingerprint `6517d42…:QA/reports/2026-11-23-intake-corpus.md:generic-api-key:15` (teks `hw.ramSize=2048` emulator)",
+   "rationale": "False positive; CI a9469ee & 33e0840 gagal karena ini — orkestrator terlambat mendeteksi kegagalan a9469ee; review DevOps",
+   "status": "Accepted",
+   "doc": "`.gitleaksignore`"
   }
  ],
  "worklog": [
@@ -4993,7 +5014,8 @@ window.LT_DATA = {
     "**Gelombang B siklus 5:** DevOps (tutup K1/K2, D-3 load_extension, F2 WebView, copy legal, OPS-005 §6.4), Mobile (MO-054 composition root + routing state key + smoke DB-open R8, MO-056 D-1, kode intake native, port I8a/I8b, test JVM copyBounded), BE (review migrasi 002, catatan FX R3-7), PM (residual emulator, keputusan D-1, OCR baseline).",
     "**Gelombang B siklus 5 selesai:** MO-046 Done (K1/K2 ditutup DevOps); MO-054 (composition root + **smoke R8: DB terbuka di build rilis**), MO-056 (fix D-1 via process `:pdf`), BE-006 Review; residual emulator diputuskan PM; D-3 & F2 WebView dinyatakan residual/debug-only. Verifikasi orkestrator: lint 0 warning, tsc OK, jest 208, JVM 4/4, i18n tanpa drift.",
     "**Blocker freeze baru:** F1/F2 migrasi (→ MO-059, sebelum rilis v1.0).",
-    "Handoff HO-0169..0184; 21 ditutup. Keputusan s.d. DEC-T-135. Owner gate opsional baru: HUM-021, HUM-022."
+    "Handoff HO-0169..0184; 21 ditutup. Keputusan s.d. DEC-T-135. Owner gate opsional baru: HUM-021, HUM-022.",
+    "**CI:** gitleaks false positive (`hw.ramSize=2048`) membuat CI a9469ee/33e0840 gagal; fingerprint ditambahkan (DEC-T-136, HO-0185)."
    ]
   }
  ]

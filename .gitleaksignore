@@ -1,2 +1,4 @@
 # False positive: CocoaPods SPEC CHECKSUMS (SHA-1 of podspecs), not a credential. Reviewed 2026-11-20 (DEC-T-054).
 633abf54049826292d731fe1a3a7bfb17017f9b6:ios/Podfile.lock:generic-api-key:2109
+# False positive: emulator config `hw.ramSize=2048` in a QA run report (generic-api-key). Reviewed 2026-11-23.
+6517d4276f1a6791e313d8adf0598a4087684aae:QA/reports/2026-11-23-intake-corpus.md:generic-api-key:15
