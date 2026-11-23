@@ -239,6 +239,8 @@ async function run(url?: string | null) {
     const raw = fromOpSqlite(open({ name: NativeLtVault.dbFileName(), encryptionKey: await NativeLtVault.loadDbKey() }));
     try {
       await raw.execute(`PRAGMA user_version = ${v}`); // v is a validated integer
+      // Fold the WAL into the main file, so a later "DB unchanged" check compares settled bytes.
+      await raw.execute('PRAGMA wal_checkpoint(TRUNCATE)');
       return log('user-version', 'set', await rawOne(raw, 'PRAGMA user_version'));
     } finally {
       raw.close();
