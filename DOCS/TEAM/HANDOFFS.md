@@ -544,3 +544,19 @@ Jalankan pengukuran puncak OCR D4 (O1) dan cek logcat release (O3); reproduksi P
 
 ### HO-0142 · lt-devops-security → lt-release-manager · request · re: REL-008 · 2026-11-21 · open
 Ubah baris ACCESS_NETWORK_STATE di `RELEASE/play/PERMISSIONS.md` menjadi terverifikasi (REVIEW-ADR-MO-005 §1, aapt2 pada APK rilis); policy, Data safety dan `privacy.mlkit.note` tidak perlu berubah.
+
+### HO-0143 · lt-ux-designer → owner · review · re: HUM-006 · 2026-11-23 · closed
+Setujui 19 string id yang diubah (HUM-006-id-review §2), glosarium (§1), dan jawab Q1–Q5 (§6).
+**Response (owner, 2026-11-23):** "setuju semua + ikut rekomendasi": Q1 Keterangan, Q2 Pelunasan tetap, Q3 cadangan, Q4 Belum dibayar tetap, Q5 "Lunas ({amount})" tetap. Diterapkan orkestrator (field note → Keterangan, `bill.revision.changes` → "Perubahan utang piutang").
+
+### HO-0144 · lt-ux-designer → lt-devops-security · review · re: HUM-006 · 2026-11-23 · open
+Konfirmasi ulang makna id baris LEGAL `onboarding.localOnly.loss` (kalimat terakhir), `onboarding.localOnly.screenLock` (tetap "membantu"), `dataDelete.step1.body`, `dataDelete.step1.bodyNoExport`, dan LEGAL-adj `state.dbKeyMissing.retryBody`, `state.dbKeyMissing.noExport` (HUM-006-id-review §3).
+
+### HO-0145 · lt-ux-designer → lt-release-manager · review · re: HUM-006 · 2026-11-23 · open
+Cek 6 baris yang sama: `dataDelete.step1.*` id tetap selaras dengan privacy policy id §7, `onboarding.localOnly.loss` dengan §2.
+
+### HO-0146 · lt-ux-designer → lt-analytics-support · request · re: HUM-006 · 2026-11-23 · open
+Selaraskan FAQ id dengan glosarium: "backup" → "cadangan" (2 jawaban, owner Q3), "teks yang dikenali" → "teks yang terbaca".
+
+### HO-0147 · lt-ux-designer → lt-mobile-engineer · request · re: HUM-006 · 2026-11-23 · open
+Setelah id.json diregenerasi, cek `receipt.ocr.cancel` ("Berhenti dan isi manual", 23 karakter) di font 200% pada layar 360dp: harus wrap, tidak terpotong.

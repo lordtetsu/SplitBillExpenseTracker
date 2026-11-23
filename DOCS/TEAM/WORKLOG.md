@@ -71,3 +71,9 @@ Satu entri per siklus orkestrator.
 - **MO-030 Done** (ADR-MO-005 Accepted bersyarat), **MO-012/MO-012a Done** (Hermes 15/15 menurut laporan agent; re-capture orkestrator gagal → QA-015).
 - **G1 LULUS** (2026-11-21, DEC-T-119); fase F2 Local-first core. CI 37e8642 hijau.
 - Handoff HO-0136..0142. Siklus 4 ditutup.
+
+## 2026-11-23 · Siklus 5 (fase F2)
+- **Gelombang A (paralel):** lt-mobile-engineer #1 (MO-046 K1/K2/S1, MO-011 domain & repository, hook debug QA — tree utama), lt-mobile-engineer #2 (MO-004 theme/komponen/navigasi + testID, MO-005/005a i18n en/id + list formatter, MO-002a — worktree), lt-qa-engineer (QA-015 Hermes independen, QA-012 I8a/I8b, QA-013 korpus I11 D1/D4/D5 + O1 + PRV-21, kasus kill -9/API 24/R8), lt-ux-designer (string batas gambar, state key Keystore).
+- **Perangkat:** emulator saja; port 5554 QA, 5556 Mobile #1, 5558/5560 QA (D4/D5).
+- **Owner:** minta HUM-014 (Google Form + Group). Tanpa akses Forms/Groups API; diserahkan skrip Apps Script pembuat Form (10 pertanyaan dwibahasa, email hanya bila opt-in) + langkah pengaturan Group.
+- **Owner:** HUM-006 Done (DEC-T-120); MICROCOPY rev 5, i18n diregenerasi. Handoff HO-0143..0147.

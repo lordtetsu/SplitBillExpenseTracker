@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-20T22:42:26.335Z",
+ "generatedAt": "2026-11-23T12:21:47.402Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -72,8 +72,8 @@ window.LT_DATA = {
     "UX-006",
     "MO-005"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "Owner 2026-11-23 menyetujui 19 perubahan string id + glosarium (`DESIGN/specs/HUM-006-id-review.md`) dan rekomendasi Q1–Q5; MICROCOPY rev 5 + i18n diregenerasi (495 key, jest 192 lulus)",
    "section": "Owner gates",
    "ready": false
   },
@@ -167,8 +167,8 @@ window.LT_DATA = {
     "HUM-002",
     "HUM-007"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "2026-11-23: skrip Apps Script `SUPPORT/closed-test/create_feedback_form.gs` + langkah Group diserahkan; menunggu owner menjalankan",
    "section": "Owner gates",
    "ready": false
   },
@@ -337,7 +337,7 @@ window.LT_DATA = {
    "depends": [
     "UX-002"
    ],
-   "status": "Review",
+   "status": "In progress",
    "evidence": "`MICROCOPY.md` rev 3: `list.pair/middle/end`, `settings.developer` \"LordTetsu\", marker pembulatan hanya bila > 0",
    "section": "F1 — Foundation & spikes",
    "ready": false
@@ -381,7 +381,7 @@ window.LT_DATA = {
    "depends": [
     "MO-004"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F1 — Foundation & spikes",
    "ready": false
@@ -581,10 +581,10 @@ window.LT_DATA = {
    "depends": [
     "MO-010"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "BE-006",
@@ -606,7 +606,7 @@ window.LT_DATA = {
     "UX-001",
     "UX-002"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F2 — Local-first core",
    "ready": false
@@ -642,7 +642,7 @@ window.LT_DATA = {
    "depends": [
     "MO-004"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F2 — Local-first core",
    "ready": false
@@ -869,7 +869,7 @@ window.LT_DATA = {
    "depends": [
     "MO-005"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F2 — Local-first core",
    "ready": false
@@ -894,10 +894,10 @@ window.LT_DATA = {
     "PM-003",
     "MO-012"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-045",
@@ -918,10 +918,10 @@ window.LT_DATA = {
    "depends": [
     "MO-010"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "QA-015",
@@ -930,10 +930,10 @@ window.LT_DATA = {
    "depends": [
     "MO-012"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-031",
@@ -1046,10 +1046,10 @@ window.LT_DATA = {
    "depends": [
     "MO-030"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F3 — Bill & receipt",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-047",
@@ -2894,6 +2894,61 @@ window.LT_DATA = {
    "status": "open",
    "ask": "Ubah baris ACCESS_NETWORK_STATE di `RELEASE/play/PERMISSIONS.md` menjadi terverifikasi (REVIEW-ADR-MO-005 §1, aapt2 pada APK rilis); policy, Data safety dan `privacy.mlkit.note` tidak perlu berubah.",
    "response": ""
+  },
+  {
+   "id": "HO-0143",
+   "from": "lt-ux-designer",
+   "to": "owner",
+   "type": "review",
+   "re": "HUM-006",
+   "date": "2026-11-23",
+   "status": "closed",
+   "ask": "Setujui 19 string id yang diubah (HUM-006-id-review §2), glosarium (§1), dan jawab Q1–Q5 (§6).",
+   "response": "\"setuju semua + ikut rekomendasi\": Q1 Keterangan, Q2 Pelunasan tetap, Q3 cadangan, Q4 Belum dibayar tetap, Q5 \"Lunas ({amount})\" tetap. Diterapkan orkestrator (field note → Keterangan, `bill.revision.changes` → \"Perubahan utang piutang\")."
+  },
+  {
+   "id": "HO-0144",
+   "from": "lt-ux-designer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "HUM-006",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Konfirmasi ulang makna id baris LEGAL `onboarding.localOnly.loss` (kalimat terakhir), `onboarding.localOnly.screenLock` (tetap \"membantu\"), `dataDelete.step1.body`, `dataDelete.step1.bodyNoExport`, dan LEGAL-adj `state.dbKeyMissing.retryBody`, `state.dbKeyMissing.noExport` (HUM-006-id-review §3).",
+   "response": ""
+  },
+  {
+   "id": "HO-0145",
+   "from": "lt-ux-designer",
+   "to": "lt-release-manager",
+   "type": "review",
+   "re": "HUM-006",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Cek 6 baris yang sama: `dataDelete.step1.*` id tetap selaras dengan privacy policy id §7, `onboarding.localOnly.loss` dengan §2.",
+   "response": ""
+  },
+  {
+   "id": "HO-0146",
+   "from": "lt-ux-designer",
+   "to": "lt-analytics-support",
+   "type": "request",
+   "re": "HUM-006",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Selaraskan FAQ id dengan glosarium: \"backup\" → \"cadangan\" (2 jawaban, owner Q3), \"teks yang dikenali\" → \"teks yang terbaca\".",
+   "response": ""
+  },
+  {
+   "id": "HO-0147",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "HUM-006",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Setelah id.json diregenerasi, cek `receipt.ocr.cancel` (\"Berhenti dan isi manual\", 23 karakter) di font 200% pada layar 360dp: harus wrap, tidak terpotong.",
+   "response": ""
   }
  ],
  "decisions": [
@@ -4086,6 +4141,16 @@ window.LT_DATA = {
    "rationale": "Verdict pemilik gate + bukti",
    "status": "Accepted",
    "doc": "[TASK_BOARD](TASK_BOARD.md)"
+  },
+  {
+   "id": "DEC-T-120",
+   "date": "2026-11-23",
+   "agent": "owner",
+   "klass": "owner gate",
+   "decision": "**HUM-006 disetujui:** 19 string id kritis diperbaiki + glosarium id (tagihan, bagian tiap orang, berutang kepada, utang piutang — tanpa \"saldo\", lebih bayar, cadangan, mulai ulang, pangkas); field Note = \"Keterangan\"; tab \"Pelunasan\", badge \"Belum dibayar\", chip \"Lunas ({amount})\" tetap",
+   "rationale": "Review UX + persetujuan owner sebagai penutur asli; baris LEGAL dikonfirmasi ulang DevOps/Release",
+   "status": "Accepted",
+   "doc": "`DESIGN/specs/HUM-006-id-review.md`, MICROCOPY rev 5"
   }
  ],
  "worklog": [
@@ -4175,6 +4240,15 @@ window.LT_DATA = {
     "**MO-030 Done** (ADR-MO-005 Accepted bersyarat), **MO-012/MO-012a Done** (Hermes 15/15 menurut laporan agent; re-capture orkestrator gagal → QA-015).",
     "**G1 LULUS** (2026-11-21, DEC-T-119); fase F2 Local-first core. CI 37e8642 hijau.",
     "Handoff HO-0136..0142. Siklus 4 ditutup."
+   ]
+  },
+  {
+   "title": "2026-11-23 · Siklus 5 (fase F2)",
+   "items": [
+    "**Gelombang A (paralel):** lt-mobile-engineer #1 (MO-046 K1/K2/S1, MO-011 domain & repository, hook debug QA — tree utama), lt-mobile-engineer #2 (MO-004 theme/komponen/navigasi + testID, MO-005/005a i18n en/id + list formatter, MO-002a — worktree), lt-qa-engineer (QA-015 Hermes independen, QA-012 I8a/I8b, QA-013 korpus I11 D1/D4/D5 + O1 + PRV-21, kasus kill -9/API 24/R8), lt-ux-designer (string batas gambar, state key Keystore).",
+    "**Perangkat:** emulator saja; port 5554 QA, 5556 Mobile #1, 5558/5560 QA (D4/D5).",
+    "**Owner:** minta HUM-014 (Google Form + Group). Tanpa akses Forms/Groups API; diserahkan skrip Apps Script pembuat Form (10 pertanyaan dwibahasa, email hanya bila opt-in) + langkah pengaturan Group.",
+    "**Owner:** HUM-006 Done (DEC-T-120); MICROCOPY rev 5, i18n diregenerasi. Handoff HO-0143..0147."
    ]
   }
  ]

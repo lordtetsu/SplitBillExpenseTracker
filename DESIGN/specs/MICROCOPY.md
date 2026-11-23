@@ -5,9 +5,10 @@
 | Task | UX-006 (HO-0016, HO-0025) |
 | Owner | lt-ux-designer |
 | Consumers | lt-mobile-engineer (MO-005 resources `en.json` / `id.json`), lt-qa-engineer (string checks, e.g. A1 `onboarding.localOnly.body`), lt-release-manager (store/privacy wording must agree) |
-| Status | v1.0 draft rev 4, 2026-11-23 (cycle 5 wave A: HO-0132, HO-0134; rev 3 cycle 4 wave B: HO-0106, HO-0118; rev 2 cycle 3: UX-008, UX-010, HO-0075, HO-0082). Indonesian needs native review (HUM-006). **LEGAL** rows were reviewed by lt-devops-security (`INFRA/security/REVIEW-copy-and-faq.md` §A) and lt-release-manager (`RELEASE/reviews/MICROCOPY-legal.md`); their changes are applied below. Money rules follow `DOCS/TEAM/product/MONEY_RULES.md` (B1–B8 decided). |
+| Status | v1.0 draft rev 5, 2026-11-23 (HUM-006 native id first pass, [HUM-006-id-review.md](HUM-006-id-review.md): 19 id strings changed, en and keys untouched, pending owner approval; rev 4 cycle 5 wave A: HO-0132, HO-0134; rev 3 cycle 4 wave B: HO-0106, HO-0118; rev 2 cycle 3: UX-008, UX-010, HO-0075, HO-0082). Indonesian needs native review (HUM-006). **LEGAL** rows were reviewed by lt-devops-security (`INFRA/security/REVIEW-copy-and-faq.md` §A) and lt-release-manager (`RELEASE/reviews/MICROCOPY-legal.md`); their changes are applied below. Money rules follow `DOCS/TEAM/product/MONEY_RULES.md` (B1–B8 decided). |
 | Key changes in rev 2 | Renamed: `txn.error.amountTooLarge` → `money.error.tooLarge` (PM G-2 name, stories DoD-5). Removed (meaning changed, never shipped): `bill.adjust.assignTo`, `bill.adjust.toPayer`, `receipt.shared.multiple`. Placeholder changed: `bill.split.roundingNote` `{amount}`,`{name}` → `{names}`. New keys are marked *(new)* in the Context column. |
 | Changes in rev 3 (cycle 4, HO-0106/HO-0118) | No key renamed or removed. Added `list.pair`, `list.middle`, `list.end`. Text changed: `settings.developer` "lordtetsu" → "LordTetsu" (HUM-018). Context only: `bill.split.negativeTotal` trace → ST-SPL-03 AC6; `bill.split.roundingNote` / `roundingExtra` use signed `remainderMinor[i]` > 0. testID renamed (spec, not a key): `receipt-source-camera-unavailable` → `receipt-source-state-camera-unavailable`. |
+| Changes in rev 5 (HUM-006, id only) | **No key, en text or placeholder changed.** Indonesian text changed in 19 keys (list and reasons in [HUM-006-id-review.md](HUM-006-id-review.md) §2). LEGAL/LEGAL-adjacent id rows changed (re-confirm, meaning identical to approved en): `onboarding.localOnly.loss`, `onboarding.localOnly.screenLock`, `dataDelete.step1.body`, `dataDelete.step1.bodyNoExport`, `state.dbKeyMissing.retryBody`, `state.dbKeyMissing.noExport`. id glossary: HUM-006-id-review.md §1. |
 | Changes in rev 4 (cycle 5, HO-0132/HO-0134) | **No key renamed or removed.** **Added (17):** intake errors `receipt.error.heicUnsupported`, `receipt.error.avifUnsupported`, `receipt.error.sideTooLong`, `receipt.error.tooManyPixels`, `receipt.error.tooManyPixelsPngWebp`, `receipt.error.noSpace`, `receipt.error.timeout`, `receipt.error.busy`, `receipt.error.failed`; bill limit `bill.error.totalTooLarge`; DB open states `state.dbOpenFailed.title`, `state.dbOpenFailed.body`, `state.dbKey.retrying`, `state.dbKeyMissing.retryBody`, `state.dbKeyMissing.retryFailed`, `state.dbKeyMissing.noExport`; delete flow `dataDelete.step1.bodyNoExport`. **Text changed (meaning kept):** `receipt.error.corrupt` adds "or not fully downloaded" (truncated files, AC5 g); `state.dbKeyMissing.reset` "Start fresh" → "Reset app data" (HO-0134). **Context changed:** `money.error.tooLarge` is no longer shown for a bill total; a bill item subtotal or grand total above the max (engine `BILL_TOO_LARGE`, MONEY_RULES R3-2) uses `bill.error.totalTooLarge` on Items and Review. `state.dbKeyMissing.*` now covers both `DB_KEY_MISSING` and `DB_KEY_INVALID`. Intake error code → key table: [flows/RCP.md](flows/RCP.md) §1.1. |
 | Specs | [flows/README.md](flows/README.md) and the screen specs reference these keys. A key used in a spec must exist here. |
 
@@ -79,12 +80,12 @@
 | `state.dbKeyMissing.title` | Your records can't be opened on this phone | Catatan Anda tidak bisa dibuka di ponsel ini | DB file present but Keystore key missing (privacy review row 8). Not dismissible. |
 | `state.dbKeyMissing.body` | This can happen after moving to a new phone, restoring a backup, or a security change on this phone. The key that unlocks your records is no longer available, so they can't be recovered here. You can start fresh. | Ini bisa terjadi setelah pindah ke ponsel baru, memulihkan cadangan, atau ada perubahan keamanan di ponsel ini. Kunci untuk membuka catatan Anda sudah tidak tersedia, jadi catatan tidak bisa dipulihkan di sini. Anda bisa memulai dari awal. | **LEGAL-adjacent**. DevOps-Sec verbatim rewrite (HO-0082). |
 | `state.dbKeyMissing.reset` | Reset app data | Reset data aplikasi | *(text changed rev 4, was "Start fresh")* Destructive, shown only after one failed `common.retry` on this screen (HO-0134, K1). Goes to the `dataDelete` confirm flow (step 1 uses `dataDelete.step1.bodyNoExport`), then onboarding. |
-| `state.dbKeyMissing.retryBody` | This is sometimes temporary, for example right after your phone restarts or updates. Try again first. Nothing has been deleted. | Ini kadang hanya sementara, misalnya tepat setelah ponsel dinyalakan ulang atau diperbarui. Coba lagi dulu. Tidak ada yang dihapus. | *(new)* HO-0134 stage 1, shown under `state.dbKeyMissing.title` **instead of** `.body` until one retry has failed. **LEGAL-adjacent** (data-loss wording): DevOps-Sec review. |
-| `state.dbKeyMissing.retryFailed` | Trying again didn't open your records. | Mencoba lagi tidak berhasil membuka catatan Anda. | *(new)* HO-0134 stage 2. InfoBanner (warning) at the top, announced politely, takes focus once. |
-| `state.dbKeyMissing.noExport` | Because your records can't be opened, they can't be exported before you reset. | Karena catatan Anda tidak bisa dibuka, catatan tidak bisa diekspor sebelum direset. | *(new)* HO-0134 stage 2, the line right above `state.dbKeyMissing.reset`. **LEGAL-adjacent**: DevOps-Sec + Release review. |
+| `state.dbKeyMissing.retryBody` | This is sometimes temporary, for example right after your phone restarts or updates. Try again first. Nothing has been deleted. | Ini kadang hanya sementara, misalnya tepat setelah ponsel dimulai ulang atau diperbarui. Coba lagi dulu. Tidak ada yang dihapus. | *(new)* HO-0134 stage 1, shown under `state.dbKeyMissing.title` **instead of** `.body` until one retry has failed. **LEGAL-adjacent** (data-loss wording): DevOps-Sec review. |
+| `state.dbKeyMissing.retryFailed` | Trying again didn't open your records. | Sudah dicoba lagi, tetapi catatan Anda tetap tidak bisa dibuka. | *(new)* HO-0134 stage 2. InfoBanner (warning) at the top, announced politely, takes focus once. |
+| `state.dbKeyMissing.noExport` | Because your records can't be opened, they can't be exported before you reset. | Karena catatan Anda tidak bisa dibuka, catatan juga tidak bisa diekspor sebelum data aplikasi di-reset. | *(new)* HO-0134 stage 2, the line right above `state.dbKeyMissing.reset`. **LEGAL-adjacent**: DevOps-Sec + Release review. |
 | `state.dbKey.retrying` | Trying again… | Mencoba lagi… | *(new)* Progress text while a retry runs, on DbKeyMissing and DbOpenFailed. Buttons disabled meanwhile. |
 | `state.dbOpenFailed.title` | Your records couldn't be opened just now | Catatan Anda belum bisa dibuka saat ini | *(new)* HO-0134/K1: `DB_OPEN_FAILED` (includes native `KEYSTORE_FAILED`). Transient. Blocking screen, **never** offers reset or delete. |
-| `state.dbOpenFailed.body` | Nothing has been deleted. This is usually temporary, for example right after your phone restarts or updates. Try again in a moment. If it keeps happening, restart your phone. | Tidak ada yang dihapus. Ini biasanya sementara, misalnya tepat setelah ponsel dinyalakan ulang atau diperbarui. Coba lagi sebentar lagi. Jika masih terjadi, nyalakan ulang ponsel Anda. | *(new)* Only action `common.retry`. |
+| `state.dbOpenFailed.body` | Nothing has been deleted. This is usually temporary, for example right after your phone restarts or updates. Try again in a moment. If it keeps happening, restart your phone. | Tidak ada yang dihapus. Ini biasanya sementara, misalnya tepat setelah ponsel dimulai ulang atau diperbarui. Tunggu sebentar, lalu coba lagi. Jika masih terjadi, mulai ulang ponsel Anda. | *(new)* Only action `common.retry`. |
 
 ## 3. Local-only disclosure (R8) and privacy  **LEGAL**
 
@@ -94,8 +95,8 @@
 | `a11y.privacy.localOnly.chip` | Stored on this phone. Learn more | Tersimpan di ponsel ini. Pelajari lebih lanjut | |
 | `onboarding.localOnly.title` | Your records stay on this phone | Catatan Anda tetap di ponsel ini | Says "records", not "data": SDK diagnostics do leave the phone (DEC-T-021). |
 | `onboarding.localOnly.body` | Your bills, receipts and amounts stay on this phone. There is no account and no cloud backup yet. | Tagihan, struk, dan nominal Anda tetap di ponsel ini. Belum ada akun maupun cadangan cloud. | QA A1 checks this key. Wording fixed by HO-0025. |
-| `onboarding.localOnly.loss` | If you uninstall the app or reset your phone, your records are deleted for good. If you lose your phone, you can't get them back. Export a copy to keep one. | Jika aplikasi dihapus atau ponsel di-reset, catatan Anda terhapus permanen. Jika ponsel hilang, catatan tidak bisa dikembalikan. Ekspor salinan untuk menyimpannya. | R8, ST-ONB-01 AC2. DevOps-Sec verbatim rewrite (HO-0082): a lost phone does not delete the records, they stay on it. Release row 3: true only while MO-037 excludes all backup and device-transfer domains. |
-| `onboarding.localOnly.screenLock` | Your phone's screen lock helps protect this data, so keep it turned on. | Kunci layar ponsel membantu melindungi data ini, jadi tetap aktifkan. | HO-0025. "helps" is deliberate: no absolute claim. |
+| `onboarding.localOnly.loss` | If you uninstall the app or reset your phone, your records are deleted for good. If you lose your phone, you can't get them back. Export a copy to keep one. | Jika aplikasi dihapus atau ponsel di-reset, catatan Anda terhapus permanen. Jika ponsel hilang, catatan tidak bisa dikembalikan. Ekspor data untuk menyimpan salinannya. | R8, ST-ONB-01 AC2. DevOps-Sec verbatim rewrite (HO-0082): a lost phone does not delete the records, they stay on it. Release row 3: true only while MO-037 excludes all backup and device-transfer domains. |
+| `onboarding.localOnly.screenLock` | Your phone's screen lock helps protect this data, so keep it turned on. | Kunci layar ponsel membantu melindungi data ini, jadi biarkan tetap aktif. | HO-0025. "helps" is deliberate: no absolute claim. |
 | `onboarding.localOnly.export` | You can export a copy (CSV or JSON) at any time in Settings. | Anda bisa mengekspor salinan (CSV atau JSON) kapan saja di Pengaturan. | |
 | `onboarding.localOnly.ack` | I understand | Saya mengerti | Required tap (ST-ONB-01). Not pre-checked. |
 | `privacy.localOnly.sheetTitle` | Stored on this phone | Tersimpan di ponsel ini | Sheet from the chip and from Settings › Your data; reuses `onboarding.localOnly.body/loss/screenLock/export`, ends with `privacy.policy.link` |
@@ -178,7 +179,7 @@
 | `txn.field.currency` | Currency | Mata uang | |
 | `txn.field.date` | Date | Tanggal | |
 | `txn.field.category` | Category | Kategori | |
-| `txn.field.note` | Note | Catatan | |
+| `txn.field.note` | Note | Keterangan | HUM-006 Q1: avoids clash with "catatan" = your records |
 | `txn.amount.preview` | Will be saved as {amount} | Akan disimpan sebagai {amount} | Parse preview under the amount field (LOC spec §6) |
 | `txn.error.amountRequired` | Enter an amount | Masukkan nominal | Inline, focus moves here (QA A7) |
 | `txn.error.amountPositive` | Amount must be more than 0 | Nominal harus lebih dari 0 | |
@@ -254,7 +255,7 @@
 | `bill.field.phone` | Phone | Telepon | |
 | `bill.field.date` | Date | Tanggal | |
 | `bill.field.currency` | Currency | Mata uang | |
-| `bill.field.note` | Note | Catatan | |
+| `bill.field.note` | Note | Keterangan | HUM-006 Q1: avoids clash with "catatan" = your records |
 | `bill.currency.changeTitle` | Change currency to {code}? | Ganti mata uang ke {code}? | Shown if amounts are entered (LOC spec §6) |
 | `bill.currency.changeBody` | The numbers you typed stay the same but will be read as {code}. Nothing is converted. | Angka yang Anda ketik tetap sama tetapi dibaca sebagai {code}. Tidak ada konversi. | |
 | `bill.items.title` | Items | Daftar item | |
@@ -345,7 +346,7 @@
 | `bill.split.splitRestEqually` | Split the rest equally | Bagi sisanya rata | |
 | `bill.split.unallocated` | {component} isn't assigned to anyone | {component} belum dibagikan ke siapa pun | ST-SPL-03 AC4 |
 | `bill.split.allAllocated` | Everything is assigned | Semua sudah dibagikan | Success state |
-| `bill.split.roundingNote` | Shares are rounded to whole {code} units, so some are slightly higher: {names}. | Bagian dibulatkan ke satuan {code}, jadi ada yang sedikit lebih besar: {names}. | **Placeholders changed** (QA F-5): `{names}` = formatted list (§0) of everyone whose signed net `remainderMinor[i]` > 0 (HO-0118; credits < 0 are not listed), in bill position order. One caption per bill, never one name. Engine output only (MONEY_RULES B2/B3). |
+| `bill.split.roundingNote` | Shares are rounded to whole {code} units, so some are slightly higher: {names}. | Bagian tiap orang dibulatkan ke satuan {code}, jadi ada yang sedikit lebih besar: {names}. | **Placeholders changed** (QA F-5): `{names}` = formatted list (§0) of everyone whose signed net `remainderMinor[i]` > 0 (HO-0118; credits < 0 are not listed), in bill position order. One caption per bill, never one name. Engine output only (MONEY_RULES B2/B3). |
 | `bill.split.roundingExtra` | +{amount} rounding | +{amount} pembulatan | *(new)* Per-person marker on ExpandablePersonTotal (#24) only when that person's signed net `remainderMinor[i]` > 0 (HO-0118); `{amount}` = that value, formatted. No marker and no string for a credit (< 0) or 0. Icon `info` + text. |
 | `a11y.bill.split.roundingExtra` | Includes {amount} extra from rounding | Termasuk tambahan {amount} dari pembulatan | *(new)* |
 | `bill.review.title` | Check and confirm | Periksa dan konfirmasi | |
@@ -365,7 +366,7 @@
 | `bill.confirmed` | Bill saved | Tagihan tersimpan | Snackbar |
 | `bill.revision.title` | Save changes as a new version? | Simpan perubahan sebagai versi baru? | R5 |
 | `bill.revision.body` | The previous version is kept in the bill's history. Recorded payments stay as they are. | Versi sebelumnya disimpan di riwayat tagihan. Pembayaran yang tercatat tetap seperti semula. | |
-| `bill.revision.changes` | Balance changes | Perubahan saldo | Before → after per person |
+| `bill.revision.changes` | Balance changes | Perubahan utang piutang | Before → after per person (HUM-006 glossary: no "saldo") |
 | `bill.revision.noChange` | No change | Tidak berubah | |
 | `bill.revision.save` | Save version {n} | Simpan versi {n} | |
 | `bill.revision.label` | Version {n} | Versi {n} | |
@@ -382,7 +383,7 @@
 | `bill.delete.body` | This removes the bill, all its versions, items, shares and its receipt file from this phone. People stay in your list. This can't be undone. | Ini menghapus tagihan, semua versinya, item, bagian tiap orang, dan file struknya dari ponsel ini. Daftar orang tetap ada. Tindakan ini tidak bisa dibatalkan. | *(new)* Destructive ConfirmDialog |
 | `bill.delete.confirm` | Delete bill | Hapus tagihan | *(new)* Destructive action |
 | `bill.deleted` | Bill deleted | Tagihan dihapus | *(new)* Snackbar, no Undo (hard delete in one transaction) |
-| `bill.delete.blockedPayments` | This bill has recorded payments, which are kept as a record. You can edit the bill instead. | Tagihan ini punya pembayaran yang tercatat, yang tetap disimpan sebagai catatan. Anda bisa mengubah tagihan ini. | *(new)* Reason under the disabled `bill.delete.cta` (stories wording) |
+| `bill.delete.blockedPayments` | This bill has recorded payments, which are kept as a record. You can edit the bill instead. | Tagihan ini punya pembayaran tercatat yang tetap disimpan sebagai catatan. Sebagai gantinya, Anda bisa mengubah tagihan ini. | *(new)* Reason under the disabled `bill.delete.cta` (stories wording) |
 | `bill.share.cta` | Share summary | Bagikan ringkasan | ST-DAT-02 |
 | `bill.share.text.header` | {merchant} · {date} | {merchant} · {date} | Plain-text summary line 1 |
 | `bill.share.text.total` | Total: {amount} (paid by {payer}) | Total: {amount} (dibayar {payer}) | |
@@ -399,7 +400,7 @@
 | `settle.owedToYou` | Owed to you | Piutang Anda | Totals per currency |
 | `settle.youOwe` | You owe | Utang Anda | |
 | `settle.owesYou` | owes you {amount} | berutang {amount} kepada Anda | Row text after name |
-| `settle.youOweTo` | You owe {name} {amount} | Anda berutang {amount} ke {name} | |
+| `settle.youOweTo` | You owe {name} {amount} | Anda berutang {amount} kepada {name} | |
 | `settle.status.unpaid` | Unpaid | Belum dibayar | Badge |
 | `settle.status.partial` | Partly paid | Dibayar sebagian | |
 | `settle.status.paid` | Paid | Lunas | |
@@ -408,8 +409,8 @@
 | `settle.paidSoFar` | Paid so far | Sudah dibayar | |
 | `settle.share` | Share | Bagian | |
 | `settle.progress` | {percent} paid | {percent} terbayar | SplitSummaryBar value text |
-| `settle.empty.title` | No balances yet | Belum ada saldo | |
-| `settle.empty.body` | When you split a bill, who owes whom shows here. | Setelah Anda membagi tagihan, siapa berutang ke siapa akan tampil di sini. | |
+| `settle.empty.title` | No balances yet | Belum ada utang piutang | |
+| `settle.empty.body` | When you split a bill, who owes whom shows here. | Setelah Anda membagi tagihan, siapa berutang kepada siapa akan tampil di sini. | |
 | `settle.allSettled` | All settled | Semua lunas | Success state |
 | `settle.noSuggestions` | Shown per bill and person. Settle-up suggestions are coming later. | Ditampilkan per tagihan dan orang. Saran pelunasan akan hadir nanti. | Optional caption; PM may drop |
 | `payment.record.cta` | Record payment | Catat pembayaran | |
@@ -420,13 +421,13 @@
 | `payment.field.amount` | Amount | Nominal | |
 | `payment.field.currency.fixed` | In {code}, the bill currency | Dalam {code}, mata uang tagihan | Non-editable currency (ST-SET-01 AC3) |
 | `payment.field.date` | Date paid | Tanggal bayar | Default today = device local date at entry (MONEY_RULES rev 2 G-7). Picker max = today (A19). |
-| `payment.field.note` | Note | Catatan | |
+| `payment.field.note` | Note | Keterangan | HUM-006 Q1: avoids clash with "catatan" = your records |
 | `payment.payFull` | Full amount ({amount}) | Lunas ({amount}) | Quick-fill chip |
 | `payment.error.amountPositive` | Amount must be more than 0 | Nominal harus lebih dari 0 | |
-| `payment.error.selfPayment` | The payer can't record a payment to themselves | Pembayar tidak bisa mencatat pembayaran ke dirinya sendiri | A19 |
+| `payment.error.selfPayment` | The payer can't record a payment to themselves | Pembayar tidak bisa mencatat pembayaran kepada dirinya sendiri | A19 |
 | `payment.error.futureDate` | The date can't be in the future | Tanggal tidak boleh di masa depan | A19 decided (blocked). Shown if a typed or restored date is after today. |
-| `payment.overpay.title` | Record more than what's owed? | Catat lebih dari utangnya? | ST-SET-01 AC4 |
-| `payment.overpay.body` | {name} owes {outstanding}. Recording {amount} marks them as overpaid by {excess}. The extra isn't credited or refunded automatically. | {name} berutang {outstanding}. Mencatat {amount} akan menandainya lebih bayar {excess}. Kelebihan tidak otomatis dikreditkan atau dikembalikan. | |
+| `payment.overpay.title` | Record more than what's owed? | Catat lebih dari jumlah utangnya? | ST-SET-01 AC4 |
+| `payment.overpay.body` | {name} owes {outstanding}. Recording {amount} marks them as overpaid by {excess}. The extra isn't credited or refunded automatically. | {name} berutang {outstanding}. Jika Anda mencatat {amount}, statusnya menjadi lebih bayar {excess}. Kelebihan ini tidak otomatis dikreditkan atau dikembalikan. | |
 | `payment.overpay.confirm` | Record {amount} | Catat {amount} | |
 | `payment.recorded` | Payment recorded | Pembayaran tercatat | Snackbar (no Undo: correction is the undo, R4) |
 | `payment.history` | Payment history | Riwayat pembayaran | |
@@ -479,16 +480,16 @@
 | `receipt.error.corrupt` | This file can't be opened. It may be damaged or not fully downloaded. | File ini tidak bisa dibuka. Mungkin rusak atau belum terunduh sepenuhnya. | *(text changed rev 4)* `CORRUPT`: corrupt or truncated file, decoder failure (AC5 g) |
 | `receipt.error.heicUnsupported` | This phone's Android version can't open HEIC photos. Choose a JPG or PNG image, or take a new photo. | Versi Android di ponsel ini tidak bisa membuka foto HEIC. Pilih gambar JPG atau PNG, atau ambil foto baru. | *(new)* `UNSUPPORTED_HEIC_OS`: HEIC on Android 7–8.1 (API < 28, AC5 d). Never name the API level. |
 | `receipt.error.avifUnsupported` | This app can't open AVIF images. Choose a JPG or PNG image instead. | Aplikasi ini tidak bisa membuka gambar AVIF. Pilih gambar JPG atau PNG. | *(new)* `UNSUPPORTED_AVIF` (AC5 e, REVIEW-image-caps I2). No "yet": AVIF is not on a committed train. |
-| `receipt.error.sideTooLong` | This image is too long or too wide to read. Crop it, or take a new photo of the receipt. | Gambar ini terlalu panjang atau terlalu lebar untuk dibaca. Potong gambarnya, atau ambil foto struk yang baru. | *(new)* `TOO_LARGE_SIDE`: a side above 32,768 px (AC5 c). No number: pixels per side mean nothing to users. |
+| `receipt.error.sideTooLong` | This image is too long or too wide to read. Crop it, or take a new photo of the receipt. | Gambar ini terlalu panjang atau terlalu lebar untuk dibaca. Pangkas gambarnya, atau ambil foto struk yang baru. | *(new)* `TOO_LARGE_SIDE`: a side above 32,768 px (AC5 c). No number: pixels per side mean nothing to users. |
 | `receipt.error.tooManyPixels` | This image is too large to read (max {maxMp} megapixels). Choose a smaller image, or take a new photo. | Gambar ini terlalu besar untuk dibaca (maks. {maxMp} megapiksel). Pilih gambar yang lebih kecil, atau ambil foto baru. | *(new)* `TOO_MANY_PIXELS`: JPEG/HEIC area cap (AC5 a). `{maxMp}` = the cap that rejected the file, whole megapixels (256, or 50 before I1–I11), from the error, never hard-coded. |
 | `receipt.error.tooManyPixelsPngWebp` | PNG and WebP images can be up to {maxMp} megapixels, and this one is larger. Save it as a JPG, or choose a smaller image. | Gambar PNG dan WebP maksimal {maxMp} megapiksel, dan gambar ini lebih besar. Simpan sebagai JPG, atau pilih gambar yang lebih kecil. | *(new)* `TOO_MANY_PIXELS_PNG_WEBP`: PNG/WebP area cap (AC5 b). `{maxMp}` = 50. |
 | `receipt.error.noSpace` | There isn't enough free space on this phone to open this file. Free up some space, then try again. | Ruang kosong di ponsel ini tidak cukup untuk membuka file ini. Kosongkan sedikit ruang, lalu coba lagi. | *(new)* `NO_SPACE` (I1 free-space check). Not `state.saveFailed.storage`: there are no entries to keep here. |
 | `receipt.error.timeout` | This file took too long to read. Try a smaller image, or enter the bill manually. | File ini terlalu lama dibaca. Coba gambar yang lebih kecil, atau isi tagihan secara manual. | *(new)* `TIMEOUT` during intake (I6 15 s decode). OCR timeouts use `receipt.ocr.failed.*` instead (RCP §1.1). |
-| `receipt.error.busy` | Another file is still being opened. Wait a moment, then try again. | File lain masih dibuka. Tunggu sebentar, lalu coba lagi. | *(new)* `BUSY`. Defensive: source options are disabled while a file is processed, so users should rarely see it. |
+| `receipt.error.busy` | Another file is still being opened. Wait a moment, then try again. | Masih ada file lain yang sedang dibuka. Tunggu sebentar, lalu coba lagi. | *(new)* `BUSY`. Defensive: source options are disabled while a file is processed, so users should rarely see it. |
 | `receipt.error.failed` | This file couldn't be opened. Try again, or enter the bill manually. | File ini tidak bisa dibuka. Coba lagi, atau isi tagihan secara manual. | *(new)* `FAILED` and any unknown code (incl. native `NO_ACTIVITY`, `NOT_FOUND`). Never raw text. |
 | `receipt.error.encrypted` | This PDF is password-protected. Remove the password and try again. | PDF ini dilindungi kata sandi. Hapus kata sandinya lalu coba lagi. | `ENCRYPTED` (AC5 f) |
 | `receipt.error.tooLarge` | This file is too large (max {maxMb} MB). | File terlalu besar (maks. {maxMb} MB). | `TOO_LARGE`: byte cap only (AC5 a/b/f). `{maxMb}` = the cap that rejected the file in whole MB (64 image, 20 PDF; 20 for every image before I1–I11), from the error. |
-| `receipt.error.tooManyPages` | This PDF has too many pages (max {maxPages}). | PDF ini terlalu banyak halaman (maks. {maxPages}). | `TOO_MANY_PAGES` (AC5 f). `{maxPages}` = 10, from the error. |
+| `receipt.error.tooManyPages` | This PDF has too many pages (max {maxPages}). | PDF ini punya terlalu banyak halaman (maks. {maxPages}). | `TOO_MANY_PAGES` (AC5 f). `{maxPages}` = 10, from the error. |
 | `receipt.error.nothingSaved` | Nothing was saved. | Tidak ada yang disimpan. | Appended to every intake error |
 | `receipt.ocr.reading` | Reading your receipt… | Membaca struk… | Progress, with spinner (allowed under reduced motion) |
 | `receipt.ocr.readingPage` | Reading page {n} of {total}… | Membaca halaman {n} dari {total}… | |
@@ -536,8 +537,8 @@
 | `export.failed` | Couldn't create the export file. Try again, or choose another location. | Gagal membuat file ekspor. Coba lagi, atau pilih lokasi lain. | |
 | `dataDelete.cta` | Delete all data | Hapus semua data | Settings, destructive |
 | `dataDelete.step1.title` | Delete everything on this phone? | Hapus semua data di ponsel ini? | First confirm (ST-DAT-03) |
-| `dataDelete.step1.body` | This deletes all bills, transactions, payments, receipt files and settings in this app. There is no backup, so it can't be undone. Export first if you want a copy. Files you've already exported aren't affected. | Ini menghapus semua tagihan, transaksi, pembayaran, file struk, dan pengaturan di aplikasi ini. Tidak ada cadangan, jadi tidak bisa dibatalkan. Ekspor dulu jika Anda ingin salinan. File yang sudah Anda ekspor tidak ikut terhapus. | Release row 13 (HO-0075): matches policy §7. From DbKeyMissing use `dataDelete.step1.bodyNoExport` instead (rev 4). |
-| `dataDelete.step1.bodyNoExport` | This deletes all bills, transactions, payments, receipt files and settings in this app. Your records can't be opened, so they can't be exported first. There is no backup, so it can't be undone. Files you've already exported aren't affected. | Ini menghapus semua tagihan, transaksi, pembayaran, file struk, dan pengaturan di aplikasi ini. Catatan Anda tidak bisa dibuka, jadi tidak bisa diekspor dulu. Tidak ada cadangan, jadi tidak bisa dibatalkan. File yang sudah Anda ekspor tidak ikut terhapus. | *(new rev 4)* **LEGAL** (policy §7 wording, Release + DevOps-Sec review). Step 1 body **only when entered from DbKeyMissing** (HO-0134); replaces `dataDelete.step1.body`, whose "Export first" sentence is false there. No Export action. |
+| `dataDelete.step1.body` | This deletes all bills, transactions, payments, receipt files and settings in this app. There is no backup, so it can't be undone. Export first if you want a copy. Files you've already exported aren't affected. | Ini menghapus semua tagihan, transaksi, pembayaran, file struk, dan pengaturan di aplikasi ini. Tidak ada cadangan, jadi tindakan ini tidak bisa dibatalkan. Ekspor dulu jika Anda ingin menyimpan salinan. File yang sudah Anda ekspor tidak ikut terhapus. | Release row 13 (HO-0075): matches policy §7. From DbKeyMissing use `dataDelete.step1.bodyNoExport` instead (rev 4). |
+| `dataDelete.step1.bodyNoExport` | This deletes all bills, transactions, payments, receipt files and settings in this app. Your records can't be opened, so they can't be exported first. There is no backup, so it can't be undone. Files you've already exported aren't affected. | Ini menghapus semua tagihan, transaksi, pembayaran, file struk, dan pengaturan di aplikasi ini. Catatan Anda tidak bisa dibuka, jadi tidak bisa diekspor dulu. Tidak ada cadangan, jadi tindakan ini tidak bisa dibatalkan. File yang sudah Anda ekspor tidak ikut terhapus. | *(new rev 4)* **LEGAL** (policy §7 wording, Release + DevOps-Sec review). Step 1 body **only when entered from DbKeyMissing** (HO-0134); replaces `dataDelete.step1.body`, whose "Export first" sentence is false there. No Export action. |
 | `dataDelete.step1.export` | Export first | Ekspor dulu | |
 | `dataDelete.step1.next` | Continue | Lanjut | |
 | `dataDelete.step2.title` | Type DELETE to confirm | Ketik HAPUS untuk konfirmasi | Second confirm |
