@@ -66,7 +66,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | REL-006 | Privacy policy en/id di `RELEASE/site/` (deklarasi ML Kit, nama developer) | lt-release-manager | HUM-011, HUM-013 | Done | Policy v1.0 en + id efektif 2026-11-20; banner DRAFT & ID internal dihapus; gate grep kosong; dipublikasikan (REL-002) |
 | OPS-004 | Pipeline rilis: AAB bertanda tangan, versionCode, upload ke Play internal — harus siap untuk build closed test G2 (dipindah ke F1–F2) | lt-devops-security | OPS-001, REL-001, HUM-003 | Review | `.github/workflows/release.yml`: repository secrets (GitHub Free, DEC-T-071), tag harus di main/release/*, internal track saja; dry-run menunggu HUM-009 |
 | QA-007 | Hitung ulang vectors sesuai MONEY_RULES (PF-01, GV-15/15b, tie-break, hybrid, adjustment, pajak) | lt-qa-engineer | PM-003 | Done | `node QA/tools/money-ref.mjs` → 68 passed, 0 failed, fingerprint `03366f5cdd61cfda` (dijalankan ulang orkestrator) |
-| REL-008 | Sebelum upload pertama: cek AAB = `com.lord.expenseTracker` (`bundletool dump manifest`), tanpa CAMERA/AD_ID, authority FileProvider dari `${applicationId}` | lt-release-manager | MO-006, MO-030, OPS-004 | Todo | |
+| REL-008 | Sebelum upload pertama: cek AAB = `com.lord.expenseTracker` (`bundletool dump manifest`), tanpa CAMERA/AD_ID, authority FileProvider dari `${applicationId}` | lt-release-manager | MO-006, MO-030, OPS-004 | In progress | `RELEASE/CHECKLIST.md` §A, PERMISSIONS rev 2 (3 permission terverifikasi); cek AAB & DB-open internal (A3) saat upload pertama |
 | MO-044 | Build AAR OpenSSL 3.6.5 sendiri (verifikasi PGP), Maven in-repo, dependencySubstitution + verification — syarat C1 sebelum G2 | lt-mobile-engineer | MO-010 | Todo | |
 | OPS-009 | Laporkan build Android CI pertama di push ke main sebagai bukti C2 di runner bersih | lt-devops-security | merge ke main | Todo | |
 
@@ -76,12 +76,12 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 |---|---|---|---|---|---|
 | MO-011 | Domain model & repositories (ID siap-sync, revisi, tombstone) | lt-mobile-engineer | MO-010 | Review | b475c83: entity domain + port repository + repository SQLCipher + migrasi 002 + event UoW; test di `node:sqlite` dengan migrasi asli; round-trip 6 entity di emulator, insert 10k 135 ms; BE review m002 (HO-0155) |
 | BE-006 | Review model data lokal untuk kompatibilitas sync v1.3 | lt-backend-engineer | MO-011 | Review | `BACKEND/decisions/REVIEW-MIGRATION-002.md`: agree-with-changes; **blocker freeze F1** (`payment_event` tanpa tanggal lokal, G-7) & **F2** (`allocation_input` belum bisa direproduksi) → MO-059 |
-| MO-004 | Design system & navigasi layar v1.0 | lt-mobile-engineer | UX-001, UX-002 | Review | f8e8185: theme 1:1 TOKENS, font OFL statis (sha256 dipin), ikon subset 7,3 KB, komponen inti, navigasi + testID 16 layar; lint 0 warning; UX-005 design review di emulator |
+| MO-004 | Design system & navigasi layar v1.0 | lt-mobile-engineer | UX-001, UX-002 | Review | UX-005: lulus dengan perbaikan F1–F16 (0 S1, 6 S2) → MO-060/MO-061; kontras AA, target ≥48dp, TalkBack OK |
 | UX-004 | Mockup light mode 5 layar v1.0 | lt-ux-designer | UX-001 | Todo | |
-| UX-005 | Design review implementasi tema | lt-ux-designer | MO-004 | Todo | |
+| UX-005 | Design review implementasi tema | lt-ux-designer | MO-004 | Done | `DESIGN/reviews/UX-005-design-review.md` (emulator 360dp, terang/gelap, font 1.0/2.0) |
 | MO-005 | i18n/a11y foundation en + id, pseudo-RTL | lt-mobile-engineer | MO-004 | Review | f8e8185 + 1600b20 + 33d74f7: `t()` ICU-lite tanpa dependensi, 495 key en/id dari MICROCOPY rev 5, tes drift; native review HUM-006 Done |
-| MO-013 | Guest onboarding & preferences | lt-mobile-engineer | MO-005, MO-010 | In progress | Preferensi base currency + onboarding tersimpan di DB (MO-054); sisa: picker bahasa/format/zona waktu/awal minggu, dialog ganti mata uang |
-| MO-014 | Expense/income + dashboard + laporan | lt-mobile-engineer | MO-011, MO-012, MO-013 | Todo | |
+| MO-013 | Guest onboarding & preferences | lt-mobile-engineer | MO-005, MO-010 | Review | 470212d: preferensi bahasa/format/zona waktu/awal minggu (m005) + dialog ganti mata uang |
+| MO-014 | Expense/income + dashboard + laporan | lt-mobile-engineer | MO-011, MO-012, MO-013 | Review | 470212d: use case + layar Home/Transaksi/Form/Periode di repository nyata; bukti emulator (buat/ubah/hapus, bertahan setelah force-stop, total benar); jest 247; QA verifikasi AC (HO-0198) |
 | MO-015 | Bill split manual (semua metode FR-023) | lt-mobile-engineer | MO-012, MO-014 | Todo | |
 | MO-016 | Settlement ledger (reversal, OVERPAID) | lt-mobile-engineer | MO-015 | Todo | |
 | MO-040 | Verifikasi domain & persistence | lt-mobile-engineer | MO-014, MO-015, MO-016, QA-002 | Todo | |
@@ -104,13 +104,20 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-046 | K1 persempit pemetaan DB_KEY_INVALID di VaultModule.unwrap; K2 `@Synchronized` loadOrCreate/wipe; tanpa loadExtension (S1) — sebelum G2 | lt-mobile-engineer | MO-010 | Done | K1/K2/D1/S1 ditutup DevOps (`INFRA/security/REVIEW-cycle5.md` §1, REVIEW-ADR-MO-004 §Closure); residual `debugUnwrapFault` Informational; D2 (komentar) di MO-046 follow-up |
 | QA-015 | Verifikasi independen self-check Hermes & harness MO-010 pada build debug ber-JS bundel (tanpa Metro) di emulator | lt-qa-engineer | MO-012 | Done | `[money-self-check] 15/15 PASS engine=hermes` + harness MO-010 di D1, D4, D5 (bundle aset, tanpa Metro); `ledger.db` yang ditarik → "file is not a database" |
 | MO-054 | Composition root: buka ledger, bangun repository & UoW, bungkus `withDbFaults` di __DEV__ | lt-mobile-engineer | MO-011, MO-004 | Review | Composition root + routing launch (DbOpenFailed retry-only, DbKeyMissing 2 tahap → reset 2 langkah), preferensi di DB (m003); **smoke R8 rilis: DB terbuka saat launch** di emulator-5556 (PER-04); jest 208 lulus, lint 0 warning (diverifikasi orkestrator) |
-| MO-055 | Hapus-semua juga menghapus `app_webview/` & `WebViewChromiumPrefs.xml`, atau cegah inisialisasi WebView (temuan F2) | lt-mobile-engineer | MO-037 | Todo | Diskop ulang DevOps: file WebView hanya muncul di debug (release fresh install bersih, `adb root`); tandai entri allowlist debug-only; tambah kode hapus hanya bila OPS-008 menemukannya di release |
+| MO-055 | Hapus-semua juga menghapus `app_webview/` & `WebViewChromiumPrefs.xml`, atau cegah inisialisasi WebView (temuan F2) | lt-mobile-engineer | MO-037 | Done | 2 entri WebView ditandai debug-only; release bersih (PRV-13 PASS) |
 | MO-048 | Layar lisensi OSS (OFL & Apache dari `assets/fonts`) | lt-mobile-engineer | MO-004, MO-037 | Todo | |
-| UX-011 | Desain state peluncuran `DB_SCHEMA_TOO_NEW` (downgrade diblokir) | lt-ux-designer | — | Todo | |
-| QA-017 | Jalankan PER-02 (kill -9 di tengah UoW ×20) & PER-04 (DB open di build R8) | lt-qa-engineer | MO-054 | Todo | |
-| MO-059 | Migrasi 004: `payment_event.occurred_on/occurred_tz` (F1) + `allocation_input` bertipe & guard hitung-ulang saat simpan, tolak null (F2); E1/E2 enqueue — sebelum freeze v1.0 | lt-mobile-engineer | MO-011 | Todo | |
-| MO-057 | Implementasi layar `DB_SCHEMA_TOO_NEW` (setelah desain UX-011) | lt-mobile-engineer | UX-011, MO-054 | Todo | |
+| UX-011 | Desain state peluncuran `DB_SCHEMA_TOO_NEW` (downgrade diblokir) | lt-ux-designer | — | Done | onboarding.md §6 DbSchemaTooNew (hanya tombol Google Play, tanpa reset/tulis DB); MICROCOPY rev 6; review OPS/REL |
+| QA-017 | Jalankan PER-02 (kill -9 di tengah UoW ×20) & PER-04 (DB open di build R8) | lt-qa-engineer | MO-054 | Done | PER-02 20/20 (API 24) + 20/20 (API 37); PER-04 PASS di build R8 API 25 (DB terbuka, data bertahan); unit payment/delete-all butuh hook MO-070 |
+| MO-059 | Migrasi 004: `payment_event.occurred_on/occurred_tz` (F1) + `allocation_input` bertipe & guard hitung-ulang saat simpan, tolak null (F2); E1/E2 enqueue — sebelum freeze v1.0 | lt-mobile-engineer | MO-011 | Review | 470212d: m004 (F1 trigger + backfill UTC; F2 `checkAllocation` + guard; E1/E2), 13/13 tes; re-check BE (HO-0196) |
+| MO-057 | Implementasi layar `DB_SCHEMA_TOO_NEW` (setelah desain UX-011) | lt-mobile-engineer | UX-011, MO-054 | Todo |  |
 | MO-058 | Tambah ikon `hourglass_empty`, `file_download_off` ke subset font | lt-mobile-engineer | — | Todo | |
+| MO-060 | Aturan teks besar UX-005: app bar (L1), tab `nav.tab.*` + ikon saja ≥1.3 (L2), ListRow bertumpuk (L3), ConfirmDialog scroll (L4), `app.shortName` | lt-mobile-engineer | UX-005 | Todo | |
+| MO-061 | Polesan S3 UX-005 (F8–F14) + F6/F7 (baris preferensi bisa ditekan, picker mata uang nama+kode 56dp) | lt-mobile-engineer | UX-005 | Todo | |
+| MO-064 | Seed kategori bawaan saat onboarding selesai (`default_key`, label via key) | lt-mobile-engineer | UX key `category.default.*` | Todo | |
+| MO-065 | Layar Settings → Kategori: tambah, ubah nama, arsip, pulihkan | lt-mobile-engineer | MO-014 | Todo | |
+| MO-066 | ADR + date picker native untuk form transaksi, filter, periode kustom | lt-mobile-engineer | — | Todo | |
+| MO-067 | Ringkasan split di Home, baris piutang/utang di laporan, DraftBanner | lt-mobile-engineer | MO-015, MO-016 | Todo | |
+| MO-070 | Hook debug kill setelah statement ke-n dalam UoW (payment, delete-all, wipe) untuk PER-02 & PRV-14 | lt-mobile-engineer | — | Todo | |
 
 ## F3 — Bill & receipt
 
@@ -120,15 +127,17 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-017 | Export CSV + JSON, share ringkasan bill | lt-mobile-engineer | MO-014, MO-016 | Todo | |
 | MO-037 | Settings & lifecycle data lokal, exclude Auto Backup | lt-mobile-engineer | MO-013, OPS-005 | In progress | Exclusion backup/D2D selesai; alias Keystore 0 setelah wipe (emulator); UI hapus-semua & sisa WebView (MO-055) belum |
 | OPS-005 | Review privasi & trafik jaringan v1.0 → jawaban Data safety | lt-devops-security | MO-010, MO-030, OPS-002 | In progress | OPS-005-PLAN rev 2 (D1 emulator, `adb root` layer 0, local transport wajib, D2D residual, PCAPdroid resmi + checksum) |
-| QA-004 | Set struk uji sendiri + acceptance G3 | lt-qa-engineer | MO-031, MO-017 | Todo | |
+| QA-004 | Set struk uji sendiri + acceptance G3 | lt-qa-engineer | MO-031, MO-017 | In progress | Generator set OCR + dev set seed 1001 (deterministik, tidak di-commit), `score.py --selftest` PASS; pengukuran gate menunggu parser MO-031 |
 | BE-032 | Spike sumber FX untuk v1.1 | lt-backend-engineer | BE-002 | In progress | `BACKEND/decisions/BE-032-fx-spike-notes.md`: aturan R3-7 + batas tanggal masa depan; riset vendor belum |
 | PM-005 | Tetapkan ambang akurasi OCR X (sementara 80%) untuk ST-RCP-03 | lt-product-manager | MO-030, QA-004 | In progress | X = 85% (bersih ≥95%, buram ≥70%) provisional, diukur QA-004 di G3 dengan set sintetis seed baru |
 | BE-034 | Kontrak OpenAPI proxy FX `GET /v1/fx/daily` | lt-backend-engineer | BE-002, BE-032 | Todo | |
 | QA-013 | Kasus I11 tersisa (256 MP terima / +1 tolak, PNG 50 MP+1, HEIC API ≥28 & D5, AVIF, stream 64 MiB+1, multi-file share) + puncak memori OCR di D4 (O1) | lt-qa-engineer | MO-030 | Review | `QA/reports/2026-11-23-intake-corpus.md`: D4 25/25, D1 19/19, D5 22/26 (D-1, D-2); O1 D4 PASS (+116,3 MiB tanpa crash/LMK/ANR); SIZE-lie & foto 200 MP nyata Blocked |
 | MO-047 | Smoke test build rilis: OCR & intake jalan setelah R8 | lt-mobile-engineer | MO-030, MO-031 | Todo | |
-| MO-056 | Perbaiki D-1 (S2): crash PdfRenderer API 24 setelah PDF gagal dibuka | lt-mobile-engineer | MO-030 | Review | Probe PDF di process `:pdf` (API < 26); D5: encrypted → 2 hal → truncated → 2 hal tanpa crash, build kontrol crash (SIGSEGV) → fix terbukti; QA verifikasi ulang API 24/25 |
+| MO-056 | Perbaiki D-1 (S2): crash PdfRenderer API 24 setelah PDF gagal dibuka | lt-mobile-engineer | MO-030 | Done | **D-1 CLOSED** oleh QA (`QA/reports/2026-11-23-cycle6-verification.md` §1): API 24/25/37, 10 putaran × 8 PDF rusak, 0 crash, 0 tombstone baru; build kontrol crash di API 25 |
 | QA-016 | PRV-21 cek 4 + O3 di build rilis | lt-qa-engineer | MO-031 | Todo | |
 | QA-018 | Ulang D4 dengan `ro.config.low_ram=true` + skin 360dp untuk cabang O1 | lt-qa-engineer | MO-031 | Todo | |
+| MO-068 | **F-R8-1 (S2, blocker G3):** keep rule R8 untuk ComponentRegistrar ML Kit; bukti OCR jalan di build rilis | lt-mobile-engineer | MO-031 | Todo | |
+| MO-069 | Pembersihan `files/receipts/` saat launch terhadap tabel lampiran (D-QA-C6-01, S3) | lt-mobile-engineer | MO-031, MO-037 | Todo | |
 
 ## F5 — Hardening
 
@@ -138,7 +147,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-041 | Verifikasi platform & UX di matriks QA | lt-mobile-engineer | MO-031, MO-037 | Todo | |
 | MO-042 | Release review privasi/keamanan scope lokal | lt-mobile-engineer | OPS-005, MO-041 | Todo | |
 | PM-004 | Input copy listing en/id + negara | lt-product-manager | HUM-005 | Todo | |
-| QA-005 | Regression RC + pre-launch report → verdict G5 | lt-qa-engineer | MO-041, MO-042, UX-007 | In progress | `QA/cases/privacy-claims.md` PRV-01..32 (klaim policy + C1–C5); dijalankan saat RC |
+| QA-005 | Regression RC + pre-launch report → verdict G5 | lt-qa-engineer | MO-041, MO-042, UX-007 | In progress | `QA/reports/G5-template.md` (tabel residual + D-3); `privacy-claims.md` rev; PRV-13 PASS, PRV-14 10/10 (atomisitas wipe belum terbukti) |
 | QA-014 | Logcat build rilis saat OCR (semua tag termasuk ML Kit): tanpa teks OCR, nama file, URI (O3) | lt-qa-engineer | MO-031 | Todo | |
 | MO-049 | `fontsFor(locale)` ar/hi/zh + alpha bayangan light scheme | lt-mobile-engineer | MO-005 | Todo | |
 
@@ -148,13 +157,14 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 |---|---|---|---|---|---|
 | REL-003 | App content Play: Data safety, IARC, 13+, deklarasi fitur finansial, privacy URL | lt-release-manager | OPS-005, REL-002, HUM-002 | In progress | Draft `RELEASE/play/DATA_SAFETY.md`, `PERMISSIONS.md`, `CONTENT_RATING.md`; submit menunggu OPS-005, MO-030, HUM-002 |
 | REL-004 | Store listing en/id: screenshot, feature graphic | lt-release-manager | PM-004, QA-005 | Todo | |
-| REL-005 | Internal → closed → produksi, staged rollout, rollback | lt-release-manager | OPS-004, REL-003, HUM-002 | Todo | |
+| REL-005 | Internal → closed → produksi, staged rollout, rollback | lt-release-manager | OPS-004, REL-003, HUM-002 | In progress | `RELEASE/G6-GO-NO-GO.md` (template owner, id); TRACKS §3 memakai Group & Form aktif; ROLLBACK.md belum |
 | MO-043 | Release build siap store | lt-mobile-engineer | QA-005, OPS-004 | Todo | |
 | AN-002 | Monitoring peluncuran & support (vitals, email, FAQ) | lt-analytics-support | AN-001, REL-005 | In progress | `SUPPORT/CLOSED_TEST_PLAYBOOK.md`, `SUPPORT/FAQ.md` (draft) |
 | AN-003 | Review mingguan `ANALYTICS/reports/<date>.md` (mulai closed test) | lt-analytics-support | REL-005 | Todo | |
 | AN-004 | `SUPPORT/PLAYBOOK.md`, `REVIEW_REPLIES.md`, `INCIDENT_RUNBOOK.md` | lt-analytics-support | AN-001 | Todo | |
 | REL-007 | TARGET_AUDIENCE.md (13+), jawaban Financial features, Ads/Advertising ID | lt-release-manager | REL-003 | Todo | |
 | OPS-008 | Jalankan OPS-005-PLAN di D3, tulis `INFRA/security/OPS-005-RESULTS.md` (C1–C5) | lt-devops-security | MO-030, MO-037, OPS-004 | Todo | |
+| REL-009 | Inventaris lisensi pihak ketiga + laporan lisensi transitif npm/Gradle sebelum G6 | lt-release-manager | MO-048 | In progress | `RELEASE/LICENSES.md` |
 
 ## Ditunda (bukan jalur v1.0)
 

@@ -1,6 +1,6 @@
 # Test cases — Encrypted persistence: kill -9, API 24 open, R8 release open (HO-0120)
 
-**Owner:** lt-qa-engineer · **Rev:** 1, 2026-11-23 · **Traces:** NFR-007, AC-008, ST-SPL-04 AC1 (all-or-nothing), ADR-MO-004 (SQLCipher via op-sqlite), MO-010, MO-011, MO-040, MO-041, TEST_STRATEGY §6 (D1/D4/D5) and §9.3 (fault-injection hook).
+**Owner:** lt-qa-engineer · **Rev:** 2, 2026-11-23 (cycle 6: PER-02 driver, PER-04 runnable, PER-05..PER-07 from HO-0176 and HO-0162) · **Traces:** NFR-007, AC-008, ST-SPL-04 AC1 (all-or-nothing), ADR-MO-004 (SQLCipher via op-sqlite), MO-010, MO-011, MO-040, MO-041, TEST_STRATEGY §6 (D1/D4/D5) and §9.3 (fault-injection hook).
 **Devices:** emulator only (DEC-T-107). **Evidence for the 2026-11-23 runs:** [`../reports/2026-11-23-intake-corpus.md`](../reports/2026-11-23-intake-corpus.md) §6.
 
 The MO-010 debug harness (`MOBILE/src/app/debug/persistenceSpike.ts`, `__DEV__` only) logs `[MO-010]` lines: `open`, `cipher_version`, `counts before` / `after-commit`, 9 constraint probes, a rolled-back transaction and a 10k-row bench transaction that is rolled back. The cases below use it until MO-040 provides the real fault-injection hook (TEST_STRATEGY §9.3).
@@ -17,7 +17,13 @@ How to load JS without Metro (works on every row, including API 37 where Metro n
 
 Pass: 10/10. A single extra or missing row is **S1** (data loss/corruption). Repeat on D5 at RC.
 
-## PER-02 · kill -9 mid-UnitOfWork on a real save path (blocked until MO-040)
+## PER-02 · kill -9 mid-UnitOfWork on a real save path
+
+**Rev 2 (HO-0181).** Runnable now with the HEAD hooks: `ltdebug://db/fault?latency=<ms>` puts a delay before every statement and every unit of work (on the harness connection and the composition root's), and `ltdebug://db/roundtrip` runs the real repositories through `SqlUnitOfWork` (person, txn, bill create = bill + revision + 2 participants + item + 2 shares, addRevision, payment, draft). Driver: [`../tools/persistence/per02-kill-uow.sh`](../tools/persistence/per02-kill-uow.sh) `<serial> 20 200` kills at a random 2.6–9.0 s, which at 200 ms per statement falls in the bill-create and addRevision units. After relaunch it reopens and checks: `bill_participant = 2·rev`, `bill_item = rev`, `bill_item_share = 2·rev`, `bill ≤ rev ≤ 2·bill`, `payment_event ≤ bill`, and no count went down. **Limit:** the window is timed, not statement-exact. The deterministic hook below (kill after statement n) is still wanted for payment and delete-all units, which the timed window does not reach.
+
+**Run cycle 6 (`470212d`):** D5 API 24 **20/20 Pass**, D1 API 37 **20/20 Pass** ([`../reports/2026-11-23-cycle6-verification.md`](../reports/2026-11-23-cycle6-verification.md) §2).
+
+Original design (deterministic hook, still open with MO):
 
 Needs the debug fault hook from TEST_STRATEGY §9.3 / UX-010 §2.2: a deep link such as `ltdebug://fault/uow-kill?after=<n>` that kills the process after the n-th statement of a bill confirm, payment record or delete-all.
 
@@ -48,4 +54,48 @@ R8 can strip or rename classes that JNI or TurboModules reach by reflection (`Lt
 | 3 | `adb root` (google_apis image), then `ls -l /data/data/com.lord.expenseTracker/databases/` | `ledger.db` exists, and its first 16 bytes are not `SQLite format 3\0` |
 | 4 | Force-stop, relaunch | Home shows the same data (opened with the keystore key after R8) |
 
-**Status 2026-11-23:** blocked. The release APK from 2026-11-21 launches under R8 with no crash on D4, but no release code path opens the DB yet. `openLedgerDb` is called only from the debug harness, and the release data dir has no `databases/` directory. This case becomes runnable when MO-011/MO-040 wires the DB open into the app start or onboarding.
+**Result cycle 6:** **Pass** on D5b API 25, R8 release of `470212d` ([`../reports/2026-11-23-cycle6-verification.md`](../reports/2026-11-23-cycle6-verification.md) §3). **Status (cycle 6):** runnable since MO-054 (composition root opens the DB at launch, `[launch] db <code>`). Release built from HEAD with a scratch key in the QA scratchpad (key deleted after). On a non-debuggable build use `adb root` for step 3.
+
+**Status 2026-11-23 (cycle 5):** blocked. The release APK from 2026-11-21 launches under R8 with no crash on D4, but no release code path opens the DB yet. `openLedgerDb` is called only from the debug harness, and the release data dir has no `databases/` directory. This case becomes runnable when MO-011/MO-040 wires the DB open into the app start or onboarding.
+
+## PER-05 · Save guard rejects an `allocation_input` that does not reproduce the stored shares (HO-0176, BE REVIEW-MIGRATION-002 F2/A3)
+
+**Status (cycle 6, `470212d`):** Pass at L2. Steps 2 and 4 are MO's `__tests__/infrastructure/migration004.test.ts`; steps 1, 3 and 5 are QA's [`../tests/jest/ho0176.qa.test.ts`](../tests/jest/ho0176.qa.test.ts) (3/3). Device step: Blocked until a bill-save UI exists. Evidence: [`../reports/2026-11-23-cycle6-verification.md`](../reports/2026-11-23-cycle6-verification.md) §4. Layer: L2 integration (Jest, repositories against the Node SQLite double) plus one device run through the debug harness.
+
+| Step | Action | Expected |
+|---|---|---|
+| 1 | Build a valid bill: IDR, [Me, A, B], one item Rp100.000 split equal; shares are what `allocateBill` returns (largest remainder by position, quantum from the stored metadata: IDR app_digits 0 → 1 rupiah) | Save OK, 1 revision |
+| 2 | Same content, but move one allocation quantum from participant 0 to participant 1 (Σ shares still = total) | Rejected with the guard's code; no row in any table changes (counts identical before/after) |
+| 3 | Same as 1, but `allocation_input` says `participants: [0, 1]` while 3 participants carry shares | Rejected; no rows |
+| 4 | `allocation_input = null` (A4) | Rejected; no rows |
+| 5 | `addRevision` with a mismatching input on an existing bill | Rejected; revision 1 still current and byte-identical (I5, I13) |
+
+Pass: every mismatch is rejected inside the unit of work (all or nothing). A mismatch that saves is **S1** (stored shares would not be reproducible, I5).
+
+## PER-06 · A payment keeps its local date across time zones (HO-0176, MONEY_RULES G-7, ST-SET-01 AC5)
+
+**Status (cycle 6, `470212d`):** step 4 (Jest) Pass, [`../tests/jest/ho0176.qa.test.ts`](../tests/jest/ho0176.qa.test.ts). Steps 1–3 on a device: Blocked, no payment-recording UI yet. Evidence: [`../reports/2026-11-23-cycle6-verification.md`](../reports/2026-11-23-cycle6-verification.md) §4.
+
+| Step | Action | Expected |
+|---|---|---|
+| 1 | Device zone Asia/Jakarta (`adb shell service call alarm 3 s16 Asia/Jakarta`, or `setprop persist.sys.timezone` on the emulator), clock 2026-11-23 23:30 local | — |
+| 2 | Record a payment of 50.000 on bill B1 | Stored `occurred_on = 2026-11-23`, `occurred_tz = Asia/Jakarta`; `occurred_at` = 16:30 UTC (informational) |
+| 3 | Change the device zone to Asia/Tokyo (now 2026-11-24 01:30 local); relaunch | Payment still listed under **23 Nov 2026**; a date filter 23–23 Nov includes it, 24–24 Nov excludes it |
+| 4 | Jest: the same with a fixed clock and both zones injected | Same |
+
+Fail = the date moves with the viewer's zone (S2: wrong data shown; S1 if a report total or settlement status changes).
+
+## PER-07 · DB-state screens never offer reset too early (HO-0162, onboarding §4–5, flows README §2.2)
+
+**Run 2026-11-23 (cycle 6, D1, debug `470212d`):** steps 1–4 and 6 Pass, step 5 Blocked (no `user_version` hook). Evidence: [`../reports/2026-11-23-cycle6-verification.md`](../reports/2026-11-23-cycle6-verification.md) §5. Rev 3: steps 1–2 corrected (the unwrap fault gives DbOpenFailed, not DbKeyMissing); DbKeyMissing is reached with `DebugDeleteKekReceiver`.
+
+Hooks: `adb shell am broadcast -n com.lord.expenseTracker/.vault.DebugHooksReceiver --es cmd unwrap-fault-on|unwrap-fault-off`, `DebugDeleteKekReceiver`, `ltdebug://db/reload` (keeps native flags across a JS reload).
+
+| Step | Action | Expected (each is a hard assertion; a violation fails the test) |
+|---|---|---|
+| 1 | `unwrap-fault-on` (transient Keystore `ProviderException`), then `ltdebug://db/reload` | `db-open-failed-screen` with `db-open-failed-retry` only (K1: a transient Keystore error is `KEYSTORE_FAILED` → retryable → DbOpenFailed, never a reset). **Fail if any `db-key-missing-reset` or `dialog-data-delete-*` hook appears** |
+| 2 | Tap retry while the fault is still on | Still `db-open-failed-screen`, retry only; DEK file hash unchanged |
+| 3 | `unwrap-fault-off`, retry | Home; data and DEK unchanged — retry never wipes or regenerates the key |
+| 4 | `adb shell am broadcast -n com.lord.expenseTracker/.vault.DebugDeleteKekReceiver`, then `ltdebug://db/reload` | `db-key-missing-screen` stage 1: `db-key-missing-retry` present, **`db-key-missing-reset` and `db-key-missing-state-error` absent**. Tap retry → stage 2: `db-key-missing-state-error`, `db-key-missing-no-export`, `db-key-missing-reset` present. **Fail if `db-key-missing-reset` was ever visible before a retry failed** |
+| 5 | Schema too new (debug `user_version` bump, when MO exposes it) | `db-schema-too-new-screen`; assert **absence** of `-retry`, `-reset` and `dialog-data-delete-*` |
+| 6 | Stage 2 → reset → the 2-step delete dialogs (`dialog-data-delete-step1` with `dataDelete.step1.bodyNoExport`) | Onboarding after confirm; PRV-13 inventory rules apply |

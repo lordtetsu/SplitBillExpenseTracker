@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-23T13:13:35.380Z",
+ "generatedAt": "2026-11-23T15:07:42.275Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -567,8 +567,8 @@ window.LT_DATA = {
     "MO-030",
     "OPS-004"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "`RELEASE/CHECKLIST.md` §A, PERMISSIONS rev 2 (3 permission terverifikasi); cek AAB & DB-open internal (A3) saat upload pertama",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -629,7 +629,7 @@ window.LT_DATA = {
     "UX-002"
    ],
    "status": "Review",
-   "evidence": "f8e8185: theme 1:1 TOKENS, font OFL statis (sha256 dipin), ikon subset 7,3 KB, komponen inti, navigasi + testID 16 layar; lint 0 warning; UX-005 design review di emulator",
+   "evidence": "UX-005: lulus dengan perbaikan F1–F16 (0 S1, 6 S2) → MO-060/MO-061; kontras AA, target ≥48dp, TalkBack OK",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -652,8 +652,8 @@ window.LT_DATA = {
    "depends": [
     "MO-004"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "`DESIGN/reviews/UX-005-design-review.md` (emulator 360dp, terang/gelap, font 1.0/2.0)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -677,8 +677,8 @@ window.LT_DATA = {
     "MO-005",
     "MO-010"
    ],
-   "status": "In progress",
-   "evidence": "Preferensi base currency + onboarding tersimpan di DB (MO-054); sisa: picker bahasa/format/zona waktu/awal minggu, dialog ganti mata uang",
+   "status": "Review",
+   "evidence": "470212d: preferensi bahasa/format/zona waktu/awal minggu (m005) + dialog ganti mata uang",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -691,8 +691,8 @@ window.LT_DATA = {
     "MO-012",
     "MO-013"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "470212d: use case + layar Home/Transaksi/Form/Periode di repository nyata; bukti emulator (buat/ubah/hapus, bertahan setelah force-stop, total benar); jest 247; QA verifikasi AC (HO-0198)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -977,8 +977,8 @@ window.LT_DATA = {
    "depends": [
     "MO-037"
    ],
-   "status": "Todo",
-   "evidence": "Diskop ulang DevOps: file WebView hanya muncul di debug (release fresh install bersih, `adb root`); tandai entri allowlist debug-only; tambah kode hapus hanya bila OPS-008 menemukannya di release",
+   "status": "Done",
+   "evidence": "2 entri WebView ditandai debug-only; release bersih (PRV-13 PASS)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1000,10 +1000,10 @@ window.LT_DATA = {
    "title": "Desain state peluncuran `DB_SCHEMA_TOO_NEW` (downgrade diblokir)",
    "owner": "lt-ux-designer",
    "depends": [],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "onboarding.md §6 DbSchemaTooNew (hanya tombol Google Play, tanpa reset/tulis DB); MICROCOPY rev 6; review OPS/REL",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "QA-017",
@@ -1012,8 +1012,8 @@ window.LT_DATA = {
    "depends": [
     "MO-054"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "PER-02 20/20 (API 24) + 20/20 (API 37); PER-04 PASS di build R8 API 25 (DB terbuka, data bertahan); unit payment/delete-all butuh hook MO-070",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1024,8 +1024,8 @@ window.LT_DATA = {
    "depends": [
     "MO-011"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "470212d: m004 (F1 trigger + backfill UTC; F2 `checkAllocation` + guard; E1/E2), 13/13 tes; re-check BE (HO-0196)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1045,6 +1045,87 @@ window.LT_DATA = {
   {
    "id": "MO-058",
    "title": "Tambah ikon `hourglass_empty`, `file_download_off` ke subset font",
+   "owner": "lt-mobile-engineer",
+   "depends": [],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "MO-060",
+   "title": "Aturan teks besar UX-005: app bar (L1), tab `nav.tab.*` + ikon saja ≥1.3 (L2), ListRow bertumpuk (L3), ConfirmDialog scroll (L4), `app.shortName`",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "UX-005"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "MO-061",
+   "title": "Polesan S3 UX-005 (F8–F14) + F6/F7 (baris preferensi bisa ditekan, picker mata uang nama+kode 56dp)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "UX-005"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "MO-064",
+   "title": "Seed kategori bawaan saat onboarding selesai (`default_key`, label via key)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "UX key `category.default.*`"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-065",
+   "title": "Layar Settings → Kategori: tambah, ubah nama, arsip, pulihkan",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-014"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-066",
+   "title": "ADR + date picker native untuk form transaksi, filter, periode kustom",
+   "owner": "lt-mobile-engineer",
+   "depends": [],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "MO-067",
+   "title": "Ringkasan split di Home, baris piutang/utang di laporan, DraftBanner",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-015",
+    "MO-016"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-070",
+   "title": "Hook debug kill setelah statement ke-n dalam UoW (payment, delete-all, wipe) untuk PER-02 & PRV-14",
    "owner": "lt-mobile-engineer",
    "depends": [],
    "status": "Todo",
@@ -1113,8 +1194,8 @@ window.LT_DATA = {
     "MO-031",
     "MO-017"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "Generator set OCR + dev set seed 1001 (deterministik, tidak di-commit), `score.py --selftest` PASS; pengukuran gate menunggu parser MO-031",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -1188,8 +1269,8 @@ window.LT_DATA = {
    "depends": [
     "MO-030"
    ],
-   "status": "Review",
-   "evidence": "Probe PDF di process `:pdf` (API < 26); D5: encrypted → 2 hal → truncated → 2 hal tanpa crash, build kontrol crash (SIGSEGV) → fix terbukti; QA verifikasi ulang API 24/25",
+   "status": "Done",
+   "evidence": "**D-1 CLOSED** oleh QA (`QA/reports/2026-11-23-cycle6-verification.md` §1): API 24/25/37, 10 putaran × 8 PDF rusak, 0 crash, 0 tombstone baru; build kontrol crash di API 25",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -1211,6 +1292,31 @@ window.LT_DATA = {
    "owner": "lt-qa-engineer",
    "depends": [
     "MO-031"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F3 — Bill & receipt",
+   "ready": false
+  },
+  {
+   "id": "MO-068",
+   "title": "**F-R8-1 (S2, blocker G3):** keep rule R8 untuk ComponentRegistrar ML Kit; bukti OCR jalan di build rilis",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-031"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F3 — Bill & receipt",
+   "ready": false
+  },
+  {
+   "id": "MO-069",
+   "title": "Pembersihan `files/receipts/` saat launch terhadap tabel lampiran (D-QA-C6-01, S3)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-031",
+    "MO-037"
    ],
    "status": "Todo",
    "evidence": "",
@@ -1278,7 +1384,7 @@ window.LT_DATA = {
     "UX-007"
    ],
    "status": "In progress",
-   "evidence": "`QA/cases/privacy-claims.md` PRV-01..32 (klaim policy + C1–C5); dijalankan saat RC",
+   "evidence": "`QA/reports/G5-template.md` (tabel residual + D-3); `privacy-claims.md` rev; PRV-13 PASS, PRV-14 10/10 (atomisitas wipe belum terbukti)",
    "section": "F5 — Hardening",
    "ready": false
   },
@@ -1342,8 +1448,8 @@ window.LT_DATA = {
     "REL-003",
     "HUM-002"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "`RELEASE/G6-GO-NO-GO.md` (template owner, id); TRACKS §3 memakai Group & Form aktif; ROLLBACK.md belum",
    "section": "F6 — Store release",
    "ready": false
   },
@@ -1420,6 +1526,18 @@ window.LT_DATA = {
    ],
    "status": "Todo",
    "evidence": "",
+   "section": "F6 — Store release",
+   "ready": false
+  },
+  {
+   "id": "REL-009",
+   "title": "Inventaris lisensi pihak ketiga + laporan lisensi transitif npm/Gradle sebelum G6",
+   "owner": "lt-release-manager",
+   "depends": [
+    "MO-048"
+   ],
+   "status": "In progress",
+   "evidence": "`RELEASE/LICENSES.md`",
    "section": "F6 — Store release",
    "ready": false
   },
@@ -2617,9 +2735,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "UX-006, HO-0075",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Baris 1, 10, 13 diterapkan; link policy di Settings › About, sheet R8 dan ML Kit (`/privacy/`, `/privacy/id/`); `settings.developer` (\"Made by lordtetsu\") opsional ditambahkan — perlu disamakan ejaannya dengan `LordTetsu`.",
-   "response": ""
+   "response": "`settings.developer` \"Made by LordTetsu\"/\"Dibuat oleh LordTetsu\" cocok dengan nama developer Play & policy §1/§13."
   },
   {
    "id": "HO-0102",
@@ -2749,9 +2867,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "REL-001, REL-003",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "Review dokumen signing PASS. Opsional R1: header TRACKS §6 → \"Rev 3 (HO-0079, DEC-T-071)\". Daftar host ML Kit untuk DATA_SAFETY §4 datang dari hasil OPS-005. Track open testing tidak dipakai sampai G6.",
-   "response": ""
+   "response": "Header TRACKS §6 \"Rev 3 (HO-0079, DEC-T-071)\"; track open testing tetap tidak dipakai."
   },
   {
    "id": "HO-0114",
@@ -2837,9 +2955,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "MO-010, MO-030",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "R8 ON untuk release; build internal pertama wajib cek DB terbuka. Lisensi: op-sqlite MIT, SQLCipher Community BSD-style, OpenSSL Apache-2.0. Permission merged release: INTERNET + DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION saja.",
-   "response": ""
+   "response": "R8 ON & lisensi di `RELEASE/LICENSES.md`; cek DB-open build internal pertama = CHECKLIST A3."
   },
   {
    "id": "HO-0122",
@@ -2914,9 +3032,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "HUM-018, HO-0101",
    "date": "2026-11-20",
-   "status": "open",
+   "status": "closed",
    "ask": "`settings.developer` kini \"Made by LordTetsu\"/\"Dibuat oleh LordTetsu\"; perbarui ejaan di `RELEASE/reviews/MICROCOPY-legal.md:30`.",
-   "response": ""
+   "response": "MICROCOPY-legal.md baris 30 kini \"LordTetsu\"; TRACKS §1/§2 juga."
   },
   {
    "id": "HO-0129",
@@ -3013,9 +3131,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "MO-030, HO-0074",
    "date": "2026-11-21",
-   "status": "open",
+   "status": "closed",
    "ask": "Permission merged di ADR-MO-005 §6: release kini juga `ACCESS_NETWORK_STATE` (normal, telemetri ML Kit); AAB +19,0 MB; FileProvider `${applicationId}.fileprovider`; CAMERA & AD_ID dihapus dengan `tools:node=\"remove\"`.",
-   "response": ""
+   "response": "PERMISSIONS §1: INTERNET, ACCESS_NETWORK_STATE, DYNAMIC_RECEIVER; CAMERA/AD_ID dihapus `tools:node=\"remove\"`."
   },
   {
    "id": "HO-0138",
@@ -3068,9 +3186,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "REL-008",
    "date": "2026-11-21",
-   "status": "open",
+   "status": "closed",
    "ask": "Ubah baris ACCESS_NETWORK_STATE di `RELEASE/play/PERMISSIONS.md` menjadi terverifikasi (REVIEW-ADR-MO-005 §1, aapt2 pada APK rilis); policy, Data safety dan `privacy.mlkit.note` tidak perlu berubah.",
-   "response": ""
+   "response": "ACCESS_NETWORK_STATE terverifikasi (REVIEW-ADR-MO-005 §1); policy/Data safety tidak berubah."
   },
   {
    "id": "HO-0143",
@@ -3101,9 +3219,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "HUM-006",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Cek 6 baris yang sama: `dataDelete.step1.*` id tetap selaras dengan privacy policy id §7, `onboarding.localOnly.loss` dengan §2.",
-   "response": ""
+   "response": "6 baris LEGAL id disetujui terhadap policy §2/§7/§8 en+id; tanpa rewrite."
   },
   {
    "id": "HO-0146",
@@ -3156,9 +3274,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "HUM-019, C3",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Owner menerima residual uji D2D nyata (DEC-T-121). Tandai kasus PRV terkait D2D nyata sebagai residual diterima (bukan Blocked), sisakan cek konfigurasi + simulasi emulator.",
-   "response": ""
+   "response": "R-E4/PRV-03 kini \"residual diterima (DEC-T-121)\"."
   },
   {
    "id": "HO-0151",
@@ -3189,9 +3307,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "HO-0107, HO-0071, HO-0112",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Hook debug: `adb shell am start -d \"'ltdebug://db/<open|roundtrip|counts|bench|wipe|fault?read=1&write=full|io&latency=<ms>&attach=1>'\"` (tag `[MO-011]`); broadcast `-n com.lord.expenseTracker/.vault.DebugHooksReceiver --es cmd <files|aliases|unwrap-fault-on|unwrap-fault-off>` (tag `LtDebug`). Jalankan TC-SPL-04-05, PRV-13, PRV-14, langkah alias.",
-   "response": ""
+   "response": "PRV-13 PASS (release tanpa WebView), PRV-14 10/10 (atomisitas wipe belum), alias PASS, TC-SPL-04-05 Blocked (belum ada UI hapus bill), orphan S3 dikonfirmasi."
   },
   {
    "id": "HO-0154",
@@ -3222,9 +3340,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-004, UX-005",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Review theme & component kit di `MOBILE/src/presentation/` terhadap TOKENS §7 dan COMPONENTS #4/#17/#33/#35–#38, dengan screenshot dua skema warna di emulator.",
-   "response": ""
+   "response": "Lulus dengan perbaikan F1–F16 (`DESIGN/reviews/UX-005-design-review.md`); S2 teks besar L1–L4 + F6/F7 wajib."
   },
   {
    "id": "HO-0157",
@@ -3277,9 +3395,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "HO-0134",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Cek `dataDelete.step1.bodyNoExport` dan label `state.dbKeyMissing.reset` \"Reset data aplikasi\" sesuai privacy policy §7.",
-   "response": ""
+   "response": "`bodyNoExport` & \"Reset data aplikasi\" disetujui; policy tayang tidak perlu diubah, dengan syarat cakupan reset = Hapus semua (QA)."
   },
   {
    "id": "HO-0162",
@@ -3288,9 +3406,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "QA-004, ST-RCP-01 AC5",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Assert \"key sendiri\" AC5 via `dialog-receipt-error-<reason>`; hook state DB di onboarding.md & README §2.2; test gagal bila `db-key-missing-reset` muncul sebelum retry gagal atau hook reset muncul di `db-open-failed-screen`.",
-   "response": ""
+   "response": "PER-07 dijalankan: reset tak pernah muncul sebelum retry gagal / di DbOpenFailed."
   },
   {
    "id": "HO-0163",
@@ -3376,9 +3494,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-056, D-1",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Aturan lulus D-1 = ST-RCP-02 AC3: tidak ada PDF gagal yang membuat render berikutnya crash di API 24–25 (korpus QA + ≥3 PDF rusak, 10 putaran bergantian). Fallback: sembunyikan PDF di API 24–25.",
-   "response": ""
+   "response": "Aturan lulus D-1 dicatat; QA memverifikasi → CLOSED."
   },
   {
    "id": "HO-0171",
@@ -3387,9 +3505,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-004, QA-005, G3/G5",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "(1) Set OCR QA-004 sesuai ST-RCP-03 AC1 (sintetis, generator di-commit, set gate seed baru ≥30, 40% bersih/60% buram, ≥1/3 dua kolom, skor total eksak); (2) uji ST-RCP-02 AC3; (3) salin tabel residual RELEASE_PLAN ke verdict G5 (copyBounded JVM & D4 low_ram wajib).",
-   "response": ""
+   "response": "Generator set OCR + dev set deterministik; AC3; tabel residual di template G5; CopyBoundedTest hijau."
   },
   {
    "id": "HO-0172",
@@ -3409,9 +3527,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "G6, REL-005",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Ringkasan go/no-go G6 wajib memuat tabel residual RELEASE_PLAN (R-E1..R-E7, DEC-T-107, DEC-T-121, D-2) dengan status; pre-launch report = bukti R-E2 (0 error aksesibilitas P0) & R-E3 (cold start perangkat nyata).",
-   "response": ""
+   "response": "`RELEASE/G6-GO-NO-GO.md` (id) §0–§7 termasuk tabel residual, EXC-OPS-001, statistik closed test, baris keputusan HUM-008."
   },
   {
    "id": "HO-0174",
@@ -3420,9 +3538,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "BE-006, MO-059",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Sebelum freeze: F1 m004 `payment_event.occurred_on` (GLOB) + `occurred_tz` NOT NULL; F2 `allocation_input` bertipe `{items:{split}[], components}` (A1), quantum dari metadata tersimpan, guard simpan menjalankan `allocateBill` dan menolak bila beda (A3), tolak null (A4). Should: E1 enqueue append `bill_revision`, E2 `insertMany` enqueue hanya baris yang masuk.",
-   "response": ""
+   "response": "m004 F1/F2 + E1/E2 diimplementasikan (`migration004.test.ts`); kembali ke BE untuk re-check (HO-0192)."
   },
   {
    "id": "HO-0175",
@@ -3442,9 +3560,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "BE-006, I5",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambah kasus: revisi yang `allocation_input`-nya tidak mereproduksi share tersimpan ditolak; pembayaran 23:30 Asia/Jakarta tetap tanggal lokal tersimpan saat dilihat di Asia/Tokyo (G-7).",
-   "response": ""
+   "response": "PER-05/06 lulus di level Jest (`QA/tests/jest/ho0176.qa.test.ts` 3/3); langkah perangkat menunggu UI bill/payment."
   },
   {
    "id": "HO-0177",
@@ -3453,9 +3571,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-046 D2, MO-055",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "(1) D2: perbaiki komentar VaultModule (\"R8 folds it to null\" salah); opsional pindahkan seam ke `internal object` / guard `BuildConfig.DEBUG`. (2) MO-055: tandai 2 entri WebView di `FRESH_INSTALL_ALLOWLIST` debug-only; tambah clear hanya bila OPS-008 menemukannya di release.",
-   "response": ""
+   "response": "D2: komentar diperbaiki + guard `BuildConfig.DEBUG`; MO-055: entri WebView debug-only."
   },
   {
    "id": "HO-0178",
@@ -3464,9 +3582,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "PRV-25, PRV-13, D-2, D-3",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "PRV-25 = \"grep 0; kemampuan native = residual D-3\" (bukan Fail); PRV-13 menilai build rilis tanpa entri WebView; D-2 di REVIEW-image-caps §2.3; fix D-1 harus lulus encrypted→valid dan truncated→valid 3/3 di D5.",
-   "response": ""
+   "response": "PRV-25 = grep 0 PASS + residual D-3; PRV-13 dinilai di release; D-2 di tabel G5; aturan 3/3 D-1 terpenuhi."
   },
   {
    "id": "HO-0179",
@@ -3497,9 +3615,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-054, QA-017",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Jalankan PER-02 (kill -9 di tengah UoW ×20) & PER-04 di matriks Anda terhadap composition root; hook `unwrap-fault-on` + `ltdebug://db/reload`, `DebugDeleteKekReceiver`.",
-   "response": ""
+   "response": "PER-02 20/20 (API 24 & 37), PER-04 PASS (R8 API 25), PER-07 PASS."
   },
   {
    "id": "HO-0182",
@@ -3508,9 +3626,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-056",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Ulang D5 dengan fixture Anda (encrypted, corrupt, 2 halaman, beberapa siklus) di API 24 dan 25; konfirmasi API ≥26 tidak berubah.",
-   "response": ""
+   "response": "**D-1 CLOSED**: API 24/25/37, 10 putaran, 0 crash, 0 tombstone baru."
   },
   {
    "id": "HO-0183",
@@ -3530,9 +3648,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-054, HO-0159",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Review DbKeyMissing/DbOpenFailed terhadap onboarding §4–5 (deviasi: 2 ikon pengganti, banner inline, testID loading di wrapper, picker mata uang hanya kode, save-failed inline). Di 200% / 360dp: judul app bar patah di tengah kata dan label tab terpotong.",
-   "response": ""
+   "response": "Deviasi diterima; aturan 200%: judul `app.shortName` 2 baris + ellipsis, tab ≤10 karakter & ikon saja ≥1.3; F11/F9/F10/F5 dicatat."
   },
   {
    "id": "HO-0185",
@@ -3543,6 +3661,204 @@ window.LT_DATA = {
    "date": "2026-11-23",
    "status": "open",
    "ask": "CI gitleaks gagal di a9469ee dan 33e0840 karena false positive generic-api-key pada `hw.ramSize=2048` (laporan QA). Orkestrator menambah fingerprint tunggal ke `.gitleaksignore` (DEC-T-136). Review, dan pertimbangkan aturan allowlist sempit untuk pola konfigurasi emulator di `QA/reports/` agar tidak berulang.",
+   "response": ""
+  },
+  {
+   "id": "HO-0186",
+   "from": "lt-release-manager",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-048, REL-009",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Layar lisensi OSS di balik `privacy.licenses.link` (belum ada target) dengan teks dari `RELEASE/LICENSES.md` + laporan lisensi npm/Gradle transitif; tanpa GPL/LGPL/AGPL/unknown atau ditandai ke Release. Memblokir G6, bukan closed test.",
+   "response": ""
+  },
+  {
+   "id": "HO-0187",
+   "from": "lt-release-manager",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-044, EXC-OPS-001",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "EXC-OPS-001 kedaluwarsa 2026-12-20, sebelum closed test (~akhir Mar 2027); MO-044 harus merge sebelum 2026-12-20 atau DevOps mencatat perpanjangan.",
+   "response": ""
+  },
+  {
+   "id": "HO-0188",
+   "from": "lt-release-manager",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "QA-005, HO-0161",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Tambah cek PRV: \"Reset data aplikasi\" dari DbKeyMissing menghapus cakupan yang sama dengan Settings → Hapus semua data (DB, file struk, pengaturan, alias Keystore).",
+   "response": ""
+  },
+  {
+   "id": "HO-0189",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-060, MO-061, UX-005",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Implementasikan UX-005 F1–F14 + COMPONENTS L1–L4, `layout.largeTextScale = 1.3`, bayangan light TOKENS §4.1; hapus komentar shortcut ikon di LaunchScreens. Selesai bila di 200%/360dp tak ada judul patah tengah kata, tak ada label tab ellipsis, baris Preferences bertumpuk, tombol dialog hapus terlihat dengan teks id, plus screenshot emulator.",
+   "response": ""
+  },
+  {
+   "id": "HO-0190",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-057, UX-011",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Implementasikan DbSchemaTooNew (onboarding §6): rute `DB_SCHEMA_TOO_NEW` ke layar ini, `packageName` dari runtime, hook debug menaikkan `user_version`, 13 key rev 6. Selesai bila hanya `db-schema-too-new-update` tampil, file DB tidak berubah, banner noStore muncul bila kedua intent ditolak.",
+   "response": ""
+  },
+  {
+   "id": "HO-0191",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "F6, F7, ST-ONB-02",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Baris Preferences 2–5 bisa ditekan atau tanpa chevron; picker mata uang nama + kode, `a11y.currency.option`, bagian saran, tinggi 56dp. S2 sebelum G5.",
+   "response": ""
+  },
+  {
+   "id": "HO-0192",
+   "from": "lt-ux-designer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "UX-011",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Review `state.dbTooNew.body` & `state.dbTooNew.keep` (MICROCOPY rev 6, kata kehilangan data); konfirmasi DbSchemaTooNew tidak pernah menawarkan reset/ekspor (selaras K1).",
+   "response": ""
+  },
+  {
+   "id": "HO-0193",
+   "from": "lt-ux-designer",
+   "to": "lt-release-manager",
+   "type": "review",
+   "re": "UX-011, REL-004",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Konfirmasi deep link Play dari `packageName` runtime (IDENTITY R3/R6); `app.shortName` \"Split Bill\" sebagai judul in-app; review `state.dbTooNew.keep` terhadap policy §7.",
+   "response": ""
+  },
+  {
+   "id": "HO-0194",
+   "from": "lt-ux-designer",
+   "to": "lt-qa-engineer",
+   "type": "deliverable",
+   "re": "QA-006, UX-011",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Hook baru `db-schema-too-new-screen/-update/-state-error/-keep/-ref` (tanpa retry/reset/dialog-data-delete); label tab kini `nav.tab.*` — pilih tab hanya via testID; tambah cek panjang `nav.tab.*` ≤10 karakter.",
+   "response": ""
+  },
+  {
+   "id": "HO-0195",
+   "from": "lt-ux-designer",
+   "to": "lt-product-manager",
+   "type": "question",
+   "re": "nav.tab.transactions",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Label tab en \"History\" (judul layar tetap \"Transactions\") dan \"Settle up\" agar tidak ellipsis di 360dp. Terima atau usulkan ≤10 karakter.",
+   "response": ""
+  },
+  {
+   "id": "HO-0196",
+   "from": "lt-mobile-engineer",
+   "to": "lt-backend-engineer",
+   "type": "review",
+   "re": "MO-059, BE-006",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Re-check m004 (trigger F1 + backfill UTC; `checkAllocation` F2; E1/E2) dan m005 one-way (`category`, `txn.category_id`/`note`, 4 kolom `preferences`). Tutup BE-006 atau daftar temuan baru.",
+   "response": ""
+  },
+  {
+   "id": "HO-0197",
+   "from": "lt-mobile-engineer",
+   "to": "lt-ux-designer",
+   "type": "request",
+   "re": "MO-014, MO-064",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Tambah key MICROCOPY: kategori bawaan `category.default.<key>` (set expense & income), `prefs.language.device`, label tanggal Dari/Sampai untuk filter & periode kustom, label chip minggu/bulan, format persen baris kategori. Konfirmasi testID filter panel inline `filter-sheet`, pref picker `pref-picker-*`, `category-sheet(-cancel)`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0198",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "MO-014, MO-013, MO-059",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Verifikasi di API 36 & 24 dengan testID: ST-EXP-01 AC1–AC4, ST-EXP-03 AC1–AC2, ST-EXP-04 AC1/AC4/AC5, ST-ONB-02 AC3–AC5. Celah: belum ada kategori bawaan; tanggal diketik `YYYY-MM-DD`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0199",
+   "from": "lt-mobile-engineer",
+   "to": "lt-devops-security",
+   "type": "question",
+   "re": "CI",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Mesin lokal default JVM 11 & jest butuh Node ≥22.13 (node:sqlite); konfirmasi CI mem-pin JDK 17 & Node 22.",
+   "response": ""
+  },
+  {
+   "id": "HO-0200",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-068, G3",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "**F-R8-1 (S2, blocker G3):** build R8 rilis 470212d (API 25) mencatat `ComponentDiscovery: Could not instantiate com.google.mlkit.common.internal.CommonComponentRegistrar` (+ VisionCommonRegistrar, TextRegistrar), `NoSuchMethodException: <init> []`. Tambah keep rule (mis. `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }`), warning hilang, `recognize()` sukses di release.",
+   "response": ""
+  },
+  {
+   "id": "HO-0201",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-069",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "**D-QA-C6-01 (S3):** setelah hapus lampiran gagal (`ltdebug://db/fault?attach=1` + pick), `files/receipts/<uuid>.jpg` bertahan 2× relaunch (dan `install -r`); Delete all menghapusnya. Tambah pembersihan saat launch.",
+   "response": ""
+  },
+  {
+   "id": "HO-0202",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-070, PRV-14",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Hook `ltdebug://fault/uow-kill?after=<n>` untuk unit payment, delete-all, wipe; kill berbasis waktu tidak pernah mendarat di dalam unit tersebut.",
+   "response": ""
+  },
+  {
+   "id": "HO-0203",
+   "from": "lt-qa-engineer",
+   "to": "lt-product-manager",
+   "type": "deliverable",
+   "re": "HO-0170, G3",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "D-1 CLOSED di API 24/25/37 → fallback PDF off API 24–25 tidak diperlukan. F-R8-1 adalah blocker G3 baru.",
    "response": ""
   }
  ],
@@ -4884,7 +5200,7 @@ window.LT_DATA = {
    "klass": "one-way",
    "decision": "D-1: probe PDF di process `:pdf` terpisah untuk API < 26 (bukan pre-parse trailer, bukan potong scope)",
    "rationale": "Tanpa dependensi; review DevOps diminta",
-   "status": "Pending",
+   "status": "Accepted (QA: D-1 CLOSED API 24/25/37; review DevOps HO-0183 masih terbuka)",
    "doc": "`PdfProbeProvider.kt`"
   },
   {
@@ -4906,6 +5222,56 @@ window.LT_DATA = {
    "rationale": "False positive; CI a9469ee & 33e0840 gagal karena ini — orkestrator terlambat mendeteksi kegagalan a9469ee; review DevOps",
    "status": "Accepted",
    "doc": "`.gitleaksignore`"
+  },
+  {
+   "id": "DEC-T-137",
+   "date": "2026-11-23",
+   "agent": "lt-mobile-engineer",
+   "klass": "one-way",
+   "decision": "m004: tanggal lokal `payment_event` ditegakkan trigger BEFORE INSERT + backfill tanggal UTC dengan zona `UTC`; m005: tabel `category` (`default_key`), `txn.category_id`/`note`, 4 kolom preferensi",
+   "rationale": "`ADD COLUMN` tak bisa membuang default; tanggal UTC eksak untuk zonanya; review BE (HO-0196)",
+   "status": "Pending",
+   "doc": "`MOBILE/src/infrastructure/db/migrations.ts`"
+  },
+  {
+   "id": "DEC-T-138",
+   "date": "2026-11-23",
+   "agent": "lt-ux-designer",
+   "klass": "two-way",
+   "decision": "Ambang teks besar `layout.largeTextScale = 1.3`: tab & chip app bar ikon saja di atasnya (label TalkBack tetap); judul root = `app.shortName`; label tab pendek `nav.tab.*` (en \"History\", \"Settle up\")",
+   "rationale": "200% terbaca di 360dp tanpa membatasi font scaling",
+   "status": "Accepted",
+   "doc": "COMPONENTS §L1–L4, TOKENS v1.2"
+  },
+  {
+   "id": "DEC-T-139",
+   "date": "2026-11-23",
+   "agent": "lt-ux-designer",
+   "klass": "one-way",
+   "decision": "DbSchemaTooNew hanya menawarkan \"Perbarui app\" (intent Play), tanpa retry/reset/ekspor/tulis DB",
+   "rationale": "Data downgrade tetap utuh; review OPS/REL",
+   "status": "Pending",
+   "doc": "`DESIGN/specs/screens/onboarding.md` §6"
+  },
+  {
+   "id": "DEC-T-140",
+   "date": "2026-11-23",
+   "agent": "lt-release-manager",
+   "klass": "two-way",
+   "decision": "G6 dipisah: CHECKLIST teknis per AAB + ringkasan owner `G6-GO-NO-GO.md`; tidak ada baris DITERIMA tanpa entri DECISION_LOG; privacy policy tayang tetap; layar lisensi memblokir G6 tetapi tidak closed test",
+   "rationale": "Kewajiban atribusi berlaku untuk distribusi publik",
+   "status": "Accepted",
+   "doc": "`RELEASE/CHECKLIST.md`, `RELEASE/G6-GO-NO-GO.md`"
+  },
+  {
+   "id": "DEC-T-141",
+   "date": "2026-11-23",
+   "agent": "lt-qa-engineer",
+   "klass": "gate",
+   "decision": "D-1 CLOSED (ST-RCP-02 AC3 terpenuhi di API 24/25/37); fallback PDF off API 24–25 tidak diperlukan. F-R8-1 (ML Kit registrar terhapus R8) dicatat sebagai blocker G3 provisional",
+   "rationale": "Bukti `QA/reports/2026-11-23-cycle6-verification.md`",
+   "status": "Accepted",
+   "doc": "DECISIONS-cycle5 P5-2"
   }
  ],
  "worklog": [
@@ -5016,6 +5382,16 @@ window.LT_DATA = {
     "**Blocker freeze baru:** F1/F2 migrasi (→ MO-059, sebelum rilis v1.0).",
     "Handoff HO-0169..0184; 21 ditutup. Keputusan s.d. DEC-T-135. Owner gate opsional baru: HUM-021, HUM-022.",
     "**CI:** gitleaks false positive (`hw.ramSize=2048`) membuat CI a9469ee/33e0840 gagal; fingerprint ditambahkan (DEC-T-136, HO-0185)."
+   ]
+  },
+  {
+   "title": "2026-11-23 · Siklus 6 (menuju G2)",
+   "items": [
+    "**Gelombang A:** lt-mobile-engineer (MO-059 migrasi 004 F1/F2, MO-014 expense/income slice, sisa MO-013, D2/MO-055), lt-qa-engineer (verifikasi D-1 API 24/25/37, PER-02/04, TC-SPL-04-05/PRV-13/14, kasus BE, generator set OCR G3, template G5), lt-ux-designer (UX-005 design review di emulator, review layar key DB + perbaikan 200%, UX-011 DB_SCHEMA_TOO_NEW), lt-release-manager (9 handoff dokumen, template go/no-go G6, lisensi).",
+    "**Emulator:** Mobile 5556 (lt-api36), QA 5554 + 5560 (+5562 API 25 bila bisa), UX 5558 (lt-api36-lowram).",
+    "**QA terhenti** (API ENOTFOUND, bukan kegagalan tes) di tengah gelombang A; pekerjaan parsial disimpan (lt-api25, generator PDF rusak, set OCR, tool persistence). QA dijalankan ulang dengan cakupan sempit untuk menyelesaikan verdict D-1, PER-02/04, PRV & laporan.",
+    "**Gelombang A siklus 6 selesai:** MO-059/MO-014/MO-013 Review (fitur pengeluaran & pemasukan berjalan di emulator); **D-1 CLOSED**; PER-02 20/20 ×2, PER-04 PASS (R8), PRV-13 PASS; UX-005 & UX-011 Done; template go/no-go G6. Blocker G3 baru: **F-R8-1** (ML Kit di R8). Temuan S3: file struk yatim (MO-069).",
+    "Handoff HO-0186..0203; 22 ditutup. Keputusan s.d. DEC-T-141. Dev set OCR di-gitignore (dibuat ulang dari seed)."
    ]
   }
  ]

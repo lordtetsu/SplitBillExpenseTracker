@@ -89,3 +89,10 @@ Satu entri per siklus orkestrator.
 - **Blocker freeze baru:** F1/F2 migrasi (→ MO-059, sebelum rilis v1.0).
 - Handoff HO-0169..0184; 21 ditutup. Keputusan s.d. DEC-T-135. Owner gate opsional baru: HUM-021, HUM-022.
 - **CI:** gitleaks false positive (`hw.ramSize=2048`) membuat CI a9469ee/33e0840 gagal; fingerprint ditambahkan (DEC-T-136, HO-0185).
+
+## 2026-11-23 · Siklus 6 (menuju G2)
+- **Gelombang A:** lt-mobile-engineer (MO-059 migrasi 004 F1/F2, MO-014 expense/income slice, sisa MO-013, D2/MO-055), lt-qa-engineer (verifikasi D-1 API 24/25/37, PER-02/04, TC-SPL-04-05/PRV-13/14, kasus BE, generator set OCR G3, template G5), lt-ux-designer (UX-005 design review di emulator, review layar key DB + perbaikan 200%, UX-011 DB_SCHEMA_TOO_NEW), lt-release-manager (9 handoff dokumen, template go/no-go G6, lisensi).
+- **Emulator:** Mobile 5556 (lt-api36), QA 5554 + 5560 (+5562 API 25 bila bisa), UX 5558 (lt-api36-lowram).
+- **QA terhenti** (API ENOTFOUND, bukan kegagalan tes) di tengah gelombang A; pekerjaan parsial disimpan (lt-api25, generator PDF rusak, set OCR, tool persistence). QA dijalankan ulang dengan cakupan sempit untuk menyelesaikan verdict D-1, PER-02/04, PRV & laporan.
+- **Gelombang A siklus 6 selesai:** MO-059/MO-014/MO-013 Review (fitur pengeluaran & pemasukan berjalan di emulator); **D-1 CLOSED**; PER-02 20/20 ×2, PER-04 PASS (R8), PRV-13 PASS; UX-005 & UX-011 Done; template go/no-go G6. Blocker G3 baru: **F-R8-1** (ML Kit di R8). Temuan S3: file struk yatim (MO-069).
+- Handoff HO-0186..0203; 22 ditutup. Keputusan s.d. DEC-T-141. Dev set OCR di-gitignore (dibuat ulang dari seed).

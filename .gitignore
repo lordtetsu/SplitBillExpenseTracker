@@ -69,3 +69,6 @@
 
 # Watchman transient cookies
 **/.watchman-cookie-*
+
+# Generated OCR dev/gate sets (regenerate from seed, see QA/tools/ocr-set/README.md)
+QA/fixtures/ocr-set/

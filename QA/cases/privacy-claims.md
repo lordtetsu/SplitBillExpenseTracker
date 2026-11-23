@@ -1,6 +1,6 @@
 # Test cases — Privacy-policy claims (G5 regression, HO-0076)
 
-**Owner:** lt-qa-engineer · **Rev:** 2 (HO-0135, DEC-T-107), 2026-11-23 · **Gate:** G5 (QA-005), repeated at every RC and on any change to the manifest, Gradle dependencies, storage or delete code.
+**Owner:** lt-qa-engineer · **Rev:** 3 (HO-0150/DEC-T-121, HO-0178), 2026-11-23 · Rev 2 (HO-0135, DEC-T-107) · **Gate:** G5 (QA-005), repeated at every RC and on any change to the manifest, Gradle dependencies, storage or delete code.
 **Sources:** privacy policy v1.0 (`RELEASE/site/privacy/index.html`, id version alongside), DevOps build conditions C1–C5 (`INFRA/security/REVIEW-privacy-policy.md` §4), ST-SPL-04 AC5, ST-RCP-01 AC6, ST-RCP-0x AC5 (no receipt egress).
 
 **Rule.** These cases test what the published policy promises. If one fails, the build does not ship until the code is fixed **or** the policy (and Data safety) is updated first (C-conditions, §4 of the review). QA cannot accept the risk; PM + owner can, and it must be logged.
@@ -71,7 +71,7 @@ Expected: `backupnow` reports that backup is not allowed or that there is no dat
 
 Expected: onboarding shows, Transactions is empty, and no "QA-" text appears anywhere.
 
-D2D with a real second device (Smart Switch or the Pixel transfer flow) is **manual and Blocked** until a second phone is available. Static PRV-01 covers it; record it as a known gap in the G5 report.
+**Real device-to-device transfer = accepted residual (DEC-T-121, owner, HO-0150; TEST_STRATEGY §6.1 R-E4).** Google D2D and Samsung Smart Switch with a real second phone are **not** tested and are reported as *Accepted residual*, never as Blocked or Fail. What remains gating: PRV-01 (static `dataExtractionRules` / `fullBackupContent` on the RC AAB), PRV-02 and this case on the emulator, plus the emulator simulation in OPS-005-PLAN §6.4 rev 2 (`bmgr` with the **local transport**, `adb shell bmgr transport com.android.localtransport/.LocalTransport`, then `bmgr backupnow $PKG` and an inspection of `/data/cache/backup` or the transport output: no file of `$PKG` appears). If the local transport is not available on the image, that sub-step is Blocked (not the case).
 
 ## S2 — Delete one and delete all leave no files (C5)
 
@@ -113,6 +113,7 @@ adb logcat -d | grep -E "QA-(NOTE|BILL)" | wc -l
 ```
 Expected:
 - The app returns to onboarding.
+- **Judged on the release build (HO-0178, DevOps HO-0152).** On a debug build, `app_webview/…` and `shared_prefs/WebViewChromiumPrefs.xml` appear on a fresh install (CookieManager created lazily by RN dev tooling); they are allowed **in debug only** and are listed as such in MO-055's `FRESH_INSTALL_ALLOWLIST`. On the release build, any WebView entry is a **Fail**. On a non-debuggable build, take `inv` with `adb root` (emulator `google_apis`): `adb shell "cd /data/data/$PKG && find . -type f -exec ls -ln {} \\;"`.
 - `inv2.txt` contains **only** the files a fresh install creates on first launch. MO-037 must publish that allowlist; until it does, compare with `inv` taken right after a fresh install and onboarding (`inv_fresh.txt`), so `diff inv_fresh.txt inv2.txt` lists only size or time changes.
 - No attachment, export temp file, draft or OCR cache is left.
 - The DB key is rotated or removed. Verify through the debug hook: the old key alias is gone, and relaunching does **not** show DbKeyMissing.
@@ -185,7 +186,9 @@ Expected: 0 hits for markers or amounts (review any number hits by hand), and no
 grep -rnE "loadExtension|load_extension" MOBILE/src | wc -l                         # app code
 unzip -o -q <release apk> 'lib/arm64-v8a/libop-sqlite.so' -d /tmp/x && strings /tmp/x/lib/arm64-v8a/libop-sqlite.so | grep -xE "load_extension"   # native library
 ```
-Expected: the source grep is `0`. **That grep alone is not enough.** op-sqlite 19.0.5 calls `sqlite3_enable_load_extension(db, 1)` on every connection it opens, unless it is built with `OP_SQLITE_USE_PHONE_VERSION` (`cpp/OPBridge.cpp`). That call also turns on the SQL function `load_extension()`, which a SQL-injection bug could reach. So the native check must show either that `SQLITE_OMIT_LOAD_EXTENSION` is in the build flags (the string `load_extension` is then absent from the `.so`), or that the app turns extension loading off after opening the DB. DevOps-Sec decides which (finding QA-F-01, 2026-11-23).
+**Verdict rule (HO-0178, DevOps ruling on D-3):** PRV-25 = **Pass** when the source grep is `0`. The native capability (op-sqlite enabling `load_extension` on each connection) is **residual D-3, Low** (REVIEW-cycle5 §2.3: `SQLITE_DIRECTONLY`, only constant or bound SQL) and is reported as a residual next to the verdict, **not** as a Fail. It reopens as a Fail if any dynamic SQL string reaches `execute` (see `sqlSafety.test.ts`) or DevOps lifts the residual.
+
+Background (rev 2): the source grep must be `0`. **That grep alone is not enough.** op-sqlite 19.0.5 calls `sqlite3_enable_load_extension(db, 1)` on every connection it opens, unless it is built with `OP_SQLITE_USE_PHONE_VERSION` (`cpp/OPBridge.cpp`). That call also turns on the SQL function `load_extension()`, which a SQL-injection bug could reach. So the native check must show either that `SQLITE_OMIT_LOAD_EXTENSION` is in the build flags (the string `load_extension` is then absent from the `.so`), or that the app turns extension loading off after opening the DB. DevOps-Sec decides which (finding QA-F-01, 2026-11-23).
 
 ## S4 — No dangerous permission (C4)
 
