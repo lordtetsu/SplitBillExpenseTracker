@@ -56,6 +56,12 @@ describe('shadow(level) (§4.1: never both)', () => {
 
   test('API >= 28 and iOS use boxShadow only', () => {
     expect(shadow('card', 'android', 28)).toEqual({boxShadow: '0 1px 2px rgba(0,0,0,0.05)'});
-    expect(shadow('fabGlow', 'ios', '18.0')).toEqual({boxShadow: '0 4px 16px rgba(107,216,203,0.35)'});
+    expect(shadow('fabGlow', 'ios', '18.0', 'dark')).toEqual({boxShadow: '0 4px 16px rgba(107,216,203,0.35)'});
+  });
+
+  test('light scheme uses the lighter v1.2 values (UX-005 F12)', () => {
+    expect(shadow('appBar', 'android', 36, 'light')).toEqual({boxShadow: '0 1px 8px rgba(15,23,42,0.08)'});
+    expect(shadow('sheet', 'android', 36, 'light')).toEqual({boxShadow: '0 -4px 16px rgba(2,6,23,0.16)'});
+    expect(shadow('sheet', 'android', 36, 'dark')).toEqual({boxShadow: '0 -4px 16px rgba(2,6,23,0.40)'});
   });
 });

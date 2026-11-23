@@ -179,7 +179,7 @@ describe('Settings preferences (MO-013, ONB §2–3)', () => {
     expect(text(r, 'snackbar')).toContain('Saved');
 
     await press(r, 'settings-language');
-    await press(r, 'pref-picker-row-1'); // Bahasa Indonesia
+    await press(r, 'pref-picker-row-2'); // Bahasa Indonesia (row 0 = follow phone, stored NULL)
     expect(text(r, 'settings-language')).toContain('Bahasa aplikasi');
 
     // No data yet: saved directly.

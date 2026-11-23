@@ -120,17 +120,19 @@ export const layout = {
   tabBarHeight: 64,
   minTouchTarget: 48,
   buttonHeight: 48,
+  /** COMPONENTS L1–L4: at or above this font scale, layouts switch (icon-only tabs, stacked rows). */
+  largeTextScale: 1.3,
 } as const;
 export const radius = {xxs: 2, xs: 4, md: 8, lg: 12, full: 9999} as const;
 export const iconSize = {sm: 16, md: 20, lg: 24} as const;
 
 // Each level holds both values; apply ONE via shadow(level) (§4.1). Components never read this directly.
 export const elevation = {
-  card: {boxShadow: '0 1px 2px rgba(0,0,0,0.05)', elevation: 1},
-  appBar: {boxShadow: '0 1px 8px rgba(0,0,0,0.25)', elevation: 4},
-  tabBar: {boxShadow: '0 -1px 12px rgba(0,0,0,0.35)', elevation: 8},
-  sheet: {boxShadow: '0 -4px 16px rgba(2,6,23,0.40)', elevation: 12},
-  fabGlow: {boxShadow: '0 4px 16px rgba(107,216,203,0.35)', elevation: 6},
+  card: {boxShadow: '0 1px 2px rgba(0,0,0,0.05)', boxShadowLight: '0 1px 2px rgba(0,0,0,0.05)', elevation: 1},
+  appBar: {boxShadow: '0 1px 8px rgba(0,0,0,0.25)', boxShadowLight: '0 1px 8px rgba(15,23,42,0.08)', elevation: 4},
+  tabBar: {boxShadow: '0 -1px 12px rgba(0,0,0,0.35)', boxShadowLight: '0 -1px 12px rgba(15,23,42,0.10)', elevation: 8},
+  sheet: {boxShadow: '0 -4px 16px rgba(2,6,23,0.40)', boxShadowLight: '0 -4px 16px rgba(2,6,23,0.16)', elevation: 12},
+  fabGlow: {boxShadow: '0 4px 16px rgba(107,216,203,0.35)', boxShadowLight: '0 4px 16px rgba(0,106,97,0.20)', elevation: 6},
 } as const;
 export type ElevationLevel = keyof typeof elevation;
 

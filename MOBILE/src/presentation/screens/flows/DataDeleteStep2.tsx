@@ -45,8 +45,17 @@ export function DataDeleteStep2({onCancel, onConfirm}: Props) {
             loadingLabel={t('dataDelete.deleting')}
             onPress={confirm}
           />
+          {/* F14: a disabled button says why (flows README §2). */}
+          {!matches && !deleting ? (
+            <AppText variant="caption" color="onSurfaceVariant" style={styles.reason}>
+              {t('dataDelete.step2.title')}
+            </AppText>
+          ) : null}
         </View>
       }>
+      <AppText variant="bodyMdStrong" importantForAccessibility="no">
+        {t('dataDelete.step2.title')}
+      </AppText>
       <TextInput
         testID="settings-delete-step2-field-word"
         value={word}
@@ -71,5 +80,6 @@ export function DataDeleteStep2({onCancel, onConfirm}: Props) {
 }
 
 const styles = StyleSheet.create({
+  reason: {marginTop: space.xs},
   input: {minHeight: layout.minTouchTarget, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md},
 });

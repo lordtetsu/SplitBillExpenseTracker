@@ -1,38 +1,99 @@
 // Pushed / modal shells for the remaining v1.0 screen specs (MO-004). Root testIDs and the
 // navigation actions are final; content arrives with the owning task (MO-013..MO-037).
 import React, {useEffect, useState} from 'react';
-import {StyleSheet, TextInput, View} from 'react-native';
+import {Pressable, StyleSheet, TextInput, View} from 'react-native';
 import {loadDraft} from '../../../application/bills';
 import type {BillEditorDraft} from '../../../domain/bill/editor';
 import {listCurrencyCodes} from '../../../domain/money/currency';
 import {useRootNavigation} from '../../../navigation/types';
 import {useAppUi} from '../../appUi';
-import {AppText, Button, EmptyState, ListRow, ScreenFrame} from '../../components';
-import {useI18n} from '../../i18n';
+import {AppText, Button, EmptyState, Icon, ListRow, ScreenFrame} from '../../components';
+import {Language, useI18n} from '../../i18n';
+import currencyNames from '../../i18n/currencyNames.json';
 import {useBillEditor} from '../bill/BillEditorContext';
 import {STEP_ROUTES} from '../bill/common';
 import {useSession} from '../../session';
 import {layout, radius, space, typography, useTheme} from '../../theme';
 import {DataDeleteStep2} from './DataDeleteStep2';
 
-// shortcut: no "Suggested" section or currency names yet (currency-picker spec); codes + search only.
+type NameTable = Record<string, string>;
+const NAMES = currencyNames as {en: NameTable; id: NameTable; symbol: NameTable};
+const nameOf = (code: string, lang: Language) => NAMES[lang][code] ?? NAMES.en[code] ?? code;
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Device-region currency. shortcut: ISO 4217 codes start with the region code, except the euro area; a CLDR region map would cover the rest (XOF etc.). */
+const EURO = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
+function deviceCurrency(): string | null {
+  let region: string | undefined;
+  try {
+    region = /[-_]([A-Z]{2})\b/.exec(Intl.DateTimeFormat().resolvedOptions().locale)?.[1];
+  } catch {
+    return null;
+  }
+  if (!region) {
+    return null;
+  }
+  return EURO.includes(region) ? 'EUR' : listCurrencyCodes().find(c => c.startsWith(region)) ?? null;
+}
+
+/** Row: code (fixed 48dp) · name in UI language · symbol; label a11y.currency.option; ≥56dp (F7). */
+function CurrencyRow({code, testID, selected, onPress}: {code: string; testID: string; selected: boolean; onPress: () => void}) {
+  const {t, language} = useI18n();
+  const {colors} = useTheme();
+  const name = nameOf(code, language);
+  return (
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t('a11y.currency.option', {name, code})}
+      accessibilityState={{selected}}
+      style={({pressed}) => [styles.currencyRow, pressed ? {backgroundColor: colors.surfaceContainerHigh} : null]}>
+      <AppText variant="numeralSm" style={styles.code}>
+        {code}
+      </AppText>
+      <AppText variant="bodyMd" style={styles.flex}>
+        {name}
+      </AppText>
+      {NAMES.symbol[code] ? (
+        <AppText variant="caption" color="onSurfaceVariant">
+          {NAMES.symbol[code]}
+        </AppText>
+      ) : null}
+      {selected ? <Icon name="check" color={colors.primary} /> : null}
+    </Pressable>
+  );
+}
 export function CurrencyPickerScreen() {
-  const {t} = useI18n();
+  const {t, language} = useI18n();
   const {colors} = useTheme();
   const nav = useRootNavigation();
   const {currencyRequest} = useAppUi();
+  const {prefs} = useSession();
   // The caller sets the request right before navigating (base currency, transaction form, filter).
   const [request] = useState(() => currencyRequest.current);
   const [query, setQuery] = useState('');
-  const codes = listCurrencyCodes().filter(c => c.includes(query.trim().toUpperCase()));
+  const q = fold(query.trim());
+  // Code prefix first, then name matches (UI language and English), accent-insensitive.
+  const all = listCurrencyCodes();
+  const codes = q
+    ? [
+        ...all.filter(c => fold(c).startsWith(q)),
+        ...all.filter(c => !fold(c).startsWith(q) && [nameOf(c, language), NAMES.en[c] ?? ''].some(n => fold(n).includes(q))),
+      ]
+    : all;
+  const [device] = useState(deviceCurrency);
+  const suggested = q ? [] : [...new Set([device, prefs.baseCurrency, request?.selected].filter((c): c is string => !!c))];
   const pick = (code: string) => {
     currencyRequest.current = null;
     nav.goBack();
     request?.onPick(code);
   };
   return (
-    <ScreenFrame testID="currency-picker-screen" title={t('currency.picker.title')}>
-      <Button testID="currency-picker-close" variant="text" label={t('common.close')} onPress={() => nav.goBack()} />
+    <ScreenFrame
+      testID="currency-picker-screen"
+      title={t('currency.picker.title')}
+      close={{testID: 'currency-picker-close', onPress: () => nav.goBack()}}>
       <TextInput
         testID="currency-picker-field-search"
         value={query}
@@ -51,15 +112,34 @@ export function CurrencyPickerScreen() {
           compact
         />
       ) : (
-        codes.map((code, i) => (
-          <ListRow
-            key={code}
-            testID={`currency-picker-all-row-${i}`}
-            title={code}
-            selected={code === request?.selected}
-            onPress={() => pick(code)}
-          />
-        ))
+        <>
+          {suggested.length ? (
+            <AppText variant="bodyMdStrong" accessibilityRole="header">
+              {t('currency.picker.suggested')}
+            </AppText>
+          ) : null}
+          {suggested.map((code, i) => (
+            <CurrencyRow
+              key={code}
+              code={code}
+              testID={`currency-picker-suggested-row-${i}`}
+              selected={code === request?.selected}
+              onPress={() => pick(code)}
+            />
+          ))}
+          <AppText variant="bodyMdStrong" accessibilityRole="header">
+            {t('currency.picker.all')}
+          </AppText>
+          {codes.map((code, i) => (
+            <CurrencyRow
+              key={code}
+              code={code}
+              testID={`currency-picker-all-row-${i}`}
+              selected={code === request?.selected}
+              onPress={() => pick(code)}
+            />
+          ))}
+        </>
       )}
     </ScreenFrame>
   );
@@ -182,5 +262,8 @@ export function DeleteStep2Screen() {
 
 const styles = StyleSheet.create({
   banner: {gap: space.sm},
+  currencyRow: {flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.lg},
+  code: {width: 48},
+  flex: {flex: 1},
   search: {minHeight: layout.minTouchTarget, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md},
 });

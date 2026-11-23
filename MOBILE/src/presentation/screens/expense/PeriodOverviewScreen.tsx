@@ -5,6 +5,7 @@ import {StyleSheet, View} from 'react-native';
 import {loadReport, type CategoryLine, type CurrencySection} from '../../../application/report';
 import {ACTIVITY_TABLES} from '../../../application/transactions';
 import {periodOf, rangeOf, shiftPeriod, type DateRange, type PeriodKind} from '../../../domain/shared/period';
+import {isLocalDate} from '../../../domain/shared/sync';
 import type {Category} from '../../../domain/transaction/category';
 import {useRootNavigation} from '../../../navigation/types';
 import {AppText, Button, Chip, Choices, EmptyState, ErrorState, MoneyText, ScreenFrame, TextField} from '../../components';
@@ -60,30 +61,42 @@ export function PeriodOverviewScreen() {
       <AppText variant="bodyMdStrong">{t('report.period')}</AppText>
       <Choices
         options={[
-          {value: 'week' as const, label: f.date(periodOf('week', anchor, f.weekStart).from), testID: 'period-overview-period-week'},
-          {value: 'month' as const, label: monthLabel(anchor, f.locale), testID: 'period-overview-period-month'},
-          {value: 'custom' as const, label: `${f.date(custom.from)} – ${f.date(custom.to)}`, testID: 'period-overview-period-custom'},
+          {value: 'week' as const, label: t('report.period.week'), testID: 'period-overview-period-week'},
+          {value: 'month' as const, label: t('report.period.month'), testID: 'period-overview-period-month'},
+          {value: 'custom' as const, label: t('report.period.custom'), testID: 'period-overview-period-custom'},
         ]}
         selected={mode}
         onSelect={pick}
         wrap
       />
+      {active ? (
+        <AppText testID="period-overview-range" variant="caption" color="onSurfaceVariant">
+          {f.date(active.from)} – {f.date(active.to)}
+        </AppText>
+      ) : null}
       {mode === 'custom' ? (
         <>
           <TextField
             testID="period-overview-field-date-from"
-            label={t('filter.amount.min')}
+            label={t('common.dateFrom')}
             value={custom.from}
             onChangeText={from => setCustom(c => ({...c, from}))}
             keyboardType="numbers-and-punctuation"
-            error={customRange ? undefined : t('txn.error.dateRequired')}
+            error={isLocalDate(custom.from.trim()) ? undefined : t('txn.error.dateRequired')}
           />
           <TextField
             testID="period-overview-field-date-to"
-            label={t('filter.amount.max')}
+            label={t('common.dateTo')}
             value={custom.to}
             onChangeText={to => setCustom(c => ({...c, to}))}
             keyboardType="numbers-and-punctuation"
+            error={
+              !isLocalDate(custom.to.trim())
+                ? t('txn.error.dateRequired')
+                : isLocalDate(custom.from.trim()) && !customRange
+                  ? t('common.dateRange.order')
+                  : undefined
+            }
           />
         </>
       ) : (
@@ -95,9 +108,7 @@ export function PeriodOverviewScreen() {
             label={t('report.period.prev')}
             onPress={() => setRange(r => shiftPeriod(mode, r, -1, f.weekStart))}
           />
-          <AppText variant="bodyMdStrong" style={styles.flex}>
-            {f.date(range.from)} – {f.date(range.to)}
-          </AppText>
+          <View style={styles.flex} />
           <Button
             testID="period-overview-next"
             variant="text"
@@ -130,17 +141,6 @@ export function PeriodOverviewScreen() {
     </ScreenFrame>
   );
 }
-
-// shortcut: period chips are labelled by their dates; UX has no week/month label keys (handoff).
-const monthLabel = (date: string, locale: string) => {
-  try {
-    return new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric', timeZone: 'UTC'}).format(
-      new Date(`${date.slice(0, 7)}-15T12:00:00Z`),
-    );
-  } catch {
-    return date.slice(0, 7);
-  }
-};
 
 function Section({index, section: s, categories}: {index: number; section: CurrencySection; categories: Category[]}) {
   const {t} = useI18n();
@@ -187,17 +187,17 @@ function Section({index, section: s, categories}: {index: number; section: Curre
       {s.lines.map((l, j) => {
         const name = lineLabel(l);
         const amount = f.money(l.totalMinor, s.currency);
+        const percent = percentText(t, l);
         return (
           <View
             key={`${l.kind}-${String(l.categoryId)}`}
             testID={`${id}-category-row-${j}`}
             accessible
-            accessibilityLabel={`${name}, ${amount}, ${l.percent} %`}
+            accessibilityLabel={t('a11y.report.categoryRow', {category: name, amount, percent})}
             style={styles.row}>
             <AppText style={styles.flex}>{name}</AppText>
             <AppText variant="caption" color="onSurfaceVariant">
-              {/* shortcut: percent sign is not localised (no MICROCOPY key); MO-005 formats it per locale. */}
-              {l.percent} %
+              {percent}
             </AppText>
             <MoneyText
               testID={`${id}-category-row-${j}-amount`}
@@ -212,6 +212,12 @@ function Section({index, section: s, categories}: {index: number; section: Curre
     </View>
   );
 }
+
+/** Never "0%" for a category that has spending (report.byCategory.percentLessThanOne). */
+export const percentText = (t: ReturnType<typeof useI18n>['t'], l: Pick<CategoryLine, 'percent' | 'totalMinor'>) =>
+  l.percent === 0 && l.totalMinor > 0n
+    ? t('report.byCategory.percentLessThanOne')
+    : t('report.byCategory.percent', {pct: l.percent});
 
 const styles = StyleSheet.create({
   row: {flexDirection: 'row', alignItems: 'center', gap: space.sm},

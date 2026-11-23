@@ -1,4 +1,5 @@
 import React, {useMemo, useState} from 'react';
+import {StyleSheet, View} from 'react-native';
 import {AppUiProvider} from '../presentation/appUi';
 import {DarkTheme, DefaultTheme, NavigationContainer} from '@react-navigation/native';
 import {BottomTabNavigationOptions, createBottomTabNavigator} from '@react-navigation/bottom-tabs';
@@ -27,23 +28,37 @@ import {
 import {NoticeScreen, PrefsScreen, WelcomeScreen} from '../presentation/screens/onboarding/OnboardingScreens';
 import {useSession} from '../presentation/session';
 import {BillEditorProvider} from '../presentation/screens/bill/BillEditorContext';
-import {layout, typography, useTheme} from '../presentation/theme';
+import {badgeTintAlpha, layout, radius, typography, useLargeText, useTheme, withAlpha} from '../presentation/theme';
 import {MainTabParamList, RootStackParamList, useRootNavigation} from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const TABS = {
-  Home: {icon: 'home', label: 'nav.home', testID: 'tab-home'},
-  Transactions: {icon: 'receipt_long', label: 'nav.transactions', testID: 'tab-transactions'},
-  Split: {icon: 'call_split', label: 'nav.splitBill', testID: 'tab-split'},
-  Settlements: {icon: 'account_balance_wallet', label: 'nav.settlements', testID: 'tab-settlements'},
-  Settings: {icon: 'settings', label: 'nav.settings', testID: 'tab-settings'},
+  Home: {icon: 'home', label: 'nav.tab.home', testID: 'tab-home'},
+  Transactions: {icon: 'receipt_long', label: 'nav.tab.transactions', testID: 'tab-transactions'},
+  Split: {icon: 'call_split', label: 'nav.tab.splitBill', testID: 'tab-split'},
+  Settlements: {icon: 'account_balance_wallet', label: 'nav.tab.settlements', testID: 'tab-settlements'},
+  Settings: {icon: 'settings', label: 'nav.tab.settings', testID: 'tab-settings'},
 } as const satisfies Record<keyof MainTabParamList, {icon: IconName; label: MessageKey; testID: string}>;
 
 // Module-level renderer, not an inline component (MO-002a: react/no-unstable-nested-components).
+// COMPONENTS L2: an active pill behind the icon, so selection is never color-only.
 function tabIcon(name: IconName): BottomTabNavigationOptions['tabBarIcon'] {
-  return ({color}) => <Icon name={name} size={24} color={color} />;
+  return ({color, focused}) => <TabIcon name={name} color={color} focused={focused} />;
+}
+
+function TabIcon({name, color, focused}: {name: IconName; color: string; focused: boolean}) {
+  const {colors} = useTheme();
+  return (
+    <View
+      style={[
+        styles.pill,
+        focused ? {backgroundColor: withAlpha(colors.primary, badgeTintAlpha)} : null,
+      ]}>
+      <Icon name={name} size={24} color={color} allowFontScaling={false} />
+    </View>
+  );
 }
 
 // The Split tab is the FAB entry: it opens the receipt-source sheet and never renders.
@@ -53,8 +68,10 @@ function MainTabs() {
   const {t} = useI18n();
   const {colors} = useTheme();
   const rootNav = useRootNavigation();
+  const large = useLargeText();
   const option = (name: keyof MainTabParamList): BottomTabNavigationOptions => ({
     title: t(TABS[name].label),
+    tabBarAccessibilityLabel: t(TABS[name].label),
     tabBarButtonTestID: TABS[name].testID,
     tabBarIcon: tabIcon(TABS[name].icon),
   });
@@ -65,6 +82,9 @@ function MainTabs() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.onSurfaceVariant,
         tabBarLabelStyle: typography.caption,
+        // L2: icon-only at large text; the label stays as tabBarAccessibilityLabel.
+        tabBarShowLabel: !large,
+        tabBarIconStyle: styles.icon,
         tabBarStyle: {
           minHeight: layout.tabBarHeight,
           backgroundColor: colors.surfaceContainerLowest,
@@ -157,3 +177,8 @@ export default function RootNavigator() {
     </I18nProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  pill: {width: 56, height: 32, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center'},
+  icon: {width: 56, height: 32},
+});

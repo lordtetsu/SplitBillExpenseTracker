@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
-import {AccessibilityInfo, useColorScheme} from 'react-native';
-import {ColorRoles, ColorScheme, colors, motion} from './tokens';
+import {AccessibilityInfo, useColorScheme, useWindowDimensions} from 'react-native';
+import {ColorRoles, ColorScheme, colors, layout, motion} from './tokens';
 
 export * from './tokens';
 export {shadow} from './shadow';
@@ -29,4 +29,9 @@ export function useReducedMotion(): boolean {
 /** Duration to animate with: 0 under reduced motion. */
 export function useMotionDuration(kind: 'fast' | 'base' | 'slow'): number {
   return useReducedMotion() ? motion.reduced.duration : motion.duration[kind];
+}
+
+/** COMPONENTS L1–L4: true at font scale >= layout.largeTextScale (updates live). */
+export function useLargeText(): boolean {
+  return useWindowDimensions().fontScale >= layout.largeTextScale;
 }
