@@ -15,6 +15,9 @@ interface Props {
   onConfirm: () => void;
   onCancel: () => void;
   destructive?: boolean;
+  /** Extra content between body and actions (e.g. a radio group, bill.adjust.basis). */
+  children?: React.ReactNode;
+  confirmDisabled?: boolean;
 }
 
 /** COMPONENTS #35: alert role, Cancel first in focus order, buttons stacked (safe at 200% font). */
@@ -28,6 +31,8 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   destructive,
+  children,
+  confirmDisabled,
 }: Props) {
   const {colors} = useTheme();
   return (
@@ -44,12 +49,14 @@ export function ConfirmDialog({
           <AppText variant="bodyMd" color="onSurfaceVariant">
             {body}
           </AppText>
+          {children}
           <View style={styles.actions}>
             <Button testID={`dialog-${name}-cancel`} label={cancelLabel} onPress={onCancel} variant="text" />
             <Button
               testID={`dialog-${name}-confirm`}
               label={confirmLabel}
               onPress={onConfirm}
+              disabled={confirmDisabled}
               variant={destructive ? 'destructive' : 'primary'}
             />
           </View>

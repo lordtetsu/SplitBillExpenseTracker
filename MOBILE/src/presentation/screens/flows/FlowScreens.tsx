@@ -1,12 +1,16 @@
 // Pushed / modal shells for the remaining v1.0 screen specs (MO-004). Root testIDs and the
 // navigation actions are final; content arrives with the owning task (MO-013..MO-037).
-import React, {useState} from 'react';
-import {StyleSheet, TextInput} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {StyleSheet, TextInput, View} from 'react-native';
+import {loadDraft} from '../../../application/bills';
+import type {BillEditorDraft} from '../../../domain/bill/editor';
 import {listCurrencyCodes} from '../../../domain/money/currency';
 import {useRootNavigation} from '../../../navigation/types';
 import {useAppUi} from '../../appUi';
-import {AppText, Button, EmptyState, ListRow, ScreenFrame, Stepper} from '../../components';
-import {MessageKey, useI18n} from '../../i18n';
+import {AppText, Button, EmptyState, ListRow, ScreenFrame} from '../../components';
+import {useI18n} from '../../i18n';
+import {useBillEditor} from '../bill/BillEditorContext';
+import {STEP_ROUTES} from '../bill/common';
 import {useSession} from '../../session';
 import {layout, radius, space, typography, useTheme} from '../../theme';
 import {DataDeleteStep2} from './DataDeleteStep2';
@@ -64,77 +68,74 @@ export function CurrencyPickerScreen() {
 export function ReceiptSourceScreen() {
   const {t} = useI18n();
   const nav = useRootNavigation();
-  const toItems = () => nav.replace('BillItems');
+  const editor = useBillEditor();
+  const {services} = useSession();
+  // HO-0062: one open draft. When one is stored, offer Continue / Discard before anything else.
+  const [stored, setStored] = useState<BillEditorDraft | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadDraft(services).then(
+      d => live && setStored(d),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [services]);
+  const toItems = async () => {
+    await editor.startNew().catch(() => undefined);
+    nav.replace('BillItems');
+  };
+  const resume = async () => {
+    const d = await editor.ensure();
+    nav.replace(STEP_ROUTES[d.step] ?? 'BillItems');
+  };
   return (
     <ScreenFrame testID="receipt-source-screen" title={t('receipt.source.title')} onBack={() => nav.goBack()}>
-      <ListRow
-        testID="receipt-source-camera"
-        icon="photo_camera"
-        title={t('receipt.source.camera')}
-        subtitle={t('receipt.source.camera.sub')}
-        onPress={toItems}
-      />
-      <ListRow
-        testID="receipt-source-image"
-        icon="image"
-        title={t('receipt.source.image')}
-        subtitle={t('receipt.source.image.sub')}
-        onPress={toItems}
-      />
-      <ListRow testID="receipt-source-pdf" icon="picture_as_pdf" title={t('receipt.source.pdf')} onPress={toItems} />
-      <ListRow testID="receipt-source-manual" icon="edit_note" title={t('receipt.source.manual')} onPress={toItems} />
-      <ListRow testID="receipt-source-footnote" icon="info" title={t('receipt.source.footnote')} />
+      {stored ? (
+        <View testID="receipt-source-state-draft" accessibilityLiveRegion="polite" style={styles.banner}>
+          <AppText>{t('state.draft.restored')}</AppText>
+          <Button testID="receipt-source-draft-continue" label={t('state.draft.continue')} onPress={resume} />
+          <Button
+            testID="receipt-source-draft-discard"
+            variant="text"
+            label={t('state.draft.discard')}
+            onPress={async () => {
+              await editor.discard().catch(() => undefined);
+              setStored(null);
+            }}
+          />
+        </View>
+      ) : (
+        <>
+          <ListRow
+            testID="receipt-source-camera"
+            icon="photo_camera"
+            title={t('receipt.source.camera')}
+            subtitle={t('receipt.source.camera.sub')}
+            onPress={toItems}
+          />
+          <ListRow
+            testID="receipt-source-image"
+            icon="image"
+            title={t('receipt.source.image')}
+            subtitle={t('receipt.source.image.sub')}
+            onPress={toItems}
+          />
+          <ListRow testID="receipt-source-pdf" icon="picture_as_pdf" title={t('receipt.source.pdf')} onPress={toItems} />
+          <ListRow testID="receipt-source-manual" icon="edit_note" title={t('receipt.source.manual')} onPress={toItems} />
+          <ListRow testID="receipt-source-footnote" icon="info" title={t('receipt.source.footnote')} />
+        </>
+      )}
     </ScreenFrame>
   );
 }
 
-const BILL_STEPS: readonly MessageKey[] = ['bill.step.items', 'bill.step.people', 'bill.step.split', 'bill.step.review'];
-const BILL_ROUTES = ['BillItems', 'BillPeople', 'BillSplit', 'BillReview'] as const;
-const BILL_SCREENS = ['bill-items', 'bill-people', 'bill-split', 'bill-review'] as const;
-const BILL_TITLES: readonly MessageKey[] = ['bill.items.title', 'bill.people.title', 'bill.step.split', 'bill.review.title'];
-
-function BillStep({step}: {step: 0 | 1 | 2 | 3}) {
-  const {t} = useI18n();
-  const nav = useRootNavigation();
-  const screen = BILL_SCREENS[step];
-  const last = step === 3;
-  return (
-    <ScreenFrame
-      testID={`${screen}-screen`}
-      title={t(BILL_TITLES[step])}
-      onBack={() => nav.goBack()}
-      onLocalOnlyPress={step === 0 ? () => {} : undefined}
-      footer={
-        <Button
-          testID={last ? 'bill-review-confirm' : `${screen}-continue`}
-          label={last ? t('bill.confirm') : t('common.continue')}
-          onPress={() => (last ? nav.navigate('MainTabs') : nav.navigate(BILL_ROUTES[step + 1]))}
-        />
-      }>
-      <Stepper
-        labels={BILL_STEPS.map(k => t(k))}
-        current={step}
-        onStepPress={i => nav.navigate(BILL_ROUTES[i])}
-      />
-      {step === 0 ? <EmptyState testID="bill-items-state-empty" title={t('bill.items.title')} compact /> : null}
-    </ScreenFrame>
-  );
-}
-
-export const BillItemsScreen = () => <BillStep step={0} />;
-export const BillPeopleScreen = () => <BillStep step={1} />;
-export const BillSplitScreen = () => <BillStep step={2} />;
-export const BillReviewScreen = () => <BillStep step={3} />;
-
-export function BillDetailScreen() {
-  const {t} = useI18n();
-  const nav = useRootNavigation();
-  return (
-    <ScreenFrame testID="bill-detail-screen" title={t('nav.splitBill')} onBack={() => nav.goBack()}>
-      <AppText testID="bill-detail-status">{t('status.confirmed')}</AppText>
-    </ScreenFrame>
-  );
-}
+export {BillItemsScreen} from '../bill/BillItemsScreen';
+export {BillPeopleScreen} from '../bill/BillPeopleScreen';
+export {BillSplitScreen} from '../bill/BillSplitScreen';
+export {BillReviewScreen} from '../bill/BillReviewScreen';
+export {BillDetailScreen} from '../bill/BillDetailScreen';
 
 export function RecordPaymentScreen() {
   const {t} = useI18n();
@@ -180,5 +181,6 @@ export function DeleteStep2Screen() {
 }
 
 const styles = StyleSheet.create({
+  banner: {gap: space.sm},
   search: {minHeight: layout.minTouchTarget, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md},
 });

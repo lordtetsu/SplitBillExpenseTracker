@@ -26,6 +26,7 @@ import {
 } from '../presentation/screens/flows/FlowScreens';
 import {NoticeScreen, PrefsScreen, WelcomeScreen} from '../presentation/screens/onboarding/OnboardingScreens';
 import {useSession} from '../presentation/session';
+import {BillEditorProvider} from '../presentation/screens/bill/BillEditorContext';
 import {layout, typography, useTheme} from '../presentation/theme';
 import {MainTabParamList, RootStackParamList, useRootNavigation} from './types';
 
@@ -117,6 +118,7 @@ export default function RootNavigator() {
     <I18nProvider language={chosen ? resolveLanguage(chosen) : undefined}>
       <OnboardingDraft.Provider value={draft}>
         <AppUiProvider>
+          <BillEditorProvider>
           <NavigationContainer theme={navTheme}>
             <Stack.Navigator screenOptions={{headerShown: false}}>
               {onboarded ? (
@@ -149,6 +151,7 @@ export default function RootNavigator() {
               <Stack.Screen name="PrefPicker" component={PrefPickerScreen} options={{presentation: 'modal'}} />
             </Stack.Navigator>
           </NavigationContainer>
+          </BillEditorProvider>
         </AppUiProvider>
       </OnboardingDraft.Provider>
     </I18nProvider>
