@@ -48,7 +48,12 @@ function fakeDb(
     execute: sql => run(sql, committed),
     async transaction(fn) {
       const pending: string[] = [];
-      await fn({ execute: sql => run(sql, pending) });
+      await fn({
+        execute: sql => run(sql, pending),
+        executeMany: async sql => {
+          pending.push(sql);
+        },
+      });
       for (const s of pending) {
         const uv = s.match(/^__uv:(\d+)$/);
         if (uv) {
@@ -141,10 +146,15 @@ const vault = (over: Partial<VaultNative> = {}): VaultNative => ({
 });
 
 describe('openLedgerDb typed errors', () => {
+  // K1 (REVIEW-ADR-MO-004): only DB_KEY_INVALID / DB_KEY_MISSING may reach the reset screen.
+  // Transient Keystore errors (native KEYSTORE_FAILED) and anything unknown are retryable DB_OPEN_FAILED.
   it.each([
     ['DB_KEY_MISSING', 'DB_KEY_MISSING'],
     ['DB_KEY_INVALID', 'DB_KEY_INVALID'],
     ['KEYSTORE_FAILED', 'DB_OPEN_FAILED'],
+    ['WIPE_FAILED', 'DB_OPEN_FAILED'],
+    ['E_UNKNOWN', 'DB_OPEN_FAILED'],
+    ['db_key_invalid', 'DB_OPEN_FAILED'],
   ])('maps native %s to %s', async (nativeCode, expected) => {
     const openDb = jest.fn();
     const r = await openLedgerDb({
@@ -187,6 +197,33 @@ describe('openLedgerDb typed errors', () => {
   it('never maps an unknown error to a key error', () => {
     expect(mapVaultError(new Error('x'))).toEqual({ code: 'DB_OPEN_FAILED' });
     expect(mapVaultError(undefined)).toEqual({ code: 'DB_OPEN_FAILED' });
+    // Only the code counts; a message naming a key error is not a key error.
+    expect(
+      mapVaultError(
+        Object.assign(new Error('DB_KEY_INVALID'), { code: 'KEYSTORE_FAILED' }),
+      ),
+    ).toEqual({ code: 'DB_OPEN_FAILED' });
+    expect(mapVaultError(new Error('DB_KEY_MISSING'))).toEqual({
+      code: 'DB_OPEN_FAILED',
+    });
+  });
+
+  it('a transient failure followed by a retry opens the same DB without a reset', async () => {
+    const f = fakeDb();
+    const loadDbKey = jest
+      .fn()
+      .mockRejectedValueOnce(
+        Object.assign(new Error('KEYSTORE_FAILED'), { code: 'KEYSTORE_FAILED' }),
+      )
+      .mockResolvedValueOnce("x'00'");
+    const wipeVault = jest.fn();
+    const deps = { vault: vault({ loadDbKey, wipeVault }), openDb: () => f.db };
+    expect(await openLedgerDb(deps)).toEqual({
+      ok: false,
+      error: { code: 'DB_OPEN_FAILED' },
+    });
+    expect((await openLedgerDb(deps)).ok).toBe(true);
+    expect(wipeVault).not.toHaveBeenCalled();
   });
 });
 

@@ -4,7 +4,7 @@
 |---|---|
 | Task | UX-002 (HO-0016), scoped to v1.0 "Local Ledger" epics ONB, EXP, SPL, SET, RCP, DAT |
 | Owner | lt-ux-designer |
-| Status | v1.0 draft rev 2, 2026-11-20 (cycle 3: UX-008 product rules applied, UX-010 test hooks) |
+| Status | v1.0 draft rev 3, 2026-11-23 (cycle 5: HO-0132 intake error table in RCP §1.1, HO-0134 DB open states in ONB §4; rev 2 cycle 3: UX-008, UX-010) |
 | Inputs | `DOCS/TEAM/product/stories/v1.0_stories.md` (PM-003), `QA/reviews/PM-003-testability.md`, RELEASE_PLAN §3 (R1–R9), [TOKENS](../TOKENS.md), [COMPONENTS](../COMPONENTS.md), [MICROCOPY](../MICROCOPY.md), mockups `DESIGN/*/code.html` |
 
 Every user-facing string in these specs is a key from [MICROCOPY.md](../MICROCOPY.md). Component numbers (`#12`) refer to [COMPONENTS.md](../COMPONENTS.md).
@@ -15,7 +15,8 @@ Every user-facing string in these specs is a key from [MICROCOPY.md](../MICROCOP
 
 ```
 Launch ─┬─ first launch / after Delete all ──> ONB flow ──> Home
-        ├─ DB present, key missing ──────────> DbKeyMissing (blocking) ──> Delete all ──> ONB
+        ├─ DB_KEY_MISSING / DB_KEY_INVALID ──> DbKeyMissing (blocking): Try again ──(fails)──> Try again | Reset app data ──> Delete all ──> ONB
+        ├─ DB_OPEN_FAILED (KEYSTORE_FAILED) ─> DbOpenFailed (blocking): Try again only, never reset
         └─ normal ───────────────────────────> Home
 
 Bottom tabs (COMPONENTS #14, labels always visible):
@@ -82,7 +83,9 @@ Rules:
 | Failing read | Error / retry (`<screen>-state-error`, `common.retry`) | home, transactions, period-overview, settlements, bill-detail |
 | Failing write | Save failed (`state.saveFailed.body`) with form kept | transaction-form, bill-review, record-payment, settings, onboarding |
 | Failing write, `storage` variant | Disk full (`state.saveFailed.storage`) | same as above |
-| Missing DB key | DbKeyMissing (`db-key-missing-screen`) | launch |
+| Missing DB key | DbKeyMissing stage 1 (`db-key-missing-screen`, no `db-key-missing-reset`) | launch |
+| Invalid DB key (bad tag / blob format) | Same as missing key; after `db-key-missing-retry` fails, stage 2 (`db-key-missing-state-error` + `db-key-missing-reset`) | launch |
+| Transient Keystore failure (`KEYSTORE_FAILED`) | DbOpenFailed (`db-open-failed-screen`, `db-open-failed-retry`; **no** reset hook anywhere) | launch |
 | Failing delete-all | `dataDelete.failed` with retry | settings delete step 2 |
 
 ## 3. Product rules applied (MONEY_RULES B1–B8, decided)

@@ -19,8 +19,8 @@ Bill detail → `bill.share.cta` → plain text built from `bill.share.text.*` (
 
 ## 3. Delete all local data (ST-DAT-03)
 
-Settings → `dataDelete.cta` (destructive row, #30) →
-1. Step 1 dialog `dataDelete.step1.*`: lists what is deleted, says there is no backup and that already-exported files are not affected; actions `dataDelete.step1.export` (goes to Export, then back), `common.cancel`, `dataDelete.step1.next`.
+Settings → `dataDelete.cta` (destructive row, #30), or DbKeyMissing stage 2 → `state.dbKeyMissing.reset` (ONB §4) →
+1. Step 1 dialog `dataDelete.step1.*`: lists what is deleted, says there is no backup and that already-exported files are not affected; actions `dataDelete.step1.export` (goes to Export, then back), `common.cancel`, `dataDelete.step1.next`. **From DbKeyMissing:** body `dataDelete.step1.bodyNoExport` (export is impossible and says so) and no Export action; Cancel returns to DbKeyMissing stage 2.
 2. Step 2 full-screen confirm `dataDelete.step2.*`: type the word (`dataDelete.step2.word`, localized) to enable `dataDelete.step2.confirm`.
 3. `dataDelete.deleting` (blocking, non-cancellable) → DB, attachments, preferences and the DB key removed (A30) → app restarts at ONB §1 in the device language.
 4. Failure → `dataDelete.failed` with `common.retry`; the app must not be left half-deleted on the user's side (Mobile: delete key last, or treat a partial state as DbKeyMissing).

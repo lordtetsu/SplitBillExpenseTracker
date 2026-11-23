@@ -19,6 +19,7 @@ Stories: ST-SPL-01 AC1, ST-SPL-03 (entry of components), ST-RCP-03, ST-RCP-01 AC
 - Continue disabled with `bill.confirm.blocked` when: no items; receipt total ≠ computed grand total (draft); invalid amount in any row.
 - `bill.adjust.cta` → ConfirmDialog `bill.adjust.title` (signed amount) / `bill.adjust.body` + radio group `bill.adjust.basis`: `bill.adjust.proportional` (preselected) / `bill.adjust.equal` / `bill.adjust.onePerson` (person picker; disabled until People exist, then it reads "choose in the Split step") → adds the Adjustment line; footer turns to match. The basis can be changed later on the Adjustment row in the Split step (MONEY_RULES B6).
 - Amounts: every MoneyInput uses `txn.error.tooManyDecimals`, `money.error.tooLarge` (also for qty × price) and `txn.error.amountFormat`; quantity uses `bill.item.error.qty` (whole 1–999, M7).
+- Bill limit (R3-2): when the engine returns `BILL_TOO_LARGE` (item subtotal or grand total above the max, even if a discount brings the grand total under it, GV-15e), `bill.error.totalTooLarge` shows under `bill.grandTotal` in both cases (the engine returns one code, and the copy names "the bill", not a row; error icon + text, hook `bill-items-total-too-large`); Continue is disabled with `bill.confirm.blocked`. The UI does not compute or truncate the over-limit figure (README §3); it shows whatever the engine returns, else `—` with the message as its label.
 - Currency change with amounts entered → `bill.currency.changeTitle` / `changeBody`.
 
 ## States

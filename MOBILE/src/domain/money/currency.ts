@@ -9,6 +9,8 @@
 // Bump CURRENCY_REGISTRY_VERSION on any change; it is stored in the DB (B1). Stored rows keep
 // their own iso_exponent/app_digits (C-1b), so a change here never re-renders old rows.
 export const CURRENCY_REGISTRY_VERSION = 'iso4217-2026-09-17+app-1';
+/** Integer form stored on every bill revision (bill_revision.registry_version). Bump with the string. */
+export const CURRENCY_REGISTRY_REVISION = 1;
 
 export type IsoExponent = 0 | 2 | 3;
 
@@ -58,4 +60,15 @@ export function getCurrency(code: string): CurrencyMeta | undefined {
 
 export function listCurrencyCodes(): string[] {
   return [...REGISTRY.keys()].sort();
+}
+
+/** MONEY_RULES B1: the metadata stored with every money row, as it was when the row was saved. */
+export interface MoneyMeta {
+  readonly currency: string;
+  readonly isoExponent: IsoExponent;
+  readonly appDigits: number;
+}
+
+export function moneyMetaOf(c: CurrencyMeta): MoneyMeta {
+  return {currency: c.code, isoExponent: c.isoExponent, appDigits: c.appDigits};
 }

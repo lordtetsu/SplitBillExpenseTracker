@@ -1,0 +1,19 @@
+import { makeBillRepository } from './bill';
+import { makeBillDraftRepository } from './billDraft';
+import type { RepoDeps } from './common';
+import { makePaymentEventRepository } from './paymentEvent';
+import { makePersonRepository } from './person';
+import { makeTransactionRepository } from './transaction';
+
+/** SQLCipher-backed repositories (MO-011). Built once by the composition root. */
+export function makeSqlRepositories(deps: RepoDeps) {
+  return {
+    people: makePersonRepository(deps),
+    transactions: makeTransactionRepository(deps),
+    bills: makeBillRepository(deps),
+    payments: makePaymentEventRepository(deps),
+    billDraft: makeBillDraftRepository(deps),
+  };
+}
+
+export type { RepoDeps } from './common';

@@ -124,4 +124,56 @@ const m001: Migration = {
   ],
 };
 
-export const MIGRATIONS: readonly Migration[] = [m001];
+// MO-011: bill details, participant positions, items and item shares. Child rows inherit the
+// revision's currency/iso_exponent/app_digits snapshot (MONEY_RULES B1). Column defaults exist only
+// because SQLite needs them for ADD COLUMN; they fill pre-002 debug rows, never new ones.
+const m002: Migration = {
+  version: 2,
+  name: 'bill_items_and_details',
+  statements: [
+    `INSERT INTO app_meta (key, value) VALUES ('currency_registry_version', 'iso4217-2026-09-17+app-1')`,
+
+    `ALTER TABLE bill_revision ADD COLUMN merchant TEXT NOT NULL DEFAULT '' CHECK (length(merchant) <= 200)`,
+    `ALTER TABLE bill_revision ADD COLUMN note TEXT NOT NULL DEFAULT '' CHECK (length(note) <= 2000)`,
+    `ALTER TABLE bill_revision ADD COLUMN occurred_on TEXT NOT NULL DEFAULT '1970-01-01'
+      CHECK (occurred_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')`,
+    `ALTER TABLE bill_revision ADD COLUMN occurred_tz TEXT NOT NULL DEFAULT 'UTC'`,
+    // Engine input that is not normalised below (item split specs, components). Positions only, no names.
+    `ALTER TABLE bill_revision ADD COLUMN allocation_input TEXT NOT NULL DEFAULT 'null'`,
+    `CREATE INDEX bill_revision_by_date ON bill_revision (occurred_on)`,
+
+    // Engine position (B2). Backfill pre-002 rows in insert order; the immutability trigger is
+    // lifted only inside this migration's transaction and recreated unchanged.
+    `ALTER TABLE bill_participant ADD COLUMN position INTEGER NOT NULL DEFAULT 0 CHECK (position BETWEEN 0 AND 19)`,
+    'DROP TRIGGER bill_participant_no_update',
+    `UPDATE bill_participant SET position = (SELECT count(*) FROM bill_participant p
+      WHERE p.bill_revision_id = bill_participant.bill_revision_id AND p.rowid < bill_participant.rowid)`,
+    immutable('bill_participant')[0],
+    `CREATE UNIQUE INDEX bill_participant_position ON bill_participant (bill_revision_id, position)`,
+    `CREATE INDEX bill_participant_by_person ON bill_participant (person_id)`,
+
+    `CREATE TABLE bill_item (
+      ${ID_COL},
+      bill_revision_id TEXT NOT NULL REFERENCES bill_revision (id),
+      position INTEGER NOT NULL CHECK (position >= 0),
+      label TEXT NOT NULL CHECK (length(label) <= 200),
+      quantity INTEGER NOT NULL CHECK (typeof(quantity) = 'integer' AND quantity BETWEEN 1 AND 999),
+      ${amount('gross_minor')},
+      ${amount('discount_minor')},
+      ${SYNC_COLS},
+      CHECK (discount_minor <= gross_minor),
+      UNIQUE (bill_revision_id, position))`,
+    ...immutable('bill_item'),
+
+    `CREATE TABLE bill_item_share (
+      ${ID_COL},
+      bill_item_id TEXT NOT NULL REFERENCES bill_item (id),
+      person_id TEXT NOT NULL REFERENCES person (id),
+      ${amount('share_minor')},
+      ${SYNC_COLS},
+      UNIQUE (bill_item_id, person_id))`,
+    ...immutable('bill_item_share'),
+  ],
+};
+
+export const MIGRATIONS: readonly Migration[] = [m001, m002];

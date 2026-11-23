@@ -2,6 +2,7 @@ package com.lord.expenseTracker.vault
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
 import com.facebook.react.bridge.Promise
@@ -10,6 +11,7 @@ import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
 import java.util.UUID
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -71,6 +73,14 @@ class VaultModule(reactContext: ReactApplicationContext) : NativeLtVaultSpec(rea
       return listOf("", "-wal", "-shm", "-journal").map { File(db.path + it) }
     }
 
+    /**
+     * Debug-harness seam only (K1 evidence): set by the debug-source-set receiver to simulate a
+     * transient Keystore error. Nothing in src/main writes it, so R8 folds it to null in release.
+     */
+    internal var debugUnwrapFault: (() -> Unit)? = null
+
+    // K2: serialised with wipe() so two fresh-install calls can never interleave KEK/blob writes.
+    @Synchronized
     fun loadOrCreate(ctx: Context): String {
       val ks = keyStore()
       val hasAlias = ks.containsAlias(KEK_ALIAS)
@@ -110,13 +120,18 @@ class VaultModule(reactContext: ReactApplicationContext) : NativeLtVaultSpec(rea
         throw VaultException("DB_KEY_INVALID")
       }
       val kek = ks.getKey(KEK_ALIAS, null) as? SecretKey ?: throw VaultException("DB_KEY_MISSING")
+      // K1: only a bad tag or a permanently invalidated key is DB_KEY_INVALID (reset-eligible).
+      // Everything else (ProviderException, KeyStoreException, busy keystore daemon after boot/OTA)
+      // propagates and becomes the retryable KEYSTORE_FAILED; it must never lead to a reset.
       return try {
+        debugUnwrapFault?.invoke()
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, kek, GCMParameterSpec(TAG_BITS, blob, 1, IV_LEN))
         cipher.updateAAD(AAD)
         cipher.doFinal(blob, 1 + IV_LEN, blob.size - 1 - IV_LEN)
-      } catch (e: Exception) {
-        // AEADBadTagException, KeyPermanentlyInvalidatedException, etc.
+      } catch (e: AEADBadTagException) {
+        throw VaultException("DB_KEY_INVALID")
+      } catch (e: KeyPermanentlyInvalidatedException) {
         throw VaultException("DB_KEY_INVALID")
       }
     }
@@ -147,6 +162,7 @@ class VaultModule(reactContext: ReactApplicationContext) : NativeLtVaultSpec(rea
      * Delete-all order (HO-0062): DB files, app files/cache, wrapped blob, Keystore alias LAST.
      * If anything before the alias fails we stop, so the DB is never left without its key.
      */
+    @Synchronized
     fun wipe(ctx: Context) {
       for (f in dbFiles(ctx)) if (f.exists() && !f.delete()) throw VaultException("WIPE_FAILED")
       for (dir in listOf(ctx.filesDir, ctx.cacheDir)) {

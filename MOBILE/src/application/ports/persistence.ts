@@ -5,6 +5,8 @@ export type DbOpenError =
   | { code: 'DB_KEY_MISSING' } // DB file exists, key material gone (e.g. Keystore alias deleted)
   | { code: 'DB_KEY_INVALID' } // key material present but cannot unwrap, or the DB rejects the key
   | { code: 'DB_SCHEMA_TOO_NEW'; found: number; supported: number } // forward-only: no downgrade
+  // Retryable: unknown driver errors and transient Keystore errors (native KEYSTORE_FAILED, K1).
+  // Never routes to the reset screen.
   | { code: 'DB_OPEN_FAILED' };
 
 export type DbOpenResult<T> =
@@ -29,10 +31,17 @@ export interface TxScope {
 export interface UnitOfWork {
   /** One atomic transaction for a financial mutation and its outbox op (AGENTS.md). */
   run<T>(work: (tx: TxScope) => Promise<T>): Promise<T>;
+  /** Called after each commit with the tables it wrote (feeds useLiveQuery). Returns unsubscribe. */
+  subscribe(listener: (tables: ReadonlySet<string>) => void): () => void;
 }
 
 export interface IdGenerator {
   newId(): EntityId;
+}
+
+export interface Clock {
+  /** UTC epoch milliseconds. */
+  nowMs(): number;
 }
 
 /** Delete-all data: closes the DB, then wipes in the order DB → files → wrapped key → Keystore alias. */

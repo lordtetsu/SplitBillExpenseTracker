@@ -10,10 +10,15 @@ import { AppState, Linking } from 'react-native';
 import type { WorkingCopy } from '../../application/ports/receipt';
 import { makeLtReceipt } from '../../infrastructure/receipt/ltReceipt';
 import NativeLtReceipt from '../../infrastructure/receipt/specs/NativeLtReceipt';
+import { withDeleteFault } from './dbFaults';
 
 const TAG = '[MO-030]';
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const receipt = makeLtReceipt(NativeLtReceipt);
+// HO-0107(b): ltdebug://db/fault?attach=1 makes this delete fail, so the working copy stays on disk.
+const deleteWorkingCopy = withDeleteFault((id: string) =>
+  receipt.deleteWorkingCopy(id),
+);
 // Lines printed on the synthetic fixture (MOBILE/decisions/ADR-MO-005 §Evidence).
 const FIXTURE_TOKENS = [
   'TOKO CONTOH',
@@ -65,7 +70,10 @@ async function ocr(
     }
   }
   if (!opts.keep) {
-    await receipt.deleteWorkingCopy(c.id);
+    await deleteWorkingCopy(c.id).then(
+      () => log('delete', 'OK'),
+      e => log('delete', 'FAILED', (e as { code?: string }).code),
+    );
   }
 }
 

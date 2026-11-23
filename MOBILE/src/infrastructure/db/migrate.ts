@@ -2,13 +2,19 @@ import type { DbOpenResult } from '../../application/ports/persistence';
 import type { Migration } from './migrations';
 
 export type SqlValue = string | number | null;
-export interface SqlTx {
-  execute(
-    sql: string,
-    params?: SqlValue[],
-  ): Promise<{ rows: Array<Record<string, unknown>> }>;
+export interface SqlResult {
+  rows: Array<Record<string, unknown>>;
+  rowsAffected?: number;
 }
-export interface SqlDb extends SqlTx {
+/** S1: values only ever go through `?` parameters; SQL text is constant. */
+export interface SqlExec {
+  execute(sql: string, params?: SqlValue[]): Promise<SqlResult>;
+}
+export interface SqlTx extends SqlExec {
+  /** Bulk path: one prepared statement bound once per row, inside the open transaction. */
+  executeMany(sql: string, rows: readonly SqlValue[][]): Promise<void>;
+}
+export interface SqlDb extends SqlExec {
   transaction(fn: (tx: SqlTx) => Promise<void>): Promise<void>;
   close(): void;
 }

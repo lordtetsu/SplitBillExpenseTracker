@@ -29,4 +29,12 @@ Settings → row → picker (sheet or [currency-picker](../screens/currency-pick
 
 ## 4. Launch with DB key missing (privacy review row 8)
 
-Launch detects DB file present and Keystore key absent → blocking screen `state.dbKeyMissing.*` (onboarding screen spec §4). Only action: `state.dbKeyMissing.reset` → the Delete all data confirm flow (DAT §3) → ONB §1. No crash, no empty Home that looks like data loss without explanation.
+Launch opens the DB and routes by result (HO-0134, REVIEW-ADR-MO-004 K1). No crash, no empty Home that looks like data loss without explanation.
+
+| Open result | Screen | Actions | Can lose data? |
+|---|---|---|---|
+| ok | Home | | |
+| `DB_OPEN_FAILED` (incl. native `KEYSTORE_FAILED`) | DbOpenFailed (onboarding spec §5) | `common.retry` only | **Never** |
+| `DB_KEY_MISSING`, `DB_KEY_INVALID` | DbKeyMissing (onboarding spec §4) | Stage 1: `common.retry` only. Stage 2 (after a failed retry): `common.retry`, then `state.dbKeyMissing.reset` | Only through Reset → DAT §3 step 1 (`dataDelete.step1.bodyNoExport`) → step 2 typed word → ONB §1 |
+
+A retry that returns a different code moves to that code's screen. "Reset app data" is the same wipe as Delete all data (DB → files → wrapped key → Keystore alias) with the same two confirmations; there is no shortcut.

@@ -19,7 +19,7 @@ New bill: tap → `common.saving` → Bill detail + `bill.confirmed`. Edit: tap 
 |---|---|
 | Loading | Saving state on the button; inputs locked. |
 | Save failed | `state.saveFailed.*` / `.storage` dialog; still on Review; draft intact. |
-| Validation | Invariant mismatch (defensive). Grand total above the max → `money.error.tooLarge` under the total (GV-15). Any upstream block disables confirm and links back to the step with `bill.review.fixIn`. Defensive: if a person's total is below zero (should already be blocked on Split), that row shows `bill.split.negativeTotal` (error icon + text, `-error` child). |
+| Validation | Invariant mismatch (defensive). Item subtotal or grand total above the max (engine `BILL_TOO_LARGE`, R3-2) → `bill.error.totalTooLarge` under the grand total, hook `bill-review-total-too-large` (GV-15, GV-15e; was `money.error.tooLarge` before MICROCOPY rev 4). Any upstream block disables confirm and links back to the step with `bill.review.fixIn`. Defensive: if a person's total is below zero (should already be blocked on Split), that row shows `bill.split.negativeTotal` (error icon + text, `-error` child). |
 | Success | Navigate to Bill detail. |
 | Draft preserved | autosave until confirm succeeds. |
 

@@ -1,268 +1,250 @@
 /**
- * MO-010 on-device evidence harness. DEBUG ONLY (called from index.js under __DEV__).
- * Logs only codes, counts and timings (tag [MO-010]); all rows are synthetic. Replaced by MO-011/MO-040 tests.
+ * MO-010/MO-011/MO-046 on-device evidence harness and QA hooks. DEBUG ONLY (called from index.js
+ * under __DEV__; the ltdebug:// intent filter exists only in the debug manifest). Opens the ledger at
+ * start, then: adb shell am start -d 'ltdebug://db/<action>[?query]'
+ *   open        reopen; on failure also logs the native vault code (K1: KEYSTORE_FAILED vs reset codes)
+ *   roundtrip   write + read back one of each entity through the repositories (synthetic rows)
+ *   counts      row counts per table (HO-0107 d)
+ *   bench       10k transaction inserts via insertMany in one unit, then rolled back
+ *   fault       ?read=1&write=full|io&latency=<ms>&attach=1 ; no query clears all (HO-0071)
+ *   wipe        Delete all data path (close DB → native wipe); then check aliases (HO-0112 3)
+ * Logs codes, counts and timings only (tag [MO-011]). All rows are synthetic.
  */
 import { open } from '@op-engineering/op-sqlite';
-import NativeLtVault from '../../infrastructure/security/specs/NativeLtVault';
-import { openLedgerDb } from '../../infrastructure/db/openLedgerDb';
+import { Linking } from 'react-native';
+import type { EntityId } from '../../domain/shared/entityId';
 import {
-  SqlUnitOfWork,
+  CURRENCY_REGISTRY_REVISION,
+  getCurrency,
+  moneyMetaOf,
+} from '../../domain/money/currency';
+import {
+  CALCULATION_VERSION,
+  ROUNDING_POLICY_ID,
+} from '../../domain/money/amount';
+import type { SqlDb } from '../../infrastructure/db/migrate';
+import { fromOpSqlite } from '../../infrastructure/db/opSqlite';
+import { openLedgerDb } from '../../infrastructure/db/openLedgerDb';
+import { makeSqlRepositories } from '../../infrastructure/db/repositories';
+import {
   makeIdGenerator,
-  sqlOf,
+  SqlUnitOfWork,
 } from '../../infrastructure/db/sqlUnitOfWork';
-import type { SqlDb, SqlTx } from '../../infrastructure/db/migrate';
+import NativeLtVault from '../../infrastructure/security/specs/NativeLtVault';
+import { makeVaultLifecycle } from '../../infrastructure/security/vault';
+import { clearDbFaults, dbFaults, withDbFaults } from './dbFaults';
 
-const TAG = '[MO-010]';
+const TAG = '[MO-011]';
 const log = (...a: unknown[]) => console.log(TAG, ...a);
+const TABLES = [
+  'person',
+  'txn',
+  'bill',
+  'bill_revision',
+  'bill_participant',
+  'bill_item',
+  'bill_item_share',
+  'payment_event',
+  'bill_draft',
+];
 
-async function one(db: SqlTx, sql: string): Promise<unknown> {
-  const row = (await db.execute(sql)).rows[0];
+let db: SqlDb | null = null;
+const ids = makeIdGenerator(() => NativeLtVault.randomUuid());
+const clock = { nowMs: () => Date.now() };
+
+async function openDb() {
+  db?.close();
+  db = null;
+  const t0 = Date.now();
+  const r = await openLedgerDb({
+    vault: NativeLtVault,
+    openDb: o => withDbFaults(fromOpSqlite(open(o))),
+  });
+  if (r.ok) {
+    db = r.value;
+    log('open', 'OK', `${Date.now() - t0}ms`, 'user_version', await one('PRAGMA user_version'));
+    return;
+  }
+  // Native code only; the resolved key is discarded unseen.
+  const native = await NativeLtVault.loadDbKey().then(
+    () => 'OK',
+    e => String((e as { code?: unknown })?.code),
+  );
+  log('open', 'FAILED', r.error.code, 'native', native, 'reset-eligible', /^DB_KEY_/.test(r.error.code));
+}
+
+async function one(sql: string): Promise<unknown> {
+  const row = (await (db as SqlDb).execute(sql)).rows[0];
   return row ? Object.values(row)[0] : undefined;
 }
 
-async function expectAbort(
-  db: SqlDb,
-  label: string,
-  sql: string,
-  params: (string | number | null)[],
-) {
+async function counts() {
+  const out: string[] = [];
+  for (const t of TABLES) {
+    out.push(`${t}=${await one('SELECT count(*) FROM ' + t)}`);
+  }
+  log('counts', out.join(' '));
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+async function roundtrip(d: SqlDb) {
+  const repos = makeSqlRepositories({ db: d, ids, clock });
+  const uow = new SqlUnitOfWork(d);
+  const idr = moneyMetaOf(getCurrency('IDR')!);
+  const check = (entity: string, ok: boolean) => log('roundtrip', entity, ok ? 'PASS' : 'FAIL');
+
+  let me = (await repos.people.getSelf())?.id;
+  if (!me) {
+    const id = ids.newId();
+    await uow.run(tx => repos.people.insert(tx, { id, isSelf: true, displayName: 'Me' }));
+    me = id;
+  }
+  const friend = ids.newId();
+  await uow.run(tx => repos.people.insert(tx, { id: friend, isSelf: false, displayName: 'Harness friend' }));
+  const p = await repos.people.get(friend);
+  check('person', !!p && p.displayName === 'Harness friend' && !p.isSelf && p.rev === 1 && (await repos.people.getSelf())?.id === me);
+
+  const txnId = ids.newId();
+  const fields = { kind: 'expense' as const, amountMinor: 1250000, money: idr, occurredOn: '2026-11-23', occurredTz: 'Asia/Jakarta' };
+  await uow.run(tx => repos.transactions.insert(tx, { id: txnId, ...fields }));
+  const t = await repos.transactions.get(txnId);
+  const retry = await uow.run(tx => repos.transactions.insert(tx, { id: txnId, ...fields }));
+  check('transaction', !!t && same({ ...t, id: undefined, rev: undefined, createdAt: undefined, updatedAt: undefined, deletedAt: undefined }, { ...fields }) && !retry.ok);
+
+  const billId = ids.newId();
+  const content = {
+    payerPersonId: me as EntityId,
+    totalMinor: 2000000,
+    money: idr,
+    merchant: 'Harness',
+    note: '',
+    occurredOn: '2026-11-23',
+    occurredTz: 'Asia/Jakarta',
+    roundingPolicyId: ROUNDING_POLICY_ID,
+    calculationVersion: CALCULATION_VERSION,
+    registryRevision: CURRENCY_REGISTRY_REVISION,
+    allocationInput: { items: [{ split: { method: 'equal', participants: [0, 1] } }] },
+    participants: [
+      { personId: me as EntityId, position: 0, shareMinor: 1000000 },
+      { personId: friend, position: 1, shareMinor: 1000000 },
+    ],
+    items: [
+      {
+        position: 0,
+        label: 'Item',
+        quantity: 2,
+        grossMinor: 2000000,
+        discountMinor: 0,
+        shares: [
+          { personId: me as EntityId, shareMinor: 1000000 },
+          { personId: friend, shareMinor: 1000000 },
+        ],
+      },
+    ],
+  };
+  const created = await uow.run(tx => repos.bills.create(tx, { billId, revisionId: ids.newId() }, content));
+  const b = await repos.bills.get(billId);
+  check(
+    'bill+items+participants+shares',
+    created.ok &&
+      !!b &&
+      b.current.billRevision === 1 &&
+      same(b.current.participants.map(x => [x.personId, x.position, x.shareMinor]), content.participants.map(x => [x.personId, x.position, x.shareMinor])) &&
+      same(b.current.items[0].shares.map(x => [x.personId, x.shareMinor]), content.items[0].shares.map(x => [x.personId, x.shareMinor])),
+  );
+  const rev2 = await uow.run(tx => repos.bills.addRevision(tx, billId, 1, ids.newId(), { ...content, merchant: 'Harness 2' }));
+  const history = await repos.bills.listRevisions(billId);
+  check('bill_revision', rev2.ok && rev2.value.rev === 2 && same(history.map(h => [h.billRevision, h.merchant]), [[1, 'Harness'], [2, 'Harness 2']]));
+
+  const ev = ids.newId();
+  const evFields = { billId, payerPersonId: friend, payeePersonId: me as EntityId, amountMinor: 500000, money: idr, occurredAt: clock.nowMs(), reversesEventId: null };
+  await uow.run(tx => repos.payments.append(tx, { id: ev, ...evFields }));
+  const events = await repos.payments.listByBill(billId);
+  check('payment_event', events.length === 1 && events[0].id === ev && events[0].amountMinor === 500000 && events[0].rev === 1);
+
+  const draftId = ids.newId();
+  await uow.run(tx => repos.billDraft.save(tx, { id: draftId, billId: null, payload: { step: 'participants' } }));
+  const dr = await repos.billDraft.get();
+  check('bill_draft', !!dr && dr.id === draftId && same(dr.payload, { step: 'participants' }));
+}
+
+async function bench(d: SqlDb) {
+  const repos = makeSqlRepositories({ db: d, ids, clock });
+  const idr = moneyMetaOf(getCurrency('IDR')!);
+  const rows = Array.from({ length: 10000 }, (_, i) => ({
+    id: ids.newId(),
+    kind: 'expense' as const,
+    amountMinor: (i + 1) * 100,
+    money: idr,
+    occurredOn: `2026-10-${String(1 + (i % 28)).padStart(2, '0')}`,
+    occurredTz: 'UTC',
+  }));
   try {
-    await db.execute(sql, params);
-    log('probe', label, 'UNEXPECTED_OK');
+    await new SqlUnitOfWork(d).run(async tx => {
+      const b0 = Date.now();
+      await repos.transactions.insertMany(tx, rows);
+      const b1 = Date.now();
+      const listed = await repos.transactions.listByDate({ from: '2026-10-01', to: '2026-10-07' }, tx);
+      const totals = await repos.transactions.totalsByDate({ from: '2026-10-01', to: '2026-10-31' }, tx);
+      log('bench', 'insertMany10k', `${b1 - b0}ms`, 'filteredQuery', `${Date.now() - b1}ms`, 'rows', listed.length, 'totalIDR', String(totals[0]?.totalMinor));
+      throw new Error('BENCH_ROLLBACK');
+    });
   } catch (e) {
-    const msg = String((e as Error).message ?? '');
-    const reason =
-      msg.match(
-        /IMMUTABLE_ROW|SELF_IMMUTABLE|USE_TOMBSTONE|UNIQUE|CHECK|FOREIGN KEY/,
-      )?.[0] ?? 'OTHER';
-    log('probe', label, 'rejected', reason);
+    log('bench', 'rolled back', (e as Error).message, 'txn', await one('SELECT count(*) FROM txn'));
   }
 }
 
-export async function runPersistenceSpike(): Promise<void> {
-  const t0 = Date.now();
-  const opened = await openLedgerDb({
-    vault: NativeLtVault,
-    openDb: o => open(o) as unknown as SqlDb,
-  });
-  if (!opened.ok) {
-    log('open', 'FAILED', JSON.stringify(opened.error));
+async function run(url?: string | null) {
+  const m = url?.match(/^ltdebug:\/\/db\/([\w-]+)(?:\?(.*))?$/);
+  if (!m) {
     return;
   }
-  const db = opened.value;
-  log('open', 'OK', `${Date.now() - t0}ms`, 'file', NativeLtVault.dbFileName());
-  log('cipher_version', await one(db, 'PRAGMA cipher_version'));
-  log(
-    'cipher_provider_version',
-    await one(db, 'PRAGMA cipher_provider_version'),
-  );
-  log(
-    'user_version',
-    await one(db, 'PRAGMA user_version'),
-    'foreign_keys',
-    await one(db, 'PRAGMA foreign_keys'),
-  );
-
-  const counts = async (when: string) =>
-    log(
-      'counts',
-      when,
-      'person',
-      await one(db, 'SELECT count(*) FROM person'),
-      'bill',
-      await one(db, 'SELECT count(*) FROM bill'),
-      'payment_event',
-      await one(db, 'SELECT count(*) FROM payment_event'),
-      'txn',
-      await one(db, 'SELECT count(*) FROM txn'),
-    );
-  await counts('before');
-
-  const ids = makeIdGenerator(() => NativeLtVault.randomUuid());
-  const uow = new SqlUnitOfWork(db);
-  const now = Date.now();
-  // One transaction across person, bill, bill_revision, bill_participant, payment_event, txn.
-  await uow.run(async scope => {
-    const tx = sqlOf(scope);
-    let me = (
-      await tx.execute(
-        'SELECT id FROM person WHERE is_self = 1 AND deleted_at IS NULL',
-      )
-    ).rows[0]?.id as string | undefined;
-    if (!me) {
-      me = ids.newId();
-      await tx.execute(
-        'INSERT INTO person (id, is_self, display_name, schema_version, created_at, updated_at) VALUES (?, 1, ?, 1, ?, ?)',
-        [me, 'Me', now, now],
-      );
+  const [, action, query = ''] = m;
+  const q = (k: string) => new RegExp(`(?:^|&)${k}=([^&]*)`).exec(query)?.[1];
+  if (action === 'open') {
+    return openDb();
+  }
+  if (action === 'fault') {
+    clearDbFaults();
+    dbFaults.readFail = q('read') === '1';
+    dbFaults.writeFail = q('write') === 'full' || q('write') === 'io' ? (q('write') as 'full' | 'io') : null;
+    dbFaults.latencyMs = Math.max(0, Number(q('latency') ?? 0) || 0);
+    dbFaults.attachmentDeleteFail = q('attach') === '1';
+    return log('fault', JSON.stringify(dbFaults));
+  }
+  if (action === 'wipe') {
+    await makeVaultLifecycle(NativeLtVault, () => {
+      db?.close();
+      db = null;
+    }).wipeAll();
+    return log('wipe', 'OK');
+  }
+  if (!db) {
+    return log(action, 'SKIPPED', 'db not open');
+  }
+  const t0 = Date.now();
+  try {
+    if (action === 'roundtrip') {
+      await roundtrip(db);
+    } else if (action === 'counts') {
+      await counts();
+    } else if (action === 'bench') {
+      await bench(db);
     }
-    const other = ids.newId();
-    await tx.execute(
-      'INSERT INTO person (id, is_self, display_name, schema_version, created_at, updated_at) VALUES (?, 0, ?, 1, ?, ?)',
-      [other, 'Spike friend', now, now],
-    );
-    const bill = ids.newId();
-    await tx.execute(
-      'INSERT INTO bill (id, schema_version, created_at, updated_at) VALUES (?, 1, ?, ?)',
-      [bill, now, now],
-    );
-    const revId = ids.newId();
-    await tx.execute(
-      `INSERT INTO bill_revision (id, bill_id, bill_revision, payer_person_id, total_minor, currency, iso_exponent,
-        app_digits, rounding_policy_id, calculation_version, registry_version, schema_version, created_at, updated_at)
-        VALUES (?, ?, 1, ?, 2000000, 'IDR', 2, 0, 'lr-v1', 1, 1, 1, ?, ?)`,
-      [revId, bill, me, now, now],
-    );
-    for (const [p, share] of [
-      [me, 1000000],
-      [other, 1000000],
-    ] as const) {
-      await tx.execute(
-        `INSERT INTO bill_participant (id, bill_revision_id, person_id, share_minor, schema_version, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 1, ?, ?)`,
-        [ids.newId(), revId, p, share, now, now],
-      );
-    }
-    await tx.execute(
-      `INSERT INTO payment_event (id, bill_id, payer_person_id, payee_person_id, amount_minor, currency, iso_exponent,
-        app_digits, occurred_at, schema_version, created_at, updated_at) VALUES (?, ?, ?, ?, 1000000, 'IDR', 2, 0, ?, 1, ?, ?)`,
-      [ids.newId(), bill, other, me, now, now, now],
-    );
-    await tx.execute(
-      `INSERT INTO txn (id, kind, amount_minor, currency, iso_exponent, app_digits, occurred_on, occurred_tz,
-        schema_version, created_at, updated_at) VALUES (?, 'expense', 1000000, 'IDR', 2, 0, '2026-11-20', 'Asia/Jakarta', 1, ?, ?)`,
-      [ids.newId(), now, now],
-    );
+    log(action, 'done', `${Date.now() - t0}ms`);
+  } catch (e) {
+    // Codes only: fault-injected and constraint errors carry no user data.
+    log(action, 'FAILED', String((e as { code?: unknown })?.code ?? ''), String((e as Error)?.message).slice(0, 80));
+  }
+}
+
+/** Name kept for index.js. */
+export async function runPersistenceSpike(): Promise<void> {
+  const fail = (e: unknown) => log('harness error', String((e as Error)?.message).slice(0, 80));
+  await openDb();
+  Linking.addEventListener('url', ({ url }) => {
+    run(url).catch(fail);
   });
-  await counts('after-commit');
-
-  // Constraint probes (each must be rejected by the schema).
-  const anyRev = (await one(
-    db,
-    'SELECT id FROM bill_revision LIMIT 1',
-  )) as string;
-  const anyPay = (await one(
-    db,
-    'SELECT id FROM payment_event LIMIT 1',
-  )) as string;
-  const meId = (await one(
-    db,
-    'SELECT id FROM person WHERE is_self = 1',
-  )) as string;
-  await expectAbort(
-    db,
-    'second-self',
-    'INSERT INTO person (id, is_self, display_name, schema_version, created_at, updated_at) VALUES (?, 1, ?, 1, 0, 0)',
-    [ids.newId(), 'Me 2'],
-  );
-  await expectAbort(
-    db,
-    'unflag-self',
-    'UPDATE person SET is_self = 0 WHERE id = ?',
-    [meId],
-  );
-  await expectAbort(
-    db,
-    'tombstone-self',
-    'UPDATE person SET deleted_at = 1 WHERE id = ?',
-    [meId],
-  );
-  await expectAbort(
-    db,
-    'update-payment-event',
-    'UPDATE payment_event SET amount_minor = 1 WHERE id = ?',
-    [anyPay],
-  );
-  await expectAbort(
-    db,
-    'delete-payment-event',
-    'DELETE FROM payment_event WHERE id = ?',
-    [anyPay],
-  );
-  await expectAbort(
-    db,
-    'update-bill-revision',
-    'UPDATE bill_revision SET total_minor = 1 WHERE id = ?',
-    [anyRev],
-  );
-  await expectAbort(
-    db,
-    'dup-participant',
-    `INSERT INTO bill_participant (id, bill_revision_id, person_id, share_minor, schema_version, created_at, updated_at)
-     VALUES (?, ?, ?, 1, 1, 0, 0)`,
-    [ids.newId(), anyRev, meId],
-  );
-  await expectAbort(
-    db,
-    'float-amount',
-    `INSERT INTO txn (id, kind, amount_minor, currency, iso_exponent, app_digits, occurred_on, occurred_tz,
-      schema_version, created_at, updated_at) VALUES (?, 'expense', 10.5, 'IDR', 2, 0, '2026-11-20', 'UTC', 1, 0, 0)`,
-    [ids.newId()],
-  );
-  await db.execute(
-    'INSERT OR IGNORE INTO bill_draft (id, payload, created_at, updated_at) VALUES (?, ?, 0, 0)',
-    [ids.newId(), '{}'],
-  );
-  await expectAbort(
-    db,
-    'second-draft',
-    'INSERT INTO bill_draft (id, payload, created_at, updated_at) VALUES (?, ?, 0, 0)',
-    [ids.newId(), '{}'],
-  );
-
-  // Rollback probe: a throw inside the UoW leaves no partial rows.
-  const before = await one(db, 'SELECT count(*) FROM bill');
-  try {
-    await uow.run(async scope => {
-      await sqlOf(scope).execute(
-        'INSERT INTO bill (id, schema_version, created_at, updated_at) VALUES (?, 1, 0, 0)',
-        [ids.newId()],
-      );
-      throw new Error('SPIKE_ABORT');
-    });
-  } catch {
-    log(
-      'rollback',
-      'bill count unchanged',
-      (await one(db, 'SELECT count(*) FROM bill')) === before,
-    );
-  }
-
-  // 10k insert + filtered query inside one transaction, then rolled back so the bench leaves no rows.
-  try {
-    await uow.run(async scope => {
-      const tx = sqlOf(scope);
-      const b0 = Date.now();
-      for (let i = 0; i < 10000; i++) {
-        const day = String(1 + (i % 28)).padStart(2, '0');
-        await tx.execute(
-          `INSERT INTO txn (id, kind, amount_minor, currency, iso_exponent, app_digits, occurred_on, occurred_tz,
-            schema_version, created_at, updated_at) VALUES (?, 'expense', ?, 'IDR', 2, 0, ?, 'UTC', 1, 0, 0)`,
-          [ids.newId(), (i + 1) * 100, `2026-10-${day}`],
-        );
-      }
-      const b1 = Date.now();
-      const q = await tx.execute(
-        `SELECT count(*) AS n, sum(amount_minor) AS s FROM txn
-         WHERE deleted_at IS NULL AND occurred_on BETWEEN '2026-10-01' AND '2026-10-07'`,
-      );
-      log(
-        'bench',
-        'insert10k',
-        `${b1 - b0}ms`,
-        'filteredQuery',
-        `${Date.now() - b1}ms`,
-        'rows',
-        q.rows[0]?.n,
-      );
-      throw new Error('BENCH_ROLLBACK');
-    });
-  } catch {
-    log(
-      'bench',
-      'rolled back, txn count',
-      await one(db, 'SELECT count(*) FROM txn'),
-    );
-  }
-  log('done', `${Date.now() - t0}ms`);
+  await run(await Linking.getInitialURL());
 }
