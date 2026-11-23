@@ -122,7 +122,7 @@ export interface CategoryRepository {
     expectedRev: number,
     archived: boolean,
   ): Promise<Result<Category, UpdateError>>;
-  /** Live categories incl. archived (they still label old rows, A10), in creation order. */
+  /** Live categories incl. archived (they still label old rows, A10), in creation order, default "other" last. */
   list(tx?: TxScope): Promise<Category[]>;
 }
 

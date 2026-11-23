@@ -11,6 +11,7 @@ import {
   hasRecords,
   listActivity,
   restoreTransaction,
+  seedDefaultCategories,
   type TransactionInput,
 } from '../../src/application/transactions';
 import type { BillRevisionContent } from '../../src/domain/bill/bill';
@@ -266,5 +267,27 @@ describe('periods on stored local dates', () => {
     expect(shiftPeriod('month', monthOf('2026-01-15'), -1, 1)).toEqual({ from: '2025-12-01', to: '2025-12-31' });
     expect(shiftPeriod('week', weekOf('2026-12-30', 1), 1, 1)).toEqual({ from: '2027-01-04', to: '2027-01-10' });
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('default categories (HO-0204, transaction-form §Default categories)', () => {
+  const en: Record<string, string> = { food: 'Food & drink', other: 'Other', salary: 'Salary' };
+  const shown = (c: Category) => c.name ?? en[c.defaultKey ?? ''] ?? String(c.defaultKey);
+
+  it('seeds once, keeps "other" last after user categories, and checks duplicates against displayed labels', async () => {
+    const s = await setupLedger();
+    expect(await s.uow.run(tx => seedDefaultCategories(tx, s.repos.categories, s.ids))).toBe(13);
+    expect(await s.uow.run(tx => seedDefaultCategories(tx, s.repos.categories, s.ids))).toBe(0);
+    const mine = await addCategory(s, 'expense', 'Coffee', shown);
+    expect(mine.ok).toBe(true);
+    const expense = (await s.repos.categories.list()).filter(c => c.kind === 'expense');
+    expect(expense.map(c => c.defaultKey ?? c.name)).toEqual([
+      'food', 'groceries', 'transport', 'utilities', 'shopping', 'entertainment', 'health', 'education', 'Coffee', 'other',
+    ]);
+    // An unrenamed default's label counts, case-insensitive and trimmed.
+    expect(await addCategory(s, 'expense', '  food & DRINK ', shown)).toEqual({ ok: false, error: { code: 'DUPLICATE' } });
+    // Same label in the other kind is fine only where that kind has no such label.
+    expect(await addCategory(s, 'income', 'other', shown)).toEqual({ ok: false, error: { code: 'DUPLICATE' } });
+    expect((await addCategory(s, 'income', 'Food & drink', shown)).ok).toBe(true);
   });
 });

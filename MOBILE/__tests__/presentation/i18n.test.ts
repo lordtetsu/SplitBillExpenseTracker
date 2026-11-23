@@ -14,6 +14,7 @@ import {
   translate,
 } from '../../src/presentation/i18n/translate';
 import {iconCodepoints} from '../../src/presentation/components/Icon';
+import {percentText} from '../../src/presentation/screens/expense/PeriodOverviewScreen';
 
 const {parseMicrocopy, SPEC} = require('../../scripts/i18n/gen-microcopy');
 
@@ -138,5 +139,18 @@ describe('resources', () => {
     const py = fs.readFileSync(path.join(MOBILE, 'scripts', 'fonts', 'build_fonts.py'), 'utf8');
     const block = /ICONS = """([\s\S]*?)"""/.exec(py)![1];
     expect(Object.keys(iconCodepoints).sort()).toEqual(block.split(/\s+/).filter(Boolean).sort());
+  });
+});
+
+describe('report category percent (MICROCOPY rev 7, HO-0204 d)', () => {
+  test('never "0%" for a category with spending; a11y row reads the rendered percent', () => {
+    const t = tFor('en');
+    expect(percentText(t, {percent: 0, totalMinor: 5n})).toBe('<1%');
+    expect(percentText(t, {percent: 0, totalMinor: 0n})).toBe('0%');
+    expect(percentText(t, {percent: 42, totalMinor: 5n})).toBe('42%');
+    expect(percentText(tFor('id'), {percent: 7, totalMinor: 5n})).toBe('7%');
+    expect(t('a11y.report.categoryRow', {category: 'Food & drink', amount: 'IDR 1.000', percent: '<1%'})).toBe(
+      'Food & drink, IDR 1.000, <1% of spending',
+    );
   });
 });

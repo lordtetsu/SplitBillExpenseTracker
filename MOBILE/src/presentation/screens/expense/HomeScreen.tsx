@@ -41,7 +41,7 @@ export function HomeScreen() {
   const zero = 0n;
 
   return (
-    <ScreenFrame testID="home-screen" title={t('app.name')} onLocalOnlyPress={openPrivacySheet}>
+    <ScreenFrame testID="home-screen" title={t('app.shortName')} onLocalOnlyPress={openPrivacySheet}>
       {q.status === 'loading' && slow ? <View testID="home-state-loading" accessibilityLabel={t('state.loading')} /> : null}
       {q.status === 'error' ? (
         <ErrorState testID="home-state-error" retryTestID="home-retry" onRetry={q.retry} />

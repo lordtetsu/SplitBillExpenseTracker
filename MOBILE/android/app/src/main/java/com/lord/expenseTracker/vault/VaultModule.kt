@@ -31,6 +31,9 @@ class VaultModule(reactContext: ReactApplicationContext) : NativeLtVaultSpec(rea
 
   override fun randomUuid(): String = UUID.randomUUID().toString()
 
+  // Runtime id for the Play link only (MO-057); key and file names stay constant literals.
+  override fun packageName(): String = reactApplicationContext.packageName
+
   override fun loadDbKey(promise: Promise) {
     try {
       promise.resolve(loadOrCreate(reactApplicationContext))

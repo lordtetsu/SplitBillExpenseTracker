@@ -12,7 +12,6 @@ import {layout, space} from '../../theme';
 /** A default category shows its translated label until renamed (ST-EXP-02 AC1). */
 export function useCategoryLabel() {
   const {t} = useI18n();
-  // shortcut: MICROCOPY has no category.default.* keys yet (UX handoff); defaults are not seeded until then.
   return useCallback((c: Category) => c.name ?? t(`category.default.${c.defaultKey}` as MessageKey), [t]);
 }
 

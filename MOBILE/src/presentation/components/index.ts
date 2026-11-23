@@ -5,6 +5,7 @@ export {Chip} from './Chip';
 export type {ChipTone} from './Chip';
 export {ConfirmDialog} from './ConfirmDialog';
 export {Icon, iconCodepoints} from './Icon';
+export {InfoBanner} from './InfoBanner';
 export type {IconName} from './Icon';
 export {ListRow} from './ListRow';
 export {MoneyInput} from './MoneyInput';

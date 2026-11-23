@@ -1,10 +1,10 @@
-// Blocking launch screens: onboarding spec §4 DbKeyMissing, §5 DbOpenFailed (ONB §4, HO-0159).
+// Blocking launch screens: onboarding spec §4 DbKeyMissing, §5 DbOpenFailed, §6 DbSchemaTooNew (ONB §4).
 // Rendered by the composition root outside the navigator, so system back is swallowed here.
 import React, {useEffect, useRef, useState} from 'react';
-import {AccessibilityInfo, BackHandler, StyleSheet, View} from 'react-native';
-import {AppText, Button, ConfirmDialog, Icon, ScreenFrame} from '../../components';
+import {AccessibilityInfo, BackHandler, Linking, StyleSheet, View} from 'react-native';
+import {AppText, Button, ConfirmDialog, Icon, InfoBanner, ScreenFrame} from '../../components';
 import {useI18n} from '../../i18n';
-import {radius, space, useTheme} from '../../theme';
+import {space, useTheme} from '../../theme';
 import {DataDeleteStep2} from '../flows/DataDeleteStep2';
 
 function useBlockBack(onBack?: () => void) {
@@ -46,7 +46,7 @@ export function DbOpenFailedScreen({retrying, onRetry}: RetryProps) {
   return (
     <ScreenFrame
       testID="db-open-failed-screen"
-      title={t('app.name')}
+      title={t('app.shortName')}
       footer={
         <Busy testID={retrying ? 'db-open-failed-state-loading' : undefined}>
           <Button
@@ -58,7 +58,6 @@ export function DbOpenFailedScreen({retrying, onRetry}: RetryProps) {
           />
         </Busy>
       }>
-      {/* shortcut: spec icon hourglass_empty is not in the font subset; timelapse until UX adds it. */}
       <Icon name="timelapse" size={48} color={colors.onSurfaceVariant} />
       <AppText variant="headlineMd" accessibilityRole="header">
         {t('state.dbOpenFailed.title')}
@@ -94,7 +93,7 @@ export function DbKeyMissingScreen({stage, retrying, onRetry, onReset}: KeyProps
   return (
     <ScreenFrame
       testID="db-key-missing-screen"
-      title={t('app.name')}
+      title={t('app.shortName')}
       footer={
         <Busy testID={retrying ? 'db-key-missing-state-loading' : undefined}>
           <Button
@@ -108,7 +107,7 @@ export function DbKeyMissingScreen({stage, retrying, onRetry, onReset}: KeyProps
           {stage === 2 ? (
             <Button
               testID="db-key-missing-reset"
-              variant="destructive"
+              variant="destructiveOutline"
               label={t('state.dbKeyMissing.reset')}
               disabled={retrying}
               onPress={() => setStep('step1')}
@@ -117,16 +116,7 @@ export function DbKeyMissingScreen({stage, retrying, onRetry, onReset}: KeyProps
         </Busy>
       }>
       {stage === 2 ? (
-        <View
-          testID="db-key-missing-state-error"
-          accessible
-          accessibilityLiveRegion="polite"
-          style={[styles.banner, {backgroundColor: colors.tertiaryContainer}]}>
-          <Icon name="warning" color={colors.onTertiaryContainer} />
-          <AppText style={[styles.flex, {color: colors.onTertiaryContainer}]}>
-            {t('state.dbKeyMissing.retryFailed')}
-          </AppText>
-        </View>
+        <InfoBanner testID="db-key-missing-state-error" text={t('state.dbKeyMissing.retryFailed')} />
       ) : null}
       <Icon name="lock_reset" size={48} color={colors.onSurfaceVariant} />
       <AppText variant="headlineMd" accessibilityRole="header">
@@ -138,7 +128,6 @@ export function DbKeyMissingScreen({stage, retrying, onRetry, onReset}: KeyProps
         <>
           <AppText>{t('state.dbKeyMissing.body')}</AppText>
           <View style={styles.line}>
-            {/* shortcut: spec icon file_download_off is not in the font subset; info until UX adds it. */}
             <Icon name="info" color={colors.onSurfaceVariant} />
             <AppText testID="db-key-missing-no-export" style={styles.flex}>
               {t('state.dbKeyMissing.noExport')}
@@ -161,8 +150,81 @@ export function DbKeyMissingScreen({stage, retrying, onRetry, onReset}: KeyProps
   );
 }
 
+/** Play listing first, then the web listing; false when neither intent opens (onboarding §6). */
+export async function openStoreListing(
+  packageName: string,
+  openURL: (url: string) => Promise<unknown> = u => Linking.openURL(u),
+): Promise<boolean> {
+  for (const url of [
+    `market://details?id=${packageName}`,
+    `https://play.google.com/store/apps/details?id=${packageName}`,
+  ]) {
+    try {
+      await openURL(url);
+      return true;
+    } catch {
+      // try the next one
+    }
+  }
+  return false;
+}
+
+interface TooNewProps {
+  found: number;
+  supported: number;
+  /** Runtime applicationId (native), never a literal. */
+  packageName: string;
+  openURL?: (url: string) => Promise<unknown>;
+}
+
+/**
+ * §6: the DB is newer than this build. Never retries, resets, deletes, exports or writes; the only
+ * action is updating from Play. A real update restarts the process, so there is no in-app retry.
+ */
+export function DbSchemaTooNewScreen({found, supported, packageName, openURL}: TooNewProps) {
+  const {t} = useI18n();
+  const {colors} = useTheme();
+  const [noStore, setNoStore] = useState(false);
+  useBlockBack();
+  const update = async () => {
+    const opened = await openStoreListing(packageName, openURL);
+    setNoStore(!opened);
+  };
+  return (
+    <ScreenFrame
+      testID="db-schema-too-new-screen"
+      title={t('app.shortName')}
+      footer={
+        <>
+          {noStore ? <InfoBanner testID="db-schema-too-new-state-error" text={t('state.dbTooNew.noStore')} /> : null}
+          <Button
+            testID="db-schema-too-new-update"
+            icon="open_in_new"
+            label={t('state.dbTooNew.update')}
+            accessibilityLabel={t('a11y.state.dbTooNew.update')}
+            onPress={update}
+          />
+        </>
+      }>
+      <Icon name="download" size={48} color={colors.onSurfaceVariant} />
+      <AppText variant="headlineMd" accessibilityRole="header">
+        {t('state.dbTooNew.title')}
+      </AppText>
+      <AppText variant="bodyLg">{t('state.dbTooNew.body')}</AppText>
+      <View style={styles.line}>
+        <Icon name="warning" color={colors.tertiary} />
+        <AppText testID="db-schema-too-new-keep" style={styles.flex}>
+          {t('state.dbTooNew.keep')}
+        </AppText>
+      </View>
+      <AppText testID="db-schema-too-new-ref" variant="caption" color="onSurfaceVariant">
+        {t('state.dbTooNew.ref', {found: String(found), supported: String(supported)})}
+      </AppText>
+    </ScreenFrame>
+  );
+}
+
 const styles = StyleSheet.create({
-  banner: {flexDirection: 'row', gap: space.md, padding: space.md, borderRadius: radius.md, alignItems: 'flex-start'},
   line: {flexDirection: 'row', gap: space.md, alignItems: 'flex-start'},
   flex: {flex: 1},
   footer: {gap: space.sm},

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Modal, StyleSheet, View} from 'react-native';
+import {Modal, ScrollView, StyleSheet, View} from 'react-native';
 import {radius, shadow, space, useTheme} from '../theme';
 import {AppText} from './AppText';
 import {Button} from './Button';
@@ -43,13 +43,16 @@ export function ConfirmDialog({
           accessibilityRole="alert"
           accessibilityViewIsModal
           style={[styles.card, shadow('sheet'), {backgroundColor: colors.surfaceContainerHigh}]}>
-          <AppText variant="headlineSm" accessibilityRole="header">
-            {title}
-          </AppText>
-          <AppText variant="bodyMd" color="onSurfaceVariant">
-            {body}
-          </AppText>
-          {children}
+          {/* COMPONENTS L4: text scrolls, the buttons stay visible at any font scale. */}
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} persistentScrollbar>
+            <AppText variant="headlineSm" accessibilityRole="header">
+              {title}
+            </AppText>
+            <AppText variant="bodyMd" color="onSurfaceVariant">
+              {body}
+            </AppText>
+            {children}
+          </ScrollView>
           <View style={styles.actions}>
             <Button testID={`dialog-${name}-cancel`} label={cancelLabel} onPress={onCancel} variant="text" />
             <Button
@@ -68,6 +71,8 @@ export function ConfirmDialog({
 
 const styles = StyleSheet.create({
   scrim: {flex: 1, justifyContent: 'center', padding: space.xl},
-  card: {borderRadius: radius.lg, padding: space.xl, gap: space.md},
+  card: {borderRadius: radius.lg, padding: space.xl, gap: space.md, maxHeight: '90%'},
+  scroll: {flexShrink: 1},
+  scrollContent: {gap: space.md},
   actions: {gap: space.sm, marginTop: space.sm},
 });

@@ -119,7 +119,7 @@ export function SettingsScreen() {
       </AppText>
       {/* shortcut: version is read from the native build config in MO-037. */}
       <ListRow testID="settings-version" title={t('settings.version', {version: '0.0.1'})} />
-      <ListRow testID="settings-mlkit" title={t('settings.mlkit')} chevron />
+      <ListRow testID="settings-mlkit" title={t('settings.mlkit')} />
       <ListRow
         testID="settings-privacy-policy"
         icon="open_in_new"
@@ -127,7 +127,7 @@ export function SettingsScreen() {
         accessibilityLabel={t('a11y.opensInBrowser', {label: t('privacy.policy.link')})}
         onPress={() => Linking.openURL(language === 'id' ? `${PRIVACY_URL}id/` : PRIVACY_URL)}
       />
-      <ListRow testID="settings-licenses" title={t('privacy.licenses.link')} chevron />
+      <ListRow testID="settings-licenses" title={t('privacy.licenses.link')} />
       <ListRow testID="settings-developer" title={t('settings.developer')} />
       <AppText variant="caption" color="onSurfaceVariant">
         {t('state.offline.note')}

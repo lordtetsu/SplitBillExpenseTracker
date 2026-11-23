@@ -8,7 +8,7 @@ import {formatMinor} from '../../../domain/money/decimal';
 import {isTimeZoneName} from '../../../domain/shared/sync';
 import {RootStackParamList, useRootNavigation} from '../../../navigation/types';
 import {useAppUi} from '../../appUi';
-import {Button, EmptyState, ListRow, ScreenFrame, TextField} from '../../components';
+import {EmptyState, ListRow, ScreenFrame, TextField} from '../../components';
 import {
   defaultWeekStart,
   deviceTimeZone,
@@ -18,7 +18,7 @@ import {
   weekdayName,
 } from '../../format/dates';
 import {FORMAT_LOCALES, formatLocaleFor, symbolsFor} from '../../format/useFormat';
-import {Language, useI18n} from '../../i18n';
+import {Language, resolveLanguage, useI18n} from '../../i18n';
 import {useSession} from '../../session';
 
 export type PrefsDraft = Pick<Preferences, 'baseCurrency' | 'language' | 'formatLocale' | 'timeZone' | 'weekStart'>;
@@ -72,7 +72,8 @@ function useLabels(values: PrefsDraft) {
     language,
     locale,
     example,
-    languageName: LANGUAGE_NAMES[language],
+    // NULL = follow the phone (prefs.language.device, MICROCOPY rev 7).
+    languageName: values.language ? LANGUAGE_NAMES[resolveLanguage(values.language)] : t('prefs.language.device'),
     timeZone: values.timeZone ?? t('prefs.timezone.device', {zone: deviceTimeZone()}),
     // Day names are labels: UI language. The default first day comes from the format locale.
     weekStart: weekdayName(values.weekStart ?? defaultWeekStart(locale), language),
@@ -143,8 +144,11 @@ export function PrefPickerScreen() {
   const pickers: Record<PrefKey, {title: string; selected: Option['value']; options: Option[]}> = {
     language: {
       title: t('prefs.language'),
-      selected: values.language ?? l.language,
-      options: (Object.keys(LANGUAGE_NAMES) as Language[]).map(v => ({value: v, label: LANGUAGE_NAMES[v]})),
+      selected: values.language,
+      options: [
+        {value: null, label: t('prefs.language.device')},
+        ...(Object.keys(LANGUAGE_NAMES) as Language[]).map(v => ({value: v, label: LANGUAGE_NAMES[v]})),
+      ],
     },
     formatLocale: {
       title: t('prefs.formatLocale'),
@@ -177,8 +181,7 @@ export function PrefPickerScreen() {
   };
 
   return (
-    <ScreenFrame testID="pref-picker-screen" title={p.title}>
-      <Button testID="pref-picker-close" variant="text" label={t('common.close')} onPress={() => nav.goBack()} />
+    <ScreenFrame testID="pref-picker-screen" title={p.title} close={{testID: 'pref-picker-close', onPress: () => nav.goBack()}}>
       {failed ? (
         <EmptyState
           testID="settings-state-save-failed"

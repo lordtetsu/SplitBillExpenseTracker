@@ -76,7 +76,8 @@ export function makeCategoryRepository({ db, ids, clock }: RepoDeps): CategoryRe
       mutate(tx, id, expectedRev, ARCHIVE, archived ? clock.nowMs() : null),
     async list(tx) {
       const { rows } = await readSql(db, tx).execute(
-        SELECT + ' WHERE deleted_at IS NULL ORDER BY created_at, rowid',
+        // Picker order: creation (defaults in table order), with the default "other" always last.
+        SELECT + " WHERE deleted_at IS NULL ORDER BY (default_key IS 'other'), created_at, rowid",
       );
       return rows.map(toCategory);
     },

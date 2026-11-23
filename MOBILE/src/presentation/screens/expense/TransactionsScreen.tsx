@@ -6,6 +6,7 @@ import {ACTIVITY_TABLES, listActivity, type ActivityFilter, type ActivityRow} fr
 import {getCurrency} from '../../../domain/money/currency';
 import {parseAmount, type ParseError} from '../../../domain/money/decimal';
 import type {EntityId} from '../../../domain/shared/entityId';
+import {isLocalDate} from '../../../domain/shared/sync';
 import {addDays, rangeOf} from '../../../domain/shared/period';
 import type {Category} from '../../../domain/transaction/category';
 import {useRootNavigation} from '../../../navigation/types';
@@ -60,9 +61,14 @@ export function TransactionsScreen() {
       const e: FilterErrors = {};
       const filter: ActivityFilter = {};
       if (fd.from || fd.to) {
-        const range = rangeOf(fd.from.trim() || '0000-01-01', fd.to.trim() || '9999-12-31');
-        if (!range) {
-          e[fd.to ? 'to' : 'from'] = t('txn.error.dateRequired');
+        const [from, to] = [fd.from.trim(), fd.to.trim()];
+        const range = rangeOf(from || '0000-01-01', to || '9999-12-31');
+        if (from && !isLocalDate(from)) {
+          e.from = t('txn.error.dateRequired');
+        } else if (to && !isLocalDate(to)) {
+          e.to = t('txn.error.dateRequired');
+        } else if (!range) {
+          e.to = t('common.dateRange.order');
         } else {
           filter.range = range;
         }
@@ -193,7 +199,7 @@ export function TransactionsScreen() {
           <AppText variant="bodyMdStrong">{t('filter.dateRange')}</AppText>
           <TextField
             testID="filter-field-date-from"
-            label={t('filter.amount.min')}
+            label={t('common.dateFrom')}
             value={draft.from}
             onChangeText={from => setDraft({...draft, from})}
             keyboardType="numbers-and-punctuation"
@@ -202,7 +208,7 @@ export function TransactionsScreen() {
           />
           <TextField
             testID="filter-field-date-to"
-            label={t('filter.amount.max')}
+            label={t('common.dateTo')}
             value={draft.to}
             onChangeText={to => setDraft({...draft, to})}
             keyboardType="numbers-and-punctuation"

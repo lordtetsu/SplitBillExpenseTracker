@@ -14,8 +14,16 @@ export function fakeServices(initial: Partial<Preferences> = {}) {
     weekStart: null,
     ...initial,
   };
+  const categories: Array<{ kind: string; name: string | null; defaultKey: string | null }> = [];
   const services = {
     repos: {
+      categories: {
+        list: async () => categories,
+        insert: async (_tx: unknown, c: { kind: string; name: string | null; defaultKey: string | null }) => {
+          categories.push(c);
+          return { ok: true, value: c };
+        },
+      },
       preferences: {
         get: async () => prefs,
         update: async (_tx: unknown, patch: Partial<Preferences>) => (prefs = { ...prefs, ...patch }),
@@ -26,11 +34,12 @@ export function fakeServices(initial: Partial<Preferences> = {}) {
     clock: { nowMs: () => 1_700_000_000_000 },
     close: jest.fn(),
   } as unknown as Services;
-  return { services, prefs: () => prefs };
+  return { services, prefs: () => prefs, categories };
 }
 
 /** jest.mock factory: every open succeeds with fresh in-memory services. */
 export const containerMock = {
   openServices: async (): Promise<DbOpenResult<Services>> => ({ ok: true, value: fakeServices().services }),
   wipeAppData: async () => {},
+  appPackageName: () => 'com.lord.expenseTracker',
 };

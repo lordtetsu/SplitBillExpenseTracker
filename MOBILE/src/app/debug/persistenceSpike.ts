@@ -10,6 +10,9 @@
  *   bench       10k transaction inserts via insertMany in one unit, then rolled back
  *   fault       ?read=1&write=full|io&latency=<ms>&attach=1 ; no query clears all (HO-0071)
  *   wipe        Delete all data path (close DB → native wipe); then check aliases (HO-0112 3)
+ *   user-version ?v=<n> set PRAGMA user_version on its own raw connection (no migration), then
+ *               close. v > supported makes the next launch show DbSchemaTooNew (MO-057, HO-0190);
+ *               v = supported restores it. Force-stop the app first so no other connection is open.
  *   reload      reload JS in the same process, so the app relaunches (MO-054) while native debug
  *               flags such as unwrap-fault-on survive (a force-stop would clear them)
  * Logs codes, counts and timings only (tag [MO-011]). All rows are synthetic.
@@ -75,6 +78,10 @@ async function openDb() {
     e => String((e as { code?: unknown })?.code),
   );
   log('open', 'FAILED', r.error.code, 'native', native, 'reset-eligible', /^DB_KEY_/.test(r.error.code));
+}
+
+async function rawOne(d: SqlDb, sql: string): Promise<unknown> {
+  return Object.values((await d.execute(sql)).rows[0] ?? {})[0];
 }
 
 async function one(sql: string): Promise<unknown> {
@@ -221,6 +228,23 @@ async function run(url?: string | null) {
     dbFaults.latencyMs = Math.max(0, Number(q('latency') ?? 0) || 0);
     dbFaults.attachmentDeleteFail = q('attach') === '1';
     return log('fault', JSON.stringify(dbFaults));
+  }
+  if (action === 'user-version') {
+    const v = Number(q('v'));
+    if (!Number.isInteger(v) || v < 0) {
+      return log('user-version', 'SKIPPED', 'bad v');
+    }
+    db?.close();
+    db = null;
+    const raw = fromOpSqlite(open({ name: NativeLtVault.dbFileName(), encryptionKey: await NativeLtVault.loadDbKey() }));
+    try {
+      await raw.execute(`PRAGMA user_version = ${v}`); // v is a validated integer
+      // Fold the WAL into the main file, so a later "DB unchanged" check compares settled bytes.
+      await raw.execute('PRAGMA wal_checkpoint(TRUNCATE)');
+      return log('user-version', 'set', await rawOne(raw, 'PRAGMA user_version'));
+    } finally {
+      raw.close();
+    }
   }
   if (action === 'wipe') {
     await makeVaultLifecycle(NativeLtVault, () => {

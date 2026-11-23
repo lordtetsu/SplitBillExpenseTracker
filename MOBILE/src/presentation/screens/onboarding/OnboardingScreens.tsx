@@ -1,7 +1,7 @@
 // screens/onboarding.md §1–3. MO-054 persists the R8 ack; Finish writes base currency, language,
 // format locale, time zone and week start with completion in one unit (MO-013).
-import React, {useContext, useState} from 'react';
-import {AccessibilityInfo, StyleSheet, View} from 'react-native';
+import React, {useContext, useRef, useState} from 'react';
+import {AccessibilityInfo, findNodeHandle, StyleSheet, View} from 'react-native';
 import {useRootNavigation} from '../../../navigation/types';
 import {AppText, Button, EmptyState, Icon, IconName, ListRow, ScreenFrame} from '../../components';
 import {MessageKey, useI18n} from '../../i18n';
@@ -26,7 +26,7 @@ export function WelcomeScreen() {
   return (
     <ScreenFrame
       testID="onboarding-welcome-screen"
-      title={t('app.name')}
+      title={t('app.shortName')}
       footer={
         <Button
           testID="onboarding-start"
@@ -67,7 +67,7 @@ export function NoticeScreen() {
   return (
     <ScreenFrame
       testID="onboarding-notice-screen"
-      title={t('app.name')}
+      title={t('app.shortName')}
       onBack={() => nav.goBack()}
       footer={
         <Button
@@ -106,6 +106,7 @@ export function NoticeScreen() {
 
 export function PrefsScreen() {
   const {t} = useI18n();
+  const {colors} = useTheme();
   const nav = useRootNavigation();
   const {savePrefs, services} = useSession();
   const draft = useContext(OnboardingDraft);
@@ -114,10 +115,18 @@ export function PrefsScreen() {
   const [missing, setMissing] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const currencyRow = useRef<React.ComponentRef<typeof View>>(null);
   const finish = async () => {
     if (!baseCurrency) {
       setMissing(true);
       AccessibilityInfo.announceForAccessibility(t('onboarding.prefs.baseCurrencyMissing'));
+      // F13: then focus the row to fix. The delay lets TalkBack finish the announcement first.
+      setTimeout(() => {
+        const node = findNodeHandle(currencyRow.current);
+        if (node) {
+          AccessibilityInfo.setAccessibilityFocus(node);
+        }
+      }, 1000);
       return;
     }
     setSaving(true);
@@ -148,6 +157,7 @@ export function PrefsScreen() {
         />
       ) : null}
       <ListRow
+        ref={currencyRow}
         testID="onboarding-field-base-currency"
         title={t('prefs.baseCurrency')}
         subtitle={t('prefs.baseCurrency.hint')}
@@ -159,8 +169,9 @@ export function PrefsScreen() {
         }}
       />
       {missing && !baseCurrency ? (
-        <View testID="onboarding-state-validation">
-          <AppText testID="onboarding-field-base-currency-error" color="error" accessibilityLiveRegion="polite">
+        <View testID="onboarding-state-validation" style={styles.line}>
+          <Icon name="error" size={16} color={colors.error} />
+          <AppText testID="onboarding-field-base-currency-error" color="error" style={styles.lineText}>
             {t('onboarding.prefs.baseCurrencyMissing')}
           </AppText>
         </View>
