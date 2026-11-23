@@ -3,7 +3,8 @@
  * nothing may call loadExtension / load_extension, and repository SQL may interpolate only
  * UPPER_CASE module constants (values always go through `?`).
  */
-// The RN tsconfig has no Node types; declare the few Node APIs used here.
+// Module scope (export {}) keeps these declarations local; the RN tsconfig has no Node types.
+export {};
 declare const __dirname: string;
 declare const process: { getBuiltinModule(m: string): unknown };
 const { readdirSync, readFileSync, statSync } = process.getBuiltinModule(
