@@ -31,6 +31,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | HUM-020 | (Opsional) Ajukan permintaan build OpenSSL 3.6.5 ke ronickg/ndkports atau op-sqlite dari akun GitHub owner | owner | — | Todo | |
 | HUM-021 | (Opsional, saat closed test) foto 1 struk Anda dengan mode 200 MP lewat app; laporkan hanya diterima/error/crash | owner | MO-031 | Todo | |
 | HUM-022 | (Opsional) ajukan issue upstream op-sqlite soal `load_extension` dengan draft di `INFRA/security/REVIEW-cycle5.md` §2.4 | owner | — | Todo | |
+| HUM-023 | Setujui batch 2 string id (35 string + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 | owner | UX-006 | Todo | |
 
 ## F0 — Align
 
@@ -49,8 +50,8 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | UX-001 | Design tokens RN dari Ledger Flow | lt-ux-designer | — | Done | `DESIGN/specs/TOKENS.md` v1.1 (aturan shadow, lineHeight, ikon dari HO-0009) |
 | UX-002 | Flow + screen spec v1.0 (epic ONB, EXP, SPL, SET, RCP, DAT) | lt-ux-designer | PM-003 | Review | flows + 16 screens diperbarui (hooks, aturan B1–B8, jawaban PM) |
 | UX-003 | Inventaris komponen | lt-ux-designer | UX-001 | Review | `DESIGN/specs/COMPONENTS.md` v0.2 (38 komponen) |
-| UX-006 | Microcopy v1.0 en/id (disclosure lokal, OCR draft, empty/error) | lt-ux-designer | UX-002 | Review | MICROCOPY rev 5: kunci error intake (16 kode → 1 key), DbKeyMissing 2 tahap, HUM-006 disetujui; baris LEGAL dikonfirmasi ulang (HO-0144/0145) |
-| OPS-001 | `.gitignore`, CI PR, Dependabot | lt-devops-security | — | Done | CI hijau run 44748349800 (commit deb21bc): gitleaks v8.30.1, mobile lint/tsc/jest lulus, 0 peringatan Node 20; guard Firebase & secret rilis aktif |
+| UX-006 | Microcopy v1.0 en/id (disclosure lokal, OCR draft, empty/error) | lt-ux-designer | UX-002 | Review | MICROCOPY rev 7 (+22 key: kategori bawaan, tanggal Dari/Sampai, chip periode, persen); batch 2 id menunggu owner |
+| OPS-001 | `.gitignore`, CI PR, Dependabot | lt-devops-security | — | Done | `.github/gitleaks.toml` allowlist sempit (path + bentuk + aturan), canary 4/4 tertangkap; CI hijau 3e600a1 & ce5a57a |
 | OPS-002 | Threat model scope lokal (bersama BE) | lt-devops-security | PM-001 | Done | `INFRA/security/THREAT_MODEL.md` rev 3: T4 batas baru (I1–I11), §7.5 input PoP/refresh |
 | MO-002 | Toolchain baseline, API level, build variants | lt-mobile-engineer | — | Done | `MOBILE/decisions/ADR-MO-001-…`, `MOBILE/DEVELOPMENT.md`; lint 0 error, tsc OK, jest 1/1, assembleDebug OK (diverifikasi ulang orkestrator) |
 | MO-002a | Bereskan warning lint `no-unstable-nested-components` | lt-mobile-engineer | MO-004 | Done | `tabIcon()` level modul; eslint 0 warning |
@@ -67,8 +68,10 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | OPS-004 | Pipeline rilis: AAB bertanda tangan, versionCode, upload ke Play internal — harus siap untuk build closed test G2 (dipindah ke F1–F2) | lt-devops-security | OPS-001, REL-001, HUM-003 | Review | `.github/workflows/release.yml`: repository secrets (GitHub Free, DEC-T-071), tag harus di main/release/*, internal track saja; dry-run menunggu HUM-009 |
 | QA-007 | Hitung ulang vectors sesuai MONEY_RULES (PF-01, GV-15/15b, tie-break, hybrid, adjustment, pajak) | lt-qa-engineer | PM-003 | Done | `node QA/tools/money-ref.mjs` → 68 passed, 0 failed, fingerprint `03366f5cdd61cfda` (dijalankan ulang orkestrator) |
 | REL-008 | Sebelum upload pertama: cek AAB = `com.lord.expenseTracker` (`bundletool dump manifest`), tanpa CAMERA/AD_ID, authority FileProvider dari `${applicationId}` | lt-release-manager | MO-006, MO-030, OPS-004 | In progress | `RELEASE/CHECKLIST.md` §A, PERMISSIONS rev 2 (3 permission terverifikasi); cek AAB & DB-open internal (A3) saat upload pertama |
-| MO-044 | Build AAR OpenSSL 3.6.5 sendiri (verifikasi PGP), Maven in-repo, dependencySubstitution + verification — syarat C1 sebelum G2 | lt-mobile-engineer | MO-010 | Todo | |
+| MO-044 | Build AAR OpenSSL 3.6.5 sendiri (verifikasi PGP), Maven in-repo, dependencySubstitution + verification — syarat C1 sebelum G2 | lt-mobile-engineer | MO-010 | Review | ce5a57a: AAR OpenSSL **3.6.5** sendiri (sha256 + PGP `B146647E…`, reproducible), `cipher_provider_version` = OpenSSL 3.6.5 di runtime, R8 rilis buka DB, zipalign 16 KB OK; dependencyInsight `selected by rule` (diverifikasi orkestrator); review DevOps ADR-MO-006 (HO-0212) |
 | OPS-009 | Laporkan build Android CI pertama di push ke main sebagai bukti C2 di runner bersih | lt-devops-security | merge ke main | Todo | |
+| OPS-010 | Job CI: build ulang AAR OpenSSL dengan `gpg` di Linux dan cocokkan sha256 yang di-commit | lt-devops-security | MO-044 | Todo | |
+| OPS-011 | Cek advisory OpenSSL (C4) & keputusan tutup/perpanjang EXC-OPS-001 sebelum 2026-12-20 | lt-devops-security | MO-044 | Todo | |
 
 ## F2 — Local-first core
 
@@ -82,7 +85,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-005 | i18n/a11y foundation en + id, pseudo-RTL | lt-mobile-engineer | MO-004 | Review | f8e8185 + 1600b20 + 33d74f7: `t()` ICU-lite tanpa dependensi, 495 key en/id dari MICROCOPY rev 5, tes drift; native review HUM-006 Done |
 | MO-013 | Guest onboarding & preferences | lt-mobile-engineer | MO-005, MO-010 | Review | 470212d: preferensi bahasa/format/zona waktu/awal minggu (m005) + dialog ganti mata uang |
 | MO-014 | Expense/income + dashboard + laporan | lt-mobile-engineer | MO-011, MO-012, MO-013 | Review | 470212d: use case + layar Home/Transaksi/Form/Periode di repository nyata; bukti emulator (buat/ubah/hapus, bertahan setelah force-stop, total benar); jest 247; QA verifikasi AC (HO-0198) |
-| MO-015 | Bill split manual (semua metode FR-023) | lt-mobile-engineer | MO-012, MO-014 | Todo | |
+| MO-015 | Bill split manual (semua metode FR-023) | lt-mobile-engineer | MO-012, MO-014 | Review | 4640728: editor 4 langkah + draft autosave + confirm atomik idempoten; semua metode split + komponen; emulator: 16.923/24.539/24.538 = 66.000 cocok hitungan tangan; jest 263 (diverifikasi orkestrator); QA verifikasi (HO-0210) |
 | MO-016 | Settlement ledger (reversal, OVERPAID) | lt-mobile-engineer | MO-015 | Todo | |
 | MO-040 | Verifikasi domain & persistence | lt-mobile-engineer | MO-014, MO-015, MO-016, QA-002 | Todo | |
 | QA-003 | Acceptance G2 (offline, force-close) | lt-qa-engineer | MO-040 | Todo | |
@@ -95,7 +98,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | UX-010 | Konvensi testID + daftar hook per layar di spec UX-002 (QA F-1) | lt-ux-designer | UX-002 | Review | G-1/G-2/G-3/G-5 ditutup (`-error` hook, rename camera-unavailable, indeks baris orang); QA re-run (HO-0127) |
 | OPS-007 | Cek patch OpenSSL di review dependensi bulanan | lt-devops-security | MO-010 | Todo | |
 | QA-010 | Vectors baru C-3, C-4, TX-09, NEG-01 + test SPL-03 AC6, SPL-04 AC5, RCP-01 AC6 | lt-qa-engineer | PM-003 | Review | `QA/cases/money-split.md` rev 3, `money-ref.mjs` 82/82, fingerprint suite `d2afb79b70ae43b7`, rev 2 terkunci `03366f5cdd61cfda` (diverifikasi orkestrator); PM konfirmasi C-2a/b, NEG-01b (HO-0109) |
-| MO-038 | Hapus bill tanpa catatan pembayaran (ST-SPL-04 AC5) | lt-mobile-engineer | MO-015, MO-011 | Todo | |
+| MO-038 | Hapus bill tanpa catatan pembayaran (ST-SPL-04 AC5) | lt-mobile-engineer | MO-015, MO-011 | Review | `deleteBill` tolak bila ada payment, tombstone dalam satu UoW; tes use case + emulator |
 | MO-012a | Baca log `[money-self-check] 12/12 PASS` di perangkat (Hermes) | lt-mobile-engineer | MO-012 | Done | Laporan agent: `[money-self-check] 15/15 PASS engine=hermes` di emulator lt-api37; re-capture orkestrator gagal (JS tidak termuat via Metro) → verifikasi independen QA-015 |
 | MO-005a | Helper list formatter `{names}` (Hermes tanpa `Intl.ListFormat`) | lt-mobile-engineer | MO-005 | Done | `formatList()` + tes en/id ("Saya, Ana, dan Budi") |
 | QA-011 | Setup property `fc.configureGlobal` dari FC_NUM_RUNS/FC_SEED + port vectors rev 3 ke Jest | lt-qa-engineer | MO-012 | Todo | |
@@ -113,11 +116,13 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-058 | Tambah ikon `hourglass_empty`, `file_download_off` ke subset font | lt-mobile-engineer | — | Todo | |
 | MO-060 | Aturan teks besar UX-005: app bar (L1), tab `nav.tab.*` + ikon saja ≥1.3 (L2), ListRow bertumpuk (L3), ConfirmDialog scroll (L4), `app.shortName` | lt-mobile-engineer | UX-005 | Todo | |
 | MO-061 | Polesan S3 UX-005 (F8–F14) + F6/F7 (baris preferensi bisa ditekan, picker mata uang nama+kode 56dp) | lt-mobile-engineer | UX-005 | Todo | |
-| MO-064 | Seed kategori bawaan saat onboarding selesai (`default_key`, label via key) | lt-mobile-engineer | UX key `category.default.*` | Todo | |
+| MO-064 | Seed kategori bawaan saat onboarding selesai (`default_key`, label via key) | lt-mobile-engineer | UX key `category.default.*` | Todo | MICROCOPY rev 7 siap (13 kategori bawaan, `default_key` permanen); id menunggu batch 2 owner (HUM-023) |
 | MO-065 | Layar Settings → Kategori: tambah, ubah nama, arsip, pulihkan | lt-mobile-engineer | MO-014 | Todo | |
 | MO-066 | ADR + date picker native untuk form transaksi, filter, periode kustom | lt-mobile-engineer | — | Todo | |
 | MO-067 | Ringkasan split di Home, baris piutang/utang di laporan, DraftBanner | lt-mobile-engineer | MO-015, MO-016 | Todo | |
 | MO-070 | Hook debug kill setelah statement ke-n dalam UoW (payment, delete-all, wipe) untuk PER-02 & PRV-14 | lt-mobile-engineer | — | Todo | |
+| MO-071 | Baca `user_version` sebelum `PRAGMA journal_mode=WAL` (DbSchemaTooNew tak menulis DB); `engines.node` `>=22.13.0 <23` | lt-mobile-engineer | MO-057 | Todo | |
+| MO-073 | Follow-up editor bill: diskon per item, urutan ulang, ganti nama peserta, ganti mata uang draft (rescale), komponen "item tertentu"/basis kustom, riwayat revisi, a11y label baris total | lt-mobile-engineer | MO-015 | Todo | |
 
 ## F3 — Bill & receipt
 
@@ -136,8 +141,9 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-056 | Perbaiki D-1 (S2): crash PdfRenderer API 24 setelah PDF gagal dibuka | lt-mobile-engineer | MO-030 | Done | **D-1 CLOSED** oleh QA (`QA/reports/2026-11-23-cycle6-verification.md` §1): API 24/25/37, 10 putaran × 8 PDF rusak, 0 crash, 0 tombstone baru; build kontrol crash di API 25 |
 | QA-016 | PRV-21 cek 4 + O3 di build rilis | lt-qa-engineer | MO-031 | Todo | |
 | QA-018 | Ulang D4 dengan `ro.config.low_ram=true` + skin 360dp untuk cabang O1 | lt-qa-engineer | MO-031 | Todo | |
-| MO-068 | **F-R8-1 (S2, blocker G3):** keep rule R8 untuk ComponentRegistrar ML Kit; bukti OCR jalan di build rilis | lt-mobile-engineer | MO-031 | Todo | |
+| MO-068 | **F-R8-1 (S2, blocker G3):** keep rule R8 untuk ComponentRegistrar ML Kit; bukti OCR jalan di build rilis | lt-mobile-engineer | MO-031 | Review | ce5a57a: keep rule ComponentRegistrar; release tanpa warning registrar, `releaseVerify` `ocr PASS`; build kontrol tanpa rule → NPE getClient; QA verifikasi ulang (HO-0213) |
 | MO-069 | Pembersihan `files/receipts/` saat launch terhadap tabel lampiran (D-QA-C6-01, S3) | lt-mobile-engineer | MO-031, MO-037 | Todo | |
+| MO-072 | R1 PdfProbe: `acquireUnstableContentProviderClient`, DeadObjectException → null (sebelum RC G5) | lt-mobile-engineer | MO-056 | Todo | |
 
 ## F5 — Hardening
 

@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-23T15:07:42.275Z",
+ "generatedAt": "2026-11-23T16:18:29.240Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -261,6 +261,18 @@ window.LT_DATA = {
    "ready": true
   },
   {
+   "id": "HUM-023",
+   "title": "Setujui batch 2 string id (35 string + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7",
+   "owner": "owner",
+   "depends": [
+    "UX-006"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "Owner gates",
+   "ready": true
+  },
+  {
    "id": "PM-001",
    "title": "Release train + scope MVP v1.0",
    "owner": "lt-product-manager",
@@ -360,7 +372,7 @@ window.LT_DATA = {
     "UX-002"
    ],
    "status": "Review",
-   "evidence": "MICROCOPY rev 5: kunci error intake (16 kode → 1 key), DbKeyMissing 2 tahap, HUM-006 disetujui; baris LEGAL dikonfirmasi ulang (HO-0144/0145)",
+   "evidence": "MICROCOPY rev 7 (+22 key: kategori bawaan, tanggal Dari/Sampai, chip periode, persen); batch 2 id menunggu owner",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -370,7 +382,7 @@ window.LT_DATA = {
    "owner": "lt-devops-security",
    "depends": [],
    "status": "Done",
-   "evidence": "CI hijau run 44748349800 (commit deb21bc): gitleaks v8.30.1, mobile lint/tsc/jest lulus, 0 peringatan Node 20; guard Firebase & secret rilis aktif",
+   "evidence": "`.github/gitleaks.toml` allowlist sempit (path + bentuk + aturan), canary 4/4 tertangkap; CI hijau 3e600a1 & ce5a57a",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -579,10 +591,10 @@ window.LT_DATA = {
    "depends": [
     "MO-010"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "ce5a57a: AAR OpenSSL **3.6.5** sendiri (sha256 + PGP `B146647E…`, reproducible), `cipher_provider_version` = OpenSSL 3.6.5 di runtime, R8 rilis buka DB, zipalign 16 KB OK; dependencyInsight `selected by rule` (diverifikasi orkestrator); review DevOps ADR-MO-006 (HO-0212)",
    "section": "F1 — Foundation & spikes",
-   "ready": true
+   "ready": false
   },
   {
    "id": "OPS-009",
@@ -590,6 +602,30 @@ window.LT_DATA = {
    "owner": "lt-devops-security",
    "depends": [
     "merge ke main"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F1 — Foundation & spikes",
+   "ready": false
+  },
+  {
+   "id": "OPS-010",
+   "title": "Job CI: build ulang AAR OpenSSL dengan `gpg` di Linux dan cocokkan sha256 yang di-commit",
+   "owner": "lt-devops-security",
+   "depends": [
+    "MO-044"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F1 — Foundation & spikes",
+   "ready": false
+  },
+  {
+   "id": "OPS-011",
+   "title": "Cek advisory OpenSSL (C4) & keputusan tutup/perpanjang EXC-OPS-001 sebelum 2026-12-20",
+   "owner": "lt-devops-security",
+   "depends": [
+    "MO-044"
    ],
    "status": "Todo",
    "evidence": "",
@@ -704,8 +740,8 @@ window.LT_DATA = {
     "MO-012",
     "MO-014"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "4640728: editor 4 langkah + draft autosave + confirm atomik idempoten; semua metode split + komponen; emulator: 16.923/24.539/24.538 = 66.000 cocok hitungan tangan; jest 263 (diverifikasi orkestrator); QA verifikasi (HO-0210)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -867,8 +903,8 @@ window.LT_DATA = {
     "MO-015",
     "MO-011"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "`deleteBill` tolak bila ada payment, tombstone dalam satu UoW; tes use case + emulator",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1084,7 +1120,7 @@ window.LT_DATA = {
     "UX key `category.default.*`"
    ],
    "status": "Todo",
-   "evidence": "",
+   "evidence": "MICROCOPY rev 7 siap (13 kategori bawaan, `default_key` permanen); id menunggu batch 2 owner (HUM-023)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1132,6 +1168,30 @@ window.LT_DATA = {
    "evidence": "",
    "section": "F2 — Local-first core",
    "ready": true
+  },
+  {
+   "id": "MO-071",
+   "title": "Baca `user_version` sebelum `PRAGMA journal_mode=WAL` (DbSchemaTooNew tak menulis DB); `engines.node` `>=22.13.0 <23`",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-057"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-073",
+   "title": "Follow-up editor bill: diskon per item, urutan ulang, ganti nama peserta, ganti mata uang draft (rescale), komponen \"item tertentu\"/basis kustom, riwayat revisi, a11y label baris total",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-015"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
   },
   {
    "id": "MO-031",
@@ -1305,8 +1365,8 @@ window.LT_DATA = {
    "depends": [
     "MO-031"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "ce5a57a: keep rule ComponentRegistrar; release tanpa warning registrar, `releaseVerify` `ocr PASS`; build kontrol tanpa rule → NPE getClient; QA verifikasi ulang (HO-0213)",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -1322,6 +1382,18 @@ window.LT_DATA = {
    "evidence": "",
    "section": "F3 — Bill & receipt",
    "ready": false
+  },
+  {
+   "id": "MO-072",
+   "title": "R1 PdfProbe: `acquireUnstableContentProviderClient`, DeadObjectException → null (sebelum RC G5)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-056"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F3 — Bill & receipt",
+   "ready": true
   },
   {
    "id": "UX-007",
@@ -3516,9 +3588,9 @@ window.LT_DATA = {
    "type": "question",
    "re": "I11, REVIEW-image-caps",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "I11 menyebut \"JPEG 200 MP nyata dari D3\" yang tidak ada lagi; apakah bukti 200 MP sintetis (D1/D4/D5, O1 PASS) menutup I11, atau perlu cek kamera owner (HUM-021)? Konfirmasi fallback D-1 (PDF off API 24–25) dapat diterima di T4.",
-   "response": ""
+   "response": "Bukti 200 MP sintetis menutup I11 untuk T4; HUM-021 tetap opsional; bagian kamera fisik tetap residual R-E1; PDF-off API 24–25 akan dapat diterima (moot)."
   },
   {
    "id": "HO-0173",
@@ -3637,9 +3709,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-056, T4",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Review `PdfProbeProvider` non-exported di process `:pdf` (API < 26): hanya path kanonik di `cache/lt-staging`, hanya kode, exit setelah gagal; MainApplication melewati sweep cache & RN di process itu. Juga baris log `[launch] db <code>` di release (kode saja).",
-   "response": ""
+   "response": "ACCEPT `PdfProbeProvider` (`INFRA/security/REVIEW-pdf-probe.md`); R1 (unstable client) wajib sebelum RC G5; log `[launch] db <code>` diterima dengan syarat hanya `error.code`."
   },
   {
    "id": "HO-0184",
@@ -3659,9 +3731,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "OPS-001",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "CI gitleaks gagal di a9469ee dan 33e0840 karena false positive generic-api-key pada `hw.ramSize=2048` (laporan QA). Orkestrator menambah fingerprint tunggal ke `.gitleaksignore` (DEC-T-136). Review, dan pertimbangkan aturan allowlist sempit untuk pola konfigurasi emulator di `QA/reports/` agar tidak berulang.",
-   "response": ""
+   "response": "ACCEPT kedua fingerprint; `.github/gitleaks.toml` allowlist sempit ditambahkan, canary 4/4 tertangkap."
   },
   {
    "id": "HO-0186",
@@ -3681,9 +3753,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-044, EXC-OPS-001",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "EXC-OPS-001 kedaluwarsa 2026-12-20, sebelum closed test (~akhir Mar 2027); MO-044 harus merge sebelum 2026-12-20 atau DevOps mencatat perpanjangan.",
-   "response": ""
+   "response": "MO-044 selesai sebelum 2026-12-20: AAR OpenSSL 3.6.5 sendiri, runtime `cipher_provider_version` 3.6.5; EXC-OPS-001 tidak perlu diperpanjang bila ADR-MO-006 diterima."
   },
   {
    "id": "HO-0188",
@@ -3736,9 +3808,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "UX-011",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Review `state.dbTooNew.body` & `state.dbTooNew.keep` (MICROCOPY rev 6, kata kehilangan data); konfirmasi DbSchemaTooNew tidak pernah menawarkan reset/ekspor (selaras K1).",
-   "response": ""
+   "response": "ACCEPT copy `state.dbTooNew.*`; K1 terjaga; catatan pragma WAL sebelum cek versi (MO-071)."
   },
   {
    "id": "HO-0193",
@@ -3791,9 +3863,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-014, MO-064",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambah key MICROCOPY: kategori bawaan `category.default.<key>` (set expense & income), `prefs.language.device`, label tanggal Dari/Sampai untuk filter & periode kustom, label chip minggu/bulan, format persen baris kategori. Konfirmasi testID filter panel inline `filter-sheet`, pref picker `pref-picker-*`, `category-sheet(-cancel)`.",
-   "response": ""
+   "response": "MICROCOPY rev 7: 13 kategori bawaan (`default_key` permanen), `prefs.language.device`, tanggal Dari/Sampai + error urutan, chip periode, persen kategori; testID dikonfirmasi."
   },
   {
    "id": "HO-0198",
@@ -3813,9 +3885,9 @@ window.LT_DATA = {
    "type": "question",
    "re": "CI",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Mesin lokal default JVM 11 & jest butuh Node ≥22.13 (node:sqlite); konfirmasi CI mem-pin JDK 17 & Node 22.",
-   "response": ""
+   "response": "CI: temurin 17 di ketiga workflow, Node dari `.nvmrc` = 22 (v22.23.5); tidak dipin patch agar update keamanan tetap masuk."
   },
   {
    "id": "HO-0200",
@@ -3824,9 +3896,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-068, G3",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "**F-R8-1 (S2, blocker G3):** build R8 rilis 470212d (API 25) mencatat `ComponentDiscovery: Could not instantiate com.google.mlkit.common.internal.CommonComponentRegistrar` (+ VisionCommonRegistrar, TextRegistrar), `NoSuchMethodException: <init> []`. Tambah keep rule (mis. `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }`), warning hilang, `recognize()` sukses di release.",
-   "response": ""
+   "response": "Diperbaiki (8adb5b7): keep rule ComponentRegistrar; release tanpa warning registrar; `releaseVerify` `ocr PASS`; kontrol mereproduksi NPE."
   },
   {
    "id": "HO-0201",
@@ -3859,6 +3931,127 @@ window.LT_DATA = {
    "date": "2026-11-23",
    "status": "open",
    "ask": "D-1 CLOSED di API 24/25/37 → fallback PDF off API 24–25 tidak diperlukan. F-R8-1 adalah blocker G3 baru.",
+   "response": ""
+  },
+  {
+   "id": "HO-0204",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "deliverable",
+   "re": "MO-014, MO-064",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "MICROCOPY rev 7 siap: (a) seed 13 kategori bawaan sekali sesuai urutan tabel, \"other\" terakhir, `default_key` tak pernah berubah; (b) cek nama duplikat terhadap label tampilan bawaan; (c) chip periode `report.period.week/.month/.custom` + caption rentang; (d) `report.byCategory.percent`/`percentLessThanOne` + `a11y.report.categoryRow` menggantikan \"{pct} %\" hard-code; (e) `common.dateFrom/dateTo` + `common.dateRange.order`; (f) `prefs.language.device` pertama, disimpan NULL.",
+   "response": ""
+  },
+  {
+   "id": "HO-0205",
+   "from": "lt-ux-designer",
+   "to": "owner",
+   "type": "request",
+   "re": "HUM-023",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Setujui batch 2 (35 string id + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 sekaligus.",
+   "response": ""
+  },
+  {
+   "id": "HO-0206",
+   "from": "lt-devops-security",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-072, MO-056",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "R1: `ContentResolver.call` memegang referensi stabil — bila `:pdf` mati saat dipegang, app ikut dibunuh. Pakai `acquireUnstableContentProviderClient` + tutup di finally; opsional R2 `f.canonicalFile` ke `createRenderer`. Selesai bila cabang poisoned jalan dengan pid app tetap.",
+   "response": ""
+  },
+  {
+   "id": "HO-0207",
+   "from": "lt-devops-security",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-071, MO-057",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Urutkan pragma: cek `user_version` sebelum `journal_mode`; naikkan `engines.node` ke `>=22.13.0 <23`; pakai JDK 17 di lokal.",
+   "response": ""
+  },
+  {
+   "id": "HO-0208",
+   "from": "lt-devops-security",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "PER-04",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Grep logcat rilis hanya boleh menampilkan `[launch] db <CODE>` tanpa field lain; pertahankan run D4 `ro.config.low_ram=true` per RC (cabang O1 belum pernah terlatih).",
+   "response": ""
+  },
+  {
+   "id": "HO-0209",
+   "from": "lt-mobile-engineer",
+   "to": "lt-ux-designer",
+   "type": "request",
+   "re": "MO-015",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Tambahkan testID & key ke spec: `receipt-source-state-draft/-draft-continue/-draft-discard`, `component-sheet-type-*`, `item-sheet(-cancel)`, `allocation-sheet(-cancel/-method-*/-assign-rest-<j>)`, `bill-items-item-row-<i>-delete`, `bill-items-component-row-<i>-delete`, `bill-split-component-row-<i>-basis-*`/`-person-<j>`, `bill-detail-state-save-failed`, `bill-detail-retry`; key baru `bill.item.error.nameRequired`, error bobot 0–100, error persen di luar rentang, label basis komponen \"satu orang\"; konfirmasi \"Dibagi ke Budi, Sari\" (koma biasa vs formatList).",
+   "response": ""
+  },
+  {
+   "id": "HO-0210",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "review",
+   "re": "MO-015, MO-038",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Review & verifikasi alur di perangkat (vector sintetis emulator → TC); cek dialog hapus tidak muncul lagi setelah ditutup dengan back/Esc (belum terkonfirmasi, bersamaan Fast Refresh); jalankan A17 ×20 kill-during-confirm (VC-09).",
+   "response": ""
+  },
+  {
+   "id": "HO-0211",
+   "from": "lt-mobile-engineer",
+   "to": "lt-backend-engineer",
+   "type": "deliverable",
+   "re": "BE-006 F2",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Revisi baru dari editor menulis `allocation_input` bertipe (`items[k].split` per posisi + `components`); guard A3 jalan sebelum setiap tulis; share item nol tidak disimpan (guard membaca share hilang = 0). Tidak perlu tindakan selain re-check.",
+   "response": ""
+  },
+  {
+   "id": "HO-0212",
+   "from": "lt-mobile-engineer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "MO-044",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Review ADR-MO-006 (`MOBILE/decisions/ADR-MO-006-own-openssl-aar.md`), skrip & key di `MOBILE/scripts/openssl/`, blok repo/substitusi di `android/build.gradle`, `verification-metadata.xml`: pin PGP baru `B146647E…`, fallback PGPy (tanpa cek self-sig/revokasi), AAR 9,3 MB di git. Selesai bila ADR Accepted dan EXC-OPS-001 dicatat tertutup (C1) sebelum 2026-12-20.",
+   "response": ""
+  },
+  {
+   "id": "HO-0213",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "deliverable",
+   "re": "MO-068, G3",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Verifikasi ulang F-R8-1 pada build rilis ce5a57a: 0 baris `ComponentDiscovery` di logcat launch; `am broadcast -n com.lord.expenseTracker/.verify.OcrVerifyReceiver` (build `releaseVerify`) → `ocr PASS`; OCR end-to-end rilis menunggu MO-031.",
+   "response": ""
+  },
+  {
+   "id": "HO-0214",
+   "from": "lt-mobile-engineer",
+   "to": "lt-release-manager",
+   "type": "deliverable",
+   "re": "MO-044, HO-0187",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Build type `releaseVerify` tidak pernah diupload — hanya `bundleRelease`; layar lisensi mencantumkan OpenSSL 3.6.5 Apache-2.0.",
    "response": ""
   }
  ],
@@ -5272,6 +5465,66 @@ window.LT_DATA = {
    "rationale": "Bukti `QA/reports/2026-11-23-cycle6-verification.md`",
    "status": "Accepted",
    "doc": "DECISIONS-cycle5 P5-2"
+  },
+  {
+   "id": "DEC-T-142",
+   "date": "2026-11-23",
+   "agent": "lt-ux-designer",
+   "klass": "one-way",
+   "decision": "Daftar `default_key` kategori bawaan permanen (expense: food, groceries, transport, utilities, shopping, entertainment, health, education, other; income: salary, gift, refund, other); label tetap bisa diterjemahkan",
+   "rationale": "Kunci disimpan di baris data; ubah = migrasi",
+   "status": "Accepted",
+   "doc": "`DESIGN/specs/screens/transaction-form.md`"
+  },
+  {
+   "id": "DEC-T-143",
+   "date": "2026-11-23",
+   "agent": "lt-devops-security",
+   "klass": "two-way",
+   "decision": "Allowlist gitleaks berbasis path + bentuk nilai + aturan di `.github/gitleaks.toml` (bukan fingerprint per kejadian)",
+   "rationale": "Canary 4/4 rahasia asli tetap tertangkap",
+   "status": "Accepted",
+   "doc": "`INFRA/security/REVIEW-cycle6.md` §2"
+  },
+  {
+   "id": "DEC-T-144",
+   "date": "2026-11-23",
+   "agent": "lt-devops-security",
+   "klass": "one-way",
+   "decision": "Syarat perpanjangan EXC-OPS-001 RN1–RN5: maksimal sekali, 60 hari, tak pernah melewati G6; perpanjangan kedua = owner gate",
+   "rationale": "Disiapkan di muka",
+   "status": "Accepted",
+   "doc": "`INFRA/security/REVIEW-ADR-MO-004.md`"
+  },
+  {
+   "id": "DEC-T-145",
+   "date": "2026-11-23",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "Model draft editor bill (JSON, minor unit, split di-key per ID orang, posisi = urutan daftar orang); Me dibuat sekali di UoW confirm pertama",
+   "rationale": "Hapus/ganti nama orang tak menggeser nilai lain",
+   "status": "Accepted",
+   "doc": "`MOBILE/src/domain/bill/editor.ts`"
+  },
+  {
+   "id": "DEC-T-146",
+   "date": "2026-11-23",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "Build type `releaseVerify` (R8 sama dengan release, satu receiver DUMP-guarded) untuk membuktikan OCR rilis; tidak pernah diupload",
+   "rationale": "Tanpa dependensi tes baru, tanpa kode di build rilis",
+   "status": "Accepted",
+   "doc": "ADR-MO-005 §9"
+  },
+  {
+   "id": "DEC-T-147",
+   "date": "2026-11-23",
+   "agent": "lt-mobile-engineer",
+   "klass": "one-way",
+   "decision": "OpenSSL libcrypto 3.6.5 dibangun sendiri (API 24, libcrypto saja, header per ABI, reproducible) di grup `com.lord.thirdparty` via dependencySubstitution + repo in-repo eksklusif",
+   "rationale": "Menutup C1 EXC-OPS-001; review DevOps (HO-0212)",
+   "status": "Pending",
+   "doc": "`MOBILE/decisions/ADR-MO-006-own-openssl-aar.md`"
   }
  ],
  "worklog": [
@@ -5391,7 +5644,11 @@ window.LT_DATA = {
     "**Emulator:** Mobile 5556 (lt-api36), QA 5554 + 5560 (+5562 API 25 bila bisa), UX 5558 (lt-api36-lowram).",
     "**QA terhenti** (API ENOTFOUND, bukan kegagalan tes) di tengah gelombang A; pekerjaan parsial disimpan (lt-api25, generator PDF rusak, set OCR, tool persistence). QA dijalankan ulang dengan cakupan sempit untuk menyelesaikan verdict D-1, PER-02/04, PRV & laporan.",
     "**Gelombang A siklus 6 selesai:** MO-059/MO-014/MO-013 Review (fitur pengeluaran & pemasukan berjalan di emulator); **D-1 CLOSED**; PER-02 20/20 ×2, PER-04 PASS (R8), PRV-13 PASS; UX-005 & UX-011 Done; template go/no-go G6. Blocker G3 baru: **F-R8-1** (ML Kit di R8). Temuan S3: file struk yatim (MO-069).",
-    "Handoff HO-0186..0203; 22 ditutup. Keputusan s.d. DEC-T-141. Dev set OCR di-gitignore (dibuat ulang dari seed)."
+    "Handoff HO-0186..0203; 22 ditutup. Keputusan s.d. DEC-T-141. Dev set OCR di-gitignore (dibuat ulang dari seed).",
+    "**Gelombang B siklus 6:** Mobile #1 (MO-015 split bill manual, tree utama, emulator 5556), Mobile #2 (MO-068 keep rule ML Kit R8 + MO-044 OpenSSL 3.6.5 AAR, worktree, emulator 5560), UX (key kategori/tanggal, batch 2 string id untuk owner), DevOps (review probe PDF, gitleaks allowlist, I11, copy DbSchemaTooNew, pin CI, kondisi perpanjangan EXC-OPS-001).",
+    "**Gelombang B siklus 6 selesai:** **MO-015 split bill manual** (emulator cocok hitungan tangan), MO-038, **MO-044 OpenSSL 3.6.5 sendiri**, **MO-068 keep rule ML Kit** (tanpa rule OCR rilis gagal total) → Review; OPS-001 Done (allowlist gitleaks); MICROCOPY rev 7. CI hijau ce5a57a.",
+    "**Kesalahan orkestrator:** commit MICROCOPY rev 7 tanpa regenerasi i18n + review DevOps mengutip literal false positive → CI cbbb596 gagal; diperbaiki di 3e600a1.",
+    "Handoff HO-0204..0214; 8 ditutup. Keputusan s.d. DEC-T-147. Owner gate baru HUM-023 (batch 2 string id). Siklus 6 ditutup."
    ]
   }
  ]
