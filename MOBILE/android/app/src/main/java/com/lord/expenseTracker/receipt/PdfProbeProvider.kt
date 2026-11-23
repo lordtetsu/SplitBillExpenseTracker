@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.DeadObjectException
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
@@ -27,7 +28,8 @@ class PdfProbeProvider : ContentProvider() {
     // A failed probe left pdfium broken in this process: die now so the caller retries on a fresh one.
     if (poisoned) Process.killProcess(Process.myPid())
     if (method != METHOD || arg == null) return null
-    val f = File(arg)
+    // R2: open the resolved file that was checked, not a path whose symlink could change in between.
+    val f = File(arg).canonicalFile
     if (!ReceiptIntake.isStagingFile(ctx, f)) return result("UNSUPPORTED")
     val code = try {
       val r = ReceiptIntake.createRenderer(f)
@@ -65,7 +67,7 @@ class PdfProbeProvider : ContentProvider() {
       val uri = Uri.parse("content://${ctx.packageName}.pdfprobe")
       repeat(2) {
         // null: the probe process died (crash, or exiting after the previous failure).
-        val code = ctx.contentResolver.call(uri, METHOD, staged.path, null)?.getString(KEY_CODE)
+        val code = probe(ctx, uri, staged)
         when (code) {
           OK -> return
           null -> Unit
@@ -73,6 +75,21 @@ class PdfProbeProvider : ContentProvider() {
         }
       }
       throw IntakeException("CORRUPT")
+    }
+
+    /**
+     * R1 (HO-0206): an unstable client, so the probe process dying while we hold it is reported as
+     * DeadObjectException instead of killing the app process (ContentResolver.call holds a stable ref).
+     */
+    private fun probe(ctx: Context, uri: Uri, staged: File): String? {
+      val client = ctx.contentResolver.acquireUnstableContentProviderClient(uri) ?: return null
+      return try {
+        client.call(METHOD, staged.path, null)?.getString(KEY_CODE)
+      } catch (e: DeadObjectException) {
+        null
+      } finally {
+        client.close()
+      }
     }
   }
 }
