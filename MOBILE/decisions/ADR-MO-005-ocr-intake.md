@@ -163,3 +163,11 @@ The Play-services runtime classes (`play-services-base`, `basement`, `tasks`) an
 - If Android kills the process while the camera or picker is open, the pending promise is lost. The UI (MO-031) must treat a missing result as cancelled. The launch sweep removes the orphaned capture file.
 - OCR peak memory (+120 MiB with a 4080 px bitmap) is not bounded by I3. If D4 (2 GB) shows pressure, downscale the bitmap given to ML Kit to about 2048–3000 px, after checking recognition on the QA-004 set.
 - PDF pages are not yet rendered as thumbnails for the selection grid. MO-031 calls `renderPdfPage` at a smaller size, or we add a thumbnail method.
+
+## 9. Addendum (MO-068, F-R8-1, 2026-11-23): R8 keep rule and release OCR check
+
+- **Cause.** `firebase-components` ships `-keep class * implements ComponentRegistrar` without members. Under R8 full mode (AGP default) that no longer keeps the no-arg constructor, so `ComponentDiscovery` (run by `MlKitInitProvider` at every launch) failed with `NoSuchMethodException: <init> []` for the three ML Kit registrars.
+- **Fix.** `proguard-rules.pro`: `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }`. No other rule was needed (ML Kit's own consumer rules cover `@UsedBy*`, JNI and the bundled model fields).
+- **Release OCR check: a `releaseVerify` build type.** It is `initWith release` (same R8, rules and signing env) plus `src/releaseVerify/` with one DUMP-guarded receiver `OcrVerifyReceiver` that runs the bundled recognizer exactly as `recognizeText` does, on a synthetic bitmap, and logs only PASS/FAIL, line count and ms (tag `LtVerify`). It is never uploaded; `release` contains none of it. Chosen over an androidTest (would need a test-runner dependency and a minified test APK setup) and over a hook in `release` (ships code).
+  `adb shell am broadcast -n com.lord.expenseTracker/.verify.OcrVerifyReceiver`
+- **Evidence (emulator lt-api24):** with the rule, `release` launch logs 0 `ComponentDiscovery` lines and `releaseVerify` logs `LtVerify: ocr PASS lines=2 ms=76`. Control build without the rule: the three `Could not instantiate …Registrar` warnings return and `TextRecognition.getClient` throws `NullPointerException` (the receiver crashes). In `LtReceipt` that would have surfaced as a `CORRUPT` rejection on every OCR attempt.
