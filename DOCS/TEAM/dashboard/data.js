@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-23T12:39:08.552Z",
+ "generatedAt": "2026-11-23T12:39:26.548Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -4514,7 +4514,7 @@ window.LT_DATA = {
    "doc": "`INFRA/security/OPS-005-PLAN.md` §6.4, `QA/cases/privacy-claims.md`"
   },
   {
-   "id": "DEC-T-108",
+   "id": "DEC-T-122",
    "date": "2026-11-23",
    "agent": "lt-mobile-engineer",
    "klass": "two-way",
@@ -4524,7 +4524,7 @@ window.LT_DATA = {
    "doc": "`MOBILE/__tests__/infrastructure/repositories.test.ts`"
   },
   {
-   "id": "DEC-T-109",
+   "id": "DEC-T-123",
    "date": "2026-11-23",
    "agent": "lt-mobile-engineer",
    "klass": "one-way",
@@ -4534,7 +4534,7 @@ window.LT_DATA = {
    "doc": "`MOBILE/src/infrastructure/db/migrations.ts`"
   },
   {
-   "id": "DEC-T-110",
+   "id": "DEC-T-124",
    "date": "2026-11-23",
    "agent": "lt-mobile-engineer",
    "klass": "two-way",
@@ -4544,7 +4544,7 @@ window.LT_DATA = {
    "doc": "`MOBILE/scripts/fonts/`, `src/presentation/`"
   },
   {
-   "id": "DEC-T-111",
+   "id": "DEC-T-125",
    "date": "2026-11-23",
    "agent": "lt-ux-designer",
    "klass": "two-way",
@@ -4554,7 +4554,7 @@ window.LT_DATA = {
    "doc": "`DESIGN/specs/screens/onboarding.md`, `flows/RCP.md`"
   },
   {
-   "id": "DEC-T-112",
+   "id": "DEC-T-126",
    "date": "2026-11-23",
    "agent": "lt-qa-engineer",
    "klass": "two-way",
@@ -4564,7 +4564,7 @@ window.LT_DATA = {
    "doc": "`QA/reports/2026-11-23-intake-corpus.md`"
   },
   {
-   "id": "DEC-T-113",
+   "id": "DEC-T-127",
    "date": "2026-11-23",
    "agent": "owner",
    "klass": "owner gate",
@@ -4676,7 +4676,7 @@ window.LT_DATA = {
     "**Owner:** Form dibuat ulang dengan skrip terkoreksi (tanpa \"saldo\"); link lama diganti di repo.",
     "**Gelombang A siklus 5 selesai:** MO-046, MO-011, MO-004, MO-005 → Review; MO-005a, MO-002a, QA-015 (Hermes 15/15 terverifikasi independen), QA-012 → Done; QA-013 Review; bug **D-1 (S2)** PdfRenderer API 24; temuan D-3 (load_extension) & F2 (sisa WebView).",
     "**HUM-014 Done** (Form + Group `split-bill-tester@googlegroups.com`); link dimasukkan ke kit rekrutmen.",
-    "Handoff HO-0151..0168; 16 ditutup. Keputusan s.d. DEC-T-113."
+    "Handoff HO-0151..0168; 16 ditutup. Keputusan s.d. DEC-T-127 (6 baris sempat bernomor 108–113 karena bug penomoran, dikoreksi)."
    ]
   }
  ]

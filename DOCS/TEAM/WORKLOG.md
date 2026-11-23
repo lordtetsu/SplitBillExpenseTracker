@@ -83,4 +83,4 @@ Satu entri per siklus orkestrator.
 - **Owner:** Form dibuat ulang dengan skrip terkoreksi (tanpa "saldo"); link lama diganti di repo.
 - **Gelombang A siklus 5 selesai:** MO-046, MO-011, MO-004, MO-005 → Review; MO-005a, MO-002a, QA-015 (Hermes 15/15 terverifikasi independen), QA-012 → Done; QA-013 Review; bug **D-1 (S2)** PdfRenderer API 24; temuan D-3 (load_extension) & F2 (sisa WebView).
 - **HUM-014 Done** (Form + Group `split-bill-tester@googlegroups.com`); link dimasukkan ke kit rekrutmen.
-- Handoff HO-0151..0168; 16 ditutup. Keputusan s.d. DEC-T-113.
+- Handoff HO-0151..0168; 16 ditutup. Keputusan s.d. DEC-T-127 (6 baris sempat bernomor 108–113 karena bug penomoran, dikoreksi).
