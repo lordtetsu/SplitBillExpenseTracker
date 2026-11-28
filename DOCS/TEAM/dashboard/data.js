@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T17:15:57.769Z",
+ "generatedAt": "2026-11-28T17:16:59.503Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -290,6 +290,18 @@ window.LT_DATA = {
    "owner": "owner",
    "depends": [
     "UX-006"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "Owner gates",
+   "ready": true
+  },
+  {
+   "id": "HUM-026",
+   "title": "Listing Play: (1) review native teks id `LISTING_COPY_v1.0.md` §4; (2) konfirmasi `tetsulord@gmail.com` boleh tampil publik di Play atau beri alamat support lain; (3) konfirmasi baris \"Tanpa iklan\"; (4) opsional batasi negara (PM: semua negara)",
+   "owner": "owner",
+   "depends": [
+    "PM-004"
    ],
    "status": "Todo",
    "evidence": "",
@@ -1285,7 +1297,7 @@ window.LT_DATA = {
     "MO-016"
    ],
    "status": "Todo",
-   "evidence": "Sebelum freeze v1.0 bila bisa; wajib sebelum remote apply v1.3",
+   "evidence": "**Wajib sebelum build G2 pertama** (PM P7-5)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1413,6 +1425,18 @@ window.LT_DATA = {
    ],
    "status": "In progress",
    "evidence": "X = 85% (bersih ≥95%, buram ≥70%) provisional, diukur QA-004 di G3 dengan set sintetis seed baru",
+   "section": "F3 — Bill & receipt",
+   "ready": false
+  },
+  {
+   "id": "PM-006",
+   "title": "Putuskan ulang `MAX_PARTICIPANTS` (kini 20) sebelum freeze skema server v1.3, pakai hitungan permintaan closed test & support",
+   "owner": "lt-product-manager",
+   "depends": [
+    "AN-002"
+   ],
+   "status": "Todo",
+   "evidence": "`DOCS/TEAM/product/DECISIONS-cycle7.md` P7-1",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -1583,10 +1607,10 @@ window.LT_DATA = {
    "depends": [
     "HUM-005"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "`DOCS/TEAM/product/LISTING_COPY_v1.0.md`: en/id judul (28/30), deskripsi singkat (75/76), lengkap (1.938/2.119), aturan klaim, semua negara Play; menunggu HUM-026 + REL-004",
    "section": "F5 — Hardening",
-   "ready": true
+   "ready": false
   },
   {
    "id": "QA-005",
@@ -3763,9 +3787,9 @@ window.LT_DATA = {
    "type": "question",
    "re": "BE-006",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Apakah `MAX_PARTICIPANTS = 20` permanen? CHECK `position BETWEEN 0 AND 19` permanen kecuali tabel dibangun ulang.",
-   "response": ""
+   "response": "`MAX_PARTICIPANTS = 20` berlaku v1.0–v1.2 (CHECK lokal tetap), tidak permanen; diputuskan ulang sebelum freeze skema server v1.3 (PM-006). Tanpa konfigurasi sekarang."
   },
   {
    "id": "HO-0176",
@@ -3818,9 +3842,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "HO-0168, THREAT_MODEL §5",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Catat D-3 sebagai residual keamanan Low (REVIEW-cycle5 §2.3, pemicu buka ulang); masukan keamanan untuk D-1 di §2.5 (ketersediaan Low; preferensi PDF off API 24–25).",
-   "response": ""
+   "response": "D-3 diterima sebagai residual Low dengan syarat DevOps; D-1: proses `:pdf` terpisah (opsi 2) diterima, PDF tetap di API 24–25; trigger reopen → opsi 1 sebagai hotfix v1.0.x."
   },
   {
    "id": "HO-0181",
@@ -3983,9 +4007,9 @@ window.LT_DATA = {
    "type": "question",
    "re": "nav.tab.transactions",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Label tab en \"History\" (judul layar tetap \"Transactions\") dan \"Settle up\" agar tidak ellipsis di 360dp. Terima atau usulkan ≤10 karakter.",
-   "response": ""
+   "response": "Label tab en: \"History\" dan \"Settle up\"; judul layar tetap \"Transactions\"/\"Settlements\"; id \"Transaksi\"/\"Pelunasan\"."
   },
   {
    "id": "HO-0196",
@@ -4071,9 +4095,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "HO-0170, G3",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "D-1 CLOSED di API 24/25/37 → fallback PDF off API 24–25 tidak diperlukan. F-R8-1 adalah blocker G3 baru.",
-   "response": ""
+   "response": "D-1 tertutup (QA c6 §1), fallback 1a tidak dipakai; F-R8-1 juga tertutup, tidak lagi memblok G3."
   },
   {
    "id": "HO-0204",
@@ -4447,6 +4471,72 @@ window.LT_DATA = {
    "date": "2026-11-29",
    "status": "open",
    "ask": "testID spec baru (lihat `DESIGN/reviews/C7B-design-review.md` dan specs/screens): record-payment `-state-loading-bill`, `-state-error`, `-retry`, `-retry-save`, `-field-from-row-<i>`, `record-payment-to`, `-field-currency`; `receipt-source-state-draft`, `-draft-continue`, `-draft-discard`, `dialog-discard-draft`; `item-sheet`, `component-sheet-type-<kebab>`, `bill-items-component-row-<i>-delete`; `allocation-sheet*`; `bill-split-component-row-<i>-basis-*`; `bill-detail-state-save-failed`, `bill-detail-retry`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0238",
+   "from": "lt-product-manager",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-077, MO-040",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "MO-077 (m007) wajib sebelum build G2 pertama (P7-5). Lingkup MO-040 v1.0 di `DOCS/TEAM/product/DECISIONS-cycle7.md` §P7-5: tanpa retry jaringan, idempotensi server, konflik sync (pindah ke v1.3 bersama MO-021). MO-076 masuk lingkup G2. Selesai bila MO-077 merge dengan tes menolak 6 baris buruk, dan MO-040 mencakup lingkup itu.",
+   "response": ""
+  },
+  {
+   "id": "HO-0239",
+   "from": "lt-product-manager",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "QA-009, QA-003",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Mulai QA-009 sekarang (item terpanjang di jalur G2). Untuk G2, nilai ST-EXP-01 AC3 dan ST-ONB-02 AC3 dari nilai UI + cek baris DB; perbandingan ekspor JSON pindah ke G3 (MO-017). Ulang ST-RCP-02 AC3 di setiap RC (trigger reopen D-1).",
+   "response": ""
+  },
+  {
+   "id": "HO-0240",
+   "from": "lt-product-manager",
+   "to": "lt-backend-engineer",
+   "type": "deliverable",
+   "re": "HO-0175, skema v1.3",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Batas 20 untuk v1.0–v1.2, tidak permanen. Di v1.3 cek batas di API dari satu konstanta; jangan salin CHECK `position 0..19` ke skema server sebelum PM-006 ditutup.",
+   "response": ""
+  },
+  {
+   "id": "HO-0241",
+   "from": "lt-product-manager",
+   "to": "lt-analytics-support",
+   "type": "request",
+   "re": "PM-006",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Hitung permintaan closed test & support tentang \"lebih dari 20 orang per tagihan\" (hitungan saja, tanpa isi) sebagai input PM-006.",
+   "response": ""
+  },
+  {
+   "id": "HO-0242",
+   "from": "lt-product-manager",
+   "to": "lt-release-manager",
+   "type": "deliverable",
+   "re": "PM-004, REL-004, REL-003",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Input listing siap (`LISTING_COPY_v1.0.md`). Terapkan catatan [EVIDENCE]/[RE-CHECK]/[OWNER]: \"terenkripsi\" hanya setelah kriteria keluar 4 / OPS-005; kalimat ML Kit harus cocok dengan Data safety; hapus \"PDF\" bila cut line 1 dipakai; split hybrid sengaja tidak dicantumkan.",
+   "response": ""
+  },
+  {
+   "id": "HO-0243",
+   "from": "lt-product-manager",
+   "to": "lt-devops-security",
+   "type": "deliverable",
+   "re": "HO-0180",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "D-1 dan D-3 kini baris di residual register RELEASE_PLAN dengan trigger reopen dari DevOps. Aturan produk: story pencarian/sort kolom/impor wajib merujuk trigger D-3 di AC-nya.",
    "response": ""
   }
  ],
@@ -6070,6 +6160,26 @@ window.LT_DATA = {
    "rationale": "aturan stabilitas key §0; cegah kehilangan input sekali ketuk",
    "status": "accepted",
    "doc": "`DESIGN/specs/MICROCOPY.md`"
+  },
+  {
+   "id": "DEC-T-163",
+   "date": "2026-11-29",
+   "agent": "lt-product-manager",
+   "klass": "one-way",
+   "decision": "P7-1: batas peserta 20 untuk v1.0–v1.2, diputuskan ulang sebelum freeze skema v1.3 (PM-006). P7-2: PDF tetap di API 24–25 (proses `:pdf` terpisah). P7-3: D-3 residual Low diterima.",
+   "rationale": "belum ada data ukuran tagihan; kunci di skema server jauh lebih mahal; aturan lulus PDF ditetapkan sebelum hasil dan lulus",
+   "status": "accepted",
+   "doc": "`DOCS/TEAM/product/DECISIONS-cycle7.md`"
+  },
+  {
+   "id": "DEC-T-164",
+   "date": "2026-11-29",
+   "agent": "lt-product-manager",
+   "klass": "two-way",
+   "decision": "P7-4: label tab en \"History\"/\"Settle up\". P7-5: urutan G2 = QA-009 → (QA verifikasi MO-016 ‖ MO-077) → MO-076 → tutup MO-014 → MO-040 → QA-003; MO-076 & MO-077 masuk lingkup G2 (MO-077 one-way); perbandingan ekspor JSON pindah ke G3. Listing: semua negara Play, en-US + id-ID, kategori Finance.",
+   "rationale": "baris payment immutable: link buruk sebelum m007 di HP tester bisa memblok index selamanya",
+   "status": "accepted",
+   "doc": "`DOCS/TEAM/product/DECISIONS-cycle7.md`"
   }
  ],
  "worklog": [
@@ -6214,7 +6324,8 @@ window.LT_DATA = {
     "**Siklus 7 gelombang B/C (2026-11-29):** B = Mobile, QA, Backend, UX; C = DevOps, PM, Release, Analytics (8 agent paralel, area tulis terpisah). Backend selesai: BE-006 Done, MO-077 baru (m007), kontrak sync S6–S9; HO-0228, HO-0229.",
     "**Owner (2026-11-29):** HUM-002 Done (DEC-T-160); REL-003/REL-005 tidak lagi menunggu verifikasi akun; nama app Console \"Expense Tracker\" vs \"Split Bill\" → HO-0230.",
     "Analytics selesai: AN-001 Done, AN-002 maju (playbook rev 2, FAQ rev 3), AN-003 Blocked (REL-005); owner gate baru HUM-024 (tambah C1–C4 ke form live); HO-0231, HO-0232, HO-0233.",
-    "UX selesai: MO-060/061 Done (re-review PASS dari kode), MO-016 butuh perubahan → MO-078, MO-015 → MO-079, kecil → MO-080; MICROCOPY rev 8 (+8 key, i18n diregen 538 key); owner gate baru HUM-025 (8 string id batch 3); HO-0234, HO-0235, HO-0236, HO-0237. Catatan: screenshot scratchpad s01–s07 sudah hilang, review berbasis kode."
+    "UX selesai: MO-060/061 Done (re-review PASS dari kode), MO-016 butuh perubahan → MO-078, MO-015 → MO-079, kecil → MO-080; MICROCOPY rev 8 (+8 key, i18n diregen 538 key); owner gate baru HUM-025 (8 string id batch 3); HO-0234, HO-0235, HO-0236, HO-0237. Catatan: screenshot scratchpad s01–s07 sudah hilang, review berbasis kode.",
+    "PM selesai: 4 handoff dijawab, PM-004 Review (draf listing en/id), PM-006 baru, owner gate HUM-026 (listing: review id, email publik, \"Tanpa iklan\"); urutan G2 ditetapkan (QA-009 jalur kritis); MO-077 wajib sebelum build G2; HO-0238, HO-0239, HO-0240, HO-0241, HO-0242, HO-0243."
    ]
   }
  ]

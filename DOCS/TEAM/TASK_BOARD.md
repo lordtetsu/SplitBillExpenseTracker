@@ -34,6 +34,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | HUM-023 | Setujui batch 2 string id (35 string + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 | owner | UX-006 | Done | Owner 2026-11-23: "setuju batch 2 + ikut rekomendasi" — 35 string id + kategori bawaan disetujui; Q1 "Minggu", Q2 "Kebutuhan dapur"/"Belanja" (sesuai MICROCOPY rev 7, tanpa perubahan string) |
 | HUM-024 | Tambah pertanyaan check-in C1–C4 secara manual ke Google Form closed test yang sudah live (setelah Q8, semua opsional, teks persis `SUPPORT/CLOSED_TEST_PLAYBOOK.md` §3.1). **Jangan jalankan ulang script** (membuat form + link baru) | owner | HUM-014 | Todo | Sebelum closed test D8 (~Apr 2027) |
 | HUM-025 | Setujui 8 string id baru batch 3 (`DESIGN/specs/HUM-006-id-review.md` §8) | owner | UX-006 | Todo | |
+| HUM-026 | Listing Play: (1) review native teks id `LISTING_COPY_v1.0.md` §4; (2) konfirmasi `tetsulord@gmail.com` boleh tampil publik di Play atau beri alamat support lain; (3) konfirmasi baris "Tanpa iklan"; (4) opsional batasi negara (PM: semua negara) | owner | PM-004 | Todo | |
 
 ## F0 — Align
 
@@ -130,7 +131,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-074 | Peta region → mata uang dari CLDR untuk baris "Disarankan" di picker (ganti pencocokan prefiks) + "3 terakhir dipakai" | lt-mobile-engineer | MO-061 | Todo | |
 | MO-075 | **M1 ADR-MO-006:** pindah AAR ke OpenSSL **3.5.x LTS** + `llvm-strip --remove-section=.comment`; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau (sebelum G6, paling lambat 2027-01-31) | lt-mobile-engineer | MO-044 | Todo | |
 | MO-076 | D-QA-C7-01 (S3): simpan form transaksi kosong → fokus input + aksesibilitas ke field invalid pertama, dengan tes | lt-mobile-engineer | MO-014 | Todo | |
-| MO-077 | Migrasi m007: unique index `payment_event_one_correction` + trigger `payment_event_link_shape` (`PAYMENT_LINK`) untuk bentuk reversal/koreksi, dengan tes (BE R1) | lt-mobile-engineer | MO-016 | Todo | Sebelum freeze v1.0 bila bisa; wajib sebelum remote apply v1.3 |
+| MO-077 | Migrasi m007: unique index `payment_event_one_correction` + trigger `payment_event_link_shape` (`PAYMENT_LINK`) untuk bentuk reversal/koreksi, dengan tes (BE R1) | lt-mobile-engineer | MO-016 | Todo | **Wajib sebelum build G2 pertama** (PM P7-5) |
 | MO-078 | Perbaikan UX MO-016 P1–P8 (C7B §1): nominal ganda di Settlements (S2), error dari-siapa `payment.error.fromRequired` (S2), `bill.paidBy`, ScreenFrame close, InfoBanner info, a11y riwayat, `bill.delete.failed` | lt-mobile-engineer | MO-016 | Todo | |
 | MO-079 | Perbaikan UX MO-015 (C7B §2): konfirmasi `dialog.discardDraft` sebelum buang draf (S2), testID `other-fee`, key error item/shares, nama via `formatList` | lt-mobile-engineer | MO-015 | Todo | |
 | MO-080 | UX kecil (C7B §3–4): `marginEnd` chip ScreenFrame, nama mata uang id fallback ke en, tanpa subtitle bill share tanpa merchant (label TalkBack ganda) | lt-mobile-engineer | MO-061 | Todo | |
@@ -146,6 +147,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | QA-004 | Set struk uji sendiri + acceptance G3 | lt-qa-engineer | MO-031, MO-017 | In progress | Generator set OCR + dev set seed 1001 (deterministik, tidak di-commit), `score.py --selftest` PASS; pengukuran gate menunggu parser MO-031 |
 | BE-032 | Spike sumber FX untuk v1.1 | lt-backend-engineer | BE-002 | In progress | `BACKEND/decisions/BE-032-fx-spike-notes.md`: aturan R3-7 + batas tanggal masa depan; riset vendor belum |
 | PM-005 | Tetapkan ambang akurasi OCR X (sementara 80%) untuk ST-RCP-03 | lt-product-manager | MO-030, QA-004 | In progress | X = 85% (bersih ≥95%, buram ≥70%) provisional, diukur QA-004 di G3 dengan set sintetis seed baru |
+| PM-006 | Putuskan ulang `MAX_PARTICIPANTS` (kini 20) sebelum freeze skema server v1.3, pakai hitungan permintaan closed test & support | lt-product-manager | AN-002 | Todo | `DOCS/TEAM/product/DECISIONS-cycle7.md` P7-1 |
 | BE-034 | Kontrak OpenAPI proxy FX `GET /v1/fx/daily` | lt-backend-engineer | BE-002, BE-032 | Todo | |
 | QA-013 | Kasus I11 tersisa (256 MP terima / +1 tolak, PNG 50 MP+1, HEIC API ≥28 & D5, AVIF, stream 64 MiB+1, multi-file share) + puncak memori OCR di D4 (O1) | lt-qa-engineer | MO-030 | Review | `QA/reports/2026-11-23-intake-corpus.md`: D4 25/25, D1 19/19, D5 22/26 (D-1, D-2); O1 D4 PASS (+116,3 MiB tanpa crash/LMK/ANR); SIZE-lie & foto 200 MP nyata Blocked |
 | MO-047 | Smoke test build rilis: OCR & intake jalan setelah R8 | lt-mobile-engineer | MO-030, MO-031 | Todo | |
@@ -164,7 +166,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | UX-007 | Review aksesibilitas + kesiapan RTL build v1.0 | lt-ux-designer | MO-031, MO-017 | Todo | |
 | MO-041 | Verifikasi platform & UX di matriks QA | lt-mobile-engineer | MO-031, MO-037 | Todo | |
 | MO-042 | Release review privasi/keamanan scope lokal | lt-mobile-engineer | OPS-005, MO-041 | Todo | |
-| PM-004 | Input copy listing en/id + negara | lt-product-manager | HUM-005 | Todo | |
+| PM-004 | Input copy listing en/id + negara | lt-product-manager | HUM-005 | Review | `DOCS/TEAM/product/LISTING_COPY_v1.0.md`: en/id judul (28/30), deskripsi singkat (75/76), lengkap (1.938/2.119), aturan klaim, semua negara Play; menunggu HUM-026 + REL-004 |
 | QA-005 | Regression RC + pre-launch report → verdict G5 | lt-qa-engineer | MO-041, MO-042, UX-007 | In progress | `QA/reports/G5-template.md` (tabel residual + D-3); `privacy-claims.md` rev; PRV-13 PASS, PRV-14 10/10 (atomisitas wipe belum terbukti) |
 | QA-014 | Logcat build rilis saat OCR (semua tag termasuk ML Kit): tanpa teks OCR, nama file, URI (O3) | lt-qa-engineer | MO-031 | Todo | |
 | MO-049 | `fontsFor(locale)` ar/hi/zh + alpha bayangan light scheme | lt-mobile-engineer | MO-005 | Todo | |

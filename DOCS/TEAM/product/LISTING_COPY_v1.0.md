@@ -128,7 +128,7 @@ PERLU DIKETAHUI
 • Dibuat oleh LordTetsu, developer independen.
 ```
 
-The same [RE-CHECK], [EVIDENCE] and [OWNER] notes as §3 apply line by line. "Belum ada cadangan cloud" matches `onboarding.localOnly.body` ("Belum ada … cadangan cloud") and is a statement of today, not a promise. **[OWNER]** native review of this listing text by the HUM-006 reviewer before REL-004 (new HUM task proposed: HUM-024).
+The same [RE-CHECK], [EVIDENCE] and [OWNER] notes as §3 apply line by line. "Belum ada cadangan cloud" matches `onboarding.localOnly.body` ("Belum ada … cadangan cloud") and is a statement of today, not a promise. **[OWNER]** native review of this listing text by the HUM-006 reviewer before REL-004 (new HUM task proposed: HUM-025).
 
 ## 5. Countries and languages
 
@@ -147,8 +147,8 @@ The same [RE-CHECK], [EVIDENCE] and [OWNER] notes as §3 apply line by line. "Be
 
 | Item | Owner | Task |
 |---|---|---|
-| Native review of §4 id listing text | owner (HUM-006 reviewer) | HUM-024 (proposed) |
-| Confirm public contact email and the "No ads" line | owner | HUM-024 (same task) |
+| Native review of §4 id listing text | owner (HUM-006 reviewer) | HUM-026 |
+| Confirm public contact email and the "No ads" line | owner | HUM-026 (same task) |
 | "Encrypted" line evidence | lt-devops-security | OPS-005 (exit criterion 4) |
 | ML Kit disclosure sentence matches Data safety | lt-release-manager | REL-003 / REL-004 |
 | Final copy, screenshots, feature graphic | lt-release-manager | REL-004 |
