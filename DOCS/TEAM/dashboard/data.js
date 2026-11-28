@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T17:06:58.754Z",
+ "generatedAt": "2026-11-28T17:12:43.678Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -675,8 +675,8 @@ window.LT_DATA = {
    "depends": [
     "MO-011"
    ],
-   "status": "Review",
-   "evidence": "`BACKEND/decisions/REVIEW-MIGRATION-002.md`: agree-with-changes; **blocker freeze F1** (`payment_event` tanpa tanggal lokal, G-7) & **F2** (`allocation_input` belum bisa direproduksi) → MO-059",
+   "status": "Done",
+   "evidence": "`BACKEND/reviews/REVIEW-MIGRATION-004-006.md`: m004–m006 aman untuk sync (F1/F2/E1/E2 ditutup); jest 4 suite/60 tes; probe constraint node:sqlite. R1 → MO-077, R2 → kontrak S6–S9",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1250,6 +1250,18 @@ window.LT_DATA = {
    ],
    "status": "Todo",
    "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-077",
+   "title": "Migrasi m007: unique index `payment_event_one_correction` + trigger `payment_event_link_shape` (`PAYMENT_LINK`) untuk bentuk reversal/koreksi, dengan tes (BE R1)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-016"
+   ],
+   "status": "Todo",
+   "evidence": "Sebelum freeze v1.0 bila bisa; wajib sebelum remote apply v1.3",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -3922,9 +3934,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-059, BE-006",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Re-check m004 (trigger F1 + backfill UTC; `checkAllocation` F2; E1/E2) dan m005 one-way (`category`, `txn.category_id`/`note`, 4 kolom `preferences`). Tutup BE-006 atau daftar temuan baru.",
-   "response": ""
+   "response": "m004 F1 + `checkAllocation` F2, E1, E2 selesai; m005 aman untuk sync. Catatan v1.3 N4 (merge kategori bawaan per `(kind, default_key)`) dan N5 (arti `schema_version`) di review."
   },
   {
    "id": "HO-0197",
@@ -4087,9 +4099,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "BE-006 F2",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Revisi baru dari editor menulis `allocation_input` bertipe (`items[k].split` per posisi + `components`); guard A3 jalan sebelum setiap tulis; share item nol tidak disimpan (guard membaca share hilang = 0). Tidak perlu tindakan selain re-check.",
-   "response": ""
+   "response": "`allocation_input` bertipe, cek A3 sebelum setiap tulis, null ditolak; split yang throw menjadi penolakan, benar juga untuk payload remote."
   },
   {
    "id": "HO-0212",
@@ -4142,9 +4154,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-016, m006",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "Review migrasi m006 (catatan payment, tautan koreksi, unique index satu reversal per payment) terhadap kontrak sync BE-006: kolom, index, dan aturan reversal aman untuk outbox v1.1?",
-   "response": ""
+   "response": "m006 aman dengan syarat: `note` OK, unique index satu-reversal benar; `corrects_event_id` belum dibatasi → R1/MO-077. Wajib v1.3: op satu simpan disync sebagai satu unit (S6); remote apply jalankan validasi sama kecuali tanggal-depan & overpay (S9)."
   },
   {
    "id": "HO-0217",
@@ -4265,6 +4277,28 @@ window.LT_DATA = {
    "date": "2026-11-29",
    "status": "open",
    "ask": "Repo sekarang publik (lordtetsu/SplitBillExpenseTracker). (1) `release.yml`: pakai `environment: play-release` untuk job yang memakai secret upload; pindahkan rencana secret `ANDROID_UPLOAD_*` ke environment secret. (2) Perbarui `INFRA/ENVIRONMENTS.md` §3 (model Free+privat tidak berlaku lagi). (3) M3: catat URL run hijau `openssl-aar.yml` di repo baru ke `REVIEW-ADR-MO-006.md`. (4) Cek pengaturan: secret scanning + push protection, proteksi `main`, Environment `play-release` (reviewer owner, tag `v*`).",
+   "response": ""
+  },
+  {
+   "id": "HO-0228",
+   "from": "lt-backend-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-077, BE-006 R1",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Tambah m007 dengan SQL di `BACKEND/reviews/REVIEW-MIGRATION-004-006.md` §\"R1 proposed m007\" (migrasi baru; jangan ubah m006). Selesai bila 6 baris buruk di tabel probe ditolak (unique error / `PAYMENT_LINK`), reversal & koreksi valid tetap lolos, `payments.test.ts` hijau.",
+   "response": ""
+  },
+  {
+   "id": "HO-0229",
+   "from": "lt-backend-engineer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "BE-020, kontrak sync S6–S9",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Review amandemen di akhir `BACKEND/decisions/REVIEW-ADR-MO-002.md`, khususnya opsi S8: \"uniqueness claim\" tersembunyi per unit agar server menolak koreksi ganda saat push (membocorkan bahwa unit adalah reversal kecuali semua unit payment membawanya). Terima/tolak/syarat sebelum desain BE-020.",
    "response": ""
   }
  ],
@@ -5838,6 +5872,26 @@ window.LT_DATA = {
    "rationale": "DEC-T-150; fitur keamanan GitHub gratis untuk repo publik",
    "status": "accepted",
    "doc": "`INFRA/ENVIRONMENTS.md`"
+  },
+  {
+   "id": "DEC-T-158",
+   "date": "2026-11-29",
+   "agent": "lt-backend-engineer",
+   "klass": "two-way",
+   "decision": "Kontrak sync S6–S9: op satu simpan berbagi `unit_id` dan di-push/simpan/pull/apply all-or-nothing (gagal → `sync_conflict`); urutan commit dipertahankan; koreksi ganda dari dua perangkat: unit pertama menang, yang lain jadi konflik untuk user (bukan last-write-wins); remote apply validasi struktur tanpa cek relatif-perangkat.",
+   "rationale": "tanpa unit atomik, dua koreksi offline menghitung payment dua kali",
+   "status": "accepted",
+   "doc": "`BACKEND/decisions/REVIEW-ADR-MO-002.md`"
+  },
+  {
+   "id": "DEC-T-159",
+   "date": "2026-11-29",
+   "agent": "lt-backend-engineer",
+   "klass": "two-way",
+   "decision": "Bentuk reversal/koreksi dijaga constraint DB (m007), bukan hanya use case.",
+   "rationale": "baris immutable dan perhitungan saldo mempercayai nominal reversal",
+   "status": "accepted",
+   "doc": "`BACKEND/reviews/REVIEW-MIGRATION-004-006.md`"
   }
  ],
  "worklog": [
@@ -5978,7 +6032,8 @@ window.LT_DATA = {
     "**CI:** OpenSSL AAR rebuild gagal di 43f8967 (pin-check membaca rebuild Linux) → diperbaiki d992da3, hijau di 89fd7eb. CI 89fd7eb gagal karena timer F13 melewati teardown Jest → diperbaiki 379d60d.",
     "**Task baru:** MO-074 (CLDR region→mata uang), MO-075 (OpenSSL 3.5 LTS, M1), MO-076 (D-QA-C7-01), OPS-013 (M3, run pertama), QA-019 (sisa API 24). Handoff baru HO-0216…HO-0226; 13 handoff ditutup.",
     "**Berikutnya:** OPS-012 publikasi repo (butuh konfirmasi owner), lalu gelombang B menuju G2: MO-040, QA verifikasi MO-016/MO-072, review BE m006, sign-off UX.",
-    "**OPS-012 (2026-11-29):** repo publik https://github.com/lordtetsu/SplitBillExpenseTracker (riwayat bersih, PR #1 baru), repo lama → `-private-archive`. CI + OpenSSL hijau. Sisa: hapus arsip (owner), `release.yml` + ENVIRONMENTS.md (HO-0227)."
+    "**OPS-012 (2026-11-29):** repo publik https://github.com/lordtetsu/SplitBillExpenseTracker (riwayat bersih, PR #1 baru), repo lama → `-private-archive`. CI + OpenSSL hijau. Sisa: hapus arsip (owner), `release.yml` + ENVIRONMENTS.md (HO-0227).",
+    "**Siklus 7 gelombang B/C (2026-11-29):** B = Mobile, QA, Backend, UX; C = DevOps, PM, Release, Analytics (8 agent paralel, area tulis terpisah). Backend selesai: BE-006 Done, MO-077 baru (m007), kontrak sync S6–S9; HO-0228, HO-0229."
    ]
   }
  ]

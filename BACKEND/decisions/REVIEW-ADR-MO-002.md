@@ -40,3 +40,14 @@ The structure is a sound base for v1.3 sync. Domain is pure, every write goes th
 
 - BE-006 (sync-forward review of the actual v1.0 schema) runs against MO-010/MO-011 migrations once they exist; it will check C1–C5 column by column.
 - Mobile to record acceptance of C1–C7 in ADR-MO-002 (or ADR-MO-003 persistence) and reply on the handoff.
+
+## Amendment 2026-11-29 — sync contract additions S6–S9 (BE-006, HO-0216)
+
+Source: `BACKEND/reviews/REVIEW-MIGRATION-004-006.md` (R2, R3, N1, N2). These extend S1/S2/S5 for v1.3 (BE-020 and the Mobile sync adapter). No v1.0 code or port change.
+
+| # | Topic | Contract |
+|---|---|---|
+| **S6** | Atomic units | Every op enqueued inside one `UnitOfWork.run` gets the same `unit_id` (UUIDv4, assigned by the v1.3 adapter). The outbox row gains `unit_id`. Push sends whole units; the server appends a unit's ops under consecutive sequence numbers in one D1 batch or not at all, and dedupes on `(account_id, op_id)` per op. Pull returns whole units. Remote apply inserts one unit per transaction through the UnitOfWork (C6); if any op of the unit fails a constraint or domain guard, nothing of the unit is applied and the unit goes to `sync_conflict` (S5). Reason: a payment correction is a reversal plus a replacement; applying them separately can count a payment twice. |
+| **S7** | Causal order | Client pushes units in local commit order. Pull applies strictly in server sequence. An op whose FK target (e.g. `reverses_event_id`, `corrects_event_id`, `category_id`, `bill_id`) is not yet present is held and retried, never dropped and never applied without the reference. |
+| **S8** | Append-only uniqueness conflicts | The server cannot see `reverses_event_id`. Baseline: the first unit in sequence wins on apply, later conflicting units surface as `sync_conflict` on every device, and the user's resolution is itself a synced unit (new correction and/or dismissal of the losing unit). Not LWW: nothing is applied or discarded without the user. Open option for BE-020 (needs DevOps-Security + crypto review): an opaque per-unit uniqueness claim so the server answers `409 UNIT_CLAIM_CONFLICT` at push time. |
+| **S9** | Remote validation | Remote apply runs the entity's structural domain validator (IDs, dates, IANA zone, enums, sizes, amount range, link shape, `checkAllocation` for bill revisions). It does not run device-relative checks: no `FUTURE_DATE` against the receiver's today, no overpay confirmation. |

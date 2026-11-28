@@ -80,7 +80,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | ID | Task | Owner | Depends | Status | Evidence |
 |---|---|---|---|---|---|
 | MO-011 | Domain model & repositories (ID siap-sync, revisi, tombstone) | lt-mobile-engineer | MO-010 | Review | b475c83: entity domain + port repository + repository SQLCipher + migrasi 002 + event UoW; test di `node:sqlite` dengan migrasi asli; round-trip 6 entity di emulator, insert 10k 135 ms; BE review m002 (HO-0155) |
-| BE-006 | Review model data lokal untuk kompatibilitas sync v1.3 | lt-backend-engineer | MO-011 | Review | `BACKEND/decisions/REVIEW-MIGRATION-002.md`: agree-with-changes; **blocker freeze F1** (`payment_event` tanpa tanggal lokal, G-7) & **F2** (`allocation_input` belum bisa direproduksi) → MO-059 |
+| BE-006 | Review model data lokal untuk kompatibilitas sync v1.3 | lt-backend-engineer | MO-011 | Done | `BACKEND/reviews/REVIEW-MIGRATION-004-006.md`: m004–m006 aman untuk sync (F1/F2/E1/E2 ditutup); jest 4 suite/60 tes; probe constraint node:sqlite. R1 → MO-077, R2 → kontrak S6–S9 |
 | MO-004 | Design system & navigasi layar v1.0 | lt-mobile-engineer | UX-001, UX-002 | Review | UX-005: lulus dengan perbaikan F1–F16 (0 S1, 6 S2) → MO-060/MO-061; kontras AA, target ≥48dp, TalkBack OK |
 | UX-004 | Mockup light mode 5 layar v1.0 | lt-ux-designer | UX-001 | Todo | |
 | UX-005 | Design review implementasi tema | lt-ux-designer | MO-004 | Done | `DESIGN/reviews/UX-005-design-review.md` (emulator 360dp, terang/gelap, font 1.0/2.0) |
@@ -128,6 +128,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-074 | Peta region → mata uang dari CLDR untuk baris "Disarankan" di picker (ganti pencocokan prefiks) + "3 terakhir dipakai" | lt-mobile-engineer | MO-061 | Todo | |
 | MO-075 | **M1 ADR-MO-006:** pindah AAR ke OpenSSL **3.5.x LTS** + `llvm-strip --remove-section=.comment`; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau (sebelum G6, paling lambat 2027-01-31) | lt-mobile-engineer | MO-044 | Todo | |
 | MO-076 | D-QA-C7-01 (S3): simpan form transaksi kosong → fokus input + aksesibilitas ke field invalid pertama, dengan tes | lt-mobile-engineer | MO-014 | Todo | |
+| MO-077 | Migrasi m007: unique index `payment_event_one_correction` + trigger `payment_event_link_shape` (`PAYMENT_LINK`) untuk bentuk reversal/koreksi, dengan tes (BE R1) | lt-mobile-engineer | MO-016 | Todo | Sebelum freeze v1.0 bila bisa; wajib sebelum remote apply v1.3 |
 
 ## F3 — Bill & receipt
 

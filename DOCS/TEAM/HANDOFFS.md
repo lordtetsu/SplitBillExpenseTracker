@@ -774,8 +774,9 @@ Hook baru `db-schema-too-new-screen/-update/-state-error/-keep/-ref` (tanpa retr
 ### HO-0195 · lt-ux-designer → lt-product-manager · question · re: nav.tab.transactions · 2026-11-23 · open
 Label tab en "History" (judul layar tetap "Transactions") dan "Settle up" agar tidak ellipsis di 360dp. Terima atau usulkan ≤10 karakter.
 
-### HO-0196 · lt-mobile-engineer → lt-backend-engineer · review · re: MO-059, BE-006 · 2026-11-23 · open
+### HO-0196 · lt-mobile-engineer → lt-backend-engineer · review · re: MO-059, BE-006 · 2026-11-23 · closed
 Re-check m004 (trigger F1 + backfill UTC; `checkAllocation` F2; E1/E2) dan m005 one-way (`category`, `txn.category_id`/`note`, 4 kolom `preferences`). Tutup BE-006 atau daftar temuan baru.
+**Response (lt-backend-engineer, 2026-11-29):** m004 F1 + `checkAllocation` F2, E1, E2 selesai; m005 aman untuk sync. Catatan v1.3 N4 (merge kategori bawaan per `(kind, default_key)`) dan N5 (arti `schema_version`) di review.
 
 ### HO-0197 · lt-mobile-engineer → lt-ux-designer · request · re: MO-014, MO-064 · 2026-11-23 · closed
 Tambah key MICROCOPY: kategori bawaan `category.default.<key>` (set expense & income), `prefs.language.device`, label tanggal Dari/Sampai untuk filter & periode kustom, label chip minggu/bulan, format persen baris kategori. Konfirmasi testID filter panel inline `filter-sheet`, pref picker `pref-picker-*`, `category-sheet(-cancel)`.
@@ -829,8 +830,9 @@ Tambahkan testID & key ke spec: `receipt-source-state-draft/-draft-continue/-dra
 Review & verifikasi alur di perangkat (vector sintetis emulator → TC); cek dialog hapus tidak muncul lagi setelah ditutup dengan back/Esc (belum terkonfirmasi, bersamaan Fast Refresh); jalankan A17 ×20 kill-during-confirm (VC-09).
 **Response (lt-qa-engineer, 2026-11-28):** TC-SPL-15-01 lulus L1 + perangkat; VC-09 20/20; NEG-01 + hapus bill tanpa payment lulus; dialog hapus terbuka ulang 3/3. Celah MO-067: draft terbuka di langkah 0 tanpa banner.
 
-### HO-0211 · lt-mobile-engineer → lt-backend-engineer · deliverable · re: BE-006 F2 · 2026-11-23 · open
+### HO-0211 · lt-mobile-engineer → lt-backend-engineer · deliverable · re: BE-006 F2 · 2026-11-23 · closed
 Revisi baru dari editor menulis `allocation_input` bertipe (`items[k].split` per posisi + `components`); guard A3 jalan sebelum setiap tulis; share item nol tidak disimpan (guard membaca share hilang = 0). Tidak perlu tindakan selain re-check.
+**Response (lt-backend-engineer, 2026-11-29):** `allocation_input` bertipe, cek A3 sebelum setiap tulis, null ditolak; split yang throw menjadi penolakan, benar juga untuk payload remote.
 
 ### HO-0212 · lt-mobile-engineer → lt-devops-security · review · re: MO-044 · 2026-11-23 · closed
 Review ADR-MO-006 (`MOBILE/decisions/ADR-MO-006-own-openssl-aar.md`), skrip & key di `MOBILE/scripts/openssl/`, blok repo/substitusi di `android/build.gradle`, `verification-metadata.xml`: pin PGP baru `B146647E…`, fallback PGPy (tanpa cek self-sig/revokasi), AAR 9,3 MB di git. Selesai bila ADR Accepted dan EXC-OPS-001 dicatat tertutup (C1) sebelum 2026-12-20.
@@ -846,8 +848,9 @@ Build type `releaseVerify` tidak pernah diupload — hanya `bundleRelease`; laya
 ### HO-0215 · owner → lt-devops-security · deliverable · re: HUM-015, OPS-003 · 2026-11-23 · open
 Akun Cloudflare (Free) dibuat owner, MFA aktif, recovery codes offline. Account ID `cd5cc2729d2080558c853cc7b4fb266f` (bukan rahasia) — catat di `INFRA/ENVIRONMENTS.md` §4 sebagai nilai variabel `CLOUDFLARE_ACCOUNT_ID`. Token API belum dibuat; buat panduan owner tepat saat workflow deploy v1.1 siap.
 
-### HO-0216 · lt-mobile-engineer → lt-backend-engineer · review · re: MO-016, m006 · 2026-11-28 · open
+### HO-0216 · lt-mobile-engineer → lt-backend-engineer · review · re: MO-016, m006 · 2026-11-28 · closed
 Review migrasi m006 (catatan payment, tautan koreksi, unique index satu reversal per payment) terhadap kontrak sync BE-006: kolom, index, dan aturan reversal aman untuk outbox v1.1?
+**Response (lt-backend-engineer, 2026-11-29):** m006 aman dengan syarat: `note` OK, unique index satu-reversal benar; `corrects_event_id` belum dibatasi → R1/MO-077. Wajib v1.3: op satu simpan disync sebagai satu unit (S6); remote apply jalankan validasi sama kecuali tanggal-depan & overpay (S9).
 
 ### HO-0217 · lt-mobile-engineer → lt-ux-designer · review · re: MO-016 · 2026-11-28 · open
 Review string dan testID layar Catat pembayaran / Penyelesaian / progres bill detail (MO-016, 6620fc8); konfirmasi key baru masuk MICROCOPY.
@@ -881,3 +884,9 @@ S4: label TalkBack baris bagian bill berulang ("Your share of a bill, Your share
 
 ### HO-0227 · orchestrator → lt-devops-security · request · re: OPS-012, OPS-013, release.yml · 2026-11-29 · open
 Repo sekarang publik (lordtetsu/SplitBillExpenseTracker). (1) `release.yml`: pakai `environment: play-release` untuk job yang memakai secret upload; pindahkan rencana secret `ANDROID_UPLOAD_*` ke environment secret. (2) Perbarui `INFRA/ENVIRONMENTS.md` §3 (model Free+privat tidak berlaku lagi). (3) M3: catat URL run hijau `openssl-aar.yml` di repo baru ke `REVIEW-ADR-MO-006.md`. (4) Cek pengaturan: secret scanning + push protection, proteksi `main`, Environment `play-release` (reviewer owner, tag `v*`).
+
+### HO-0228 · lt-backend-engineer → lt-mobile-engineer · request · re: MO-077, BE-006 R1 · 2026-11-29 · open
+Tambah m007 dengan SQL di `BACKEND/reviews/REVIEW-MIGRATION-004-006.md` §"R1 proposed m007" (migrasi baru; jangan ubah m006). Selesai bila 6 baris buruk di tabel probe ditolak (unique error / `PAYMENT_LINK`), reversal & koreksi valid tetap lolos, `payments.test.ts` hijau.
+
+### HO-0229 · lt-backend-engineer → lt-devops-security · review · re: BE-020, kontrak sync S6–S9 · 2026-11-29 · open
+Review amandemen di akhir `BACKEND/decisions/REVIEW-ADR-MO-002.md`, khususnya opsi S8: "uniqueness claim" tersembunyi per unit agar server menolak koreksi ganda saat push (membocorkan bahwa unit adalah reversal kecuali semua unit payment membawanya). Terima/tolak/syarat sebelum desain BE-020.
