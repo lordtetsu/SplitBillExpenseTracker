@@ -101,6 +101,23 @@ Mutation checks. Rev 2: replacing the balanced tie-break with position-only make
 
 GV-22 and GV-23 are reporting rules with no arithmetic beyond GV-21, so the script does not cover them; MO-014 tests them.
 
+**MO-016 L1 (HO-0218):** `QA/tests/jest/mo016.qa.test.ts` runs GV-06/17/18/19 through `recordPayment`/`correctPayment` against the QA reference `status()`, a 300-step seeded payment/correction history (I9 at every step, A20 one reversal per event, no event deleted), a fault injected between reversal and new payment (both roll back), and B7/IDN-014 (an overpaid bill never reduces another bill's debt; IDR and USD never netted).
+
+### TC-SET-16-01 · Device: payment, correction, overpay (ST-SET-01, ST-SET-02, ST-SET-03, ST-EXP-04 AC5)
+USD bill 4.50 equal [Me (payer), A, B] → each owes 1.50 (GV vectors in cents).
+
+| Step | Action | Expected (testIDs) |
+|---|---|---|
+| 1 | Bill detail → `bill-detail-person-row-1-record` | `record-payment-disclaimer` (records only, no transfer); currency fixed to USD; `record-payment-amount-outstanding` 1.50 |
+| 2 | Amount 0 → save; date tomorrow → save | `record-payment-field-amount-error` "> 0"; `record-payment-field-date-error` (no future date); nothing written |
+| 3 | 0.50 today, note → save | A PARTIAL, paid 0.50, outstanding 1.00 (GV-06) |
+| 4 | `bill-detail-event-row-0-correct` → 0.40 | history: correction 0.40, reversal −0.50, original 0.50 "reversed"; A outstanding 1.10 (GV-19); `payment_event` +2; no correct button on the reversal or the reversed original (A20) |
+| 5 | A record → `record-payment-pay-full` | amount = 1.10; A PAID 0 (GV-17) |
+| 6 | B 1.70 → save → `dialog-payment-overpay` → cancel; save again → confirm | cancel writes nothing; confirm → B OVERPAID 0.20, outstanding 0.00 (GV-18) |
+| 7 | Settlements tab, per person and per bill | owed-to-you USD 0.00 (no credit, never negative); B badge "Overpaid 0.20"; bill chip shows status **with** amount |
+| 8 | Home | income unchanged (payments are never income/expense) |
+| 9 | `kill -9`, relaunch | `[launch] db OK`; all values in steps 3–7 unchanged |
+
 ## 4. Parse / format vectors (ST-EXP-01 AC2, AC5; B1; A9)
 
 Stored = ISO `amount_minor`. Registry: IDR iso 2 / app 0; USD 2 / 2; KWD 3 / 3.

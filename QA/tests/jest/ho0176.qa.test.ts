@@ -103,6 +103,7 @@ describe('PER-06 (HO-0176, G-7): a payment entered 23:30 in Asia/Jakarta keeps i
     await s.uow.run(tx => s.repos.payments.append(tx, {
       id, billId, payerPersonId: a, payeePersonId: me, amountMinor: 5_000_000, money: IDR,
       occurredAt: at, occurredOn: todayIn('Asia/Jakarta', at), occurredTz: 'Asia/Jakarta', reversesEventId: null,
+      correctsEventId: null, note: '', // m006 (MO-016) fields
     }));
 
     // The viewer's phone is now in Tokyo, where "today" is already the 24th.

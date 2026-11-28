@@ -8,7 +8,7 @@ import { join } from 'node:path';
 const dir = process.argv[2] ?? 'MOBILE/src/presentation/i18n';
 const KEYS = ['home', 'transactions', 'splitBill', 'settlements', 'settings'].map(k => `nav.tab.${k}`);
 let bad = 0;
-for (const f of readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
+for (const f of readdirSync(dir).filter(f => /^[a-z]{2,3}(-[A-Za-z0-9]+)?\.json$/.test(f)).sort()) { // locale files only, not currencyNames.json
   const j = JSON.parse(readFileSync(join(dir, f), 'utf8'));
   for (const k of KEYS) {
     const v = j[k];

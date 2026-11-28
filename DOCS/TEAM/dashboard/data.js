@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T17:18:12.533Z",
+ "generatedAt": "2026-11-28T22:38:30.173Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -834,8 +834,8 @@ window.LT_DATA = {
    "depends": [
     "MO-015"
    ],
-   "status": "Review",
-   "evidence": "6620fc8 (sebelum rewrite); UX `DESIGN/reviews/C7B-design-review.md` §1: change required (2 S2, 6 S3) → MO-078; menunggu verifikasi QA",
+   "status": "Done",
+   "evidence": "6620fc8 (pra-rewrite); QA c7b `QA/reports/2026-11-29-cycle7b-verification.md` §1–2: Jest 13/13, suite 304 lulus, money-ref 92/0; emulator API 37 GV-06/17/18/19, VC-06, ST-SET-03, ST-EXP-04 AC5, bertahan kill -9; koreksi rollback satu UoW; property 300 langkah I9/A20. Cacat tampilan → MO-078 (UX S2 + D-QA-C7B-02/03), wajib sebelum G2",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1239,7 +1239,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": false
+   "ready": true
   },
   {
    "id": "MO-070",
@@ -1321,11 +1321,11 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "**Wajib sebelum build G2 pertama** (PM P7-5)",
    "section": "F2 — Local-first core",
-   "ready": false
+   "ready": true
   },
   {
    "id": "MO-078",
-   "title": "Perbaikan UX MO-016 P1–P8 (C7B §1): nominal ganda di Settlements (S2), error dari-siapa `payment.error.fromRequired` (S2), `bill.paidBy`, ScreenFrame close, InfoBanner info, a11y riwayat, `bill.delete.failed`",
+   "title": "Perbaikan UX MO-016 P1–P8 (C7B §1): nominal ganda di Settlements (S2), error dari-siapa `payment.error.fromRequired` (S2), `bill.paidBy`, ScreenFrame close, InfoBanner info, a11y riwayat, `bill.delete.failed`; + D-QA-C7B-02 (S3, chip OVERPAID tanpa nominal) & D-QA-C7B-03 (S4, caption/content-desc nama berulang); **wajib sebelum G2**",
    "owner": "lt-mobile-engineer",
    "depends": [
     "MO-016"
@@ -1333,7 +1333,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": false
+   "ready": true
   },
   {
    "id": "MO-079",
@@ -1353,6 +1353,18 @@ window.LT_DATA = {
    "owner": "lt-mobile-engineer",
    "depends": [
     "MO-061"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "MO-081",
+   "title": "D-QA-C7B-01 (S3): di font scale tepat 1.3 label tab masih tampil (dugaan float 1.29999995 vs `>= 1.3` di `useLargeText`); tes batas untuk semua aturan",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-060"
    ],
    "status": "Todo",
    "evidence": "",
@@ -1541,6 +1553,18 @@ window.LT_DATA = {
    "title": "Di D5 (API 24) saat host senggang: VC-09, NEG-01b, filter kategori ST-EXP-03, ST-ONB-02",
    "owner": "lt-qa-engineer",
    "depends": [],
+   "status": "Blocked",
+   "evidence": "Host tidak pernah idle (load 12–17); ST-EXP-04 AC5 sudah lulus di API 37 + Jest. Ulang di API 24 + TC-SET-16-01 saat host senggang",
+   "section": "F3 — Bill & receipt",
+   "ready": false
+  },
+  {
+   "id": "QA-021",
+   "title": "Privasi logcat build rilis untuk data pembayaran (catatan, nama, nominal) sebelum G5",
+   "owner": "lt-qa-engineer",
+   "depends": [
+    "MO-016"
+   ],
    "status": "Todo",
    "evidence": "",
    "section": "F3 — Bill & receipt",
@@ -1578,8 +1602,8 @@ window.LT_DATA = {
    "depends": [
     "MO-056"
    ],
-   "status": "Review",
-   "evidence": "ed37e96: R1 unstable client + R2 canonicalFile; unit test lulus. Cek perangkat API 24 → QA",
+   "status": "Done",
+   "evidence": "ed37e96; QA c7b `QA/reports/2026-11-29-cycle7b-verification.md` §3: API 24, 4 pasang PDF terenkripsi/rusak → valid, pid 3318 tetap, PDF valid terbuka 2 halaman, 0 crash/tombstone",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -4282,9 +4306,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-016",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "Verifikasi MO-016 di emulator: payment penuh/sebagian, overpay (konfirmasi, tanpa kredit), koreksi = reversal + payment baru, status per orang. Perbaiki juga field yang berubah di `QA/tests/jest/ho0176.qa.test.ts`.",
-   "response": ""
+   "response": "MO-016 lulus aturan uang di L1 + emulator API 37 (`QA/reports/2026-11-29-cycle7b-verification.md`); D-QA-C7B-02/03 terbuka; `ho0176.qa.test.ts` diperbaiki (field m006)."
   },
   {
    "id": "HO-0219",
@@ -4304,9 +4328,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-072",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "Di `lt-api24` (5560): PDF terenkripsi/rusak lalu PDF valid. Selesai bila pid app tidak berubah di kedua kasus dan PDF valid terbuka.",
-   "response": ""
+   "response": "PASS: pid app tetap di 4 pasang PDF terenkripsi/rusak → valid di API 24; tiap PDF valid terbuka 2 halaman."
   },
   {
    "id": "HO-0221",
@@ -4614,6 +4638,39 @@ window.LT_DATA = {
    "date": "2026-11-29",
    "status": "open",
    "ask": "Layar lisensi wajib menampilkan versi OpenSSL yang benar-benar dikirim (3.5.x setelah MO-075) dan notice Unicode License v3 untuk `currencyNames.json`; lampirkan laporan lisensi transitif npm & Gradle. Selesai bila CHECKLIST B4 bisa dicentang dengan screenshot.",
+   "response": ""
+  },
+  {
+   "id": "HO-0249",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-081, MO-060/MO-061",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "D-QA-C7B-01 (S3): di `font_scale 1.3` label tab masih tampil (1.5 benar). Dugaan: `useLargeText()` membandingkan `fontScale >= 1.3`, float Android 1.3f sampai JS sebagai 1.29999995. Selesai bila di emulator API 37 pada 1.3 uiautomator menunjukkan label kosong dengan content-desc tetap, dan tes unit memaku batas untuk setiap aturan `useLargeText`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0250",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-078, MO-016",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "D-QA-C7B-02 (S3): Settlements → Per tagihan, chip OVERPAID tingkat tagihan berbunyi \"LEBIH BAYAR \" tanpa nominal (`SettlementsScreen.tsx:145` tidak meneruskan `overpaid`). D-QA-C7B-03 (S4): caption memakai \"Siapa yang membayar?\" sebagai label dan content-desc mengulang tiap nama. Langkah di TC-SET-16-01 langkah 7. Selesai bila chip menyebut kelebihan dan caption berbentuk pernyataan.",
+   "response": ""
+  },
+  {
+   "id": "HO-0251",
+   "from": "lt-qa-engineer",
+   "to": "lt-product-manager",
+   "type": "question",
+   "re": "ST-SET-03, Q-C7B-1",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Orang dengan tagihan [UNPAID, OVERPAID, UNPAID] mendapat badge PARTIAL padahal belum ada yang dibayar di tagihan terbuka — disengaja? (dipaku di `mo016.qa.test.ts`). Catatan copy untuk UX: `bill.overpaid.explain` menyebut \"bagian barunya\" walau tak ada revisi; content-desc nominal reversal tanpa tanda minus.",
    "response": ""
   }
  ],
@@ -6297,6 +6354,26 @@ window.LT_DATA = {
    "rationale": "≤30 karakter, kebijakan Metadata; cocok dengan materi tester",
    "status": "accepted",
    "doc": "`RELEASE/play/LISTING.md`"
+  },
+  {
+   "id": "DEC-T-169",
+   "date": "2026-11-29",
+   "agent": "lt-qa-engineer",
+   "klass": "two-way",
+   "decision": "Hook PER-07 langkah 5 dikoreksi sesuai spec: `db-schema-too-new-state-error` hanya muncul setelah kedua intent store gagal.",
+   "rationale": "mengikuti `DESIGN/specs/screens/onboarding.md`",
+   "status": "accepted",
+   "doc": "`QA/cases/persistence.md`"
+  },
+  {
+   "id": "DEC-T-170",
+   "date": "2026-11-29",
+   "agent": "orchestrator",
+   "klass": "two-way",
+   "decision": "MO-016 Done secara fungsional (aturan uang terverifikasi QA); cacat tampilan UX/QA dikumpulkan di MO-078 dan dijadikan syarat G2 karena memuat temuan S2.",
+   "rationale": "memisahkan verifikasi uang dari perbaikan tampilan tanpa melonggarkan gate",
+   "status": "accepted",
+   "doc": "`DOCS/TEAM/TASK_BOARD.md`"
   }
  ],
  "worklog": [
@@ -6443,7 +6520,8 @@ window.LT_DATA = {
     "Analytics selesai: AN-001 Done, AN-002 maju (playbook rev 2, FAQ rev 3), AN-003 Blocked (REL-005); owner gate baru HUM-024 (tambah C1–C4 ke form live); HO-0231, HO-0232, HO-0233.",
     "UX selesai: MO-060/061 Done (re-review PASS dari kode), MO-016 butuh perubahan → MO-078, MO-015 → MO-079, kecil → MO-080; MICROCOPY rev 8 (+8 key, i18n diregen 538 key); owner gate baru HUM-025 (8 string id batch 3); HO-0234, HO-0235, HO-0236, HO-0237. Catatan: screenshot scratchpad s01–s07 sudah hilang, review berbasis kode.",
     "PM selesai: 4 handoff dijawab, PM-004 Review (draf listing en/id), PM-006 baru, owner gate HUM-026 (listing: review id, email publik, \"Tanpa iklan\"); urutan G2 ditetapkan (QA-009 jalur kritis); MO-077 wajib sebelum build G2; HO-0238, HO-0239, HO-0240, HO-0241, HO-0242, HO-0243.",
-    "DevOps selesai: OPS-013/OPS-007 Done, OPS-009 Blocked (main belum di-merge), OPS-014 baru; release.yml → environment `play-release`; G-1..G-4 diterapkan orkestrator. Release selesai: v1.0.0 tidak bisa staged rollout (100% negara peluncuran), nama Play en/id ditetapkan, ROLLBACK.md, REL-008/009 Blocked; owner gate HUM-027 (ganti nama app di Console); HO-0244, HO-0245, HO-0246, HO-0247, HO-0248. HO silang DevOps↔Release soal secret repository sudah saling terpenuhi (tidak dibuat)."
+    "DevOps selesai: OPS-013/OPS-007 Done, OPS-009 Blocked (main belum di-merge), OPS-014 baru; release.yml → environment `play-release`; G-1..G-4 diterapkan orkestrator. Release selesai: v1.0.0 tidak bisa staged rollout (100% negara peluncuran), nama Play en/id ditetapkan, ROLLBACK.md, REL-008/009 Blocked; owner gate HUM-027 (ganti nama app di Console); HO-0244, HO-0245, HO-0246, HO-0247, HO-0248. HO silang DevOps↔Release soal secret repository sudah saling terpenuhi (tidak dibuat).",
+    "QA gelombang B selesai: MO-016 Done (uang lulus L1 + API 37, property 300 langkah), MO-072 Done (PDF API 24), PER-07 langkah 5 PASS; cacat baru D-QA-C7B-01 → MO-081, D-QA-C7B-02/03 → MO-078 (wajib G2); QA-019 Blocked (host sibuk); QA-021 baru; HO-0249, HO-0250, HO-0251."
    ]
   }
  ]

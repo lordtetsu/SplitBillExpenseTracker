@@ -867,14 +867,16 @@ Review migrasi m006 (catatan payment, tautan koreksi, unique index satu reversal
 Review string dan testID layar Catat pembayaran / Penyelesaian / progres bill detail (MO-016, 6620fc8); konfirmasi key baru masuk MICROCOPY.
 **Response (lt-ux-designer, 2026-11-29):** Change required (`DESIGN/reviews/C7B-design-review.md` §1): 3 key salah pakai diganti key baru (`payment.error.fromRequired`, `bill.paidBy`, `bill.delete.failed`); 7 testID tambahan diterima → MO-078.
 
-### HO-0218 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-016 · 2026-11-28 · open
+### HO-0218 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-016 · 2026-11-28 · closed
 Verifikasi MO-016 di emulator: payment penuh/sebagian, overpay (konfirmasi, tanpa kredit), koreksi = reversal + payment baru, status per orang. Perbaiki juga field yang berubah di `QA/tests/jest/ho0176.qa.test.ts`.
+**Response (lt-qa-engineer, 2026-11-29):** MO-016 lulus aturan uang di L1 + emulator API 37 (`QA/reports/2026-11-29-cycle7b-verification.md`); D-QA-C7B-02/03 terbuka; `ho0176.qa.test.ts` diperbaiki (field m006).
 
 ### HO-0219 · lt-devops-security → lt-mobile-engineer · request · re: MO-075, ADR-MO-006 M1/M2 · 2026-11-28 · open
 M1: pindah ke OpenSSL 3.5.x LTS (VERSION 3.5.9, sha256 tarball terpublikasi; resep sama sudah terbukti build 4 ABI) + `--remove-section=.comment` di llvm-strip; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau. M2: ukuran AAR di teks ADR. Paling lambat 2027-01-31.
 
-### HO-0220 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-072 · 2026-11-28 · open
+### HO-0220 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-072 · 2026-11-28 · closed
 Di `lt-api24` (5560): PDF terenkripsi/rusak lalu PDF valid. Selesai bila pid app tidak berubah di kedua kasus dan PDF valid terbuka.
+**Response (lt-qa-engineer, 2026-11-29):** PASS: pid app tetap di 4 pasang PDF terenkripsi/rusak → valid di API 24; tiap PDF valid terbuka 2 halaman.
 
 ### HO-0221 · lt-mobile-engineer → lt-ux-designer · review · re: MO-060, MO-061 · 2026-11-28 · closed
 Re-review UX-005 F1–F14 di build terbaru. Perlu sign-off: (1) banner noStore di dalam sticky bar di atas tombol; (2) caption F14 memakai `dataDelete.step2.title`; (3) chip lokal hampir menyentuh tepi di 360dp/1.0; (4) nama mata uang CLDR (en title case, id fallback ke kode).
@@ -966,3 +968,12 @@ Terapkan 2 perubahan wording FAQ en/id dari `INFRA/security/REVIEW-cycle7.md` §
 
 ### HO-0248 · lt-release-manager → lt-mobile-engineer · request · re: MO-048, MO-075 · 2026-11-29 · open
 Layar lisensi wajib menampilkan versi OpenSSL yang benar-benar dikirim (3.5.x setelah MO-075) dan notice Unicode License v3 untuk `currencyNames.json`; lampirkan laporan lisensi transitif npm & Gradle. Selesai bila CHECKLIST B4 bisa dicentang dengan screenshot.
+
+### HO-0249 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-081, MO-060/MO-061 · 2026-11-29 · open
+D-QA-C7B-01 (S3): di `font_scale 1.3` label tab masih tampil (1.5 benar). Dugaan: `useLargeText()` membandingkan `fontScale >= 1.3`, float Android 1.3f sampai JS sebagai 1.29999995. Selesai bila di emulator API 37 pada 1.3 uiautomator menunjukkan label kosong dengan content-desc tetap, dan tes unit memaku batas untuk setiap aturan `useLargeText`.
+
+### HO-0250 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-078, MO-016 · 2026-11-29 · open
+D-QA-C7B-02 (S3): Settlements → Per tagihan, chip OVERPAID tingkat tagihan berbunyi "LEBIH BAYAR " tanpa nominal (`SettlementsScreen.tsx:145` tidak meneruskan `overpaid`). D-QA-C7B-03 (S4): caption memakai "Siapa yang membayar?" sebagai label dan content-desc mengulang tiap nama. Langkah di TC-SET-16-01 langkah 7. Selesai bila chip menyebut kelebihan dan caption berbentuk pernyataan.
+
+### HO-0251 · lt-qa-engineer → lt-product-manager · question · re: ST-SET-03, Q-C7B-1 · 2026-11-29 · open
+Orang dengan tagihan [UNPAID, OVERPAID, UNPAID] mendapat badge PARTIAL padahal belum ada yang dibayar di tagihan terbuka — disengaja? (dipaku di `mo016.qa.test.ts`). Catatan copy untuk UX: `bill.overpaid.explain` menyebut "bagian barunya" walau tak ada revisi; content-desc nominal reversal tanpa tanda minus.

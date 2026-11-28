@@ -93,7 +93,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-013 | Guest onboarding & preferences | lt-mobile-engineer | MO-005, MO-010 | Review | 470212d: preferensi bahasa/format/zona waktu/awal minggu (m005) + dialog ganti mata uang |
 | MO-014 | Expense/income + dashboard + laporan | lt-mobile-engineer | MO-011, MO-012, MO-013 | Review | 470212d: use case + layar Home/Transaksi/Form/Periode di repository nyata; bukti emulator (buat/ubah/hapus, bertahan setelah force-stop, total benar); jest 247; QA verifikasi AC (HO-0198) |
 | MO-015 | Bill split manual (semua metode FR-023) | lt-mobile-engineer | MO-012, MO-014 | Done | QA c7 (`QA/reports/2026-11-23-cycle7-verification.md` §2): perangkat 16.923/24.539/24.538 = 66.000; `QA/tests/jest/mo015.qa.test.ts` 4/4; VC-09 kill saat confirm 20/20 (D1) |
-| MO-016 | Settlement ledger (reversal, OVERPAID) | lt-mobile-engineer | MO-015 | Review | 6620fc8 (sebelum rewrite); UX `DESIGN/reviews/C7B-design-review.md` §1: change required (2 S2, 6 S3) → MO-078; menunggu verifikasi QA |
+| MO-016 | Settlement ledger (reversal, OVERPAID) | lt-mobile-engineer | MO-015 | Done | 6620fc8 (pra-rewrite); QA c7b `QA/reports/2026-11-29-cycle7b-verification.md` §1–2: Jest 13/13, suite 304 lulus, money-ref 92/0; emulator API 37 GV-06/17/18/19, VC-06, ST-SET-03, ST-EXP-04 AC5, bertahan kill -9; koreksi rollback satu UoW; property 300 langkah I9/A20. Cacat tampilan → MO-078 (UX S2 + D-QA-C7B-02/03), wajib sebelum G2 |
 | MO-040 | Verifikasi domain & persistence | lt-mobile-engineer | MO-014, MO-015, MO-016, QA-002 | Todo | |
 | QA-003 | Acceptance G2 (offline, force-close) | lt-qa-engineer | MO-040 | In progress | |
 | MO-003a | ESLint `no-restricted-imports` untuk aturan layer | lt-mobile-engineer | MO-011 | Todo | |
@@ -134,9 +134,10 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-075 | **M1 ADR-MO-006:** pindah AAR ke OpenSSL **3.5.x LTS** + `llvm-strip --remove-section=.comment`; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau (sebelum G6, paling lambat 2027-01-31) | lt-mobile-engineer | MO-044 | Todo | |
 | MO-076 | D-QA-C7-01 (S3): simpan form transaksi kosong → fokus input + aksesibilitas ke field invalid pertama, dengan tes | lt-mobile-engineer | MO-014 | Todo | |
 | MO-077 | Migrasi m007: unique index `payment_event_one_correction` + trigger `payment_event_link_shape` (`PAYMENT_LINK`) untuk bentuk reversal/koreksi, dengan tes (BE R1) | lt-mobile-engineer | MO-016 | Todo | **Wajib sebelum build G2 pertama** (PM P7-5) |
-| MO-078 | Perbaikan UX MO-016 P1–P8 (C7B §1): nominal ganda di Settlements (S2), error dari-siapa `payment.error.fromRequired` (S2), `bill.paidBy`, ScreenFrame close, InfoBanner info, a11y riwayat, `bill.delete.failed` | lt-mobile-engineer | MO-016 | Todo | |
+| MO-078 | Perbaikan UX MO-016 P1–P8 (C7B §1): nominal ganda di Settlements (S2), error dari-siapa `payment.error.fromRequired` (S2), `bill.paidBy`, ScreenFrame close, InfoBanner info, a11y riwayat, `bill.delete.failed`; + D-QA-C7B-02 (S3, chip OVERPAID tanpa nominal) & D-QA-C7B-03 (S4, caption/content-desc nama berulang); **wajib sebelum G2** | lt-mobile-engineer | MO-016 | Todo | |
 | MO-079 | Perbaikan UX MO-015 (C7B §2): konfirmasi `dialog.discardDraft` sebelum buang draf (S2), testID `other-fee`, key error item/shares, nama via `formatList` | lt-mobile-engineer | MO-015 | Todo | |
 | MO-080 | UX kecil (C7B §3–4): `marginEnd` chip ScreenFrame, nama mata uang id fallback ke en, tanpa subtitle bill share tanpa merchant (label TalkBack ganda) | lt-mobile-engineer | MO-061 | Todo | |
+| MO-081 | D-QA-C7B-01 (S3): di font scale tepat 1.3 label tab masih tampil (dugaan float 1.29999995 vs `>= 1.3` di `useLargeText`); tes batas untuk semua aturan | lt-mobile-engineer | MO-060 | Todo | |
 
 ## F3 — Bill & receipt
 
@@ -156,10 +157,11 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-056 | Perbaiki D-1 (S2): crash PdfRenderer API 24 setelah PDF gagal dibuka | lt-mobile-engineer | MO-030 | Done | **D-1 CLOSED** oleh QA (`QA/reports/2026-11-23-cycle6-verification.md` §1): API 24/25/37, 10 putaran × 8 PDF rusak, 0 crash, 0 tombstone baru; build kontrol crash di API 25 |
 | QA-016 | PRV-21 cek 4 + O3 di build rilis | lt-qa-engineer | MO-031 | Todo | |
 | QA-018 | Ulang D4 dengan `ro.config.low_ram=true` + skin 360dp untuk cabang O1 | lt-qa-engineer | MO-031 | Todo | |
-| QA-019 | Di D5 (API 24) saat host senggang: VC-09, NEG-01b, filter kategori ST-EXP-03, ST-ONB-02 | lt-qa-engineer | — | Todo | |
+| QA-019 | Di D5 (API 24) saat host senggang: VC-09, NEG-01b, filter kategori ST-EXP-03, ST-ONB-02 | lt-qa-engineer | — | Blocked | Host tidak pernah idle (load 12–17); ST-EXP-04 AC5 sudah lulus di API 37 + Jest. Ulang di API 24 + TC-SET-16-01 saat host senggang |
+| QA-021 | Privasi logcat build rilis untuk data pembayaran (catatan, nama, nominal) sebelum G5 | lt-qa-engineer | MO-016 | Todo | |
 | MO-068 | **F-R8-1 (S2, blocker G3):** keep rule R8 untuk ComponentRegistrar ML Kit; bukti OCR jalan di build rilis | lt-mobile-engineer | MO-031 | Done | QA c7 §1: release `ComponentDiscovery=0 FATAL=0` API 37 + 24; releaseVerify `ocr PASS` 6/6. **F-R8-1 CLOSED** |
 | MO-069 | Pembersihan `files/receipts/` saat launch terhadap tabel lampiran (D-QA-C6-01, S3) | lt-mobile-engineer | MO-031, MO-037 | Todo | |
-| MO-072 | R1 PdfProbe: `acquireUnstableContentProviderClient`, DeadObjectException → null (sebelum RC G5) | lt-mobile-engineer | MO-056 | Review | ed37e96: R1 unstable client + R2 canonicalFile; unit test lulus. Cek perangkat API 24 → QA |
+| MO-072 | R1 PdfProbe: `acquireUnstableContentProviderClient`, DeadObjectException → null (sebelum RC G5) | lt-mobile-engineer | MO-056 | Done | ed37e96; QA c7b `QA/reports/2026-11-29-cycle7b-verification.md` §3: API 24, 4 pasang PDF terenkripsi/rusak → valid, pid 3318 tetap, PDF valid terbuka 2 halaman, 0 crash/tombstone |
 
 ## F5 — Hardening
 
