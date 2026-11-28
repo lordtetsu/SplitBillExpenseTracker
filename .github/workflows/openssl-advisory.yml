@@ -27,7 +27,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pinned=$(sed -n 's/^VERSION=//p' MOBILE/scripts/openssl/build-openssl-aar.sh)
+          # Value only: the pin line may carry a trailing comment (`VERSION=3.5.9 # 3.5 LTS ...`).
+          pinned=$(sed -n 's/^VERSION=\([0-9.]*\).*/\1/p' MOBILE/scripts/openssl/build-openssl-aar.sh)
           line=${pinned%.*}
           latest=$(gh api 'repos/openssl/openssl/releases?per_page=100' --jq '.[] | select(.prerelease | not) | .tag_name' \
             | sed -n "s/^openssl-\(${line//./\\.}\.[0-9][0-9]*\)$/\1/p" | sort -V | tail -1)

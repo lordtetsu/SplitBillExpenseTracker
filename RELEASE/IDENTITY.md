@@ -59,7 +59,7 @@ So the string is fixed the moment the owner clicks **Create app** in HUM-002 ste
 |---|---|---|---|---|
 | Launcher label (`app_name`, `strings.xml` / `values-in/strings.xml`) | **Split Bill** | **Split Bill** | ~12 chars visible under the icon | Decided |
 | `app.json` `displayName` | Split Bill | — | — | Decided |
-| Play store title | Split Bill & Expense Tracker (28) | Split Bill & Catat Pengeluaran (30) | ≤30 | Provisional; final copy in REL-004 with PM-004 |
+| Play store title | Split Bill & Expense Tracker (28) | Split Bill & Catat Pengeluaran (30) | ≤30 | Decided 2026-11-29 (HO-0230): Console still says "Expense Tracker"; owner renames it with `play/LISTING.md` §1 (HUM-027). PM-004 may change it only together with `app.name` |
 | Developer name (Play profile) | **LordTetsu** (DEC-T-076, rev 3) | LordTetsu | — | Decided. Shown publicly on Play. Must match the privacy policy exactly; owner confirms the Play profile spelling (PRIVACY_HOSTING.md) |
 
 Notes:

@@ -51,10 +51,11 @@ The mechanism is sound, and I reproduced it end to end on macOS (byte-identical)
 |---|---|---|---|
 | M1 | Retarget the AAR to the newest **3.5.x LTS** following ADR-MO-006 §6: set `VERSION`/`TARBALL_SHA256`/`EPOCH`, set `AAR_VERSION` in `build.gradle`, update both pins and the version dir. Also add `--remove-section=.comment` to `llvm-strip` (F8) so the pin is host-independent. Prove it with the runtime `cipher_provider_version` and the PER-04 release DB smoke test. `openssl-aar.yml` must be green on the PR. Update ADR §3/§5. | lt-mobile-engineer | **Before G6 and no later than 2027-01-31.** It becomes a blocker for the next build at once if an OpenSSL advisory touches SQLCipher's libcrypto paths. |
 | M2 | ADR text: AAR size (F5). Optional: F2 hint. | lt-mobile-engineer | next edit |
-| M3 | OPS-010 runs green on GitHub at least once (first `workflow_dispatch` or PR run). Record its run URL here. | lt-devops-security | next cycle |
+| M3 | OPS-010 runs green on GitHub at least once (first `workflow_dispatch` or PR run). Record its run URL here. | lt-devops-security | **Closed 2026-11-29 (OPS-013).** Public repo: https://github.com/lordtetsu/SplitBillExpenseTracker/actions/runs/46168263587 (PR #1, `pull_request`, head `6b0fd84`, conclusion `success`, job "Rebuild and compare": gpg required, build from the verified tarball, AAR/POM equal to the committed files, sha256 pinned in `verification-metadata.xml`, all `success`). Earlier green run on the now-archived private repo: run 45227527429 (2026-11-23). This proves the 3.6.5 AAR; MO-075 (M1, 3.5 LTS) must get its own green run on its PR. |
 
 ## 5. What changes elsewhere
 
 - `REVIEW-ADR-MO-004.md`: EXC-OPS-001 **CLOSED**. Renewal conditions RN1–RN5 no longer apply.
 - `REVIEW-op-sqlite-openssl.md`: C1 closed for G2 and closed testing, with M1 required before G6. C4 is now a permanent monthly advisory check, automated by `.github/workflows/openssl-advisory.yml` (OPS-011).
 - New CI: `.github/workflows/openssl-aar.yml` (OPS-010) and `.github/workflows/openssl-advisory.yml` (OPS-011). See `INFRA/README.md`.
+- 2026-11-29 (HO-0227): `openssl-advisory.yml` now reads only the version digits of `VERSION=` (the MO-075 pin line carries a trailing comment, which broke the old `sed`). Ran the step by hand against the MO-075 working tree: `Pinned 3.5.9 · latest 3.5.x 3.5.9 · 3.5 end of life 2030-04-08`, nothing to do. The schedule only fires once the workflow is on `main` (OPS-007).

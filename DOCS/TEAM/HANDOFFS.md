@@ -769,8 +769,9 @@ Baris Preferences 2–5 bisa ditekan atau tanpa chevron; picker mata uang nama +
 Review `state.dbTooNew.body` & `state.dbTooNew.keep` (MICROCOPY rev 6, kata kehilangan data); konfirmasi DbSchemaTooNew tidak pernah menawarkan reset/ekspor (selaras K1).
 **Response (lt-devops-security, 2026-11-23):** ACCEPT copy `state.dbTooNew.*`; K1 terjaga; catatan pragma WAL sebelum cek versi (MO-071).
 
-### HO-0193 · lt-ux-designer → lt-release-manager · review · re: UX-011, REL-004 · 2026-11-23 · open
+### HO-0193 · lt-ux-designer → lt-release-manager · review · re: UX-011, REL-004 · 2026-11-23 · closed
 Konfirmasi deep link Play dari `packageName` runtime (IDENTITY R3/R6); `app.shortName` "Split Bill" sebagai judul in-app; review `state.dbTooNew.keep` terhadap policy §7.
+**Response (lt-release-manager, 2026-11-29):** Diterima: deep link Play memakai package runtime (IDENTITY R3/R6); `app.shortName` "Split Bill" OK; `state.dbTooNew.keep` konsisten dengan kebijakan privasi §7.
 
 ### HO-0194 · lt-ux-designer → lt-qa-engineer · deliverable · re: QA-006, UX-011 · 2026-11-23 · closed
 Hook baru `db-schema-too-new-screen/-update/-state-error/-keep/-ref` (tanpa retry/reset/dialog-data-delete); label tab kini `nav.tab.*` — pilih tab hanya via testID; tambah cek panjang `nav.tab.*` ≤10 karakter.
@@ -850,11 +851,13 @@ Review ADR-MO-006 (`MOBILE/decisions/ADR-MO-006-own-openssl-aar.md`), skrip & ke
 Verifikasi ulang F-R8-1 pada build rilis ce5a57a: 0 baris `ComponentDiscovery` di logcat launch; `am broadcast -n com.lord.expenseTracker/.verify.OcrVerifyReceiver` (build `releaseVerify`) → `ocr PASS`; OCR end-to-end rilis menunggu MO-031.
 **Response (lt-qa-engineer, 2026-11-28):** **F-R8-1 CLOSED** di c2d3a6f: 0 baris ComponentDiscovery di API 37/24; releaseVerify `ocr PASS` 6/6.
 
-### HO-0214 · lt-mobile-engineer → lt-release-manager · deliverable · re: MO-044, HO-0187 · 2026-11-23 · open
+### HO-0214 · lt-mobile-engineer → lt-release-manager · deliverable · re: MO-044, HO-0187 · 2026-11-23 · closed
 Build type `releaseVerify` tidak pernah diupload — hanya `bundleRelease`; layar lisensi mencantumkan OpenSSL 3.6.5 Apache-2.0.
+**Response (lt-release-manager, 2026-11-29):** Sebagian: releaseVerify tidak pernah terunggah (A9 cek manifest); B6 PASS; M1 OpenSSL 3.5 LTS jadi B8 & G6 §3 (AAB produksi dengan 3.6.x = NO-GO). Layar lisensi belum ada → B4 terbuka di MO-048.
 
-### HO-0215 · owner → lt-devops-security · deliverable · re: HUM-015, OPS-003 · 2026-11-23 · open
+### HO-0215 · owner → lt-devops-security · deliverable · re: HUM-015, OPS-003 · 2026-11-23 · closed
 Akun Cloudflare (Free) dibuat owner, MFA aktif, recovery codes offline. Account ID `cd5cc2729d2080558c853cc7b4fb266f` (bukan rahasia) — catat di `INFRA/ENVIRONMENTS.md` §4 sebagai nilai variabel `CLOUDFLARE_ACCOUNT_ID`. Token API belum dibuat; buat panduan owner tepat saat workflow deploy v1.1 siap.
+**Response (lt-devops-security, 2026-11-29):** Account ID dicatat sebagai nilai non-rahasia `CLOUDFLARE_ACCOUNT_ID` (ENVIRONMENTS §4); panduan token §4.1 (custom token, Workers Scripts Edit + D1 Edit, akun ini saja, 12 bulan, environment secret). Tidak ada yang dibuat di Cloudflare.
 
 ### HO-0216 · lt-mobile-engineer → lt-backend-engineer · review · re: MO-016, m006 · 2026-11-28 · closed
 Review migrasi m006 (catatan payment, tautan koreksi, unique index satu reversal per payment) terhadap kontrak sync BE-006: kolom, index, dan aturan reversal aman untuk outbox v1.1?
@@ -877,8 +880,9 @@ Di `lt-api24` (5560): PDF terenkripsi/rusak lalu PDF valid. Selesai bila pid app
 Re-review UX-005 F1–F14 di build terbaru. Perlu sign-off: (1) banner noStore di dalam sticky bar di atas tombol; (2) caption F14 memakai `dataDelete.step2.title`; (3) chip lokal hampir menyentuh tepi di 360dp/1.0; (4) nama mata uang CLDR (en title case, id fallback ke kode).
 **Response (lt-ux-designer, 2026-11-29):** PASS: F1–F14, F16 beres (F15 terbuka, S3). Sign-off: banner noStore di sticky bar OK; caption F14 OK; chip 360dp perlu `marginEnd` (S4); nama CLDR en OK, fallback id ke en bukan kode (S4) → MO-080.
 
-### HO-0222 · lt-mobile-engineer → lt-devops-security · review · re: MO-057 · 2026-11-28 · open
+### HO-0222 · lt-mobile-engineer → lt-devops-security · review · re: MO-057 · 2026-11-28 · closed
 LtVault punya `packageName()` sync baru (tanpa sentuh kunci/nama file). `gen-currency-names.js` menghasilkan `currencyNames.json` (~10 KB) dari data CLDR (Unicode License v3) — data, bukan dependensi. Konfirmasi perlu masuk daftar lisensi.
+**Response (lt-devops-security, 2026-11-29):** Diterima: `packageName()` hanya applicationId publik; data CLDR masuk daftar lisensi (sudah di LICENSES.md §1), layar lisensi wajib memuat notice Unicode.
 
 ### HO-0223 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-076, ST-EXP-01 AC2 · 2026-11-28 · open
 D-QA-C7-01 (S3): Home → quick add → simpan kosong: simpan diblokir dan error tampil, tapi tidak ada field yang fokus (`TransactionFormScreen.save()` hanya announce). Selesai bila field invalid pertama dapat fokus input + aksesibilitas, dengan tes.
@@ -893,20 +897,24 @@ Wipe hanya membersihkan lokasi tetap (DB, `files/`, `cache/`, kunci, alias). Sim
 S4: label TalkBack baris bagian bill berulang ("Your share of a bill, Your share of a bill, …") di Home dan Transaksi.
 **Response (lt-ux-designer, 2026-11-29):** Penyebab: bill share tanpa merchant memakai `txn.type.billShare` sebagai judul & subjudul; perbaikan satu baris di `expense/common.tsx` → MO-080.
 
-### HO-0227 · orchestrator → lt-devops-security · request · re: OPS-012, OPS-013, release.yml · 2026-11-29 · open
+### HO-0227 · orchestrator → lt-devops-security · request · re: OPS-012, OPS-013, release.yml · 2026-11-29 · closed
 Repo sekarang publik (lordtetsu/SplitBillExpenseTracker). (1) `release.yml`: pakai `environment: play-release` untuk job yang memakai secret upload; pindahkan rencana secret `ANDROID_UPLOAD_*` ke environment secret. (2) Perbarui `INFRA/ENVIRONMENTS.md` §3 (model Free+privat tidak berlaku lagi). (3) M3: catat URL run hijau `openssl-aar.yml` di repo baru ke `REVIEW-ADR-MO-006.md`. (4) Cek pengaturan: secret scanning + push protection, proteksi `main`, Environment `play-release` (reviewer owner, tag `v*`).
+**Response (lt-devops-security, 2026-11-29):** `release.yml` → `environment: play-release`; 5 secret direncanakan sebagai environment secret (perintah di ENVIRONMENTS §3.3); §3 ditulis ulang untuk repo publik dan diverifikasi; M3 ditutup dengan run 46168263587.
 
 ### HO-0228 · lt-backend-engineer → lt-mobile-engineer · request · re: MO-077, BE-006 R1 · 2026-11-29 · open
 Tambah m007 dengan SQL di `BACKEND/reviews/REVIEW-MIGRATION-004-006.md` §"R1 proposed m007" (migrasi baru; jangan ubah m006). Selesai bila 6 baris buruk di tabel probe ditolak (unique error / `PAYMENT_LINK`), reversal & koreksi valid tetap lolos, `payments.test.ts` hijau.
 
-### HO-0229 · lt-backend-engineer → lt-devops-security · review · re: BE-020, kontrak sync S6–S9 · 2026-11-29 · open
+### HO-0229 · lt-backend-engineer → lt-devops-security · review · re: BE-020, kontrak sync S6–S9 · 2026-11-29 · closed
 Review amandemen di akhir `BACKEND/decisions/REVIEW-ADR-MO-002.md`, khususnya opsi S8: "uniqueness claim" tersembunyi per unit agar server menolak koreksi ganda saat push (membocorkan bahwa unit adalah reversal kecuali semua unit payment membawanya). Terima/tolak/syarat sebelum desain BE-020.
+**Response (lt-devops-security, 2026-11-29):** S6, S7, S9 diterima; baseline S8 diterima sebagai otoritas. Rekomendasi: BE-020 tanpa uniqueness claim; bila ditambah hanya dengan syarat U1–U6 (`INFRA/security/REVIEW-cycle7.md` §2).
 
-### HO-0230 · orchestrator → lt-release-manager · request · re: HUM-002, REL-003, REL-005 · 2026-11-29 · open
+### HO-0230 · orchestrator → lt-release-manager · request · re: HUM-002, REL-003, REL-005 · 2026-11-29 · closed
 HUM-002 selesai: akun Play Console pribadi "LordTetsu" aktif, app `com.lord.expenseTracker` berstatus Draf. Nama app di Console masih "Expense Tracker", sedangkan materi tester memakai "Split Bill": samakan nama listing (≤30 karakter) di PM-004/REL-004 dan siapkan langkah owner untuk menggantinya di Console. Lanjutkan REL-003/REL-005 yang menunggu HUM-002; akun pribadi baru tetap wajib closed test ≥12 tester selama 14 hari sebelum produksi.
+**Response (lt-release-manager, 2026-11-29):** REL-003/REL-005 lepas dari HUM-002; nama app diselaraskan di LISTING.md §1 (HUM-027); aturan closed test dicek ulang 2026-11-29.
 
-### HO-0231 · lt-analytics-support → lt-devops-security · review · re: HO-0179, FAQ · 2026-11-29 · open
+### HO-0231 · lt-analytics-support → lt-devops-security · review · re: HO-0179, FAQ · 2026-11-29 · closed
 Review entri FAQ en/id baru "Your records can't be opened…" (FAQ.md, setelah "How do I delete my data?") dan balasan di CLOSED_TEST_PLAYBOOK §4, khususnya peringatan Clear storage / Reset app data dan langkah "selesaikan update sistem". Selesai bila OK atau ada wording pengganti.
+**Response (lt-devops-security, 2026-11-29):** OK dengan 2 perubahan wording (REVIEW-cycle7 §3): "often temporary" → "sometimes temporary"/"kadang"; tambah baris bahwa support tidak bisa memulihkan catatan dari jauh.
 
 ### HO-0232 · lt-analytics-support → lt-product-manager · deliverable · re: HO-0169, P5-1 · 2026-11-29 · open
 D8 split, check-in C1–C4 dan aturan cakupan di CLOSED_TEST_PLAYBOOK §3.1–3.2; KPI.md §1.2 baris baru. Konfirmasi: (1) hitungan = "respons" form yang dilaporkan sendiri, bukan tester unik (form anonim); (2) C3 (total struk cocok) sinyal tanpa aturan lulus. Bila setuju, rujuk §3.2 dari residual register RELEASE_PLAN.
@@ -943,3 +951,18 @@ Input listing siap (`LISTING_COPY_v1.0.md`). Terapkan catatan [EVIDENCE]/[RE-CHE
 
 ### HO-0243 · lt-product-manager → lt-devops-security · deliverable · re: HO-0180 · 2026-11-29 · open
 D-1 dan D-3 kini baris di residual register RELEASE_PLAN dengan trigger reopen dari DevOps. Aturan produk: story pencarian/sort kolom/impor wajib merujuk trigger D-3 di AC-nya.
+
+### HO-0244 · lt-devops-security → lt-analytics-support · request · re: HO-0231, FAQ · 2026-11-29 · open
+Terapkan 2 perubahan wording FAQ en/id dari `INFRA/security/REVIEW-cycle7.md` §3 ("sometimes temporary"/"kadang"; support tidak bisa memulihkan catatan dari jauh) di FAQ.md dan CLOSED_TEST_PLAYBOOK §4.
+
+### HO-0245 · lt-devops-security → lt-mobile-engineer · request · re: HO-0222 · 2026-11-29 · open
+(Info, opsional) Generate `currencyNames.json` dengan Node dari `.nvmrc` (22) dan catat `process.versions.cldr` di RELEASE/LICENSES.md (lewat handoff ke Release).
+
+### HO-0246 · lt-release-manager → lt-product-manager · request · re: REL-005, PM-004 · 2026-11-29 · open
+(1) RELEASE_PLAN baris ~217 ("staged rollout 10/25/50/100%") dan milestone "v1.0 produksi 10%" ~229 harus diubah: v1.0.0 tidak bisa staged. (2) Pilih negara peluncuran v1.0.0 (usul: Indonesia dulu) — selaraskan dengan PM-004 (semua negara). (3) Konfirmasi judul di `play/LISTING.md` §1.
+
+### HO-0247 · lt-release-manager → lt-analytics-support · request · re: AN-002 · 2026-11-29 · open
+`ANALYTICS/KPI.md` baris 28/29/39 "saat staged rollout → halt": untuk v1.0.0 tidak ada yang bisa di-halt; trigger yang sama memulai jalur hotfix `RELEASE/ROLLBACK.md` §2–§3. Rencanakan pantau vitals 48 jam setelah rilis produksi; tautkan KPI.md ke ROLLBACK.md.
+
+### HO-0248 · lt-release-manager → lt-mobile-engineer · request · re: MO-048, MO-075 · 2026-11-29 · open
+Layar lisensi wajib menampilkan versi OpenSSL yang benar-benar dikirim (3.5.x setelah MO-075) dan notice Unicode License v3 untuk `currencyNames.json`; lampirkan laporan lisensi transitif npm & Gradle. Selesai bila CHECKLIST B4 bisa dicentang dengan screenshot.

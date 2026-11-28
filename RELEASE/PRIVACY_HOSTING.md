@@ -4,6 +4,8 @@
 
 **Rev 2 (HO-0042, DEC-T-053):** the name `lordtetsu` is the owner's GitHub **user** account, so no organization can use it. The site is a **user site**, `lordtetsu/lordtetsu.github.io`, with the same URL as before. Policy source: `RELEASE/site/privacy/` (REL-006 draft).
 
+**Update 2026-11-29:** the source repo is now public (DEC-T-157). Nothing changes: the live URL https://lordtetsu.github.io/splitbill/privacy/ stays on the user-site repo (option A), because the URL is already declared and moving it would mean a new URL in the app, the listing and the Data safety form. "Private repo" below means the source repo.
+
 Play requires a public, non-PDF, non-geofenced privacy policy URL for every app. The source repo is private, and the docs say: "If the account that owns the repository uses GitHub Free or GitHub Free for organizations, the repository must be public" (docs.github.com, "Creating a GitHub Pages site", checked 2026-11-20). So Pages cannot be served from this repo on a free plan.
 
 ## Options (checked 2026-11-20)

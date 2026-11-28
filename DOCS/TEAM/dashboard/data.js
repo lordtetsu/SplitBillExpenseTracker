@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T17:16:59.503Z",
+ "generatedAt": "2026-11-28T17:18:12.533Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -305,6 +305,18 @@ window.LT_DATA = {
    ],
    "status": "Todo",
    "evidence": "",
+   "section": "Owner gates",
+   "ready": true
+  },
+  {
+   "id": "HUM-027",
+   "title": "Ganti nama app di Play Console \"Expense Tracker\" → en `Split Bill & Expense Tracker` / id `Split Bill & Catat Pengeluaran` (langkah di `RELEASE/play/LISTING.md` §1), kirim screenshot",
+   "owner": "owner",
+   "depends": [
+    "HUM-002"
+   ],
+   "status": "Todo",
+   "evidence": "~3 menit, gratis, tanpa review selama Draf",
    "section": "Owner gates",
    "ready": true
   },
@@ -615,8 +627,8 @@ window.LT_DATA = {
     "MO-030",
     "OPS-004"
    ],
-   "status": "In progress",
-   "evidence": "`RELEASE/CHECKLIST.md` §A, PERMISSIONS rev 2 (3 permission terverifikasi); cek AAB & DB-open internal (A3) saat upload pertama",
+   "status": "Blocked",
+   "evidence": "CHECKLIST rev 2 (A9 releaseVerify tak terunggah, A10 versi OpenSSL, B6 PASS, B8 M1). Butuh AAB pertama: G2 build + secret HUM-009 di `play-release` + tag rc",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -639,8 +651,8 @@ window.LT_DATA = {
    "depends": [
     "merge ke main"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Blocked",
+   "evidence": "`main` = aa3d2c6 (2 commit awal), belum ada run CI di main; butuh merge `team/v1.0` → `main`",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -676,7 +688,7 @@ window.LT_DATA = {
     "HUM-016"
    ],
    "status": "Review",
-   "evidence": "2026-11-29: author 44 commit → LordTetsu noreply (0 rujukan identitas lama di commit/isi), gitleaks 0 leak (fingerprint di-remap, 6b0fd84); repo lama → `SplitBillExpenseTracker-private-archive` (privat); repo publik baru + PR #1 baru; secret scanning + push protection aktif; `main` dilindungi (cek gitleaks, tanpa force push/hapus); Environment `play-release` (reviewer owner, tag `v*`). CI + OpenSSL hijau di 6b0fd84. Sisa: hapus repo arsip (konfirmasi owner) + `release.yml` memakai environment",
+   "evidence": "2026-11-29: author 44 commit → LordTetsu noreply (0 rujukan identitas lama di commit/isi), gitleaks 0 leak (fingerprint di-remap, 6b0fd84); repo lama → `SplitBillExpenseTracker-private-archive` (privat); repo publik baru + PR #1 baru; secret scanning + push protection aktif; `main` dilindungi (cek gitleaks, tanpa force push/hapus); Environment `play-release` (reviewer owner, tag `v*`). CI + OpenSSL hijau di 6b0fd84. Sisa: hapus repo arsip (konfirmasi owner) + `release.yml` memakai environment; 2026-11-29: `release.yml` memakai `environment: play-release`, ENVIRONMENTS §3 ditulis ulang + diverifikasi (gh api read-only); G-1..G-4 diterapkan orkestrator (Dependabot alerts + security updates, admin bypass `play-release` off, approval semua kontributor eksternal, private vulnerability reporting) dan diverifikasi. Sisa: hapus repo arsip (owner)",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -687,10 +699,20 @@ window.LT_DATA = {
    "depends": [
     "OPS-010"
    ],
-   "status": "Review",
-   "evidence": "Hijau: https://github.com/lordtetsu/SplitBillExpenseTracker/actions/runs/45227527429; URL belum ditulis ke review doc",
+   "status": "Done",
+   "evidence": "Run hijau di repo publik: https://github.com/lordtetsu/SplitBillExpenseTracker/actions/runs/46168263587 (6b0fd84), dicatat di REVIEW-ADR-MO-006 M3; run 45227527429 = repo lama (arsip)",
    "section": "F1 — Foundation & spikes",
    "ready": false
+  },
+  {
+   "id": "OPS-014",
+   "title": "Cek OpenSSL manual bulanan sampai `openssl-advisory.yml` ada di `main` (jadwal hanya jalan dari default branch)",
+   "owner": "lt-devops-security",
+   "depends": [],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F1 — Foundation & spikes",
+   "ready": true
   },
   {
    "id": "MO-011",
@@ -938,10 +960,10 @@ window.LT_DATA = {
    "depends": [
     "MO-010"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "Dicakup `.github/workflows/openssl-advisory.yml` (OPS-011); cek manual 2026-11-28 \"Pinned 3.5.9 · latest 3.5.9 · EOL 2030-04-08\"; parsing pin diperbaiki untuk komentar di baris VERSION",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "QA-010",
@@ -1660,7 +1682,7 @@ window.LT_DATA = {
     "HUM-002"
    ],
    "status": "In progress",
-   "evidence": "Draft `RELEASE/play/DATA_SAFETY.md`, `PERMISSIONS.md`, `CONTENT_RATING.md`; submit menunggu OPS-005, MO-030, HUM-002",
+   "evidence": "Draf `RELEASE/play/DATA_SAFETY.md`, `PERMISSIONS.md`, `CONTENT_RATING.md`; tak lagi menunggu HUM-002; jawaban Data safety menunggu OPS-005, audiens 13+/fitur finansial menunggu REL-007",
    "section": "F6 — Store release",
    "ready": false
   },
@@ -1672,8 +1694,8 @@ window.LT_DATA = {
     "PM-004",
     "QA-005"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "`RELEASE/play/LISTING.md`: nama app en `Split Bill & Expense Tracker` (28) / id `Split Bill & Catat Pengeluaran` (30) = `app.name`; langkah rename owner (HUM-027); deskripsi menunggu PM-004, screenshot menunggu build QA-005",
    "section": "F6 — Store release",
    "ready": false
   },
@@ -1687,7 +1709,7 @@ window.LT_DATA = {
     "HUM-002"
    ],
    "status": "In progress",
-   "evidence": "`RELEASE/G6-GO-NO-GO.md` (template owner, id); TRACKS §3 memakai Group & Form aktif; ROLLBACK.md belum",
+   "evidence": "`RELEASE/ROLLBACK.md` baru; TRACKS.md rev 4 (S4 dicek ulang 2026-11-29: ≥12 tester × 14 hari berturut-turut). **v1.0.0 tidak bisa staged rollout** (Play Help 6346149): 100% negara peluncuran, staged mulai update pertama",
    "section": "F6 — Store release",
    "ready": false
   },
@@ -1774,8 +1796,8 @@ window.LT_DATA = {
    "depends": [
     "MO-048"
    ],
-   "status": "In progress",
-   "evidence": "`RELEASE/LICENSES.md`",
+   "status": "Blocked",
+   "evidence": "`RELEASE/LICENSES.md` rev 2 (AAR OpenSSL sendiri, CLDR Unicode v3); menunggu layar lisensi MO-048",
    "section": "F6 — Store release",
    "ready": false
   },
@@ -3985,9 +4007,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "UX-011, REL-004",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Konfirmasi deep link Play dari `packageName` runtime (IDENTITY R3/R6); `app.shortName` \"Split Bill\" sebagai judul in-app; review `state.dbTooNew.keep` terhadap policy §7.",
-   "response": ""
+   "response": "Diterima: deep link Play memakai package runtime (IDENTITY R3/R6); `app.shortName` \"Split Bill\" OK; `state.dbTooNew.keep` konsisten dengan kebijakan privasi §7."
   },
   {
    "id": "HO-0194",
@@ -4216,9 +4238,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "MO-044, HO-0187",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Build type `releaseVerify` tidak pernah diupload — hanya `bundleRelease`; layar lisensi mencantumkan OpenSSL 3.6.5 Apache-2.0.",
-   "response": ""
+   "response": "Sebagian: releaseVerify tidak pernah terunggah (A9 cek manifest); B6 PASS; M1 OpenSSL 3.5 LTS jadi B8 & G6 §3 (AAB produksi dengan 3.6.x = NO-GO). Layar lisensi belum ada → B4 terbuka di MO-048."
   },
   {
    "id": "HO-0215",
@@ -4227,9 +4249,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "HUM-015, OPS-003",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Akun Cloudflare (Free) dibuat owner, MFA aktif, recovery codes offline. Account ID `cd5cc2729d2080558c853cc7b4fb266f` (bukan rahasia) — catat di `INFRA/ENVIRONMENTS.md` §4 sebagai nilai variabel `CLOUDFLARE_ACCOUNT_ID`. Token API belum dibuat; buat panduan owner tepat saat workflow deploy v1.1 siap.",
-   "response": ""
+   "response": "Account ID dicatat sebagai nilai non-rahasia `CLOUDFLARE_ACCOUNT_ID` (ENVIRONMENTS §4); panduan token §4.1 (custom token, Workers Scripts Edit + D1 Edit, akun ini saja, 12 bulan, environment secret). Tidak ada yang dibuat di Cloudflare."
   },
   {
    "id": "HO-0216",
@@ -4304,9 +4326,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-057",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "LtVault punya `packageName()` sync baru (tanpa sentuh kunci/nama file). `gen-currency-names.js` menghasilkan `currencyNames.json` (~10 KB) dari data CLDR (Unicode License v3) — data, bukan dependensi. Konfirmasi perlu masuk daftar lisensi.",
-   "response": ""
+   "response": "Diterima: `packageName()` hanya applicationId publik; data CLDR masuk daftar lisensi (sudah di LICENSES.md §1), layar lisensi wajib memuat notice Unicode."
   },
   {
    "id": "HO-0223",
@@ -4359,9 +4381,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "OPS-012, OPS-013, release.yml",
    "date": "2026-11-29",
-   "status": "open",
+   "status": "closed",
    "ask": "Repo sekarang publik (lordtetsu/SplitBillExpenseTracker). (1) `release.yml`: pakai `environment: play-release` untuk job yang memakai secret upload; pindahkan rencana secret `ANDROID_UPLOAD_*` ke environment secret. (2) Perbarui `INFRA/ENVIRONMENTS.md` §3 (model Free+privat tidak berlaku lagi). (3) M3: catat URL run hijau `openssl-aar.yml` di repo baru ke `REVIEW-ADR-MO-006.md`. (4) Cek pengaturan: secret scanning + push protection, proteksi `main`, Environment `play-release` (reviewer owner, tag `v*`).",
-   "response": ""
+   "response": "`release.yml` → `environment: play-release`; 5 secret direncanakan sebagai environment secret (perintah di ENVIRONMENTS §3.3); §3 ditulis ulang untuk repo publik dan diverifikasi; M3 ditutup dengan run 46168263587."
   },
   {
    "id": "HO-0228",
@@ -4381,9 +4403,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "BE-020, kontrak sync S6–S9",
    "date": "2026-11-29",
-   "status": "open",
+   "status": "closed",
    "ask": "Review amandemen di akhir `BACKEND/decisions/REVIEW-ADR-MO-002.md`, khususnya opsi S8: \"uniqueness claim\" tersembunyi per unit agar server menolak koreksi ganda saat push (membocorkan bahwa unit adalah reversal kecuali semua unit payment membawanya). Terima/tolak/syarat sebelum desain BE-020.",
-   "response": ""
+   "response": "S6, S7, S9 diterima; baseline S8 diterima sebagai otoritas. Rekomendasi: BE-020 tanpa uniqueness claim; bila ditambah hanya dengan syarat U1–U6 (`INFRA/security/REVIEW-cycle7.md` §2)."
   },
   {
    "id": "HO-0230",
@@ -4392,9 +4414,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "HUM-002, REL-003, REL-005",
    "date": "2026-11-29",
-   "status": "open",
+   "status": "closed",
    "ask": "HUM-002 selesai: akun Play Console pribadi \"LordTetsu\" aktif, app `com.lord.expenseTracker` berstatus Draf. Nama app di Console masih \"Expense Tracker\", sedangkan materi tester memakai \"Split Bill\": samakan nama listing (≤30 karakter) di PM-004/REL-004 dan siapkan langkah owner untuk menggantinya di Console. Lanjutkan REL-003/REL-005 yang menunggu HUM-002; akun pribadi baru tetap wajib closed test ≥12 tester selama 14 hari sebelum produksi.",
-   "response": ""
+   "response": "REL-003/REL-005 lepas dari HUM-002; nama app diselaraskan di LISTING.md §1 (HUM-027); aturan closed test dicek ulang 2026-11-29."
   },
   {
    "id": "HO-0231",
@@ -4403,9 +4425,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "HO-0179, FAQ",
    "date": "2026-11-29",
-   "status": "open",
+   "status": "closed",
    "ask": "Review entri FAQ en/id baru \"Your records can't be opened…\" (FAQ.md, setelah \"How do I delete my data?\") dan balasan di CLOSED_TEST_PLAYBOOK §4, khususnya peringatan Clear storage / Reset app data dan langkah \"selesaikan update sistem\". Selesai bila OK atau ada wording pengganti.",
-   "response": ""
+   "response": "OK dengan 2 perubahan wording (REVIEW-cycle7 §3): \"often temporary\" → \"sometimes temporary\"/\"kadang\"; tambah baris bahwa support tidak bisa memulihkan catatan dari jauh."
   },
   {
    "id": "HO-0232",
@@ -4537,6 +4559,61 @@ window.LT_DATA = {
    "date": "2026-11-29",
    "status": "open",
    "ask": "D-1 dan D-3 kini baris di residual register RELEASE_PLAN dengan trigger reopen dari DevOps. Aturan produk: story pencarian/sort kolom/impor wajib merujuk trigger D-3 di AC-nya.",
+   "response": ""
+  },
+  {
+   "id": "HO-0244",
+   "from": "lt-devops-security",
+   "to": "lt-analytics-support",
+   "type": "request",
+   "re": "HO-0231, FAQ",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Terapkan 2 perubahan wording FAQ en/id dari `INFRA/security/REVIEW-cycle7.md` §3 (\"sometimes temporary\"/\"kadang\"; support tidak bisa memulihkan catatan dari jauh) di FAQ.md dan CLOSED_TEST_PLAYBOOK §4.",
+   "response": ""
+  },
+  {
+   "id": "HO-0245",
+   "from": "lt-devops-security",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "HO-0222",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "(Info, opsional) Generate `currencyNames.json` dengan Node dari `.nvmrc` (22) dan catat `process.versions.cldr` di RELEASE/LICENSES.md (lewat handoff ke Release).",
+   "response": ""
+  },
+  {
+   "id": "HO-0246",
+   "from": "lt-release-manager",
+   "to": "lt-product-manager",
+   "type": "request",
+   "re": "REL-005, PM-004",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "(1) RELEASE_PLAN baris ~217 (\"staged rollout 10/25/50/100%\") dan milestone \"v1.0 produksi 10%\" ~229 harus diubah: v1.0.0 tidak bisa staged. (2) Pilih negara peluncuran v1.0.0 (usul: Indonesia dulu) — selaraskan dengan PM-004 (semua negara). (3) Konfirmasi judul di `play/LISTING.md` §1.",
+   "response": ""
+  },
+  {
+   "id": "HO-0247",
+   "from": "lt-release-manager",
+   "to": "lt-analytics-support",
+   "type": "request",
+   "re": "AN-002",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "`ANALYTICS/KPI.md` baris 28/29/39 \"saat staged rollout → halt\": untuk v1.0.0 tidak ada yang bisa di-halt; trigger yang sama memulai jalur hotfix `RELEASE/ROLLBACK.md` §2–§3. Rencanakan pantau vitals 48 jam setelah rilis produksi; tautkan KPI.md ke ROLLBACK.md.",
+   "response": ""
+  },
+  {
+   "id": "HO-0248",
+   "from": "lt-release-manager",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-048, MO-075",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Layar lisensi wajib menampilkan versi OpenSSL yang benar-benar dikirim (3.5.x setelah MO-075) dan notice Unicode License v3 untuk `currencyNames.json`; lampirkan laporan lisensi transitif npm & Gradle. Selesai bila CHECKLIST B4 bisa dicentang dengan screenshot.",
    "response": ""
   }
  ],
@@ -6180,6 +6257,46 @@ window.LT_DATA = {
    "rationale": "baris payment immutable: link buruk sebelum m007 di HP tester bisa memblok index selamanya",
    "status": "accepted",
    "doc": "`DOCS/TEAM/product/DECISIONS-cycle7.md`"
+  },
+  {
+   "id": "DEC-T-165",
+   "date": "2026-11-29",
+   "agent": "lt-release-manager",
+   "klass": "two-way",
+   "decision": "Rilis produksi pertama v1.0.0 tidak staged: 100% negara peluncuran; eksposur dibatasi closed test, AAB yang sama, dan daftar negara; staged 10/25/50/100% mulai update pertama (merevisi sebagian DEC-T-031).",
+   "rationale": "Play Help answer/6346149: staged rollout hanya untuk update",
+   "status": "accepted",
+   "doc": "`RELEASE/ROLLBACK.md`"
+  },
+  {
+   "id": "DEC-T-166",
+   "date": "2026-11-29",
+   "agent": "lt-devops-security",
+   "klass": "two-way",
+   "decision": "Secret rilis (4 `ANDROID_UPLOAD_*` + `PLAY_SERVICE_ACCOUNT_JSON`) hanya environment secret `play-release` (menggantikan DEC-T-071); token Cloudflare juga environment secret; uniqueness claim S8 opsional.",
+   "rationale": "repo publik punya environment secret, reviewer & aturan tag",
+   "status": "accepted",
+   "doc": "`INFRA/ENVIRONMENTS.md`"
+  },
+  {
+   "id": "DEC-T-167",
+   "date": "2026-11-29",
+   "agent": "orchestrator",
+   "klass": "two-way",
+   "decision": "G-1..G-4 diterapkan langsung oleh orkestrator di bawah persetujuan OPS-012 langkah 5 (pengaturan keamanan), bukan owner gate baru: Dependabot alerts + security updates, admin bypass `play-release` off, approval fork untuk semua kontributor eksternal, private vulnerability reporting.",
+   "rationale": "pengetatan keamanan, mudah dibalik, terverifikasi gh api",
+   "status": "accepted",
+   "doc": "`INFRA/ENVIRONMENTS.md`"
+  },
+  {
+   "id": "DEC-T-168",
+   "date": "2026-11-29",
+   "agent": "lt-release-manager",
+   "klass": "two-way",
+   "decision": "Judul Play en/id = `app.name`: `Split Bill & Expense Tracker` / `Split Bill & Catat Pengeluaran`; URL kebijakan privasi tetap di repo user-site.",
+   "rationale": "≤30 karakter, kebijakan Metadata; cocok dengan materi tester",
+   "status": "accepted",
+   "doc": "`RELEASE/play/LISTING.md`"
   }
  ],
  "worklog": [
@@ -6325,7 +6442,8 @@ window.LT_DATA = {
     "**Owner (2026-11-29):** HUM-002 Done (DEC-T-160); REL-003/REL-005 tidak lagi menunggu verifikasi akun; nama app Console \"Expense Tracker\" vs \"Split Bill\" → HO-0230.",
     "Analytics selesai: AN-001 Done, AN-002 maju (playbook rev 2, FAQ rev 3), AN-003 Blocked (REL-005); owner gate baru HUM-024 (tambah C1–C4 ke form live); HO-0231, HO-0232, HO-0233.",
     "UX selesai: MO-060/061 Done (re-review PASS dari kode), MO-016 butuh perubahan → MO-078, MO-015 → MO-079, kecil → MO-080; MICROCOPY rev 8 (+8 key, i18n diregen 538 key); owner gate baru HUM-025 (8 string id batch 3); HO-0234, HO-0235, HO-0236, HO-0237. Catatan: screenshot scratchpad s01–s07 sudah hilang, review berbasis kode.",
-    "PM selesai: 4 handoff dijawab, PM-004 Review (draf listing en/id), PM-006 baru, owner gate HUM-026 (listing: review id, email publik, \"Tanpa iklan\"); urutan G2 ditetapkan (QA-009 jalur kritis); MO-077 wajib sebelum build G2; HO-0238, HO-0239, HO-0240, HO-0241, HO-0242, HO-0243."
+    "PM selesai: 4 handoff dijawab, PM-004 Review (draf listing en/id), PM-006 baru, owner gate HUM-026 (listing: review id, email publik, \"Tanpa iklan\"); urutan G2 ditetapkan (QA-009 jalur kritis); MO-077 wajib sebelum build G2; HO-0238, HO-0239, HO-0240, HO-0241, HO-0242, HO-0243.",
+    "DevOps selesai: OPS-013/OPS-007 Done, OPS-009 Blocked (main belum di-merge), OPS-014 baru; release.yml → environment `play-release`; G-1..G-4 diterapkan orkestrator. Release selesai: v1.0.0 tidak bisa staged rollout (100% negara peluncuran), nama Play en/id ditetapkan, ROLLBACK.md, REL-008/009 Blocked; owner gate HUM-027 (ganti nama app di Console); HO-0244, HO-0245, HO-0246, HO-0247, HO-0248. HO silang DevOps↔Release soal secret repository sudah saling terpenuhi (tidak dibuat)."
    ]
   }
  ]

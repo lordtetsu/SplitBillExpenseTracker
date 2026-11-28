@@ -1,6 +1,6 @@
 # Play Account and Track Plan — REL-001 / HO-0017
 
-**Owner:** lt-release-manager · **Date:** 2026-11-20 (rev 3: HUM-010 uses a repository secret, HO-0079) · **Status:** Decided. **HUM-002 progress (owner, 2026-11-20):** personal account registered, identity verification in progress, no AAB uploaded.
+**Owner:** lt-release-manager · **Date:** 2026-11-20 (rev 3: HUM-010 uses a repository secret, HO-0079) · **Rev 4 2026-11-29:** HUM-010 key goes to the Environment `play-release` (public repo, DEC-T-157); HUM-002 Done · **Status:** Decided. **HUM-002 (owner, 2026-11-29): Done** — personal account "LordTetsu" active with no verification banner; app `com.lord.expenseTracker` in Draft, named "Expense Tracker" (rename: `play/LISTING.md` §1, HUM-027); no AAB uploaded. S4 re-checked 2026-11-29 (answer/14151465): still ≥12 testers opted in continuously for 14 consecutive days, accounts created after 13 Nov 2023; production-access review "usually takes seven days or less, but can occasionally take longer".
 **Account type:** the owner decided on HUM-001 on 2026-11-20 to use a **PERSONAL** account, because lordtetsu is not a legally registered company yet. The organization path is kept only as a future migration (§7).
 
 ## 0. Sources (official pages, all checked 2026-11-20)
@@ -103,14 +103,14 @@ Pipeline (OPS-004): tag `vX.Y.Z-rc.N` → CI signed AAB → **internal** → pro
 | T3 | Apply for production | T2 exit + G5 RC promoted to closed | Approval email (≤7 days usual, S4) |
 | T4 | Production, staged | T3 approved + G6 checklist + owner approval (HUM-008) | 100% rollout |
 
-**Staged rollout (T4):** 10% → 25% → 50% → 100%, with at least 48 hours per step.
+**Staged rollout (T4):** 10% → 25% → 50% → 100%, with at least 48 hours per step — **for updates only**. Checked 2026-11-29 (answer/6346149): staged rollouts "can only be used for app updates, not when publishing an app for the first time". v1.0.0 therefore goes to 100% of its launch countries; exposure is limited by the closed test, the same-AAB rule and the country list (ROLLBACK.md §1).
 
-**Halt** (see ROLLBACK.md, F6) if any of these happen:
+**Halt** (see ROLLBACK.md) if any of these happen:
 - user-perceived crash rate goes above 0.5%
 - ANR rate goes above 0.3%
 - any report of data loss or a wrong balance
 
-*(verify at use)* Staged rollout is available on the first production release.
+~~Staged rollout is available on the first production release.~~ Verified false 2026-11-29 (see above).
 
 ## 5. Timeline from the first closed-test AAB to production
 
@@ -124,8 +124,8 @@ This is a realistic schedule; the S4 review times are typical, not guaranteed.
 | D5–D19 | Closed test runs. Ship ≥1–2 updated builds. F3/F5 work continues in parallel |
 | ~D19 | Apply for production (needs the G5 RC in closed testing) |
 | ~D19–D26 | Production-access review (≤7 days usual) |
-| ~D26–D30 | Production release reviewed and published at 10% |
-| ~D30–D36 | Staged rollout reaches 100% |
+| ~D26–D30 | Production release reviewed and published (100% of launch countries; first release cannot be staged) |
+| later | First update: staged 10% → 100% |
 
 **About 4 weeks** from a ready AAB to the first public production install, and about 5 weeks to 100%.
 
@@ -135,13 +135,13 @@ Earliest calendar date for the account itself: registration plus ID verification
 
 ## 6. HUM-010 — CI service account in project `expense-tracker-a4d87` (owner)
 
-**Rev 3 (HO-0079, DEC-T-071).** Rev 2 (2026-11-20, HO-0065) replaced the rev 1 plan to create a new project `lordtetsu-play-ci`; rev 3 stores the key as a repository secret (GitHub Free).
+**Rev 4 (2026-11-29, DEC-T-157):** the repo is public, so the key is an **environment secret of `play-release`** (step 8). **Rev 3 (HO-0079, DEC-T-071).** Rev 2 (2026-11-20, HO-0065) replaced the rev 1 plan to create a new project `lordtetsu-play-ci`; rev 3 stores the key as a repository secret (GitHub Free).
 
 **Sources checked 2026-11-20:**
 - S10: Google Play Developer API "Getting started", developers.google.com/android-publisher/getting_started. Covers enabling the API, "Create service account", and Play Console "Users & Permissions" → "Invite new users". It also says "You no longer need to link your developer account to a Google Cloud Project."
 - S11: Google Cloud IAM "Create and delete service account keys", docs.cloud.google.com/iam/docs/keys-create-delete. Gives the Keys tab → Add key → Create new key → JSON → Create sequence. The `iam.disableServiceAccountKeyCreation` policy is "enforced by default" only for **organizations** created on or after 3 May 2024.
 - S12: Play Console Help "Add developer account users and manage permissions", answer/9844686. Lists the app permission "**Release apps to testing tracks**" ("create and roll out releases to testing tracks, but not to production"). Leave "account admin" off.
-- S13: docs.github.com "Deployments and environments". On GitHub Free, environment secrets work only in public repos. Resolved by DEC-T-071: repository secrets, no Environment (INFRA/ENVIRONMENTS.md §3, SIGNING.md §4 rev 3).
+- S13: docs.github.com "Deployments and environments". On GitHub Free, environment secrets work only in public repos. Re-checked 2026-11-29: the repo is now public, so environment secrets and required reviewers apply; Environment `play-release` (reviewer `lordtetsu`, tags `v*`) is used (SIGNING.md §4 rev 4). DEC-T-071 superseded.
 
 **When to do it:** only after **all three** of these are true.
 1. HUM-002 identity verification is approved.
@@ -174,14 +174,14 @@ Do this on your own computer, in a terminal where `gh` is logged in as `lordtets
 
 7. Click the `play-uploader` email → **Keys** tab → **Add key → Create new key** → **JSON** → **Create** (S11). The browser downloads a file such as `expense-tracker-a4d87-xxxx.json`.
    - If you see "Service account key creation is disabled", an organization policy is blocking it (S11). Personal Gmail projects normally have no organization. Stop and tell lt-devops-security.
-8. Immediately store it as a **repository** secret, straight from the file (no `--env`; there is no Environment, DEC-T-071):
+8. Immediately store it as an **environment secret of `play-release`**, straight from the file (never a repository secret):
    ```sh
-   gh secret set PLAY_SERVICE_ACCOUNT_JSON -R lordtetsu/SplitBillExpenseTracker < ~/Downloads/expense-tracker-a4d87-xxxx.json
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON --env play-release -R lordtetsu/SplitBillExpenseTracker < ~/Downloads/expense-tracker-a4d87-xxxx.json
    ```
-   - The UI alternative is repo **Settings → Secrets and variables → Actions → Repository secrets → New repository secret**, name `PLAY_SERVICE_ACCOUNT_JSON`, pasting the file content **only into that field**.
+   - The UI alternative is repo **Settings → Environments → play-release → Add environment secret**, name `PLAY_SERVICE_ACCOUNT_JSON`, pasting the file content **only into that field**.
 9. Delete the downloaded file and empty the trash: `rm ~/Downloads/expense-tracker-a4d87-*.json`.
    - **Never** paste the key into chat, an issue, a PR, email, a notes app, or any file in a repo.
-   - Do not send it to any agent. The agents only need confirmation that the secret exists. `gh secret list -R lordtetsu/SplitBillExpenseTracker` shows its name, never its value.
+   - Do not send it to any agent. The agents only need confirmation that the secret exists. `gh secret list --env play-release -R lordtetsu/SplitBillExpenseTracker` shows its name, never its value.
 10. Optional extra hardening: write down the key ID shown on the **Keys** tab (it is not secret) so a leaked key can be identified and deleted quickly.
 
 ### D. Grant access in Play Console (do this before C; after the first manual internal upload)
@@ -193,7 +193,7 @@ Do this on your own computer, in a terminal where `gh` is logged in as `lordtets
     - "Manage testing tracks and edit tester lists"
     - all financial, user-management and policy permissions
 15. Click **Invite user**. Service accounts don't need to accept an email invite.
-16. Report back to lt-release-manager and lt-devops-security: "HUM-010 done: API enabled, play-uploader created with no IAM roles, Play invite with only Release apps to testing tracks for this app, repository secret PLAY_SERVICE_ACCOUNT_JSON set". Include no key content.
+16. Report back to lt-release-manager and lt-devops-security: "HUM-010 done: API enabled, play-uploader created with no IAM roles, Play invite with only Release apps to testing tracks for this app, play-release secret PLAY_SERVICE_ACCOUNT_JSON set". Include no key content.
 
 **Notes:**
 - The **first** AAB is uploaded manually by the owner (§4). The API can only upload to an app that already has a first build. *(verify at use)*
