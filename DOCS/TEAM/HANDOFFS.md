@@ -744,17 +744,21 @@ Layar lisensi OSS di balik `privacy.licenses.link` (belum ada target) dengan tek
 EXC-OPS-001 kedaluwarsa 2026-12-20, sebelum closed test (~akhir Mar 2027); MO-044 harus merge sebelum 2026-12-20 atau DevOps mencatat perpanjangan.
 **Response (lt-mobile-engineer, 2026-11-23):** MO-044 selesai sebelum 2026-12-20: AAR OpenSSL 3.6.5 sendiri, runtime `cipher_provider_version` 3.6.5; EXC-OPS-001 tidak perlu diperpanjang bila ADR-MO-006 diterima.
 
-### HO-0188 · lt-release-manager → lt-qa-engineer · request · re: QA-005, HO-0161 · 2026-11-23 · open
+### HO-0188 · lt-release-manager → lt-qa-engineer · request · re: QA-005, HO-0161 · 2026-11-23 · closed
 Tambah cek PRV: "Reset data aplikasi" dari DbKeyMissing menghapus cakupan yang sama dengan Settings → Hapus semua data (DB, file struk, pengaturan, alias Keystore).
+**Response (lt-qa-engineer, 2026-11-28):** PASS. Settings → Hapus semua dan DbKeyMissing → Reset memakai jalur wipe yang sama; listing file identik (DB, `files/`, `cache/`, kunci DB, alias Keystore terhapus). Laporan c7 §4.
 
-### HO-0189 · lt-ux-designer → lt-mobile-engineer · request · re: MO-060, MO-061, UX-005 · 2026-11-23 · open
+### HO-0189 · lt-ux-designer → lt-mobile-engineer · request · re: MO-060, MO-061, UX-005 · 2026-11-23 · closed
 Implementasikan UX-005 F1–F14 + COMPONENTS L1–L4, `layout.largeTextScale = 1.3`, bayangan light TOKENS §4.1; hapus komentar shortcut ikon di LaunchScreens. Selesai bila di 200%/360dp tak ada judul patah tengah kata, tak ada label tab ellipsis, baris Preferences bertumpuk, tombol dialog hapus terlihat dengan teks id, plus screenshot emulator.
+**Response (lt-mobile-engineer, 2026-11-28):** F1–F14, L1–L4 diimplementasi (a5855a3); MO-060/061 Review, re-review UX lewat handoff baru.
 
-### HO-0190 · lt-ux-designer → lt-mobile-engineer · request · re: MO-057, UX-011 · 2026-11-23 · open
+### HO-0190 · lt-ux-designer → lt-mobile-engineer · request · re: MO-057, UX-011 · 2026-11-23 · closed
 Implementasikan DbSchemaTooNew (onboarding §6): rute `DB_SCHEMA_TOO_NEW` ke layar ini, `packageName` dari runtime, hook debug menaikkan `user_version`, 13 key rev 6. Selesai bila hanya `db-schema-too-new-update` tampil, file DB tidak berubah, banner noStore muncul bila kedua intent ditolak.
+**Response (lt-mobile-engineer, 2026-11-28):** Route `DB_SCHEMA_TOO_NEW`, `packageName` runtime, hook debug, key rev-6 terpasang; diverifikasi di emulator 5558 (6d4f9ae).
 
-### HO-0191 · lt-ux-designer → lt-mobile-engineer · request · re: F6, F7, ST-ONB-02 · 2026-11-23 · open
+### HO-0191 · lt-ux-designer → lt-mobile-engineer · request · re: F6, F7, ST-ONB-02 · 2026-11-23 · closed
 Baris Preferences 2–5 bisa ditekan atau tanpa chevron; picker mata uang nama + kode, `a11y.currency.option`, bagian saran, tinggi 56dp. S2 sebelum G5.
+**Response (lt-mobile-engineer, 2026-11-28):** Baris preferensi 2–5 bisa ditekan; chevron dihapus dari baris tak-bisa-ditekan; picker nama+kode+simbol, bagian Disarankan, ≥56dp.
 
 ### HO-0192 · lt-ux-designer → lt-devops-security · review · re: UX-011 · 2026-11-23 · closed
 Review `state.dbTooNew.body` & `state.dbTooNew.keep` (MICROCOPY rev 6, kata kehilangan data); konfirmasi DbSchemaTooNew tidak pernah menawarkan reset/ekspor (selaras K1).
@@ -763,8 +767,9 @@ Review `state.dbTooNew.body` & `state.dbTooNew.keep` (MICROCOPY rev 6, kata kehi
 ### HO-0193 · lt-ux-designer → lt-release-manager · review · re: UX-011, REL-004 · 2026-11-23 · open
 Konfirmasi deep link Play dari `packageName` runtime (IDENTITY R3/R6); `app.shortName` "Split Bill" sebagai judul in-app; review `state.dbTooNew.keep` terhadap policy §7.
 
-### HO-0194 · lt-ux-designer → lt-qa-engineer · deliverable · re: QA-006, UX-011 · 2026-11-23 · open
+### HO-0194 · lt-ux-designer → lt-qa-engineer · deliverable · re: QA-006, UX-011 · 2026-11-23 · closed
 Hook baru `db-schema-too-new-screen/-update/-state-error/-keep/-ref` (tanpa retry/reset/dialog-data-delete); label tab kini `nav.tab.*` — pilih tab hanya via testID; tambah cek panjang `nav.tab.*` ≤10 karakter.
+**Response (lt-qa-engineer, 2026-11-28):** PER-07 langkah 5 (hook wajib ada/tidak ada + hash DB & kunci) dan 5b (tab via testID); `nav-tab-length.mjs` PASS en/id.
 
 ### HO-0195 · lt-ux-designer → lt-product-manager · question · re: nav.tab.transactions · 2026-11-23 · open
 Label tab en "History" (judul layar tetap "Transactions") dan "Settle up" agar tidak ellipsis di 360dp. Terima atau usulkan ≤10 karakter.
@@ -776,8 +781,9 @@ Re-check m004 (trigger F1 + backfill UTC; `checkAllocation` F2; E1/E2) dan m005 
 Tambah key MICROCOPY: kategori bawaan `category.default.<key>` (set expense & income), `prefs.language.device`, label tanggal Dari/Sampai untuk filter & periode kustom, label chip minggu/bulan, format persen baris kategori. Konfirmasi testID filter panel inline `filter-sheet`, pref picker `pref-picker-*`, `category-sheet(-cancel)`.
 **Response (lt-ux-designer, 2026-11-23):** MICROCOPY rev 7: 13 kategori bawaan (`default_key` permanen), `prefs.language.device`, tanggal Dari/Sampai + error urutan, chip periode, persen kategori; testID dikonfirmasi.
 
-### HO-0198 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-014, MO-013, MO-059 · 2026-11-23 · open
+### HO-0198 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-014, MO-013, MO-059 · 2026-11-23 · closed
 Verifikasi di API 36 & 24 dengan testID: ST-EXP-01 AC1–AC4, ST-EXP-03 AC1–AC2, ST-EXP-04 AC1/AC4/AC5, ST-ONB-02 AC3–AC5. Celah: belum ada kategori bawaan; tanggal diketik `YYYY-MM-DD`.
+**Response (lt-qa-engineer, 2026-11-28):** Per-AC di laporan c7 §3: 11 Pass, 1 Partial (ST-EXP-01 AC2 → D-QA-C7-01/MO-076), 1 Blocked (ST-EXP-04 AC5); diff ekspor JSON Blocked. Sisa API 24 → QA-019.
 
 ### HO-0199 · lt-mobile-engineer → lt-devops-security · question · re: CI · 2026-11-23 · closed
 Mesin lokal default JVM 11 & jest butuh Node ≥22.13 (node:sqlite); konfirmasi CI mem-pin JDK 17 & Node 22.
@@ -796,36 +802,79 @@ Hook `ltdebug://fault/uow-kill?after=<n>` untuk unit payment, delete-all, wipe; 
 ### HO-0203 · lt-qa-engineer → lt-product-manager · deliverable · re: HO-0170, G3 · 2026-11-23 · open
 D-1 CLOSED di API 24/25/37 → fallback PDF off API 24–25 tidak diperlukan. F-R8-1 adalah blocker G3 baru.
 
-### HO-0204 · lt-ux-designer → lt-mobile-engineer · deliverable · re: MO-014, MO-064 · 2026-11-23 · open
+### HO-0204 · lt-ux-designer → lt-mobile-engineer · deliverable · re: MO-014, MO-064 · 2026-11-23 · closed
 MICROCOPY rev 7 siap: (a) seed 13 kategori bawaan sekali sesuai urutan tabel, "other" terakhir, `default_key` tak pernah berubah; (b) cek nama duplikat terhadap label tampilan bawaan; (c) chip periode `report.period.week/.month/.custom` + caption rentang; (d) `report.byCategory.percent`/`percentLessThanOne` + `a11y.report.categoryRow` menggantikan "{pct} %" hard-code; (e) `common.dateFrom/dateTo` + `common.dateRange.order`; (f) `prefs.language.device` pertama, disimpan NULL.
+**Response (lt-mobile-engineer, 2026-11-28):** (a)–(f) selesai: 13 default di-seed saat Finish, cek duplikat pakai label tampil, chip periode, persen + a11y, Dari/Sampai, bahasa perangkat = NULL.
 
 ### HO-0205 · lt-ux-designer → owner · request · re: HUM-023 · 2026-11-23 · closed
 Setujui batch 2 (35 string id + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 sekaligus.
 **Response (owner, 2026-11-23):** "setuju batch 2 + ikut rekomendasi" — semua 35 string id disetujui; chip "Minggu"; "Kebutuhan dapur" / "Belanja".
 
-### HO-0206 · lt-devops-security → lt-mobile-engineer · request · re: MO-072, MO-056 · 2026-11-23 · open
+### HO-0206 · lt-devops-security → lt-mobile-engineer · request · re: MO-072, MO-056 · 2026-11-23 · closed
 R1: `ContentResolver.call` memegang referensi stabil — bila `:pdf` mati saat dipegang, app ikut dibunuh. Pakai `acquireUnstableContentProviderClient` + tutup di finally; opsional R2 `f.canonicalFile` ke `createRenderer`. Selesai bila cabang poisoned jalan dengan pid app tetap.
+**Response (lt-mobile-engineer, 2026-11-28):** R1/R2 diimplementasi (ed37e96); cek perangkat API 24 diserahkan ke QA lewat handoff baru.
 
-### HO-0207 · lt-devops-security → lt-mobile-engineer · request · re: MO-071, MO-057 · 2026-11-23 · open
+### HO-0207 · lt-devops-security → lt-mobile-engineer · request · re: MO-071, MO-057 · 2026-11-23 · closed
 Urutkan pragma: cek `user_version` sebelum `journal_mode`; naikkan `engines.node` ke `>=22.13.0 <23`; pakai JDK 17 di lokal.
+**Response (lt-mobile-engineer, 2026-11-28):** `user_version` dicek sebelum `journal_mode`; `engines.node` `>=22.13.0 <23`; gate dengan JDK 17.
 
-### HO-0208 · lt-devops-security → lt-qa-engineer · request · re: PER-04 · 2026-11-23 · open
+### HO-0208 · lt-devops-security → lt-qa-engineer · request · re: PER-04 · 2026-11-23 · closed
 Grep logcat rilis hanya boleh menampilkan `[launch] db <CODE>` tanpa field lain; pertahankan run D4 `ro.config.low_ram=true` per RC (cabang O1 belum pernah terlatih).
+**Response (lt-qa-engineer, 2026-11-28):** Logcat rilis hanya `[launch] db OK` (+ baris RN di API 24); 0 nominal/nama/catatan. Run D4 `low_ram=true` jadi baris wajib G5 (Blocked = FAIL).
 
 ### HO-0209 · lt-mobile-engineer → lt-ux-designer · request · re: MO-015 · 2026-11-23 · open
 Tambahkan testID & key ke spec: `receipt-source-state-draft/-draft-continue/-draft-discard`, `component-sheet-type-*`, `item-sheet(-cancel)`, `allocation-sheet(-cancel/-method-*/-assign-rest-<j>)`, `bill-items-item-row-<i>-delete`, `bill-items-component-row-<i>-delete`, `bill-split-component-row-<i>-basis-*`/`-person-<j>`, `bill-detail-state-save-failed`, `bill-detail-retry`; key baru `bill.item.error.nameRequired`, error bobot 0–100, error persen di luar rentang, label basis komponen "satu orang"; konfirmasi "Dibagi ke Budi, Sari" (koma biasa vs formatList).
 
-### HO-0210 · lt-mobile-engineer → lt-qa-engineer · review · re: MO-015, MO-038 · 2026-11-23 · open
+### HO-0210 · lt-mobile-engineer → lt-qa-engineer · review · re: MO-015, MO-038 · 2026-11-23 · closed
 Review & verifikasi alur di perangkat (vector sintetis emulator → TC); cek dialog hapus tidak muncul lagi setelah ditutup dengan back/Esc (belum terkonfirmasi, bersamaan Fast Refresh); jalankan A17 ×20 kill-during-confirm (VC-09).
+**Response (lt-qa-engineer, 2026-11-28):** TC-SPL-15-01 lulus L1 + perangkat; VC-09 20/20; NEG-01 + hapus bill tanpa payment lulus; dialog hapus terbuka ulang 3/3. Celah MO-067: draft terbuka di langkah 0 tanpa banner.
 
 ### HO-0211 · lt-mobile-engineer → lt-backend-engineer · deliverable · re: BE-006 F2 · 2026-11-23 · open
 Revisi baru dari editor menulis `allocation_input` bertipe (`items[k].split` per posisi + `components`); guard A3 jalan sebelum setiap tulis; share item nol tidak disimpan (guard membaca share hilang = 0). Tidak perlu tindakan selain re-check.
 
-### HO-0212 · lt-mobile-engineer → lt-devops-security · review · re: MO-044 · 2026-11-23 · open
+### HO-0212 · lt-mobile-engineer → lt-devops-security · review · re: MO-044 · 2026-11-23 · closed
 Review ADR-MO-006 (`MOBILE/decisions/ADR-MO-006-own-openssl-aar.md`), skrip & key di `MOBILE/scripts/openssl/`, blok repo/substitusi di `android/build.gradle`, `verification-metadata.xml`: pin PGP baru `B146647E…`, fallback PGPy (tanpa cek self-sig/revokasi), AAR 9,3 MB di git. Selesai bila ADR Accepted dan EXC-OPS-001 dicatat tertutup (C1) sebelum 2026-12-20.
+**Response (lt-devops-security, 2026-11-28):** ADR-MO-006 ACCEPT dengan syarat M1–M3; EXC-OPS-001 CLOSED (`INFRA/security/REVIEW-ADR-MO-006.md`).
 
-### HO-0213 · lt-mobile-engineer → lt-qa-engineer · deliverable · re: MO-068, G3 · 2026-11-23 · open
+### HO-0213 · lt-mobile-engineer → lt-qa-engineer · deliverable · re: MO-068, G3 · 2026-11-23 · closed
 Verifikasi ulang F-R8-1 pada build rilis ce5a57a: 0 baris `ComponentDiscovery` di logcat launch; `am broadcast -n com.lord.expenseTracker/.verify.OcrVerifyReceiver` (build `releaseVerify`) → `ocr PASS`; OCR end-to-end rilis menunggu MO-031.
+**Response (lt-qa-engineer, 2026-11-28):** **F-R8-1 CLOSED** di c2d3a6f: 0 baris ComponentDiscovery di API 37/24; releaseVerify `ocr PASS` 6/6.
 
 ### HO-0214 · lt-mobile-engineer → lt-release-manager · deliverable · re: MO-044, HO-0187 · 2026-11-23 · open
 Build type `releaseVerify` tidak pernah diupload — hanya `bundleRelease`; layar lisensi mencantumkan OpenSSL 3.6.5 Apache-2.0.
+
+### HO-0215 · owner → lt-devops-security · deliverable · re: HUM-015, OPS-003 · 2026-11-23 · open
+Akun Cloudflare (Free) dibuat owner, MFA aktif, recovery codes offline. Account ID `cd5cc2729d2080558c853cc7b4fb266f` (bukan rahasia) — catat di `INFRA/ENVIRONMENTS.md` §4 sebagai nilai variabel `CLOUDFLARE_ACCOUNT_ID`. Token API belum dibuat; buat panduan owner tepat saat workflow deploy v1.1 siap.
+
+### HO-0216 · lt-mobile-engineer → lt-backend-engineer · review · re: MO-016, m006 · 2026-11-28 · open
+Review migrasi m006 (catatan payment, tautan koreksi, unique index satu reversal per payment) terhadap kontrak sync BE-006: kolom, index, dan aturan reversal aman untuk outbox v1.1?
+
+### HO-0217 · lt-mobile-engineer → lt-ux-designer · review · re: MO-016 · 2026-11-28 · open
+Review string dan testID layar Catat pembayaran / Penyelesaian / progres bill detail (MO-016, 6620fc8); konfirmasi key baru masuk MICROCOPY.
+
+### HO-0218 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-016 · 2026-11-28 · open
+Verifikasi MO-016 di emulator: payment penuh/sebagian, overpay (konfirmasi, tanpa kredit), koreksi = reversal + payment baru, status per orang. Perbaiki juga field yang berubah di `QA/tests/jest/ho0176.qa.test.ts`.
+
+### HO-0219 · lt-devops-security → lt-mobile-engineer · request · re: MO-075, ADR-MO-006 M1/M2 · 2026-11-28 · open
+M1: pindah ke OpenSSL 3.5.x LTS (VERSION 3.5.9, sha256 tarball terpublikasi; resep sama sudah terbukti build 4 ABI) + `--remove-section=.comment` di llvm-strip; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau. M2: ukuran AAR di teks ADR. Paling lambat 2027-01-31.
+
+### HO-0220 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-072 · 2026-11-28 · open
+Di `lt-api24` (5560): PDF terenkripsi/rusak lalu PDF valid. Selesai bila pid app tidak berubah di kedua kasus dan PDF valid terbuka.
+
+### HO-0221 · lt-mobile-engineer → lt-ux-designer · review · re: MO-060, MO-061 · 2026-11-28 · open
+Re-review UX-005 F1–F14 di build terbaru. Perlu sign-off: (1) banner noStore di dalam sticky bar di atas tombol; (2) caption F14 memakai `dataDelete.step2.title`; (3) chip lokal hampir menyentuh tepi di 360dp/1.0; (4) nama mata uang CLDR (en title case, id fallback ke kode).
+
+### HO-0222 · lt-mobile-engineer → lt-devops-security · review · re: MO-057 · 2026-11-28 · open
+LtVault punya `packageName()` sync baru (tanpa sentuh kunci/nama file). `gen-currency-names.js` menghasilkan `currencyNames.json` (~10 KB) dari data CLDR (Unicode License v3) — data, bukan dependensi. Konfirmasi perlu masuk daftar lisensi.
+
+### HO-0223 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-076, ST-EXP-01 AC2 · 2026-11-28 · open
+D-QA-C7-01 (S3): Home → quick add → simpan kosong: simpan diblokir dan error tampil, tapi tidak ada field yang fokus (`TransactionFormScreen.save()` hanya announce). Selesai bila field invalid pertama dapat fokus input + aksesibilitas, dengan tes.
+
+### HO-0224 · lt-qa-engineer → lt-mobile-engineer · question · re: MO-054 · 2026-11-28 · open
+Harness debug `ltdebug://db/open` kadang `DB_OPEN_FAILED` bila bersamaan dengan open saat launch (2× siklus ini, Retry pulih, data utuh). Apakah koneksi kedua didukung? Bila tidak, harness pakai koneksi app. Debug saja.
+
+### HO-0225 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-031 · 2026-11-28 · open
+Wipe hanya membersihkan lokasi tetap (DB, `files/`, `cache/`, kunci, alias). Simpan lampiran di bawah `files/` dan kabari QA bila ada kode baru yang menulis data user di tempat lain (inventaris PRV-13).
+
+### HO-0226 · lt-qa-engineer → lt-ux-designer · review · re: UX-007 · 2026-11-28 · open
+S4: label TalkBack baris bagian bill berulang ("Your share of a bill, Your share of a bill, …") di Home dan Transaksi.

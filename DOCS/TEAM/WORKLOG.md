@@ -101,3 +101,15 @@ Satu entri per siklus orkestrator.
 - **Kesalahan orkestrator:** commit MICROCOPY rev 7 tanpa regenerasi i18n + review DevOps mengutip literal false positive → CI cbbb596 gagal; diperbaiki di 3e600a1.
 - Handoff HO-0204..0214; 8 ditutup. Keputusan s.d. DEC-T-147. Owner gate baru HUM-023 (batch 2 string id). Siklus 6 ditutup.
 - **Owner:** HUM-023 Done — batch 2 string id disetujui (DEC-T-148); MO-064 siap.
+
+## 2026-11-23 · Siklus 7 (target G2)
+- **Gelombang A:** Mobile #1 (MO-016 ledger pembayaran, tree utama, 5556), Mobile #2 (MO-064 kategori, MO-060/061 UX S2/S3, MO-057/071 DbSchemaTooNew, MO-072 R1 — worktree, 5558), QA (F-R8-1 verifikasi ulang, MO-015 di perangkat + VC-09 ×20, AC EXP/ONB, cakupan reset — 5554/5560), DevOps (review ADR-MO-006 → tutup EXC-OPS-001, CI rebuild AAR gpg, cek advisory C4).
+- **Owner:** HUM-009 upload key dibuat; menunggu fingerprint + konfirmasi backup; secret GitHub ditunda sampai sebelum rc pertama.
+- **Owner:** HUM-009 Done (DEC-T-149); fingerprint akan dicocokkan saat upload pertama.
+- **Owner:** HUM-015 sebagian — akun Cloudflare + MFA + Account ID; token ditunda ke v1.1 (HO-0215).
+- **Owner:** HUM-016 — repo publik sekarang, author ditulis ulang ke LordTetsu, tanpa lisensi (DEC-T-150); eksekusi OPS-012 setelah gelombang A selesai.
+- **Owner:** minta semua jejak identitas/email kantor lama dihapus — config git lokal repo diset ke LordTetsu noreply (global tidak diubah); file 0 rujukan; history ditulis ulang di OPS-012.
+- **Gelombang A selesai (2026-11-28):** Mobile #1 MO-016 → Review (6620fc8). Mobile #2 di-merge (89fd7eb): MO-064/057/071 Done, MO-060/061/072 Review. DevOps: ADR-MO-006 Accepted, EXC-OPS-001 CLOSED, OPS-010/011 Done (43f8967). QA: F-R8-1 CLOSED, MO-015 Done (66.000 di perangkat, VC-09 20/20), HO-0188 PASS, 1 defect S3 D-QA-C7-01 → MO-076.
+- **CI:** OpenSSL AAR rebuild gagal di 43f8967 (pin-check membaca rebuild Linux) → diperbaiki d992da3, hijau di 89fd7eb. CI 89fd7eb gagal karena timer F13 melewati teardown Jest → diperbaiki 379d60d.
+- **Task baru:** MO-074 (CLDR region→mata uang), MO-075 (OpenSSL 3.5 LTS, M1), MO-076 (D-QA-C7-01), OPS-013 (M3, run pertama), QA-019 (sisa API 24). Handoff baru HO-0216…HO-0226; 13 handoff ditutup.
+- **Berikutnya:** OPS-012 publikasi repo (butuh konfirmasi owner), lalu gelombang B menuju G2: MO-040, QA verifikasi MO-016/MO-072, review BE m006, sign-off UX.

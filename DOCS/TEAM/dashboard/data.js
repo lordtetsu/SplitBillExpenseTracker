@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-23T16:21:41.855Z",
+ "generatedAt": "2026-11-28T16:55:17.370Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -110,10 +110,10 @@ window.LT_DATA = {
     "HUM-003",
     "MO-006"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "Owner 2026-11-23: upload key dibuat & di-backup 2 tempat offline (konfirmasi owner). Fingerprint SHA-256 belum dicatat → dicocokkan Release saat upload pertama (REL-008). 4 secret GitHub tetap dipasang tepat sebelum tag rc pertama (DEC-T-071)",
    "section": "Owner gates",
-   "ready": true
+   "ready": false
   },
   {
    "id": "HUM-010",
@@ -179,20 +179,20 @@ window.LT_DATA = {
    "depends": [
     "BE-002"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "Owner 2026-11-23: akun Cloudflare (Free) + MFA aktif; Account ID `cd5cc2729d2080558c853cc7b4fb266f`. Token API scoped (Workers Scripts Edit + D1 Edit) ditunda sampai kerja v1.1 FX (S2)",
    "section": "Owner gates",
-   "ready": true
+   "ready": false
   },
   {
    "id": "HUM-016",
    "title": "Sebelum G6: putuskan GitHub Pro (berbayar) atau repo publik agar environment secrets, reviewer & branch protection tersedia; sampai itu berlaku model Free (`INFRA/ENVIRONMENTS.md` §3)",
    "owner": "owner",
    "depends": [],
-   "status": "Todo",
-   "evidence": "",
+   "status": "In progress",
+   "evidence": "Owner 2026-11-23: **repo publik, sekarang**; author ditulis ulang ke LordTetsu (noreply); tanpa lisensi (all rights reserved). Eksekusi setelah gelombang A siklus 7 selesai (OPS-012)",
    "section": "Owner gates",
-   "ready": true
+   "ready": false
   },
   {
    "id": "HUM-017",
@@ -591,8 +591,8 @@ window.LT_DATA = {
    "depends": [
     "MO-010"
    ],
-   "status": "Review",
-   "evidence": "ce5a57a: AAR OpenSSL **3.6.5** sendiri (sha256 + PGP `B146647E…`, reproducible), `cipher_provider_version` = OpenSSL 3.6.5 di runtime, R8 rilis buka DB, zipalign 16 KB OK; dependencyInsight `selected by rule` (diverifikasi orkestrator); review DevOps ADR-MO-006 (HO-0212)",
+   "status": "Done",
+   "evidence": "ADR-MO-006 Accepted (`INFRA/security/REVIEW-ADR-MO-006.md`); rebuild Linux cocok (https://github.com/lordtetsu/SplitBillExpenseTracker/actions/runs/45227527429). M1 → MO-075",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -615,8 +615,8 @@ window.LT_DATA = {
    "depends": [
     "MO-044"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "`.github/workflows/openssl-aar.yml` + `compare-openssl-aar.sh`; hijau di GitHub: https://github.com/lordtetsu/SplitBillExpenseTracker/actions/runs/45227527429 (d992da3 memperbaiki pin-check)",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -627,8 +627,32 @@ window.LT_DATA = {
    "depends": [
     "MO-044"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "EXC-OPS-001 CLOSED (ADR-MO-006 Accepted); cek advisory bulanan otomatis `.github/workflows/openssl-advisory.yml`",
+   "section": "F1 — Foundation & spikes",
+   "ready": false
+  },
+  {
+   "id": "OPS-012",
+   "title": "Publikasikan repo: tulis ulang author (37 commit) → arsipkan repo privat lama (rename, tetap privat) → repo publik baru dengan riwayat bersih → Environment `play-release` + reviewer owner, branch protection, secret scanning/push protection",
+   "owner": "orchestrator + lt-devops-security",
+   "depends": [
+    "HUM-016"
+   ],
+   "status": "In progress",
+   "evidence": "2026-11-24: config git lokal repo = LordTetsu noreply (commit baru & worktree agent tidak lagi memakai email kantor); file: 0 rujukan identitas lama; sisa: 37 commit lama (+ commit worktree a5855a3) ditulis ulang setelah gelombang A, lalu repo lama dihapus/diarsipkan",
+   "section": "F1 — Foundation & spikes",
+   "ready": false
+  },
+  {
+   "id": "OPS-013",
+   "title": "Run pertama workflow GitHub baru (M3): `openssl-aar.yml` hijau, URL dicatat di REVIEW-ADR-MO-006",
+   "owner": "lt-devops-security",
+   "depends": [
+    "OPS-010"
+   ],
+   "status": "Review",
+   "evidence": "Hijau: https://github.com/lordtetsu/SplitBillExpenseTracker/actions/runs/45227527429; URL belum ditulis ke review doc",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -740,8 +764,8 @@ window.LT_DATA = {
     "MO-012",
     "MO-014"
    ],
-   "status": "Review",
-   "evidence": "4640728: editor 4 langkah + draft autosave + confirm atomik idempoten; semua metode split + komponen; emulator: 16.923/24.539/24.538 = 66.000 cocok hitungan tangan; jest 263 (diverifikasi orkestrator); QA verifikasi (HO-0210)",
+   "status": "Done",
+   "evidence": "QA c7 (`QA/reports/2026-11-23-cycle7-verification.md` §2): perangkat 16.923/24.539/24.538 = 66.000; `QA/tests/jest/mo015.qa.test.ts` 4/4; VC-09 kill saat confirm 20/20 (D1)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -752,8 +776,8 @@ window.LT_DATA = {
    "depends": [
     "MO-015"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "6620fc8: payment penuh/sebagian, overpay konfirmasi tanpa kredit, koreksi = reversal + payment satu UoW, status UNPAID/PARTIAL/PAID/OVERPAID, m006; jest GV-06, GV-17..21, VC-06, A19, A20. Menunggu QA + review BE m006",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -779,7 +803,7 @@ window.LT_DATA = {
    "depends": [
     "MO-040"
    ],
-   "status": "Todo",
+   "status": "In progress",
    "evidence": "",
    "section": "F2 — Local-first core",
    "ready": false
@@ -1073,8 +1097,8 @@ window.LT_DATA = {
     "UX-011",
     "MO-054"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "6d4f9ae, 850d018: layar DbSchemaTooNew (market:// → https → banner noStore), `packageName()` runtime; emulator 5558: hanya hook `db-schema-too-new-*`, sha256 DB tak berubah",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1095,10 +1119,10 @@ window.LT_DATA = {
    "depends": [
     "UX-005"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "a5855a3: L1–L4, `layout.largeTextScale` 1.3, tab ikon saja di 2.0; `largeText.test.tsx`; screenshot 360dp 1.0/2.0. Menunggu sign-off UX",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-061",
@@ -1107,10 +1131,10 @@ window.LT_DATA = {
    "depends": [
     "UX-005"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "a5855a3: F6–F14 (kecuali F15), picker mata uang nama+kode+simbol CLDR, ≥56dp. Menunggu sign-off UX",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-064",
@@ -1119,8 +1143,8 @@ window.LT_DATA = {
    "depends": [
     "UX key `category.default.*`"
    ],
-   "status": "Todo",
-   "evidence": "MICROCOPY rev 7 disetujui owner (HUM-023); siap di-seed",
+   "status": "Done",
+   "evidence": "6d4f9ae, a5855a3: 13 kategori bawaan di-seed di unit Finish (idempoten), \"other\" terakhir, string rev 7 terpasang; tes transactions/launch/i18n",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1176,8 +1200,8 @@ window.LT_DATA = {
    "depends": [
     "MO-057"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Done",
+   "evidence": "6d4f9ae: `user_version` dibaca sebelum pragma yang menulis (tes persistence); `engines.node` `>=22.13.0 <23`",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1187,6 +1211,42 @@ window.LT_DATA = {
    "owner": "lt-mobile-engineer",
    "depends": [
     "MO-015"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "MO-074",
+   "title": "Peta region → mata uang dari CLDR untuk baris \"Disarankan\" di picker (ganti pencocokan prefiks) + \"3 terakhir dipakai\"",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-061"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-075",
+   "title": "**M1 ADR-MO-006:** pindah AAR ke OpenSSL **3.5.x LTS** + `llvm-strip --remove-section=.comment`; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau (sebelum G6, paling lambat 2027-01-31)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-044"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "MO-076",
+   "title": "D-QA-C7-01 (S3): simpan form transaksi kosong → fokus input + aksesibilitas ke field invalid pertama, dengan tes",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-014"
    ],
    "status": "Todo",
    "evidence": "",
@@ -1204,7 +1264,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F3 — Bill & receipt",
-   "ready": false
+   "ready": true
   },
   {
    "id": "MO-017",
@@ -1359,14 +1419,24 @@ window.LT_DATA = {
    "ready": false
   },
   {
+   "id": "QA-019",
+   "title": "Di D5 (API 24) saat host senggang: VC-09, NEG-01b, filter kategori ST-EXP-03, ST-ONB-02",
+   "owner": "lt-qa-engineer",
+   "depends": [],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F3 — Bill & receipt",
+   "ready": true
+  },
+  {
    "id": "MO-068",
    "title": "**F-R8-1 (S2, blocker G3):** keep rule R8 untuk ComponentRegistrar ML Kit; bukti OCR jalan di build rilis",
    "owner": "lt-mobile-engineer",
    "depends": [
     "MO-031"
    ],
-   "status": "Review",
-   "evidence": "ce5a57a: keep rule ComponentRegistrar; release tanpa warning registrar, `releaseVerify` `ocr PASS`; build kontrol tanpa rule → NPE getClient; QA verifikasi ulang (HO-0213)",
+   "status": "Done",
+   "evidence": "QA c7 §1: release `ComponentDiscovery=0 FATAL=0` API 37 + 24; releaseVerify `ocr PASS` 6/6. **F-R8-1 CLOSED**",
    "section": "F3 — Bill & receipt",
    "ready": false
   },
@@ -1390,10 +1460,10 @@ window.LT_DATA = {
    "depends": [
     "MO-056"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "ed37e96: R1 unstable client + R2 canonicalFile; unit test lulus. Cek perangkat API 24 → QA",
    "section": "F3 — Bill & receipt",
-   "ready": true
+   "ready": false
   },
   {
    "id": "UX-007",
@@ -3764,9 +3834,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "QA-005, HO-0161",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambah cek PRV: \"Reset data aplikasi\" dari DbKeyMissing menghapus cakupan yang sama dengan Settings → Hapus semua data (DB, file struk, pengaturan, alias Keystore).",
-   "response": ""
+   "response": "PASS. Settings → Hapus semua dan DbKeyMissing → Reset memakai jalur wipe yang sama; listing file identik (DB, `files/`, `cache/`, kunci DB, alias Keystore terhapus). Laporan c7 §4."
   },
   {
    "id": "HO-0189",
@@ -3775,9 +3845,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-060, MO-061, UX-005",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Implementasikan UX-005 F1–F14 + COMPONENTS L1–L4, `layout.largeTextScale = 1.3`, bayangan light TOKENS §4.1; hapus komentar shortcut ikon di LaunchScreens. Selesai bila di 200%/360dp tak ada judul patah tengah kata, tak ada label tab ellipsis, baris Preferences bertumpuk, tombol dialog hapus terlihat dengan teks id, plus screenshot emulator.",
-   "response": ""
+   "response": "F1–F14, L1–L4 diimplementasi (a5855a3); MO-060/061 Review, re-review UX lewat handoff baru."
   },
   {
    "id": "HO-0190",
@@ -3786,9 +3856,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-057, UX-011",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Implementasikan DbSchemaTooNew (onboarding §6): rute `DB_SCHEMA_TOO_NEW` ke layar ini, `packageName` dari runtime, hook debug menaikkan `user_version`, 13 key rev 6. Selesai bila hanya `db-schema-too-new-update` tampil, file DB tidak berubah, banner noStore muncul bila kedua intent ditolak.",
-   "response": ""
+   "response": "Route `DB_SCHEMA_TOO_NEW`, `packageName` runtime, hook debug, key rev-6 terpasang; diverifikasi di emulator 5558 (6d4f9ae)."
   },
   {
    "id": "HO-0191",
@@ -3797,9 +3867,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "F6, F7, ST-ONB-02",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Baris Preferences 2–5 bisa ditekan atau tanpa chevron; picker mata uang nama + kode, `a11y.currency.option`, bagian saran, tinggi 56dp. S2 sebelum G5.",
-   "response": ""
+   "response": "Baris preferensi 2–5 bisa ditekan; chevron dihapus dari baris tak-bisa-ditekan; picker nama+kode+simbol, bagian Disarankan, ≥56dp."
   },
   {
    "id": "HO-0192",
@@ -3830,9 +3900,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "QA-006, UX-011",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Hook baru `db-schema-too-new-screen/-update/-state-error/-keep/-ref` (tanpa retry/reset/dialog-data-delete); label tab kini `nav.tab.*` — pilih tab hanya via testID; tambah cek panjang `nav.tab.*` ≤10 karakter.",
-   "response": ""
+   "response": "PER-07 langkah 5 (hook wajib ada/tidak ada + hash DB & kunci) dan 5b (tab via testID); `nav-tab-length.mjs` PASS en/id."
   },
   {
    "id": "HO-0195",
@@ -3874,9 +3944,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-014, MO-013, MO-059",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Verifikasi di API 36 & 24 dengan testID: ST-EXP-01 AC1–AC4, ST-EXP-03 AC1–AC2, ST-EXP-04 AC1/AC4/AC5, ST-ONB-02 AC3–AC5. Celah: belum ada kategori bawaan; tanggal diketik `YYYY-MM-DD`.",
-   "response": ""
+   "response": "Per-AC di laporan c7 §3: 11 Pass, 1 Partial (ST-EXP-01 AC2 → D-QA-C7-01/MO-076), 1 Blocked (ST-EXP-04 AC5); diff ekspor JSON Blocked. Sisa API 24 → QA-019."
   },
   {
    "id": "HO-0199",
@@ -3940,9 +4010,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "MO-014, MO-064",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "MICROCOPY rev 7 siap: (a) seed 13 kategori bawaan sekali sesuai urutan tabel, \"other\" terakhir, `default_key` tak pernah berubah; (b) cek nama duplikat terhadap label tampilan bawaan; (c) chip periode `report.period.week/.month/.custom` + caption rentang; (d) `report.byCategory.percent`/`percentLessThanOne` + `a11y.report.categoryRow` menggantikan \"{pct} %\" hard-code; (e) `common.dateFrom/dateTo` + `common.dateRange.order`; (f) `prefs.language.device` pertama, disimpan NULL.",
-   "response": ""
+   "response": "(a)–(f) selesai: 13 default di-seed saat Finish, cek duplikat pakai label tampil, chip periode, persen + a11y, Dari/Sampai, bahasa perangkat = NULL."
   },
   {
    "id": "HO-0205",
@@ -3962,9 +4032,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-072, MO-056",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "R1: `ContentResolver.call` memegang referensi stabil — bila `:pdf` mati saat dipegang, app ikut dibunuh. Pakai `acquireUnstableContentProviderClient` + tutup di finally; opsional R2 `f.canonicalFile` ke `createRenderer`. Selesai bila cabang poisoned jalan dengan pid app tetap.",
-   "response": ""
+   "response": "R1/R2 diimplementasi (ed37e96); cek perangkat API 24 diserahkan ke QA lewat handoff baru."
   },
   {
    "id": "HO-0207",
@@ -3973,9 +4043,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-071, MO-057",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Urutkan pragma: cek `user_version` sebelum `journal_mode`; naikkan `engines.node` ke `>=22.13.0 <23`; pakai JDK 17 di lokal.",
-   "response": ""
+   "response": "`user_version` dicek sebelum `journal_mode`; `engines.node` `>=22.13.0 <23`; gate dengan JDK 17."
   },
   {
    "id": "HO-0208",
@@ -3984,9 +4054,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "PER-04",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Grep logcat rilis hanya boleh menampilkan `[launch] db <CODE>` tanpa field lain; pertahankan run D4 `ro.config.low_ram=true` per RC (cabang O1 belum pernah terlatih).",
-   "response": ""
+   "response": "Logcat rilis hanya `[launch] db OK` (+ baris RN di API 24); 0 nominal/nama/catatan. Run D4 `low_ram=true` jadi baris wajib G5 (Blocked = FAIL)."
   },
   {
    "id": "HO-0209",
@@ -4006,9 +4076,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-015, MO-038",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Review & verifikasi alur di perangkat (vector sintetis emulator → TC); cek dialog hapus tidak muncul lagi setelah ditutup dengan back/Esc (belum terkonfirmasi, bersamaan Fast Refresh); jalankan A17 ×20 kill-during-confirm (VC-09).",
-   "response": ""
+   "response": "TC-SPL-15-01 lulus L1 + perangkat; VC-09 20/20; NEG-01 + hapus bill tanpa payment lulus; dialog hapus terbuka ulang 3/3. Celah MO-067: draft terbuka di langkah 0 tanpa banner."
   },
   {
    "id": "HO-0211",
@@ -4028,9 +4098,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-044",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Review ADR-MO-006 (`MOBILE/decisions/ADR-MO-006-own-openssl-aar.md`), skrip & key di `MOBILE/scripts/openssl/`, blok repo/substitusi di `android/build.gradle`, `verification-metadata.xml`: pin PGP baru `B146647E…`, fallback PGPy (tanpa cek self-sig/revokasi), AAR 9,3 MB di git. Selesai bila ADR Accepted dan EXC-OPS-001 dicatat tertutup (C1) sebelum 2026-12-20.",
-   "response": ""
+   "response": "ADR-MO-006 ACCEPT dengan syarat M1–M3; EXC-OPS-001 CLOSED (`INFRA/security/REVIEW-ADR-MO-006.md`)."
   },
   {
    "id": "HO-0213",
@@ -4039,9 +4109,9 @@ window.LT_DATA = {
    "type": "deliverable",
    "re": "MO-068, G3",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Verifikasi ulang F-R8-1 pada build rilis ce5a57a: 0 baris `ComponentDiscovery` di logcat launch; `am broadcast -n com.lord.expenseTracker/.verify.OcrVerifyReceiver` (build `releaseVerify`) → `ocr PASS`; OCR end-to-end rilis menunggu MO-031.",
-   "response": ""
+   "response": "**F-R8-1 CLOSED** di c2d3a6f: 0 baris ComponentDiscovery di API 37/24; releaseVerify `ocr PASS` 6/6."
   },
   {
    "id": "HO-0214",
@@ -4052,6 +4122,138 @@ window.LT_DATA = {
    "date": "2026-11-23",
    "status": "open",
    "ask": "Build type `releaseVerify` tidak pernah diupload — hanya `bundleRelease`; layar lisensi mencantumkan OpenSSL 3.6.5 Apache-2.0.",
+   "response": ""
+  },
+  {
+   "id": "HO-0215",
+   "from": "owner",
+   "to": "lt-devops-security",
+   "type": "deliverable",
+   "re": "HUM-015, OPS-003",
+   "date": "2026-11-23",
+   "status": "open",
+   "ask": "Akun Cloudflare (Free) dibuat owner, MFA aktif, recovery codes offline. Account ID `cd5cc2729d2080558c853cc7b4fb266f` (bukan rahasia) — catat di `INFRA/ENVIRONMENTS.md` §4 sebagai nilai variabel `CLOUDFLARE_ACCOUNT_ID`. Token API belum dibuat; buat panduan owner tepat saat workflow deploy v1.1 siap.",
+   "response": ""
+  },
+  {
+   "id": "HO-0216",
+   "from": "lt-mobile-engineer",
+   "to": "lt-backend-engineer",
+   "type": "review",
+   "re": "MO-016, m006",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "Review migrasi m006 (catatan payment, tautan koreksi, unique index satu reversal per payment) terhadap kontrak sync BE-006: kolom, index, dan aturan reversal aman untuk outbox v1.1?",
+   "response": ""
+  },
+  {
+   "id": "HO-0217",
+   "from": "lt-mobile-engineer",
+   "to": "lt-ux-designer",
+   "type": "review",
+   "re": "MO-016",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "Review string dan testID layar Catat pembayaran / Penyelesaian / progres bill detail (MO-016, 6620fc8); konfirmasi key baru masuk MICROCOPY.",
+   "response": ""
+  },
+  {
+   "id": "HO-0218",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "MO-016",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "Verifikasi MO-016 di emulator: payment penuh/sebagian, overpay (konfirmasi, tanpa kredit), koreksi = reversal + payment baru, status per orang. Perbaiki juga field yang berubah di `QA/tests/jest/ho0176.qa.test.ts`.",
+   "response": ""
+  },
+  {
+   "id": "HO-0219",
+   "from": "lt-devops-security",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-075, ADR-MO-006 M1/M2",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "M1: pindah ke OpenSSL 3.5.x LTS (VERSION 3.5.9, sha256 tarball terpublikasi; resep sama sudah terbukti build 4 ABI) + `--remove-section=.comment` di llvm-strip; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau. M2: ukuran AAR di teks ADR. Paling lambat 2027-01-31.",
+   "response": ""
+  },
+  {
+   "id": "HO-0220",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "MO-072",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "Di `lt-api24` (5560): PDF terenkripsi/rusak lalu PDF valid. Selesai bila pid app tidak berubah di kedua kasus dan PDF valid terbuka.",
+   "response": ""
+  },
+  {
+   "id": "HO-0221",
+   "from": "lt-mobile-engineer",
+   "to": "lt-ux-designer",
+   "type": "review",
+   "re": "MO-060, MO-061",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "Re-review UX-005 F1–F14 di build terbaru. Perlu sign-off: (1) banner noStore di dalam sticky bar di atas tombol; (2) caption F14 memakai `dataDelete.step2.title`; (3) chip lokal hampir menyentuh tepi di 360dp/1.0; (4) nama mata uang CLDR (en title case, id fallback ke kode).",
+   "response": ""
+  },
+  {
+   "id": "HO-0222",
+   "from": "lt-mobile-engineer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "MO-057",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "LtVault punya `packageName()` sync baru (tanpa sentuh kunci/nama file). `gen-currency-names.js` menghasilkan `currencyNames.json` (~10 KB) dari data CLDR (Unicode License v3) — data, bukan dependensi. Konfirmasi perlu masuk daftar lisensi.",
+   "response": ""
+  },
+  {
+   "id": "HO-0223",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-076, ST-EXP-01 AC2",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "D-QA-C7-01 (S3): Home → quick add → simpan kosong: simpan diblokir dan error tampil, tapi tidak ada field yang fokus (`TransactionFormScreen.save()` hanya announce). Selesai bila field invalid pertama dapat fokus input + aksesibilitas, dengan tes.",
+   "response": ""
+  },
+  {
+   "id": "HO-0224",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "question",
+   "re": "MO-054",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "Harness debug `ltdebug://db/open` kadang `DB_OPEN_FAILED` bila bersamaan dengan open saat launch (2× siklus ini, Retry pulih, data utuh). Apakah koneksi kedua didukung? Bila tidak, harness pakai koneksi app. Debug saja.",
+   "response": ""
+  },
+  {
+   "id": "HO-0225",
+   "from": "lt-qa-engineer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-031",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "Wipe hanya membersihkan lokasi tetap (DB, `files/`, `cache/`, kunci, alias). Simpan lampiran di bawah `files/` dan kabari QA bila ada kode baru yang menulis data user di tempat lain (inventaris PRV-13).",
+   "response": ""
+  },
+  {
+   "id": "HO-0226",
+   "from": "lt-qa-engineer",
+   "to": "lt-ux-designer",
+   "type": "review",
+   "re": "UX-007",
+   "date": "2026-11-28",
+   "status": "open",
+   "ask": "S4: label TalkBack baris bagian bill berulang (\"Your share of a bill, Your share of a bill, …\") di Home dan Transaksi.",
    "response": ""
   }
  ],
@@ -5535,6 +5737,86 @@ window.LT_DATA = {
    "rationale": "Persetujuan owner sebagai penutur asli; baris LEGAL-adj juga di-review DevOps/Release",
    "status": "Accepted",
    "doc": "`DESIGN/specs/HUM-006-id-review.md` §7"
+  },
+  {
+   "id": "DEC-T-149",
+   "date": "2026-11-23",
+   "agent": "owner",
+   "klass": "owner gate",
+   "decision": "HUM-009: upload key (PKCS12 RSA 4096, alias `lordtetsu-splitbill-upload`) dibuat owner di luar repo dan di-backup 2 tempat offline; agent tidak pernah melihat password/keystore; secret GitHub dipasang tepat sebelum tag rc pertama",
+   "rationale": "DEC-T-071 (secret sesingkat mungkin di repo Free)",
+   "status": "Accepted",
+   "doc": "`RELEASE/SIGNING.md` §2, §5"
+  },
+  {
+   "id": "DEC-T-150",
+   "date": "2026-11-23",
+   "agent": "owner",
+   "klass": "owner gate",
+   "decision": "**HUM-016: repo dibuat publik sekarang.** Sebelumnya author 37 commit ditulis ulang dari nama legal + email kantor ke `LordTetsu <85603143+lordtetsu@users.noreply.github.com>`; repo privat lama diarsipkan (tetap privat) dan repo publik baru dibuat dari riwayat bersih agar SHA lama tak terjangkau; **tanpa lisensi** (all rights reserved). Setelah publik: Environment `play-release` dengan required reviewer owner, branch protection, secret scanning + push protection",
+   "rationale": "Melindungi identitas legal owner (selaras DEC-T-076) dan memulihkan kontrol environment yang tak tersedia di Free privat (DEC-T-071)",
+   "status": "Accepted",
+   "doc": "OPS-012"
+  },
+  {
+   "id": "DEC-T-151",
+   "date": "2026-11-28",
+   "agent": "lt-devops-security",
+   "klass": "security",
+   "decision": "ADR-MO-006 **Accepted** dengan syarat M1–M3; EXC-OPS-001 **CLOSED**. Rebuild Linux cocok dengan AAR commit (beda hanya `.comment`).",
+   "rationale": "tarball sha256 + gpg asli; rebuild macOS identik byte",
+   "status": "accepted",
+   "doc": "`INFRA/security/REVIEW-ADR-MO-006.md`"
+  },
+  {
+   "id": "DEC-T-152",
+   "date": "2026-11-28",
+   "agent": "lt-devops-security",
+   "klass": "security",
+   "decision": "OpenSSL 3.6 EOL (2026-11-01): pindah ke **3.5 LTS** sebelum G6 / paling lambat 2027-01-31 (MO-075); jadi blocker segera bila ada advisory yang menyentuh libcrypto SQLCipher.",
+   "rationale": "3.5 LTS didukung sampai 2030, API/ABI 3.x sama; 4.x belum dicek dengan SQLCipher",
+   "status": "accepted",
+   "doc": "`INFRA/security/REVIEW-ADR-MO-006.md`"
+  },
+  {
+   "id": "DEC-T-153",
+   "date": "2026-11-28",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "Kategori bawaan di-seed di unit Finish (bukan migrasi), idempoten per kind + `default_key`; \"other\" terakhir lewat ORDER BY repository.",
+   "rationale": "spec \"seed sekali saat Finish\"; satu urutan untuk semua picker",
+   "status": "accepted",
+   "doc": "`MOBILE/src/application/transactions.ts`"
+  },
+  {
+   "id": "DEC-T-154",
+   "date": "2026-11-28",
+   "agent": "lt-mobile-engineer",
+   "klass": "two-way",
+   "decision": "Nama mata uang dikirim sebagai data CLDR hasil generate (`currencyNames.json`), tanpa dependensi runtime.",
+   "rationale": "Hermes tidak punya `Intl.DisplayNames`",
+   "status": "accepted",
+   "doc": "`MOBILE/scripts/i18n/gen-currency-names.js`"
+  },
+  {
+   "id": "DEC-T-155",
+   "date": "2026-11-28",
+   "agent": "lt-qa-engineer",
+   "klass": "two-way",
+   "decision": "Aturan lulus VC-09 = KEPT atau COMPLETE, dinilai dari jumlah baris tabel lewat hook debug.",
+   "rationale": "tidak ada hook ID per bill; hitungan cukup membuktikan all-or-nothing",
+   "status": "accepted",
+   "doc": "`QA/tools/persistence/vc09-kill-confirm.sh`"
+  },
+  {
+   "id": "DEC-T-156",
+   "date": "2026-11-28",
+   "agent": "orchestrator",
+   "klass": "two-way",
+   "decision": "Perbaikan CI langsung oleh orkestrator: pin-check OpenSSL membaca salinan AAR commit (d992da3); timer fokus F13 dibersihkan saat unmount (379d60d).",
+   "rationale": "rebuild menimpa file; timer melewati teardown Jest di CI",
+   "status": "accepted",
+   "doc": "`.github/workflows/openssl-aar.yml`"
   }
  ],
  "worklog": [
@@ -5660,6 +5942,21 @@ window.LT_DATA = {
     "**Kesalahan orkestrator:** commit MICROCOPY rev 7 tanpa regenerasi i18n + review DevOps mengutip literal false positive → CI cbbb596 gagal; diperbaiki di 3e600a1.",
     "Handoff HO-0204..0214; 8 ditutup. Keputusan s.d. DEC-T-147. Owner gate baru HUM-023 (batch 2 string id). Siklus 6 ditutup.",
     "**Owner:** HUM-023 Done — batch 2 string id disetujui (DEC-T-148); MO-064 siap."
+   ]
+  },
+  {
+   "title": "2026-11-23 · Siklus 7 (target G2)",
+   "items": [
+    "**Gelombang A:** Mobile #1 (MO-016 ledger pembayaran, tree utama, 5556), Mobile #2 (MO-064 kategori, MO-060/061 UX S2/S3, MO-057/071 DbSchemaTooNew, MO-072 R1 — worktree, 5558), QA (F-R8-1 verifikasi ulang, MO-015 di perangkat + VC-09 ×20, AC EXP/ONB, cakupan reset — 5554/5560), DevOps (review ADR-MO-006 → tutup EXC-OPS-001, CI rebuild AAR gpg, cek advisory C4).",
+    "**Owner:** HUM-009 upload key dibuat; menunggu fingerprint + konfirmasi backup; secret GitHub ditunda sampai sebelum rc pertama.",
+    "**Owner:** HUM-009 Done (DEC-T-149); fingerprint akan dicocokkan saat upload pertama.",
+    "**Owner:** HUM-015 sebagian — akun Cloudflare + MFA + Account ID; token ditunda ke v1.1 (HO-0215).",
+    "**Owner:** HUM-016 — repo publik sekarang, author ditulis ulang ke LordTetsu, tanpa lisensi (DEC-T-150); eksekusi OPS-012 setelah gelombang A selesai.",
+    "**Owner:** minta semua jejak identitas/email kantor lama dihapus — config git lokal repo diset ke LordTetsu noreply (global tidak diubah); file 0 rujukan; history ditulis ulang di OPS-012.",
+    "**Gelombang A selesai (2026-11-28):** Mobile #1 MO-016 → Review (6620fc8). Mobile #2 di-merge (89fd7eb): MO-064/057/071 Done, MO-060/061/072 Review. DevOps: ADR-MO-006 Accepted, EXC-OPS-001 CLOSED, OPS-010/011 Done (43f8967). QA: F-R8-1 CLOSED, MO-015 Done (66.000 di perangkat, VC-09 20/20), HO-0188 PASS, 1 defect S3 D-QA-C7-01 → MO-076.",
+    "**CI:** OpenSSL AAR rebuild gagal di 43f8967 (pin-check membaca rebuild Linux) → diperbaiki d992da3, hijau di 89fd7eb. CI 89fd7eb gagal karena timer F13 melewati teardown Jest → diperbaiki 379d60d.",
+    "**Task baru:** MO-074 (CLDR region→mata uang), MO-075 (OpenSSL 3.5 LTS, M1), MO-076 (D-QA-C7-01), OPS-013 (M3, run pertama), QA-019 (sisa API 24). Handoff baru HO-0216…HO-0226; 13 handoff ditutup.",
+    "**Berikutnya:** OPS-012 publikasi repo (butuh konfirmasi owner), lalu gelombang B menuju G2: MO-040, QA verifikasi MO-016/MO-072, review BE m006, sign-off UX."
    ]
   }
  ]

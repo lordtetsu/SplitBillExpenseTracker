@@ -218,6 +218,24 @@ Rule (bill-split.md "Rounding marker rule"): `remainderMinor[i]` is signed. **> 
 
 Also: TalkBack does not announce any rounding text for a credit row (step 2); en + id; pseudo-RTL (marker on the start side in step 4). Automate steps 1–5 as Maestro flow `QA/e2e/maestro/spl-rounding-marker.yaml` once the Split screen ships (MO-016).
 
+### TC-SPL-15-01 · MO-015 emulator vector: mixed split + discount + service (HO-0210)
+
+Source: MO-015 synthetic emulator vector, hand-checked by QA (largest remainder, IDR app_digits 0, quantum 100). L1: `QA/tests/jest/mo015.qa.test.ts`. Device: D1 debug, run 2026-11-24 (`QA/reports/2026-11-23-cycle7-verification.md` §2).
+
+| Step | Action | Expected | Hook |
+|---|---|---|---|
+| 1 | Onboard IDR. Home → manual split. Item "Nasi goreng" qty 2 × 25.000 | Item total 50.000 | `item-sheet-amount-total` |
+| 2 | Item "Es teh" qty 3 × 5.000 | 15.000; subtotal 65.000 | `bill-items-amount-subtotal` |
+| 3 | Bill discount 5.000 (amount); Service 10 %, basis after discount | Discount −5.000; service computes 6.000; grand total 66.000 | `component-sheet-amount-computed`, `bill-items-amount-grand-total` |
+| 4 | People: Me (payer), Budi, Sari | 3 rows | `bill-people-person-row-0..2` |
+| 5 | Split: Nasi goreng equal (everyone); Es teh by item → Budi + Sari (uncheck Me) | Me **16.923**, Budi **24.539**, Sari **24.538**; "Everything is assigned" | `bill-split-person-row-0..2` |
+| 6 | Review | Per person: items 16.667 / 24.167 / 24.166; discount −1.282 / −1.859 / −1.859; fees 1.538 / 2.231 / 2.231; totals as step 5; "Shares add up to IDR 66,000" | `bill-review-person-row-<i>-amount-*`, `bill-review-sum-check` |
+| 7 | Confirm | Bill detail: 66.000, shares as step 5, "Confirmed". DB: +1 bill, +1 revision, +3 participants, +2 items, +5 item shares, `bill_draft` 0 | `bill-detail-*`, `ltdebug://db/counts` |
+
+Rounding marker (engine `remainderMinor`, units won): Me +1, Budi +2, Sari 0. Budi's discount share 24.167 × 5.000 / 65.000 = 1.859 is exact, so he wins no discount unit.
+
+**VC-09 driver:** `QA/tools/persistence/vc09-kill-confirm.sh <serial> 20 300 8` (debug, `ui.sh` testID driver). Pass per iteration: KEPT (no bill-table change, `bill_draft` = 1) or COMPLETE (+1 bill with all its rows, draft cleared). Anything else is S1.
+
 ### TC-SPL-04-05 · Delete a bill without payments (ST-SPL-04 AC5)
 
 Pre: debug build of `com.lord.expenseTracker` on D2 or D3 (`run-as` needs a debuggable build). Bill B1 confirmed, people [Me, A, B], with a receipt attachment; no payments. Bill B2 confirmed with one payment that was then corrected.

@@ -42,6 +42,9 @@ Tools: Node …, Jest …, Maestro …, emulator …, adb …, bundletool …
 | Privacy checks §8 + `QA/cases/privacy-claims.md` PRV-01…PRV-32 (release build) | … | … | … | … | |
 | ST-RCP-02 AC3 (D-1): 10 alternating rounds, 0 tombstones | — | — | — | … | |
 | `copyBounded` JVM test (R-E5 required check) | … | | | | |
+| **Release logcat launch line (HO-0208, PER-04):** `adb logcat -d \| grep '\[launch\]'` on the RC build shows only `[launch] db <CODE>` (one token, `^[A-Z_]+$`), no other field (no path, size, time, key or user data) | … | … | … | … | |
+| **R8 / ML Kit (F-R8-1):** 0 `ComponentDiscovery` lines in launch logcat; `releaseVerify` of the RC commit → `LtVerify: ocr PASS` | … | … | … | … | |
+| **D4 low-RAM run (HO-0208, R-E6), required every RC:** start `lt-api36-lowram` with `-prop ro.config.low_ram=true` and a 360 dp skin; record `getprop ro.config.low_ram` = `true` and `dumpsys activity \| grep -i lowram`; run P0 + intake corpus + OCR O1. The O1 `inSampleSize` branch has **never been exercised** before this row: Blocked here = FAIL | — | — | … | — | |
 
 ## 4. Test-coverage residuals (copied from RELEASE_PLAN; status per row is mandatory)
 
