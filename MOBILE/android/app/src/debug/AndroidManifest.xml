@@ -7,6 +7,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="ltdebug" android:host="receipt" />
                 <data android:scheme="ltdebug" android:host="db" />
+                <data android:scheme="ltdebug" android:host="fault" />
             </intent-filter>
         </activity>
         <!-- Debug-only key-loss simulation (ADR-MO-004). DUMP: only adb shell can send it. -->

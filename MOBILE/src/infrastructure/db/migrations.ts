@@ -258,4 +258,27 @@ const m006: Migration = {
   ],
 };
 
-export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004, m005, m006];
+// MO-077 (REVIEW-MIGRATION-004-006 R1): DB backstop for payment links, so a write path that skips the
+// use case (v1.3 remote apply) cannot store a second correction or a mis-shaped link. Rows are immutable,
+// so a bad link could never be repaired. A reversal mirrors its target (same bill, people, amount, money
+// meta) and never targets a reversal; a correction keeps the target's bill, people and money meta.
+const linkTarget = (col: string, sameAmount: boolean) => `NOT EXISTS (
+      SELECT 1 FROM payment_event o WHERE o.id = NEW.${col} AND o.reverses_event_id IS NULL
+        AND o.bill_id = NEW.bill_id AND o.payer_person_id = NEW.payer_person_id
+        AND o.payee_person_id = NEW.payee_person_id${sameAmount ? ' AND o.amount_minor = NEW.amount_minor' : ''}
+        AND o.currency = NEW.currency AND o.iso_exponent = NEW.iso_exponent AND o.app_digits = NEW.app_digits)`;
+const m007: Migration = {
+  version: 7,
+  name: 'payment_link_shape',
+  statements: [
+    `CREATE UNIQUE INDEX payment_event_one_correction ON payment_event (corrects_event_id)
+      WHERE corrects_event_id IS NOT NULL`,
+    `CREATE TRIGGER payment_event_link_shape BEFORE INSERT ON payment_event
+      WHEN (NEW.reverses_event_id IS NOT NULL AND NEW.corrects_event_id IS NOT NULL)
+        OR (NEW.reverses_event_id IS NOT NULL AND ${linkTarget('reverses_event_id', true)})
+        OR (NEW.corrects_event_id IS NOT NULL AND ${linkTarget('corrects_event_id', false)})
+      BEGIN SELECT RAISE(ABORT, 'PAYMENT_LINK'); END`,
+  ],
+};
+
+export const MIGRATIONS: readonly Migration[] = [m001, m002, m003, m004, m005, m006, m007];

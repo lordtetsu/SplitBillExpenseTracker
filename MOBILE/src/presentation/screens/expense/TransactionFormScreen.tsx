@@ -2,7 +2,7 @@
 // parser (rejects, never rounds, B1); saving is the use case (one unit of work with its outbox op).
 // The form state lives in memory: kept while backgrounded and after a failed save, never persisted.
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {AccessibilityInfo, BackHandler, StyleSheet, View} from 'react-native';
+import {AccessibilityInfo, BackHandler, StyleSheet, Text, TextInput, View} from 'react-native';
 import {useRoute, RouteProp} from '@react-navigation/native';
 import {
   addCategory,
@@ -91,6 +91,11 @@ export function TransactionFormScreen() {
   const [more, setMore] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const amountRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const dateRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const categoryRef = useRef<React.ComponentRef<typeof Text>>(null);
+  const focusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(focusTimer.current), []);
   const [catSheet, setCatSheet] = useState<{name: string; error?: string} | null>(null);
 
   const loadAll = useCallback(async () => {
@@ -171,6 +176,17 @@ export function TransactionFormScreen() {
     const count = Object.keys(next).length;
     if (count > 0 || !parsed?.ok) {
       AccessibilityInfo.announceForAccessibility(t('txn.error.summary', {count}));
+      // D-QA-C7-01: move input + screen-reader focus to the first invalid field, in form order.
+      const input = next.amount ? amountRef.current : next.date ? dateRef.current : null;
+      input?.focus();
+      clearTimeout(focusTimer.current);
+      // The delay lets TalkBack finish the summary first (same as onboarding F13).
+      focusTimer.current = setTimeout(() => {
+        const target = input ?? categoryRef.current;
+        if (target) {
+          AccessibilityInfo.sendAccessibilityEvent(target, 'focus');
+        }
+      }, 1000);
       return;
     }
     const input: TransactionInput = {
@@ -316,6 +332,7 @@ export function TransactionFormScreen() {
             </View>
           ) : null}
           <MoneyInput
+            ref={amountRef}
             testID="transaction-form-field-amount"
             currencyTestID="transaction-form-field-currency"
             label={amountLabel}
@@ -332,6 +349,7 @@ export function TransactionFormScreen() {
             error={errors.amount}
           />
           <TextField
+            ref={dateRef}
             testID="transaction-form-field-date"
             label={t('txn.field.date')}
             value={d.date}
@@ -341,7 +359,7 @@ export function TransactionFormScreen() {
             error={errors.date}
           />
           <View testID="transaction-form-field-category" style={styles.group}>
-            <AppText variant="bodySm" color="onSurfaceVariant">
+            <AppText ref={categoryRef} variant="bodySm" color="onSurfaceVariant">
               {t('txn.field.category')}
             </AppText>
             <Choices

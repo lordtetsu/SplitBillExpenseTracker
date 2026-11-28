@@ -17,12 +17,12 @@
       </trusted-artifacts>
    </configuration>
    <components>
-      <component group="com.lord.thirdparty" name="openssl" version="3.6.5-lt1">
-         <artifact name="openssl-3.6.5-lt1.aar">
-            <sha256 value="50907d22c248987ca048511fd3decf14111c8950e6f49b8221a2d91f8a2f676c" origin="build-openssl-aar.sh, reproduced twice (ADR-MO-006 §5)"/>
+      <component group="com.lord.thirdparty" name="openssl" version="3.5.9-lt1">
+         <artifact name="openssl-3.5.9-lt1.aar">
+            <sha256 value="f07b51d4c3517234ada187eec4692eef96918d9ffede7e3819bcc1c089a26781" origin="build-openssl-aar.sh, reproduced twice (ADR-MO-006 §5, MO-075)"/>
          </artifact>
-         <artifact name="openssl-3.6.5-lt1.pom">
-            <sha256 value="88640c86308f3ed0b853426d1a14a51449b286af78e1d0535974db1d75568423" origin="build-openssl-aar.sh"/>
+         <artifact name="openssl-3.5.9-lt1.pom">
+            <sha256 value="3fcf83625e905182209aa526f2e4e150c5f48e5ade4062cf14d5515c01d836bf" origin="build-openssl-aar.sh"/>
          </artifact>
       </component>
    </components>

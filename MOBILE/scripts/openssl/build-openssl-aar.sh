@@ -10,9 +10,9 @@
 set -euo pipefail
 
 # --- pins (change only together with ADR-MO-006 + verification-metadata.xml) ---
-VERSION=3.6.5
-TARBALL_SHA256=a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98
-PGP_FPR=B146647E45A7B33947AB226B2A2C87D161692D40 # OpenSSL release key since 2026-05 (signs 3.6.5 via subkey 64ED7B1DCCE71CB2);
+VERSION=3.5.9 # 3.5 LTS, supported to 2030-04-08 (MO-075, REVIEW-ADR-MO-006 M1)
+TARBALL_SHA256=603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a
+PGP_FPR=B146647E45A7B33947AB226B2A2C87D161692D40 # OpenSSL release key since 2026-05 (signs 3.5.9 and 3.6.5 via subkey 64ED7B1DCCE71CB2);
 # openssl-release-key.asc = openssl-library.org/source/pubkeys.asc, fingerprint cross-checked on keyserver.ubuntu.com
 NDK_VERSION=27.1.12297006
 API=24
@@ -20,7 +20,7 @@ ABIS="arm64-v8a armeabi-v7a x86 x86_64"
 GROUP_PATH=com/lord/thirdparty
 ARTIFACT=openssl
 AAR_VERSION=${VERSION}-lt1
-EPOCH=1790640000 # 2026-09-29T00:00:00Z (3.6.5 release day): fixed mtime for reproducible zips/tars
+EPOCH=1790640000 # 2026-09-29T00:00:00Z (3.5.9 release day): fixed mtime for reproducible zips/tars
 # -------------------------------------------------------------------------------
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -72,7 +72,8 @@ for abi in $ABIS; do
     || { echo "build failed for $abi, see $WORK/build-$abi.log" >&2; exit 1; }
   out="$STAGE/prefab/modules/crypto/libs/android.$abi"
   mkdir -p "$out"
-  "$TC/llvm-strip" --strip-unneeded -o "$out/libcrypto.so" "$src/libcrypto.so"
+  # .comment holds the host clang flavour (Darwin "-bolt" vs Linux "+bolt"): drop it so the AAR is host-independent (F8).
+  "$TC/llvm-strip" --strip-unneeded --remove-section=.comment -o "$out/libcrypto.so" "$src/libcrypto.so"
   printf '{"abi":"%s","api":%s,"ndk":27,"stl":"none"}' "$abi" "$API" > "$out/abi.json"
   # Per-ABI headers: configuration.h differs (THIRTY_TWO_BIT vs SIXTY_FOUR_BIT_LONG, BN_LLONG, RC4_INT).
   mkdir -p "$out/include"

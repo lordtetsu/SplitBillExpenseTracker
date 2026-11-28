@@ -3,6 +3,7 @@ package com.lord.expenseTracker
 import android.app.Application
 import android.os.Build
 import com.facebook.react.PackageList
+import com.facebook.react.ReactPackage
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
@@ -21,6 +22,11 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           add(VaultPackage())
           add(ReceiptPackage())
+          // MO-070 debug-only kill hooks; the class exists only in src/debug and R8 drops this branch.
+          if (BuildConfig.DEBUG) {
+            add(Class.forName("com.lord.expenseTracker.debug.LtDebugPackage")
+                .getDeclaredConstructor().newInstance() as ReactPackage)
+          }
         },
     )
   }

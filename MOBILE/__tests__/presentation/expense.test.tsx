@@ -103,6 +103,46 @@ describe('Home + transaction form (ST-EXP-01, A6, A7)', () => {
     expect(text(r, 'snackbar')).toContain('Saved');
   });
 
+  it('moves input and screen-reader focus to the first invalid field; the timer dies with the screen (D-QA-C7-01)', async () => {
+    const { AccessibilityInfo } = require('react-native');
+    const sendEvent = AccessibilityInfo.sendAccessibilityEvent as jest.Mock;
+    const r = await app();
+    await press(r, 'home-quick-add');
+    const amount = r.root.find(n => n.props?.testID === 'transaction-form-field-amount' && typeof n.instance?.focus === 'function').instance;
+    amount.focus.mockClear();
+    sendEvent.mockClear();
+    jest.useFakeTimers();
+    try {
+      await press(r, 'transaction-form-save'); // empty form: amount, then category, are invalid
+      expect(amount.focus).toHaveBeenCalledTimes(1);
+      await ReactTestRenderer.act(async () => jest.advanceTimersByTime(999));
+      expect(sendEvent).not.toHaveBeenCalled(); // the error summary is announced first
+      await ReactTestRenderer.act(async () => jest.advanceTimersByTime(1));
+      expect(sendEvent).toHaveBeenCalledWith(amount, 'focus');
+
+      // Amount fixed: the category is now the first invalid field; it has no text input to focus.
+      await type(r, 'transaction-form-field-amount', '12,500');
+      amount.focus.mockClear();
+      sendEvent.mockClear();
+      await press(r, 'transaction-form-save');
+      expect(amount.focus).not.toHaveBeenCalled();
+      await ReactTestRenderer.act(async () => jest.advanceTimersByTime(1000));
+      expect(sendEvent).toHaveBeenCalledTimes(1);
+      expect(sendEvent.mock.calls[0][0]).not.toBe(amount);
+      expect(sendEvent.mock.calls[0][0]).toBeTruthy();
+
+      // Leaving before the delay ends must not fire on an unmounted screen.
+      await type(r, 'transaction-form-field-amount', ''); // the timer then holds the amount input
+      sendEvent.mockClear();
+      await press(r, 'transaction-form-save');
+      await ReactTestRenderer.act(async () => mounted.splice(0).forEach(m => m.unmount()));
+      jest.advanceTimersByTime(1000);
+      expect(sendEvent).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('edits, deletes with confirmation, and Undo restores', async () => {
     const r = await app();
     await addExpense(r, '12,500', 'Food');

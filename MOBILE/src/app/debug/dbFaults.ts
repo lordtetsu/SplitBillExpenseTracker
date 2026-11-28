@@ -3,7 +3,9 @@
  * module from release bundles. Wiring in the composition root:
  *   if (__DEV__) db = require('./debug/dbFaults').withDbFaults(db);
  * Controlled from the harness: ltdebug://db/fault?read=1&write=full|io&latency=<ms>&attach=1
+ * and ltdebug://fault/uow-kill?after=<n> (MO-070, PER-02/PRV-14).
  */
+import { TurboModuleRegistry, type TurboModule } from 'react-native';
 import type { SqlDb, SqlExec } from '../../infrastructure/db/migrate';
 
 export interface DbFaults {
@@ -33,6 +35,23 @@ export function clearDbFaults() {
   });
 }
 
+/**
+ * MO-070: SIGKILL the process right after the n-th statement of a unit of work, counted per unit
+ * (execute and executeMany each count 1). 0 = off. Not reset by `db/fault`; the process death
+ * clears it. `kill` is the debug-only native LtDebug module, swappable in tests.
+ */
+export const uowKill = {
+  after: 0,
+  kill: (): void => ltDebug().kill(),
+};
+
+/** Debug-only native module (android/app/src/debug, LtDebugPackage). */
+interface LtDebug extends TurboModule {
+  kill(): void;
+  armWipeKill(after: number): void;
+}
+export const ltDebug = () => TurboModuleRegistry.getEnforcing<LtDebug>('LtDebug');
+
 // Same shape as op-sqlite errors: SQLite primary result code + message.
 const sqliteError = (code: number, message: string) =>
   Object.assign(new Error(message), { code });
@@ -58,7 +77,20 @@ export function withDbFaults(db: SqlDb): SqlDb {
     async transaction(fn) {
       await lag();
       await db.transaction(async tx => {
-        await fn({ execute: faultyExec(tx), executeMany: tx.executeMany });
+        let n = 0;
+        const counted =
+          <A extends unknown[], R>(run: (...a: A) => Promise<R>) =>
+          async (...a: A): Promise<R> => {
+            const r = await run(...a);
+            if (uowKill.after > 0 && ++n === uowKill.after) {
+              // SQL verb + table only; parameters (user data) are never logged.
+              console.log('[MO-070] uow-kill after statement', n, String(a[0]).trim().split(/\s+/).slice(0, 3).join(' '));
+              uowKill.kill();
+              await new Promise<never>(() => {}); // never reaches the next statement or COMMIT
+            }
+            return r;
+          };
+        await fn({ execute: counted(faultyExec(tx)), executeMany: counted(tx.executeMany) });
         if (dbFaults.writeFail) {
           throw dbFaults.writeFail === 'full'
             ? sqliteError(13, 'database or disk is full')

@@ -85,6 +85,13 @@ class VaultModule(reactContext: ReactApplicationContext) : NativeLtVaultSpec(rea
      */
     internal var debugUnwrapFault: (() -> Unit)? = null
 
+    /** Debug-harness seam (MO-070, PRV-14): called after each wipe delete step; same rules as above. */
+    internal var debugWipeStep: ((String) -> Unit)? = null
+
+    private fun wipeStep(what: String) {
+      if (BuildConfig.DEBUG) debugWipeStep?.invoke(what)
+    }
+
     // K2: serialised with wipe() so two fresh-install calls can never interleave KEK/blob writes.
     @Synchronized
     fun loadOrCreate(ctx: Context): String {
@@ -170,13 +177,23 @@ class VaultModule(reactContext: ReactApplicationContext) : NativeLtVaultSpec(rea
      */
     @Synchronized
     fun wipe(ctx: Context) {
-      for (f in dbFiles(ctx)) if (f.exists() && !f.delete()) throw VaultException("WIPE_FAILED")
+      for (f in dbFiles(ctx)) if (f.exists()) {
+        if (!f.delete()) throw VaultException("WIPE_FAILED")
+        wipeStep(f.name)
+      }
       for (dir in listOf(ctx.filesDir, ctx.cacheDir)) {
-        dir.listFiles()?.forEach { if (!it.deleteRecursively()) throw VaultException("WIPE_FAILED") }
+        dir.listFiles()?.forEach {
+          if (!it.deleteRecursively()) throw VaultException("WIPE_FAILED")
+          wipeStep("${dir.name}/${it.name}")
+        }
       }
       val blob = blobFile(ctx)
-      if (blob.exists() && !blob.delete()) throw VaultException("WIPE_FAILED")
+      if (blob.exists()) {
+        if (!blob.delete()) throw VaultException("WIPE_FAILED")
+        wipeStep(blob.name)
+      }
       deleteKekAlias()
+      wipeStep(KEK_ALIAS)
     }
 
     fun deleteKekAlias() {

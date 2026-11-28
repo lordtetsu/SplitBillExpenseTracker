@@ -32,6 +32,10 @@ function openDriver(o: { name: string; encryptionKey: string }): SqlDb {
 /** Opens with the stored key. Never wipes or regenerates a key over an existing DB (HO-0159). */
 export async function openServices(): Promise<DbOpenResult<Services>> {
   const r = await openLedgerDb({ vault: NativeLtVault, openDb: openDriver });
+  if (__DEV__) {
+    // HO-0224: the debug harness reuses this connection instead of racing a second open.
+    require('./debug/persistenceSpike').adoptAppDb(r.ok ? r.value : null);
+  }
   if (!r.ok) {
     return r;
   }

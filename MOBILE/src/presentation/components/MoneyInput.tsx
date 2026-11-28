@@ -21,6 +21,8 @@ interface Props {
   previewTestID?: string;
   error?: string;
   disabled?: boolean;
+  /** Lets a form move focus here when this is the first invalid field. */
+  ref?: React.Ref<React.ComponentRef<typeof TextInput>>;
 }
 
 /** Shell only: parsing and validation belong to domain parseAmount via the view-model (MO-014). */
@@ -37,6 +39,7 @@ export function MoneyInput({
   previewTestID,
   error,
   disabled = false,
+  ref,
 }: Props) {
   const {colors} = useTheme();
   return (
@@ -61,6 +64,7 @@ export function MoneyInput({
           {onCurrencyPress ? <Icon name="arrow_drop_down" color={colors.onSurfaceVariant} /> : null}
         </Pressable>
         <TextInput
+          ref={ref}
           testID={testID}
           value={value}
           onChangeText={onChangeText}

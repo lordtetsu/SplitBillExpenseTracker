@@ -333,3 +333,50 @@ describe('R5 revisions and ST-SET-03 balances', () => {
     });
   });
 });
+
+describe('m007 payment link shape (MO-077, REVIEW-MIGRATION-004-006 R1)', () => {
+  /** Raw insert, bypassing the use case as a v1.3 remote apply could: a copy of `from` with overrides. */
+  async function insertLike(s: Ledger, from: EntityId, over: Record<string, unknown>) {
+    const row: Record<string, unknown> = {
+      ...(await s.db.execute('SELECT * FROM payment_event WHERE id = ?', [from])).rows[0],
+      id: s.ids.newId(),
+      ...over,
+    };
+    const cols = Object.keys(row);
+    await s.db.execute(
+      `INSERT INTO payment_event (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+      cols.map(c => row[c] as never),
+    );
+  }
+
+  it('refuses the 6 bad rows of the probe; valid reversals and corrections still pass', async () => {
+    const s = await setupLedger();
+    const { billId, ids } = await bill(s, ['A', 'B'], 450);
+    const p = ((await pay(s, billId, ids[1], 50)) as { value: { id: EntityId } }).value.id;
+    const cA = { reversalId: s.ids.newId(), correctionId: s.ids.newId() };
+    expect((await correctPayment(s, cA, { eventId: p, amountMinor: 40, overpayConfirmed: false })).ok).toBe(true);
+    const [rA, pA] = [cA.reversalId, cA.correctionId];
+    const none = { reverses_event_id: null, corrects_event_id: null };
+
+    // Second reversal of P (m006) and second correction of P (m007 unique index).
+    await expect(insertLike(s, p, { reverses_event_id: p })).rejects.toThrow(/UNIQUE/);
+    await expect(insertLike(s, pA, { ...none, corrects_event_id: p })).rejects.toThrow(/UNIQUE/);
+    // Reversal with another amount, reversal of a reversal, both links, correction of a reversal.
+    await expect(insertLike(s, pA, { ...none, reverses_event_id: pA, amount_minor: 39 })).rejects.toThrow('PAYMENT_LINK');
+    await expect(insertLike(s, rA, { ...none, reverses_event_id: rA })).rejects.toThrow('PAYMENT_LINK');
+    await expect(insertLike(s, pA, { reverses_event_id: pA, corrects_event_id: pA })).rejects.toThrow('PAYMENT_LINK');
+    await expect(insertLike(s, rA, { ...none, corrects_event_id: rA })).rejects.toThrow('PAYMENT_LINK');
+    // Other shape breaks: a different payee, other money meta, a missing target.
+    await expect(insertLike(s, pA, { ...none, reverses_event_id: pA, payer_person_id: ids[2] })).rejects.toThrow('PAYMENT_LINK');
+    await expect(insertLike(s, pA, { ...none, corrects_event_id: pA, currency: 'EUR' })).rejects.toThrow('PAYMENT_LINK');
+    await expect(insertLike(s, pA, { ...none, reverses_event_id: s.ids.newId() })).rejects.toThrow();
+    expect(await s.count('payment_event')).toBe(3);
+
+    // Valid: reversal of P'_A, then a correction of P'_A with a new amount (through the use case too).
+    const cB = { reversalId: s.ids.newId(), correctionId: s.ids.newId() };
+    expect((await correctPayment(s, cB, { eventId: pA, amountMinor: 30, overpayConfirmed: false })).ok).toBe(true);
+    expect(await s.count('payment_event')).toBe(5);
+    await insertLike(s, cB.correctionId, { ...none, reverses_event_id: cB.correctionId });
+    expect(await s.count('payment_event')).toBe(6);
+  });
+});

@@ -16,10 +16,12 @@ interface FieldProps {
   placeholder?: string;
   keyboardType?: 'default' | 'numbers-and-punctuation';
   autoFocus?: boolean;
+  /** Lets a form move focus here when this is the first invalid field. */
+  ref?: React.Ref<React.ComponentRef<typeof TextInput>>;
 }
 
 /** Labelled text field (COMPONENTS #37) with an announced error line under it. */
-export function TextField({label, value, onChangeText, testID, error, hint, multiline, placeholder, keyboardType, autoFocus}: FieldProps) {
+export function TextField({label, value, onChangeText, testID, error, hint, multiline, placeholder, keyboardType, autoFocus, ref}: FieldProps) {
   const {colors} = useTheme();
   return (
     <View style={styles.wrap}>
@@ -27,6 +29,7 @@ export function TextField({label, value, onChangeText, testID, error, hint, mult
         {label}
       </AppText>
       <TextInput
+        ref={ref}
         testID={testID}
         value={value}
         onChangeText={onChangeText}

@@ -2,9 +2,12 @@
  * MO-010/MO-011/MO-046 on-device evidence harness and QA hooks. DEBUG ONLY (called from index.js
  * under __DEV__; the ltdebug:// intent filter exists only in the debug manifest). The app's own
  * connection is opened by the composition root (MO-054); `fault` acts on it too, because
- * withDbFaults reads the shared dbFaults flags. Harness-only actions need `open` first (a second
- * connection): adb shell am start -d 'ltdebug://db/<action>[?query]'
- *   open        reopen; on failure also logs the native vault code (K1: KEYSTORE_FAILED vs reset codes)
+ * withDbFaults reads the shared dbFaults flags. Harness-only actions need `open` first:
+ * adb shell am start -d 'ltdebug://db/<action>[?query]'
+ *   open        waits for the app's launch open, then reuses the app's connection (HO-0224: a
+ *               second open racing the launch open could fail with DB_OPEN_FAILED). Only when the
+ *               app has no connection does it open its own, and on failure logs the native vault
+ *               code (K1: KEYSTORE_FAILED vs reset codes)
  *   roundtrip   write + read back one of each entity through the repositories (synthetic rows)
  *   counts      row counts per table (HO-0107 d)
  *   bench       10k transaction inserts via insertMany in one unit, then rolled back
@@ -15,6 +18,9 @@
  *               v = supported restores it. Force-stop the app first so no other connection is open.
  *   reload      reload JS in the same process, so the app relaunches (MO-054) while native debug
  *               flags such as unwrap-fault-on survive (a force-stop would clear them)
+ * and 'ltdebug://fault/uow-kill?after=<n>' (MO-070, PER-02/PRV-14): SIGKILL right after the n-th
+ *   SQL statement of the next unit of work (payment, bill confirm, …), or after the n-th delete
+ *   step of Delete all (native wipe; steps logged under tag LtDebug). after=0 disarms.
  * Logs codes, counts and timings only (tag [MO-011]). All rows are synthetic.
  */
 import { open } from '@op-engineering/op-sqlite';
@@ -39,7 +45,7 @@ import {
 } from '../../infrastructure/db/sqlUnitOfWork';
 import NativeLtVault from '../../infrastructure/security/specs/NativeLtVault';
 import { makeVaultLifecycle } from '../../infrastructure/security/vault';
-import { clearDbFaults, dbFaults, withDbFaults } from './dbFaults';
+import { clearDbFaults, dbFaults, ltDebug, uowKill, withDbFaults } from './dbFaults';
 
 const TAG = '[MO-011]';
 const log = (...a: unknown[]) => console.log(TAG, ...a);
@@ -59,9 +65,27 @@ let db: SqlDb | null = null;
 const ids = makeIdGenerator(() => NativeLtVault.randomUuid());
 const clock = { nowMs: () => Date.now() };
 
+// HO-0224: the composition root's connection, set once its launch open settles (null = failed).
+let appDb: SqlDb | null = null;
+let appOpenSettled!: () => void;
+const appOpened = new Promise<void>(r => (appOpenSettled = r));
+/** Called by container.openServices in debug builds only. */
+export function adoptAppDb(d: SqlDb | null) {
+  appDb = d;
+  appOpenSettled();
+}
+
 async function openDb() {
-  db?.close();
+  await appOpened;
+  if (db !== appDb) {
+    db?.close(); // the harness's own connection, never the app's
+  }
   db = null;
+  if (appDb) {
+    db = appDb;
+    log('open', 'OK', 'app connection', 'user_version', await one('PRAGMA user_version'), 'cipher_provider_version', await one('PRAGMA cipher_provider_version'));
+    return;
+  }
   const t0 = Date.now();
   const r = await openLedgerDb({
     vault: NativeLtVault,
@@ -69,7 +93,7 @@ async function openDb() {
   });
   if (r.ok) {
     db = r.value;
-    log('open', 'OK', `${Date.now() - t0}ms`, 'user_version', await one('PRAGMA user_version'));
+    log('open', 'OK', `${Date.now() - t0}ms`, 'user_version', await one('PRAGMA user_version'), 'cipher_provider_version', await one('PRAGMA cipher_provider_version'));
     return;
   }
   // Native code only; the resolved key is discarded unseen.
@@ -209,12 +233,21 @@ async function bench(d: SqlDb) {
 }
 
 async function run(url?: string | null) {
-  const m = url?.match(/^ltdebug:\/\/db\/([\w-]+)(?:\?(.*))?$/);
+  const m = url?.match(/^ltdebug:\/\/(db|fault)\/([\w-]+)(?:\?(.*))?$/);
   if (!m) {
     return;
   }
-  const [, action, query = ''] = m;
+  const [, host, action, query = ''] = m;
   const q = (k: string) => new RegExp(`(?:^|&)${k}=([^&]*)`).exec(query)?.[1];
+  if (host === 'fault') {
+    const n = Number(q('after'));
+    if (action !== 'uow-kill' || !Number.isInteger(n) || n < 0) {
+      return log(action, 'SKIPPED', 'expected uow-kill?after=<n>=0..');
+    }
+    uowKill.after = n;
+    ltDebug().armWipeKill(n);
+    return log('uow-kill', n === 0 ? 'OFF' : `armed after=${n}`);
+  }
   if (action === 'open') {
     return openDb();
   }
