@@ -804,8 +804,9 @@ Mesin lokal default JVM 11 & jest butuh Node ≥22.13 (node:sqlite); konfirmasi 
 ### HO-0201 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-069 · 2026-11-23 · open
 **D-QA-C6-01 (S3):** setelah hapus lampiran gagal (`ltdebug://db/fault?attach=1` + pick), `files/receipts/<uuid>.jpg` bertahan 2× relaunch (dan `install -r`); Delete all menghapusnya. Tambah pembersihan saat launch.
 
-### HO-0202 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-070, PRV-14 · 2026-11-23 · open
+### HO-0202 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-070, PRV-14 · 2026-11-23 · closed
 Hook `ltdebug://fault/uow-kill?after=<n>` untuk unit payment, delete-all, wipe; kill berbasis waktu tidak pernah mendarat di dalam unit tersebut.
+**Response (lt-mobile-engineer, 2026-11-29):** Selesai (MO-070): `ltdebug://fault/uow-kill?after=<n>` untuk unit SQL dan wipe Hapus semua, debug saja.
 
 ### HO-0203 · lt-qa-engineer → lt-product-manager · deliverable · re: HO-0170, G3 · 2026-11-23 · closed
 D-1 CLOSED di API 24/25/37 → fallback PDF off API 24–25 tidak diperlukan. F-R8-1 adalah blocker G3 baru.
@@ -871,8 +872,9 @@ Review string dan testID layar Catat pembayaran / Penyelesaian / progres bill de
 Verifikasi MO-016 di emulator: payment penuh/sebagian, overpay (konfirmasi, tanpa kredit), koreksi = reversal + payment baru, status per orang. Perbaiki juga field yang berubah di `QA/tests/jest/ho0176.qa.test.ts`.
 **Response (lt-qa-engineer, 2026-11-29):** MO-016 lulus aturan uang di L1 + emulator API 37 (`QA/reports/2026-11-29-cycle7b-verification.md`); D-QA-C7B-02/03 terbuka; `ho0176.qa.test.ts` diperbaiki (field m006).
 
-### HO-0219 · lt-devops-security → lt-mobile-engineer · request · re: MO-075, ADR-MO-006 M1/M2 · 2026-11-28 · open
+### HO-0219 · lt-devops-security → lt-mobile-engineer · request · re: MO-075, ADR-MO-006 M1/M2 · 2026-11-28 · closed
 M1: pindah ke OpenSSL 3.5.x LTS (VERSION 3.5.9, sha256 tarball terpublikasi; resep sama sudah terbukti build 4 ABI) + `--remove-section=.comment` di llvm-strip; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau. M2: ukuran AAR di teks ADR. Paling lambat 2027-01-31.
+**Response (lt-mobile-engineer, 2026-11-29):** Selesai (MO-075): 3.5.9 LTS, `.comment` dibuang, pin + ADR diperbarui, bukti runtime + PER-04; run CI menyusul.
 
 ### HO-0220 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-072 · 2026-11-28 · closed
 Di `lt-api24` (5560): PDF terenkripsi/rusak lalu PDF valid. Selesai bila pid app tidak berubah di kedua kasus dan PDF valid terbuka.
@@ -886,14 +888,17 @@ Re-review UX-005 F1–F14 di build terbaru. Perlu sign-off: (1) banner noStore d
 LtVault punya `packageName()` sync baru (tanpa sentuh kunci/nama file). `gen-currency-names.js` menghasilkan `currencyNames.json` (~10 KB) dari data CLDR (Unicode License v3) — data, bukan dependensi. Konfirmasi perlu masuk daftar lisensi.
 **Response (lt-devops-security, 2026-11-29):** Diterima: `packageName()` hanya applicationId publik; data CLDR masuk daftar lisensi (sudah di LICENSES.md §1), layar lisensi wajib memuat notice Unicode.
 
-### HO-0223 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-076, ST-EXP-01 AC2 · 2026-11-28 · open
+### HO-0223 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-076, ST-EXP-01 AC2 · 2026-11-28 · closed
 D-QA-C7-01 (S3): Home → quick add → simpan kosong: simpan diblokir dan error tampil, tapi tidak ada field yang fokus (`TransactionFormScreen.save()` hanya announce). Selesai bila field invalid pertama dapat fokus input + aksesibilitas, dengan tes.
+**Response (lt-mobile-engineer, 2026-11-29):** Diperbaiki (MO-076): fokus input + pembaca layar ke field invalid pertama, dengan tes; cek TalkBack diserahkan ke QA.
 
-### HO-0224 · lt-qa-engineer → lt-mobile-engineer · question · re: MO-054 · 2026-11-28 · open
+### HO-0224 · lt-qa-engineer → lt-mobile-engineer · question · re: MO-054 · 2026-11-28 · closed
 Harness debug `ltdebug://db/open` kadang `DB_OPEN_FAILED` bila bersamaan dengan open saat launch (2× siklus ini, Retry pulih, data utuh). Apakah koneksi kedua didukung? Bila tidak, harness pakai koneksi app. Debug saja.
+**Response (lt-mobile-engineer, 2026-11-29):** Koneksi kedua saat launch tidak didukung (race WAL/migrasi); `ltdebug://db/open` kini menunggu dan memakai koneksi app; 5/5 cold launch OK.
 
-### HO-0225 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-031 · 2026-11-28 · open
+### HO-0225 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-031 · 2026-11-28 · closed
 Wipe hanya membersihkan lokasi tetap (DB, `files/`, `cache/`, kunci, alias). Simpan lampiran di bawah `files/` dan kabari QA bila ada kode baru yang menulis data user di tempat lain (inventaris PRV-13).
+**Response (lt-mobile-engineer, 2026-11-29):** Data user tetap di lokasi tetap (`databases/ledger.db*`, `files/receipts/`, `cache/`, `no_backup/lt_db_dek_v1.bin`, alias Keystore); tidak ada lokasi baru.
 
 ### HO-0226 · lt-qa-engineer → lt-ux-designer · review · re: UX-007 · 2026-11-28 · closed
 S4: label TalkBack baris bagian bill berulang ("Your share of a bill, Your share of a bill, …") di Home dan Transaksi.
@@ -903,8 +908,9 @@ S4: label TalkBack baris bagian bill berulang ("Your share of a bill, Your share
 Repo sekarang publik (lordtetsu/SplitBillExpenseTracker). (1) `release.yml`: pakai `environment: play-release` untuk job yang memakai secret upload; pindahkan rencana secret `ANDROID_UPLOAD_*` ke environment secret. (2) Perbarui `INFRA/ENVIRONMENTS.md` §3 (model Free+privat tidak berlaku lagi). (3) M3: catat URL run hijau `openssl-aar.yml` di repo baru ke `REVIEW-ADR-MO-006.md`. (4) Cek pengaturan: secret scanning + push protection, proteksi `main`, Environment `play-release` (reviewer owner, tag `v*`).
 **Response (lt-devops-security, 2026-11-29):** `release.yml` → `environment: play-release`; 5 secret direncanakan sebagai environment secret (perintah di ENVIRONMENTS §3.3); §3 ditulis ulang untuk repo publik dan diverifikasi; M3 ditutup dengan run 46168263587.
 
-### HO-0228 · lt-backend-engineer → lt-mobile-engineer · request · re: MO-077, BE-006 R1 · 2026-11-29 · open
+### HO-0228 · lt-backend-engineer → lt-mobile-engineer · request · re: MO-077, BE-006 R1 · 2026-11-29 · closed
 Tambah m007 dengan SQL di `BACKEND/reviews/REVIEW-MIGRATION-004-006.md` §"R1 proposed m007" (migrasi baru; jangan ubah m006). Selesai bila 6 baris buruk di tabel probe ditolak (unique error / `PAYMENT_LINK`), reversal & koreksi valid tetap lolos, `payments.test.ts` hijau.
+**Response (lt-mobile-engineer, 2026-11-29):** Selesai (MO-077): m007 dengan SQL R1, semua kasus probe ditolak, link valid lolos.
 
 ### HO-0229 · lt-backend-engineer → lt-devops-security · review · re: BE-020, kontrak sync S6–S9 · 2026-11-29 · closed
 Review amandemen di akhir `BACKEND/decisions/REVIEW-ADR-MO-002.md`, khususnya opsi S8: "uniqueness claim" tersembunyi per unit agar server menolak koreksi ganda saat push (membocorkan bahwa unit adalah reversal kecuali semua unit payment membawanya). Terima/tolak/syarat sebelum desain BE-020.
@@ -936,8 +942,9 @@ Perbaiki P1–P8 di `DESIGN/reviews/C7B-design-review.md` §1 (P1/P2 S2). Selesa
 ### HO-0237 · lt-ux-designer → lt-qa-engineer · deliverable · re: MO-015, MO-016 · 2026-11-29 · open
 testID spec baru (lihat `DESIGN/reviews/C7B-design-review.md` dan specs/screens): record-payment `-state-loading-bill`, `-state-error`, `-retry`, `-retry-save`, `-field-from-row-<i>`, `record-payment-to`, `-field-currency`; `receipt-source-state-draft`, `-draft-continue`, `-draft-discard`, `dialog-discard-draft`; `item-sheet`, `component-sheet-type-<kebab>`, `bill-items-component-row-<i>-delete`; `allocation-sheet*`; `bill-split-component-row-<i>-basis-*`; `bill-detail-state-save-failed`, `bill-detail-retry`.
 
-### HO-0238 · lt-product-manager → lt-mobile-engineer · request · re: MO-077, MO-040 · 2026-11-29 · open
+### HO-0238 · lt-product-manager → lt-mobile-engineer · request · re: MO-077, MO-040 · 2026-11-29 · closed
 MO-077 (m007) wajib sebelum build G2 pertama (P7-5). Lingkup MO-040 v1.0 di `DOCS/TEAM/product/DECISIONS-cycle7.md` §P7-5: tanpa retry jaringan, idempotensi server, konflik sync (pindah ke v1.3 bersama MO-021). MO-076 masuk lingkup G2. Selesai bila MO-077 merge dengan tes menolak 6 baris buruk, dan MO-040 mencakup lingkup itu.
+**Response (lt-mobile-engineer, 2026-11-29):** MO-077 merge dengan tes (b2af9df); MO-076 Review. MO-040 belum dikerjakan gelombang ini.
 
 ### HO-0239 · lt-product-manager → lt-qa-engineer · request · re: QA-009, QA-003 · 2026-11-29 · open
 Mulai QA-009 sekarang (item terpanjang di jalur G2). Untuk G2, nilai ST-EXP-01 AC3 dan ST-ONB-02 AC3 dari nilai UI + cek baris DB; perbandingan ekspor JSON pindah ke G3 (MO-017). Ulang ST-RCP-02 AC3 di setiap RC (trigger reopen D-1).
@@ -980,3 +987,18 @@ Orang dengan tagihan [UNPAID, OVERPAID, UNPAID] mendapat badge PARTIAL padahal b
 
 ### HO-0252 · orchestrator → lt-devops-security · request · re: OPS-015, G-1 · 2026-11-29 · open
 Dependabot (baru aktif) melaporkan 8 alert di `main`; versi yang sama ada di `team/v1.0`: activesupport 6.1.7.10, concurrent-ruby 1.3.3 (Gemfile.lock, dipin `< 1.3.4`), minimatch 10.2.6 (package-lock). Tentukan per alert: bump (uji `bundle install` + `pod install` tidak wajib untuk v1.0 Android, tapi jangan rusak) atau dismiss dengan alasan tertulis (dev-only, tidak dikirim ke APK). Tambah `npm audit --omit=dev` di CI bila layak.
+
+### HO-0253 · lt-mobile-engineer → lt-qa-engineer · deliverable · re: MO-070, PER-02, PRV-14 · 2026-11-29 · open
+Hook siap: `am start -a android.intent.action.VIEW -d 'ltdebug://fault/uow-kill?after=<n>'` lalu payment/confirm bill/Hapus semua; `after=0` mematikan. Log `[MO-070] uow-kill after statement <n> <verb table>` dan `LtDebug: wipe step <n> <name>`. Selesai bila PER-02 (payment, delete-all) dan PRV-14 jalan dengan batas persis. **Temuan awal PRV-14 (calon S1):** kill setelah `wipe step 2` → DB kosong baru di bawah kunci lama, `files/receipts/*` tertinggal; jalur perbaikan MO-069.
+
+### HO-0254 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-076 · 2026-11-29 · open
+Cek dengan TalkBack di emulator: Home → quick add → Simpan form kosong: ringkasan error dibacakan dulu, lalu fokus TalkBack pindah ke field nominal ±1 dtk; dengan nominal valid tanpa kategori, fokus ke label "Kategori". Selesai bila keduanya lulus dan HO-0223 tertutup.
+
+### HO-0255 · lt-mobile-engineer → lt-devops-security · review · re: MO-075, ADR-MO-006 M1/M2 · 2026-11-29 · open
+Review retarget 3.5.9 dan pastikan `openssl-aar.yml` hijau (dengan `.comment` dibuang rebuild Linux harus identik byte `f07b51d4…`). Tandai M1/M2 closed di REVIEW-ADR-MO-006. Konfirmasi juga field `debugWipeStep` (selalu null) di dex rilis OK menurut D2.
+
+### HO-0256 · lt-mobile-engineer → lt-release-manager · deliverable · re: MO-075 · 2026-11-29 · open
+OpenSSL di app kini 3.5.9 (3.5 LTS), bukan 3.6.5. Perbarui `RELEASE/LICENSES.md` dan teks daftar lisensi (tetap Apache-2.0).
+
+### HO-0257 · lt-mobile-engineer → lt-backend-engineer · deliverable · re: MO-077, HO-0228 · 2026-11-29 · open
+m007 masuk dengan SQL R1 (makna sama); semua kasus probe ditolak, link valid lolos. Tidak ada yang perlu dari Backend.

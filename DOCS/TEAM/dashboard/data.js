@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T23:30:10.950Z",
+ "generatedAt": "2026-11-28T23:49:04.815Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -1256,10 +1256,10 @@ window.LT_DATA = {
    "title": "Hook debug kill setelah statement ke-n dalam UoW (payment, delete-all, wipe) untuk PER-02 & PRV-14",
    "owner": "lt-mobile-engineer",
    "depends": [],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "b2af9df: `ltdebug://fault/uow-kill?after=<n>` (unit SQL + langkah wipe, debug saja); tes `dbFaults.test.ts`; perangkat: kill setelah statement 3/4/6, relaunch tanpa sisa; APK rilis tanpa `LtDebug`/`uow-kill`",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-071",
@@ -1304,10 +1304,10 @@ window.LT_DATA = {
    "depends": [
     "MO-044"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "b2af9df: OpenSSL **3.5.9** LTS (gpg VALIDSIG, sha256 resmi), `.comment` dibuang, 2 build identik AAR `f07b51d4…`; runtime `cipher_provider_version` = 3.5.9; DB dari 3.6.5 terbuka utuh; PER-04 release lt-api36 + lowram OK; M2 ukuran AAR −144 KB. Menunggu `openssl-aar.yml` hijau + review DevOps",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-076",
@@ -1316,8 +1316,8 @@ window.LT_DATA = {
    "depends": [
     "MO-014"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Review",
+   "evidence": "b2af9df: fokus input + pembaca layar ke field invalid pertama, timer dibersihkan saat unmount; tes `expense.test.tsx` (gagal bila cleanup dihapus); release lt-api36 amount `focused=true`. TalkBack belum dicek di perangkat → QA",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1328,10 +1328,10 @@ window.LT_DATA = {
    "depends": [
     "MO-016"
    ],
-   "status": "Todo",
-   "evidence": "**Wajib sebelum build G2 pertama** (PM P7-5)",
+   "status": "Review",
+   "evidence": "b2af9df: m007 `payment_link_shape` (unique index satu koreksi + trigger `PAYMENT_LINK`); tes 6 baris probe + kasus tambahan, gagal tanpa m007; diterapkan di DB perangkat (`user_version 7`)",
    "section": "F2 — Local-first core",
-   "ready": true
+   "ready": false
   },
   {
    "id": "MO-078",
@@ -4140,9 +4140,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-070, PRV-14",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Hook `ltdebug://fault/uow-kill?after=<n>` untuk unit payment, delete-all, wipe; kill berbasis waktu tidak pernah mendarat di dalam unit tersebut.",
-   "response": ""
+   "response": "Selesai (MO-070): `ltdebug://fault/uow-kill?after=<n>` untuk unit SQL dan wipe Hapus semua, debug saja."
   },
   {
    "id": "HO-0203",
@@ -4327,9 +4327,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-075, ADR-MO-006 M1/M2",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "M1: pindah ke OpenSSL 3.5.x LTS (VERSION 3.5.9, sha256 tarball terpublikasi; resep sama sudah terbukti build 4 ABI) + `--remove-section=.comment` di llvm-strip; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau. M2: ukuran AAR di teks ADR. Paling lambat 2027-01-31.",
-   "response": ""
+   "response": "Selesai (MO-075): 3.5.9 LTS, `.comment` dibuang, pin + ADR diperbarui, bukti runtime + PER-04; run CI menyusul."
   },
   {
    "id": "HO-0220",
@@ -4371,9 +4371,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-076, ST-EXP-01 AC2",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "D-QA-C7-01 (S3): Home → quick add → simpan kosong: simpan diblokir dan error tampil, tapi tidak ada field yang fokus (`TransactionFormScreen.save()` hanya announce). Selesai bila field invalid pertama dapat fokus input + aksesibilitas, dengan tes.",
-   "response": ""
+   "response": "Diperbaiki (MO-076): fokus input + pembaca layar ke field invalid pertama, dengan tes; cek TalkBack diserahkan ke QA."
   },
   {
    "id": "HO-0224",
@@ -4382,9 +4382,9 @@ window.LT_DATA = {
    "type": "question",
    "re": "MO-054",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "Harness debug `ltdebug://db/open` kadang `DB_OPEN_FAILED` bila bersamaan dengan open saat launch (2× siklus ini, Retry pulih, data utuh). Apakah koneksi kedua didukung? Bila tidak, harness pakai koneksi app. Debug saja.",
-   "response": ""
+   "response": "Koneksi kedua saat launch tidak didukung (race WAL/migrasi); `ltdebug://db/open` kini menunggu dan memakai koneksi app; 5/5 cold launch OK."
   },
   {
    "id": "HO-0225",
@@ -4393,9 +4393,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-031",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "Wipe hanya membersihkan lokasi tetap (DB, `files/`, `cache/`, kunci, alias). Simpan lampiran di bawah `files/` dan kabari QA bila ada kode baru yang menulis data user di tempat lain (inventaris PRV-13).",
-   "response": ""
+   "response": "Data user tetap di lokasi tetap (`databases/ledger.db*`, `files/receipts/`, `cache/`, `no_backup/lt_db_dek_v1.bin`, alias Keystore); tidak ada lokasi baru."
   },
   {
    "id": "HO-0226",
@@ -4426,9 +4426,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-077, BE-006 R1",
    "date": "2026-11-29",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambah m007 dengan SQL di `BACKEND/reviews/REVIEW-MIGRATION-004-006.md` §\"R1 proposed m007\" (migrasi baru; jangan ubah m006). Selesai bila 6 baris buruk di tabel probe ditolak (unique error / `PAYMENT_LINK`), reversal & koreksi valid tetap lolos, `payments.test.ts` hijau.",
-   "response": ""
+   "response": "Selesai (MO-077): m007 dengan SQL R1, semua kasus probe ditolak, link valid lolos."
   },
   {
    "id": "HO-0229",
@@ -4536,9 +4536,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-077, MO-040",
    "date": "2026-11-29",
-   "status": "open",
+   "status": "closed",
    "ask": "MO-077 (m007) wajib sebelum build G2 pertama (P7-5). Lingkup MO-040 v1.0 di `DOCS/TEAM/product/DECISIONS-cycle7.md` §P7-5: tanpa retry jaringan, idempotensi server, konflik sync (pindah ke v1.3 bersama MO-021). MO-076 masuk lingkup G2. Selesai bila MO-077 merge dengan tes menolak 6 baris buruk, dan MO-040 mencakup lingkup itu.",
-   "response": ""
+   "response": "MO-077 merge dengan tes (b2af9df); MO-076 Review. MO-040 belum dikerjakan gelombang ini."
   },
   {
    "id": "HO-0239",
@@ -4692,6 +4692,61 @@ window.LT_DATA = {
    "date": "2026-11-29",
    "status": "open",
    "ask": "Dependabot (baru aktif) melaporkan 8 alert di `main`; versi yang sama ada di `team/v1.0`: activesupport 6.1.7.10, concurrent-ruby 1.3.3 (Gemfile.lock, dipin `< 1.3.4`), minimatch 10.2.6 (package-lock). Tentukan per alert: bump (uji `bundle install` + `pod install` tidak wajib untuk v1.0 Android, tapi jangan rusak) atau dismiss dengan alasan tertulis (dev-only, tidak dikirim ke APK). Tambah `npm audit --omit=dev` di CI bila layak.",
+   "response": ""
+  },
+  {
+   "id": "HO-0253",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "deliverable",
+   "re": "MO-070, PER-02, PRV-14",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Hook siap: `am start -a android.intent.action.VIEW -d 'ltdebug://fault/uow-kill?after=<n>'` lalu payment/confirm bill/Hapus semua; `after=0` mematikan. Log `[MO-070] uow-kill after statement <n> <verb table>` dan `LtDebug: wipe step <n> <name>`. Selesai bila PER-02 (payment, delete-all) dan PRV-14 jalan dengan batas persis. **Temuan awal PRV-14 (calon S1):** kill setelah `wipe step 2` → DB kosong baru di bawah kunci lama, `files/receipts/*` tertinggal; jalur perbaikan MO-069.",
+   "response": ""
+  },
+  {
+   "id": "HO-0254",
+   "from": "lt-mobile-engineer",
+   "to": "lt-qa-engineer",
+   "type": "request",
+   "re": "MO-076",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Cek dengan TalkBack di emulator: Home → quick add → Simpan form kosong: ringkasan error dibacakan dulu, lalu fokus TalkBack pindah ke field nominal ±1 dtk; dengan nominal valid tanpa kategori, fokus ke label \"Kategori\". Selesai bila keduanya lulus dan HO-0223 tertutup.",
+   "response": ""
+  },
+  {
+   "id": "HO-0255",
+   "from": "lt-mobile-engineer",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "MO-075, ADR-MO-006 M1/M2",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Review retarget 3.5.9 dan pastikan `openssl-aar.yml` hijau (dengan `.comment` dibuang rebuild Linux harus identik byte `f07b51d4…`). Tandai M1/M2 closed di REVIEW-ADR-MO-006. Konfirmasi juga field `debugWipeStep` (selalu null) di dex rilis OK menurut D2.",
+   "response": ""
+  },
+  {
+   "id": "HO-0256",
+   "from": "lt-mobile-engineer",
+   "to": "lt-release-manager",
+   "type": "deliverable",
+   "re": "MO-075",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "OpenSSL di app kini 3.5.9 (3.5 LTS), bukan 3.6.5. Perbarui `RELEASE/LICENSES.md` dan teks daftar lisensi (tetap Apache-2.0).",
+   "response": ""
+  },
+  {
+   "id": "HO-0257",
+   "from": "lt-mobile-engineer",
+   "to": "lt-backend-engineer",
+   "type": "deliverable",
+   "re": "MO-077, HO-0228",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "m007 masuk dengan SQL R1 (makna sama); semua kasus probe ditolak, link valid lolos. Tidak ada yang perlu dari Backend.",
    "response": ""
   }
  ],
@@ -6395,6 +6450,16 @@ window.LT_DATA = {
    "rationale": "memisahkan verifikasi uang dari perbaikan tampilan tanpa melonggarkan gate",
    "status": "accepted",
    "doc": "`DOCS/TEAM/TASK_BOARD.md`"
+  },
+  {
+   "id": "DEC-T-171",
+   "date": "2026-11-29",
+   "agent": "lt-mobile-engineer",
+   "klass": "one-way",
+   "decision": "OpenSSL pindah ke 3.5 LTS (3.5.9) dengan `.comment` dibuang; m007 migrasi forward-only (m006 tidak diubah); hook kill debug lewat modul native yang hanya ada di `src/debug` (R8 membuangnya dari rilis); harness memakai koneksi DB app.",
+   "rationale": "REVIEW-ADR-MO-006 M1; REVIEW-MIGRATION-004-006 R1; hindari race dua open saat launch",
+   "status": "accepted",
+   "doc": "`MOBILE/decisions/ADR-MO-006-own-openssl-aar.md`"
   }
  ],
  "worklog": [
@@ -6543,7 +6608,8 @@ window.LT_DATA = {
     "PM selesai: 4 handoff dijawab, PM-004 Review (draf listing en/id), PM-006 baru, owner gate HUM-026 (listing: review id, email publik, \"Tanpa iklan\"); urutan G2 ditetapkan (QA-009 jalur kritis); MO-077 wajib sebelum build G2; HO-0238, HO-0239, HO-0240, HO-0241, HO-0242, HO-0243.",
     "DevOps selesai: OPS-013/OPS-007 Done, OPS-009 Blocked (main belum di-merge), OPS-014 baru; release.yml → environment `play-release`; G-1..G-4 diterapkan orkestrator. Release selesai: v1.0.0 tidak bisa staged rollout (100% negara peluncuran), nama Play en/id ditetapkan, ROLLBACK.md, REL-008/009 Blocked; owner gate HUM-027 (ganti nama app di Console); HO-0244, HO-0245, HO-0246, HO-0247, HO-0248. HO silang DevOps↔Release soal secret repository sudah saling terpenuhi (tidak dibuat).",
     "QA gelombang B selesai: MO-016 Done (uang lulus L1 + API 37, property 300 langkah), MO-072 Done (PDF API 24), PER-07 langkah 5 PASS; cacat baru D-QA-C7B-01 → MO-081, D-QA-C7B-02/03 → MO-078 (wajib G2); QA-019 Blocked (host sibuk); QA-021 baru; HO-0249, HO-0250, HO-0251.",
-    "Dependabot aktif → 8 alert (2 high) di tooling Ruby/iOS + minimatch; → OPS-015, HO-0252."
+    "Dependabot aktif → 8 alert (2 high) di tooling Ruby/iOS + minimatch; → OPS-015, HO-0252.",
+    "Mobile gelombang B selesai (b2af9df): MO-076/070/075/077 Review dengan bukti; OpenSSL runtime 3.5.9; temuan calon S1 PRV-14 (kill di tengah wipe → lampiran tertinggal) → MO-069 + QA; HO-0253, HO-0254, HO-0255, HO-0256, HO-0257. Gate ulang orkestrator: lint/tsc/jest 294/i18n/gradle (JDK 17) lulus."
    ]
   }
  ]
