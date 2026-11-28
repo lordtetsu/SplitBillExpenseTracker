@@ -157,3 +157,18 @@ Batch 2 questions (max 2):
 2. **Groceries vs shopping.** "Kebutuhan dapur" / "Belanja" OK, or "Belanja harian" / "Belanja"? Recommended: "Kebutuhan dapur", so the two never start with the same word.
 
 **Owner approval (batch 2):** 2026-11-23 — "setuju batch 2 + ikut rekomendasi": all 35 rows OK as proposed; Q1 "Minggu"; Q2 "Kebutuhan dapur" / "Belanja".
+
+## 8. Batch 3 (pending owner)
+
+Added 2026-11-29 (cycle 7 wave B, HO-0209/HO-0217, MICROCOPY rev 8). **8 new id strings** with no owner review yet. They use the §1 glossary. Approve them all at once, or mark the rows to change in the "Owner" column. Keys and en are fixed (additive only). Only the id text can change. None is LEGAL.
+
+| # | Key | en | Proposed id | Note | Owner (OK / change) |
+|---|---|---|---|---|---|
+| 1 | `bill.item.error.nameRequired` | Enter an item name | Masukkan nama item |  | |
+| 2 | `bill.split.error.shares` | Enter a whole number from 0 to {max} | Masukkan bilangan bulat 0 sampai {max} | Same pattern as `bill.item.error.qty` | |
+| 3 | `bill.paidBy` | Paid by {name} | Dibayar oleh {name} | `bill.share.text.total` uses the shorter "dibayar {payer}" inside brackets. Here it stands alone, so it reads better with "oleh" | |
+| 4 | `bill.delete.failed` | Couldn't delete the bill. Nothing was changed. Try again. | Tagihan gagal dihapus. Tidak ada yang berubah. Coba lagi. |  | |
+| 5 | `payment.error.fromRequired` | Choose who the payment is from | Pilih dari siapa pembayaran ini | Field label `payment.field.from` = "Dari" | |
+| 6 | `a11y.payment.fromTo` | {from} to {to} | {from} kepada {to} | Spoken only (TalkBack). "kepada" matches `payment.field.to` | |
+| 7 | `dialog.discardDraft.title` | Discard this draft? | Buang draf ini? | Matches `state.draft.discard` "Buang draf" | |
+| 8 | `dialog.discardDraft.body` | Everything entered for this unsaved bill is deleted from this phone. This can't be undone. | Semua isian tagihan yang belum disimpan ini dihapus dari ponsel ini. Tindakan ini tidak bisa dibatalkan. | "Tindakan ini tidak bisa dibatalkan" as in `bill.delete.body` | |

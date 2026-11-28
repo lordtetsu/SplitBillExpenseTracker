@@ -33,6 +33,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | HUM-022 | (Opsional) ajukan issue upstream op-sqlite soal `load_extension` dengan draft di `INFRA/security/REVIEW-cycle5.md` §2.4 | owner | — | Todo | |
 | HUM-023 | Setujui batch 2 string id (35 string + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 | owner | UX-006 | Done | Owner 2026-11-23: "setuju batch 2 + ikut rekomendasi" — 35 string id + kategori bawaan disetujui; Q1 "Minggu", Q2 "Kebutuhan dapur"/"Belanja" (sesuai MICROCOPY rev 7, tanpa perubahan string) |
 | HUM-024 | Tambah pertanyaan check-in C1–C4 secara manual ke Google Form closed test yang sudah live (setelah Q8, semua opsional, teks persis `SUPPORT/CLOSED_TEST_PLAYBOOK.md` §3.1). **Jangan jalankan ulang script** (membuat form + link baru) | owner | HUM-014 | Todo | Sebelum closed test D8 (~Apr 2027) |
+| HUM-025 | Setujui 8 string id baru batch 3 (`DESIGN/specs/HUM-006-id-review.md` §8) | owner | UX-006 | Todo | |
 
 ## F0 — Align
 
@@ -89,7 +90,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-013 | Guest onboarding & preferences | lt-mobile-engineer | MO-005, MO-010 | Review | 470212d: preferensi bahasa/format/zona waktu/awal minggu (m005) + dialog ganti mata uang |
 | MO-014 | Expense/income + dashboard + laporan | lt-mobile-engineer | MO-011, MO-012, MO-013 | Review | 470212d: use case + layar Home/Transaksi/Form/Periode di repository nyata; bukti emulator (buat/ubah/hapus, bertahan setelah force-stop, total benar); jest 247; QA verifikasi AC (HO-0198) |
 | MO-015 | Bill split manual (semua metode FR-023) | lt-mobile-engineer | MO-012, MO-014 | Done | QA c7 (`QA/reports/2026-11-23-cycle7-verification.md` §2): perangkat 16.923/24.539/24.538 = 66.000; `QA/tests/jest/mo015.qa.test.ts` 4/4; VC-09 kill saat confirm 20/20 (D1) |
-| MO-016 | Settlement ledger (reversal, OVERPAID) | lt-mobile-engineer | MO-015 | Review | 6620fc8: payment penuh/sebagian, overpay konfirmasi tanpa kredit, koreksi = reversal + payment satu UoW, status UNPAID/PARTIAL/PAID/OVERPAID, m006; jest GV-06, GV-17..21, VC-06, A19, A20. Menunggu QA + review BE m006 |
+| MO-016 | Settlement ledger (reversal, OVERPAID) | lt-mobile-engineer | MO-015 | Review | 6620fc8 (sebelum rewrite); UX `DESIGN/reviews/C7B-design-review.md` §1: change required (2 S2, 6 S3) → MO-078; menunggu verifikasi QA |
 | MO-040 | Verifikasi domain & persistence | lt-mobile-engineer | MO-014, MO-015, MO-016, QA-002 | Todo | |
 | QA-003 | Acceptance G2 (offline, force-close) | lt-qa-engineer | MO-040 | In progress | |
 | MO-003a | ESLint `no-restricted-imports` untuk aturan layer | lt-mobile-engineer | MO-011 | Todo | |
@@ -117,8 +118,8 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-059 | Migrasi 004: `payment_event.occurred_on/occurred_tz` (F1) + `allocation_input` bertipe & guard hitung-ulang saat simpan, tolak null (F2); E1/E2 enqueue — sebelum freeze v1.0 | lt-mobile-engineer | MO-011 | Review | 470212d: m004 (F1 trigger + backfill UTC; F2 `checkAllocation` + guard; E1/E2), 13/13 tes; re-check BE (HO-0196) |
 | MO-057 | Implementasi layar `DB_SCHEMA_TOO_NEW` (setelah desain UX-011) | lt-mobile-engineer | UX-011, MO-054 | Done | 6d4f9ae, 850d018: layar DbSchemaTooNew (market:// → https → banner noStore), `packageName()` runtime; emulator 5558: hanya hook `db-schema-too-new-*`, sha256 DB tak berubah |
 | MO-058 | Tambah ikon `hourglass_empty`, `file_download_off` ke subset font | lt-mobile-engineer | — | Todo | |
-| MO-060 | Aturan teks besar UX-005: app bar (L1), tab `nav.tab.*` + ikon saja ≥1.3 (L2), ListRow bertumpuk (L3), ConfirmDialog scroll (L4), `app.shortName` | lt-mobile-engineer | UX-005 | Review | a5855a3: L1–L4, `layout.largeTextScale` 1.3, tab ikon saja di 2.0; `largeText.test.tsx`; screenshot 360dp 1.0/2.0. Menunggu sign-off UX |
-| MO-061 | Polesan S3 UX-005 (F8–F14) + F6/F7 (baris preferensi bisa ditekan, picker mata uang nama+kode 56dp) | lt-mobile-engineer | UX-005 | Review | a5855a3: F6–F14 (kecuali F15), picker mata uang nama+kode+simbol CLDR, ≥56dp. Menunggu sign-off UX |
+| MO-060 | Aturan teks besar UX-005: app bar (L1), tab `nav.tab.*` + ikon saja ≥1.3 (L2), ListRow bertumpuk (L3), ConfirmDialog scroll (L4), `app.shortName` | lt-mobile-engineer | UX-005 | Done | a5855a3; UX re-review `DESIGN/reviews/C7B-design-review.md` §3 PASS (F1–F14, F16; review dari kode — layout 200% tetap dicek QA di perangkat) |
+| MO-061 | Polesan S3 UX-005 (F8–F14) + F6/F7 (baris preferensi bisa ditekan, picker mata uang nama+kode 56dp) | lt-mobile-engineer | UX-005 | Done | a5855a3; UX re-review `DESIGN/reviews/C7B-design-review.md` §3 PASS; tindak lanjut S4 (margin chip, fallback nama mata uang) → MO-080 |
 | MO-064 | Seed kategori bawaan saat onboarding selesai (`default_key`, label via key) | lt-mobile-engineer | UX key `category.default.*` | Done | 6d4f9ae, a5855a3: 13 kategori bawaan di-seed di unit Finish (idempoten), "other" terakhir, string rev 7 terpasang; tes transactions/launch/i18n |
 | MO-065 | Layar Settings → Kategori: tambah, ubah nama, arsip, pulihkan | lt-mobile-engineer | MO-014 | Todo | |
 | MO-066 | ADR + date picker native untuk form transaksi, filter, periode kustom | lt-mobile-engineer | — | Todo | |
@@ -130,6 +131,9 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | MO-075 | **M1 ADR-MO-006:** pindah AAR ke OpenSSL **3.5.x LTS** + `llvm-strip --remove-section=.comment`; bukti `cipher_provider_version` + PER-04; `openssl-aar.yml` hijau (sebelum G6, paling lambat 2027-01-31) | lt-mobile-engineer | MO-044 | Todo | |
 | MO-076 | D-QA-C7-01 (S3): simpan form transaksi kosong → fokus input + aksesibilitas ke field invalid pertama, dengan tes | lt-mobile-engineer | MO-014 | Todo | |
 | MO-077 | Migrasi m007: unique index `payment_event_one_correction` + trigger `payment_event_link_shape` (`PAYMENT_LINK`) untuk bentuk reversal/koreksi, dengan tes (BE R1) | lt-mobile-engineer | MO-016 | Todo | Sebelum freeze v1.0 bila bisa; wajib sebelum remote apply v1.3 |
+| MO-078 | Perbaikan UX MO-016 P1–P8 (C7B §1): nominal ganda di Settlements (S2), error dari-siapa `payment.error.fromRequired` (S2), `bill.paidBy`, ScreenFrame close, InfoBanner info, a11y riwayat, `bill.delete.failed` | lt-mobile-engineer | MO-016 | Todo | |
+| MO-079 | Perbaikan UX MO-015 (C7B §2): konfirmasi `dialog.discardDraft` sebelum buang draf (S2), testID `other-fee`, key error item/shares, nama via `formatList` | lt-mobile-engineer | MO-015 | Todo | |
+| MO-080 | UX kecil (C7B §3–4): `marginEnd` chip ScreenFrame, nama mata uang id fallback ke en, tanpa subtitle bill share tanpa merchant (label TalkBack ganda) | lt-mobile-engineer | MO-061 | Todo | |
 
 ## F3 — Bill & receipt
 

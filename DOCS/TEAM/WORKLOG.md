@@ -117,3 +117,4 @@ Satu entri per siklus orkestrator.
 - **Siklus 7 gelombang B/C (2026-11-29):** B = Mobile, QA, Backend, UX; C = DevOps, PM, Release, Analytics (8 agent paralel, area tulis terpisah). Backend selesai: BE-006 Done, MO-077 baru (m007), kontrak sync S6–S9; HO-0228, HO-0229.
 - **Owner (2026-11-29):** HUM-002 Done (DEC-T-160); REL-003/REL-005 tidak lagi menunggu verifikasi akun; nama app Console "Expense Tracker" vs "Split Bill" → HO-0230.
 - Analytics selesai: AN-001 Done, AN-002 maju (playbook rev 2, FAQ rev 3), AN-003 Blocked (REL-005); owner gate baru HUM-024 (tambah C1–C4 ke form live); HO-0231, HO-0232, HO-0233.
+- UX selesai: MO-060/061 Done (re-review PASS dari kode), MO-016 butuh perubahan → MO-078, MO-015 → MO-079, kecil → MO-080; MICROCOPY rev 8 (+8 key, i18n diregen 538 key); owner gate baru HUM-025 (8 string id batch 3); HO-0234, HO-0235, HO-0236, HO-0237. Catatan: screenshot scratchpad s01–s07 sudah hilang, review berbasis kode.

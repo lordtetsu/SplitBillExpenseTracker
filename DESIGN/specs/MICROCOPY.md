@@ -5,8 +5,9 @@
 | Task | UX-006 (HO-0016, HO-0025) |
 | Owner | lt-ux-designer |
 | Consumers | lt-mobile-engineer (MO-005 resources `en.json` / `id.json`), lt-qa-engineer (string checks, e.g. A1 `onboarding.localOnly.body`), lt-release-manager (store/privacy wording must agree) |
-| Status | v1.0 draft rev 7, 2026-11-23 (cycle 6 wave B: HO-0197; additive only, see "Changes in rev 7"); rev 6 2026-11-23 (cycle 6: UX-011, UX-005/HO-0184; additive only); rev 5 2026-11-23 (HUM-006 native id first pass, [HUM-006-id-review.md](HUM-006-id-review.md): 19 id strings changed, en and keys untouched, pending owner approval; rev 4 cycle 5 wave A: HO-0132, HO-0134; rev 3 cycle 4 wave B: HO-0106, HO-0118; rev 2 cycle 3: UX-008, UX-010, HO-0075, HO-0082). Indonesian needs native review (HUM-006). **LEGAL** rows were reviewed by lt-devops-security (`INFRA/security/REVIEW-copy-and-faq.md` §A) and lt-release-manager (`RELEASE/reviews/MICROCOPY-legal.md`); their changes are applied below. Money rules follow `DOCS/TEAM/product/MONEY_RULES.md` (B1–B8 decided). |
+| Status | v1.0 draft rev 8, 2026-11-29 (cycle 7 wave B: HO-0209, HO-0217, HO-0221, HO-0226; additive only, see "Changes in rev 8"); rev 7 2026-11-23 (cycle 6 wave B: HO-0197; additive only); rev 6 2026-11-23 (cycle 6: UX-011, UX-005/HO-0184; additive only); rev 5 2026-11-23 (HUM-006 native id first pass, [HUM-006-id-review.md](HUM-006-id-review.md): 19 id strings changed, en and keys untouched, pending owner approval; rev 4 cycle 5 wave A: HO-0132, HO-0134; rev 3 cycle 4 wave B: HO-0106, HO-0118; rev 2 cycle 3: UX-008, UX-010, HO-0075, HO-0082). Indonesian needs native review (HUM-006). **LEGAL** rows were reviewed by lt-devops-security (`INFRA/security/REVIEW-copy-and-faq.md` §A) and lt-release-manager (`RELEASE/reviews/MICROCOPY-legal.md`); their changes are applied below. Money rules follow `DOCS/TEAM/product/MONEY_RULES.md` (B1–B8 decided). |
 | Key changes in rev 2 | Renamed: `txn.error.amountTooLarge` → `money.error.tooLarge` (PM G-2 name, stories DoD-5). Removed (meaning changed, never shipped): `bill.adjust.assignTo`, `bill.adjust.toPayer`, `receipt.shared.multiple`. Placeholder changed: `bill.split.roundingNote` `{amount}`,`{name}` → `{names}`. New keys are marked *(new)* in the Context column. |
+| Changes in rev 8 (cycle 7 wave B, HO-0209/HO-0217) | **Additive only: no key renamed or removed, no existing en/id text or placeholder changed.** **Added (8):** `bill.item.error.nameRequired`, `bill.split.error.shares`, `bill.paidBy`, `bill.delete.failed`, `payment.error.fromRequired`, `a11y.payment.fromTo`, `dialog.discardDraft.title`, `dialog.discardDraft.body`. **Context only (text unchanged):** `bill.component.percentHint` is also the out-of-range error for a person's percent in the allocation sheet; `bill.adjust.onePerson` is also the "one person" basis label for a tax/fee/discount row in the Split step; `state.draft.discard` now opens `dialog.discardDraft.*` (was `dialog.discard.*`, whose "on this screen" wording does not fit a multi-step draft); `dataDelete.step2.title` is also the caption under the disabled confirm (UX-005 F14). None is LEGAL. id is a first draft, queued for the owner in [HUM-006-id-review.md](HUM-006-id-review.md) §8. |
 | Changes in rev 7 (cycle 6 wave B, HO-0197) | **Additive only: no key renamed or removed, no existing en/id text or placeholder changed.** **Added (22):** date range labels `common.dateFrom`, `common.dateTo`, `common.dateRange.order` (filter and custom period); `prefs.language.device`; default categories (permanent `default_key` list in [screens/transaction-form.md](screens/transaction-form.md) §Default categories) expense `category.default.food`, `.groceries`, `.transport`, `.utilities`, `.shopping`, `.entertainment`, `.health`, `.education`, `.other`, income `category.default.salary`, `.gift`, `.refund` (income "Other" reuses `category.default.other`); period chips `report.period.week`, `report.period.month`, `report.period.custom`; category percent `report.byCategory.percent`, `report.byCategory.percentLessThanOne`, `a11y.report.categoryRow`. None is LEGAL. id is a first draft, queued for the owner in [HUM-006-id-review.md](HUM-006-id-review.md) §7. |
 | Changes in rev 3 (cycle 4, HO-0106/HO-0118) | No key renamed or removed. Added `list.pair`, `list.middle`, `list.end`. Text changed: `settings.developer` "lordtetsu" → "LordTetsu" (HUM-018). Context only: `bill.split.negativeTotal` trace → ST-SPL-03 AC6; `bill.split.roundingNote` / `roundingExtra` use signed `remainderMinor[i]` > 0. testID renamed (spec, not a key): `receipt-source-camera-unavailable` → `receipt-source-state-camera-unavailable`. |
 | Changes in rev 6 (cycle 6, UX-011 / UX-005) | **Additive only: no key renamed or removed, no existing en/id text or placeholder changed.** **Added (13):** `app.shortName` (root app-bar title, COMPONENTS §L1); tab labels `nav.tab.home`, `nav.tab.transactions`, `nav.tab.splitBill`, `nav.tab.settlements`, `nav.tab.settings` (≤10 characters, COMPONENTS §L2; `nav.*` stay as screen titles); DB newer than app `state.dbTooNew.title`, `.body`, `.keep`, `.ref`, `.update`, `.noStore`, `a11y.state.dbTooNew.update` (onboarding §6). Usage change, not a key change: the root app bar shows `app.shortName` instead of `app.name`. **LEGAL-adjacent** (data-loss wording, needs DevOps-Sec + Release review): `state.dbTooNew.body`, `state.dbTooNew.keep`. id is a first draft for HUM-006. |
@@ -79,10 +80,12 @@
 | `state.offline.share` | The app you share to may need a connection to send it. | Aplikasi tujuan berbagi mungkin perlu koneksi untuk mengirimnya. | Caption under share/export actions |
 | `state.draft.restored` | Your unsaved bill is still here. Continue where you left off? | Tagihan yang belum disimpan masih ada. Lanjutkan dari terakhir kali? | Draft-preserved banner (Home, Split bill entry). |
 | `state.draft.continue` | Continue draft | Lanjutkan draf | |
-| `state.draft.discard` | Discard draft | Buang draf | Opens `dialog.discard.*` |
+| `state.draft.discard` | Discard draft | Buang draf | Opens `dialog.discardDraft.*` (rev 8) |
 | `state.draft.savedHint` | Draft saved on this phone | Draf tersimpan di ponsel ini | Caption under stepper after autosave |
 | `dialog.discard.title` | Discard changes? | Buang perubahan? | Leaving a form with edits |
 | `dialog.discard.body` | Your changes on this screen will be lost. | Perubahan di layar ini akan hilang. | |
+| `dialog.discardDraft.title` | Discard this draft? | Buang draf ini? | *(new rev 8)* Confirm for `state.draft.discard` (HO-0209). Destructive; confirm label `state.draft.discard`, cancel `common.cancel`. testID `dialog-discard-draft`. |
+| `dialog.discardDraft.body` | Everything entered for this unsaved bill is deleted from this phone. This can't be undone. | Semua isian tagihan yang belum disimpan ini dihapus dari ponsel ini. Tindakan ini tidak bisa dibatalkan. | *(new rev 8)* |
 | `state.dbKeyMissing.title` | Your records can't be opened on this phone | Catatan Anda tidak bisa dibuka di ponsel ini | DB file present but Keystore key missing (privacy review row 8). Not dismissible. |
 | `state.dbKeyMissing.body` | This can happen after moving to a new phone, restoring a backup, or a security change on this phone. The key that unlocks your records is no longer available, so they can't be recovered here. You can start fresh. | Ini bisa terjadi setelah pindah ke ponsel baru, memulihkan cadangan, atau ada perubahan keamanan di ponsel ini. Kunci untuk membuka catatan Anda sudah tidak tersedia, jadi catatan tidak bisa dipulihkan di sini. Anda bisa memulai dari awal. | **LEGAL-adjacent**. DevOps-Sec verbatim rewrite (HO-0082). |
 | `state.dbKeyMissing.reset` | Reset app data | Reset data aplikasi | *(text changed rev 4, was "Start fresh")* Destructive, shown only after one failed `common.retry` on this screen (HO-0134, K1). Goes to the `dataDelete` confirm flow (step 1 uses `dataDelete.step1.bodyNoExport`), then onboarding. |
@@ -301,6 +304,7 @@
 | `bill.item.name` | Item name | Nama item | |
 | `bill.item.qty` | Quantity | Jumlah | Whole number 1–999 (MONEY_RULES M7). Weighed items: qty 1 with the line total. |
 | `bill.item.error.qty` | Enter a whole number from 1 to {max} | Masukkan bilangan bulat 1 sampai {max} | *(new)* M7, `{max}` = 999 |
+| `bill.item.error.nameRequired` | Enter an item name | Masukkan nama item | *(new rev 8)* Item sheet, empty name after trim (HO-0209). Replaces the reuse of `bill.people.error.nameRequired`. |
 | `bill.item.unitPrice` | Price each | Harga satuan | |
 | `bill.item.total` | Item total | Total item | |
 | `bill.item.discount` | Item discount | Diskon item | |
@@ -316,7 +320,7 @@
 | `bill.component.add` | Add tax, discount or fee | Tambah pajak, diskon, atau biaya | |
 | `bill.component.inputPercent` | Percent | Persen | Segmented Amount / Percent for tax and service charge (MONEY_RULES B4). Amount is first and is the default; OCR always prefills Amount. |
 | `bill.component.inputAmount` | Amount | Nominal | |
-| `bill.component.percentHint` | Up to 2 decimals, 0 to 100 | Maksimal 2 desimal, 0 sampai 100 | *(new)* Helper under the % field (B4/B5). A third decimal is rejected with this text as the error. |
+| `bill.component.percentHint` | Up to 2 decimals, 0 to 100 | Maksimal 2 desimal, 0 sampai 100 | *(new)* Helper under the % field (B4/B5). A third decimal is rejected with this text as the error. Rev 8: also the error for a person's percent outside 0–100 or with 3+ decimals in the allocation sheet (same rule, B5). |
 | `bill.component.amountWins` | The amount printed on the receipt is used. | Nominal yang tercetak di struk yang dipakai. | *(new)* Caption in Amount mode on an OCR draft (B4) |
 | `bill.component.basis` | Apply percent to | Persen dihitung dari | Shown in Percent mode only (B4) |
 | `bill.component.basis.afterDiscount` | Subtotal after discount | Subtotal setelah diskon | Default (B4) |
@@ -337,7 +341,7 @@
 | `bill.adjust.basis` | Split it by | Bagi berdasarkan | *(new, replaces removed `bill.adjust.assignTo`)* Radio group in the dialog and on the Adjustment row in the Split step (B6) |
 | `bill.adjust.proportional` | What each person ordered (recommended) | Pesanan tiap orang (disarankan) | *(new)* Default, preselected (B6: proportional to net item subtotal) |
 | `bill.adjust.equal` | Split equally | Bagi rata | |
-| `bill.adjust.onePerson` | One person… | Satu orang… | *(new)* Opens a person picker; the chosen name then shows as the value |
+| `bill.adjust.onePerson` | One person… | Satu orang… | *(new)* Opens a person picker; the chosen name then shows as the value. Rev 8: also the "one person" basis option on a tax/fee/discount row in the Split step (person chips `-person-<j>` follow) |
 | `bill.adjust.line` | Adjustment | Penyesuaian | Line label |
 | `bill.people.title` | Who's in this bill? | Siapa saja di tagihan ini? | |
 | `bill.people.add` | Add person | Tambah orang | |
@@ -359,6 +363,7 @@
 | `bill.payer.title` | Who paid? | Siapa yang membayar? | R2 single payer |
 | `bill.payer.hint` | Everyone else owes their share to this person. | Yang lain berutang bagiannya kepada orang ini. | |
 | `bill.payer.badge` | Paid | Membayar | Chip on the payer |
+| `bill.paidBy` | Paid by {name} | Dibayar oleh {name} | *(new rev 8)* Bill detail summary and the Settlements by-bill caption (HO-0217). Never `bill.payer.title` + name (that is a question). |
 | `bill.split.method.equal` | Equal | Rata | Segmented, per item or default |
 | `bill.split.method.byItem` | By item | Per item | |
 | `bill.split.method.shares` | Shares | Porsi | Multi-share weights |
@@ -379,6 +384,7 @@
 | `bill.split.basisZero` | Choose equal or custom for {component}. Nobody has items to base it on. | Pilih rata atau atur sendiri untuk {component}. Tidak ada item yang bisa dijadikan dasar. | *(new)* Proportional basis sums to 0 (B4). Blocks confirm. |
 | `bill.split.fixedRemaining` | {amount} not assigned yet | {amount} belum dibagikan | QA A14 |
 | `bill.split.fixedOver` | Assigned {amount} too much | Kelebihan {amount} | Blocks confirm |
+| `bill.split.error.shares` | Enter a whole number from 0 to {max} | Masukkan bilangan bulat 0 sampai {max} | *(new rev 8)* Allocation sheet, Shares method: weight per person is a whole number 0–`MAX_SHARE_WEIGHT` (100); empty = 0 (HO-0209). Not `bill.item.error.qty`, which starts at 1. |
 | `bill.split.assignRest` | Give the rest to… | Berikan sisanya ke… | Under-allocation action |
 | `bill.split.splitRestEqually` | Split the rest equally | Bagi sisanya rata | |
 | `bill.split.unallocated` | {component} isn't assigned to anyone | {component} belum dibagikan ke siapa pun | ST-SPL-03 AC4 |
@@ -421,6 +427,7 @@
 | `bill.delete.confirm` | Delete bill | Hapus tagihan | *(new)* Destructive action |
 | `bill.deleted` | Bill deleted | Tagihan dihapus | *(new)* Snackbar, no Undo (hard delete in one transaction) |
 | `bill.delete.blockedPayments` | This bill has recorded payments, which are kept as a record. You can edit the bill instead. | Tagihan ini punya pembayaran tercatat yang tetap disimpan sebagai catatan. Sebagai gantinya, Anda bisa mengubah tagihan ini. | *(new)* Reason under the disabled `bill.delete.cta` (stories wording) |
+| `bill.delete.failed` | Couldn't delete the bill. Nothing was changed. Try again. | Tagihan gagal dihapus. Tidak ada yang berubah. Coba lagi. | *(new rev 8)* Inline error on bill detail when the delete transaction fails (`bill-detail-state-save-failed`), with an `error` icon. Not `state.saveFailed.body` ("your entries" has no referent here). |
 | `bill.share.cta` | Share summary | Bagikan ringkasan | ST-DAT-02 |
 | `bill.share.text.header` | {merchant} · {date} | {merchant} · {date} | Plain-text summary line 1 |
 | `bill.share.text.total` | Total: {amount} (paid by {payer}) | Total: {amount} (dibayar {payer}) | |
@@ -462,6 +469,7 @@
 | `payment.payFull` | Full amount ({amount}) | Lunas ({amount}) | Quick-fill chip |
 | `payment.error.amountPositive` | Amount must be more than 0 | Nominal harus lebih dari 0 | |
 | `payment.error.selfPayment` | The payer can't record a payment to themselves | Pembayar tidak bisa mencatat pembayaran kepada dirinya sendiri | A19 |
+| `payment.error.fromRequired` | Choose who the payment is from | Pilih dari siapa pembayaran ini | *(new rev 8)* No From person chosen, or the chosen person is not on the bill (`NOT_DEBTOR`). Not `payment.error.selfPayment` (HO-0217). |
 | `payment.error.futureDate` | The date can't be in the future | Tanggal tidak boleh di masa depan | A19 decided (blocked). Shown if a typed or restored date is after today. |
 | `payment.overpay.title` | Record more than what's owed? | Catat lebih dari jumlah utangnya? | ST-SET-01 AC4 |
 | `payment.overpay.body` | {name} owes {outstanding}. Recording {amount} marks them as overpaid by {excess}. The extra isn't credited or refunded automatically. | {name} berutang {outstanding}. Jika Anda mencatat {amount}, statusnya menjadi lebih bayar {excess}. Kelebihan ini tidak otomatis dikreditkan atau dikembalikan. | |
@@ -478,6 +486,7 @@
 | `payment.correct.toZero` | Set to 0 to cancel the payment | Isi 0 untuk membatalkan pembayaran | A20 |
 | `payment.correct.confirm` | Save correction | Simpan koreksi | |
 | `payment.corrected` | Payment corrected | Pembayaran dikoreksi | |
+| `a11y.payment.fromTo` | {from} to {to} | {from} kepada {to} | *(new rev 8)* Spoken part of a payment-history row instead of the visible "→" (bill detail A11y). |
 | `a11y.money.owedToYou` | {name} owes you {amount} | {name} berutang {amount} kepada Anda | |
 | `a11y.money.youOwe` | You owe {name} {amount} | Anda berutang {amount} kepada {name} | |
 | `a11y.money.income` | Income {amount} | Pemasukan {amount} | |
@@ -578,7 +587,7 @@
 | `dataDelete.step1.bodyNoExport` | This deletes all bills, transactions, payments, receipt files and settings in this app. Your records can't be opened, so they can't be exported first. There is no backup, so it can't be undone. Files you've already exported aren't affected. | Ini menghapus semua tagihan, transaksi, pembayaran, file struk, dan pengaturan di aplikasi ini. Catatan Anda tidak bisa dibuka, jadi tidak bisa diekspor dulu. Tidak ada cadangan, jadi tindakan ini tidak bisa dibatalkan. File yang sudah Anda ekspor tidak ikut terhapus. | *(new rev 4)* **LEGAL** (policy §7 wording, Release + DevOps-Sec review). Step 1 body **only when entered from DbKeyMissing** (HO-0134); replaces `dataDelete.step1.body`, whose "Export first" sentence is false there. No Export action. |
 | `dataDelete.step1.export` | Export first | Ekspor dulu | |
 | `dataDelete.step1.next` | Continue | Lanjut | |
-| `dataDelete.step2.title` | Type DELETE to confirm | Ketik HAPUS untuk konfirmasi | Second confirm |
+| `dataDelete.step2.title` | Type DELETE to confirm | Ketik HAPUS untuk konfirmasi | Second confirm. Also the visible field label and the caption under the disabled confirm (UX-005 F14, rev 8 context) |
 | `dataDelete.step2.word` | DELETE | HAPUS | Compared case-insensitively, trimmed |
 | `dataDelete.step2.confirm` | Delete everything | Hapus semuanya | Enabled only when the word matches |
 | `dataDelete.deleting` | Deleting… | Menghapus… | Non-cancellable |

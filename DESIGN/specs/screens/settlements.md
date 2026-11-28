@@ -6,8 +6,8 @@ Stories: ST-SET-03, ST-SET-01 (entry) · Flow: [SET](../flows/SET.md) · Mockup:
 1. AppBar root: `settle.title`, `privacy.localOnly.chip`.
 2. Summary: per currency (base first), two StatTiles `settle.owedToYou` (positive, `call_received`) and `settle.youOwe` (negative, `call_made`). More than one currency → horizontally stacked cards, one per currency, each labelled with its code; never a combined figure.
 3. SegmentedControl `settle.view.perPerson` / `settle.view.perBill` (selection remembered per session).
-4. **By person** (grouped by person ID, per currency, MONEY_RULES B7; same names shown as `person.nameWithIndex`): ParticipantSettlementCard (#16) per person: name, per-currency line `settle.owesYou` or `settle.youOweTo`, status badge, SplitSummaryBar + `settle.progress`. Expand → their bills (merchant, date, outstanding, `payment.record.cta`).
-5. **By bill**: card per bill: merchant, date, payer, people rows with status and outstanding; tap → [bill-detail](bill-detail.md).
+4. **By person** (grouped by person ID, per currency, MONEY_RULES B7; same names shown as `person.nameWithIndex`): ParticipantSettlementCard (#16) per person: name (card title), per-currency line = direction label `settle.owedToYou` / `settle.youOwe` at the start and the amount at the end (the name is already the title, so the line never repeats it or the amount; HO-0217). The label Text is hidden from TalkBack (`importantForAccessibility="no"`); the amount carries `a11y.money.owedToYou` / `a11y.money.youOwe` and is the single focus stop. Then status badge, SplitSummaryBar + `settle.progress`. Expand → their bills (merchant, date, outstanding, `payment.record.cta`).
+5. **By bill**: card per bill: merchant, caption "{date} · `bill.paidBy`" (rev 8; never `bill.payer.title` + name), people rows with status and outstanding; tap → [bill-detail](bill-detail.md).
 6. Collapsed section for fully paid items (`settle.status.paid`).
 7. Optional caption `settle.noSuggestions`.
 

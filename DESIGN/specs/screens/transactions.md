@@ -6,7 +6,7 @@ Stories: ST-EXP-01 (list side), ST-EXP-03 · Flow: [EXP](../flows/EXP.md) §1, �
 1. AppBar `nav.transactions`; end action "+" (IconButton #18, label `home.quick.add`) → [transaction-form](transaction-form.md).
 2. Search field `txn.search.placeholder` (local, 300 ms debounce).
 3. Filter row: Button (outline) `filter.title` with count `filter.active`; active filter chips (removable, label `a11y.filter.remove`).
-4. List grouped by date (SectionHeader: `common.today`, `common.yesterday`, else formatted date in the user's time zone). Rows: TransactionTile (#12) variants expense / income / bill share (`txn.type.billShare`, Me's share, A11) / foreign (`status.conversionPending`).
+4. List grouped by date (SectionHeader: `common.today`, `common.yesterday`, else formatted date in the user's time zone). Rows: TransactionTile (#12) variants expense / income / bill share (title = merchant, subtitle `txn.type.billShare`; with no merchant the title is `txn.type.billShare` and there is **no** subtitle, so the text is never shown or spoken twice, HO-0226; Me's share, A11) / foreign (`status.conversionPending`).
 5. Tap row → edit form; bill-share row → [bill-detail](bill-detail.md).
 
 ## Filter sheet (bottom sheet, sheet elevation)

@@ -12,7 +12,7 @@ Stories: ST-ONB-02 AC3–AC5, ST-EXP-02, ST-DAT-01 (entry), ST-DAT-03, R8 · Flo
 AppBar `category.title` + "+" (`category.add`). Two sections by type (Expense / Income), then collapsed `category.archived`. Row: glyph, name, overflow (`category.rename`, `category.archive` / `category.unarchive`). Archive shows a ConfirmDialog with `category.archive.body`. Add/rename sheet: name field, type (add only), errors `category.error.nameRequired` / `category.error.duplicate`.
 
 ## Delete all data
-Step 1 ConfirmDialog `dataDelete.step1.title` / `body`, actions `dataDelete.step1.export`, `common.cancel`, `dataDelete.step1.next`. Step 2 full screen: `dataDelete.step2.title`, text field, destructive Button `dataDelete.step2.confirm` (enabled when input equals `dataDelete.step2.word`, trimmed, case-insensitive). Then blocking progress `dataDelete.deleting` → onboarding. Failure `dataDelete.failed`.
+Step 1 ConfirmDialog `dataDelete.step1.title` / `body`, actions `dataDelete.step1.export`, `common.cancel`, `dataDelete.step1.next`. Step 2 full screen: `dataDelete.step2.title` (app bar), the same key as the visible label above the text field, text field, destructive Button `dataDelete.step2.confirm` (enabled when input equals `dataDelete.step2.word`, trimmed, case-insensitive); while disabled, a `caption` under it repeats `dataDelete.step2.title` as the reason (UX-005 F14; reuse accepted cycle 7, HO-0221: the instruction is the reason, so no new string). Then blocking progress `dataDelete.deleting` → onboarding. Failure `dataDelete.failed`.
 
 ## States
 | State | Design |

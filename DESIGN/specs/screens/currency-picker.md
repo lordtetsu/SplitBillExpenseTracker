@@ -8,7 +8,7 @@ Full-screen modal (not a small sheet: the list is ~150 rows and needs search).
 1. App bar: close (`common.close`), title `currency.picker.title`.
 2. Search field `currency.picker.search`, auto-focused, `search` icon, clear button.
 3. Section `currency.picker.suggested`: device-region currency, base currency, last 3 used (deduped).
-4. Section `currency.picker.all`: alphabetical by code. Row: code (`numeralSm`, fixed width 48 so names align) · name in UI language (`bodyMd`) · symbol (`caption`, end) · check icon when selected.
+4. Section `currency.picker.all`: alphabetical by code. Row: code (`numeralSm`, fixed width 48 so names align) · name in UI language (`bodyMd`; CLDR display names bundled as data because Hermes has no `Intl.DisplayNames`: en keeps CLDR title case, e.g. "Indonesian Rupiah", and is not re-cased; id uses the CLDR id name; when CLDR id has no name the **en name** is shown, never the bare code; accepted cycle 7, HO-0221) · symbol (`caption`, end) · check icon when selected.
 5. No sticky bar; tapping a row selects and closes.
 
 Rows ≥56dp. Only entries with status active in the bundled registry, excluding X-codes (QA A3). Search: code prefix or name substring, case- and accent-insensitive, UI language and English.

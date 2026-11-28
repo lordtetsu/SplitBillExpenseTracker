@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T17:15:01.293Z",
+ "generatedAt": "2026-11-28T17:15:57.769Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -281,6 +281,18 @@ window.LT_DATA = {
    ],
    "status": "Todo",
    "evidence": "Sebelum closed test D8 (~Apr 2027)",
+   "section": "Owner gates",
+   "ready": true
+  },
+  {
+   "id": "HUM-025",
+   "title": "Setujui 8 string id baru batch 3 (`DESIGN/specs/HUM-006-id-review.md` §8)",
+   "owner": "owner",
+   "depends": [
+    "UX-006"
+   ],
+   "status": "Todo",
+   "evidence": "",
    "section": "Owner gates",
    "ready": true
   },
@@ -789,7 +801,7 @@ window.LT_DATA = {
     "MO-015"
    ],
    "status": "Review",
-   "evidence": "6620fc8: payment penuh/sebagian, overpay konfirmasi tanpa kredit, koreksi = reversal + payment satu UoW, status UNPAID/PARTIAL/PAID/OVERPAID, m006; jest GV-06, GV-17..21, VC-06, A19, A20. Menunggu QA + review BE m006",
+   "evidence": "6620fc8 (sebelum rewrite); UX `DESIGN/reviews/C7B-design-review.md` §1: change required (2 S2, 6 S3) → MO-078; menunggu verifikasi QA",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1131,8 +1143,8 @@ window.LT_DATA = {
    "depends": [
     "UX-005"
    ],
-   "status": "Review",
-   "evidence": "a5855a3: L1–L4, `layout.largeTextScale` 1.3, tab ikon saja di 2.0; `largeText.test.tsx`; screenshot 360dp 1.0/2.0. Menunggu sign-off UX",
+   "status": "Done",
+   "evidence": "a5855a3; UX re-review `DESIGN/reviews/C7B-design-review.md` §3 PASS (F1–F14, F16; review dari kode — layout 200% tetap dicek QA di perangkat)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1143,8 +1155,8 @@ window.LT_DATA = {
    "depends": [
     "UX-005"
    ],
-   "status": "Review",
-   "evidence": "a5855a3: F6–F14 (kecuali F15), picker mata uang nama+kode+simbol CLDR, ≥56dp. Menunggu sign-off UX",
+   "status": "Done",
+   "evidence": "a5855a3; UX re-review `DESIGN/reviews/C7B-design-review.md` §3 PASS; tindak lanjut S4 (margin chip, fallback nama mata uang) → MO-080",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -1239,7 +1251,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F2 — Local-first core",
-   "ready": false
+   "ready": true
   },
   {
    "id": "MO-075",
@@ -1276,6 +1288,42 @@ window.LT_DATA = {
    "evidence": "Sebelum freeze v1.0 bila bisa; wajib sebelum remote apply v1.3",
    "section": "F2 — Local-first core",
    "ready": false
+  },
+  {
+   "id": "MO-078",
+   "title": "Perbaikan UX MO-016 P1–P8 (C7B §1): nominal ganda di Settlements (S2), error dari-siapa `payment.error.fromRequired` (S2), `bill.paidBy`, ScreenFrame close, InfoBanner info, a11y riwayat, `bill.delete.failed`",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-016"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": false
+  },
+  {
+   "id": "MO-079",
+   "title": "Perbaikan UX MO-015 (C7B §2): konfirmasi `dialog.discardDraft` sebelum buang draf (S2), testID `other-fee`, key error item/shares, nama via `formatList`",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-015"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
+  },
+  {
+   "id": "MO-080",
+   "title": "UX kecil (C7B §3–4): `marginEnd` chip ScreenFrame, nama mata uang id fallback ke en, tanpa subtitle bill share tanpa merchant (label TalkBack ganda)",
+   "owner": "lt-mobile-engineer",
+   "depends": [
+    "MO-061"
+   ],
+   "status": "Todo",
+   "evidence": "",
+   "section": "F2 — Local-first core",
+   "ready": true
   },
   {
    "id": "MO-031",
@@ -4089,9 +4137,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "MO-015",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambahkan testID & key ke spec: `receipt-source-state-draft/-draft-continue/-draft-discard`, `component-sheet-type-*`, `item-sheet(-cancel)`, `allocation-sheet(-cancel/-method-*/-assign-rest-<j>)`, `bill-items-item-row-<i>-delete`, `bill-items-component-row-<i>-delete`, `bill-split-component-row-<i>-basis-*`/`-person-<j>`, `bill-detail-state-save-failed`, `bill-detail-retry`; key baru `bill.item.error.nameRequired`, error bobot 0–100, error persen di luar rentang, label basis komponen \"satu orang\"; konfirmasi \"Dibagi ke Budi, Sari\" (koma biasa vs formatList).",
-   "response": ""
+   "response": "Disetujui dengan perubahan (`DESIGN/reviews/C7B-design-review.md` §2): testID `other-fee`, key baru error item/shares, nama via formatList; S2 buang draf tanpa konfirmasi → MO-079."
   },
   {
    "id": "HO-0210",
@@ -4177,9 +4225,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-016",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "Review string dan testID layar Catat pembayaran / Penyelesaian / progres bill detail (MO-016, 6620fc8); konfirmasi key baru masuk MICROCOPY.",
-   "response": ""
+   "response": "Change required (`DESIGN/reviews/C7B-design-review.md` §1): 3 key salah pakai diganti key baru (`payment.error.fromRequired`, `bill.paidBy`, `bill.delete.failed`); 7 testID tambahan diterima → MO-078."
   },
   {
    "id": "HO-0218",
@@ -4221,9 +4269,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "MO-060, MO-061",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "Re-review UX-005 F1–F14 di build terbaru. Perlu sign-off: (1) banner noStore di dalam sticky bar di atas tombol; (2) caption F14 memakai `dataDelete.step2.title`; (3) chip lokal hampir menyentuh tepi di 360dp/1.0; (4) nama mata uang CLDR (en title case, id fallback ke kode).",
-   "response": ""
+   "response": "PASS: F1–F14, F16 beres (F15 terbuka, S3). Sign-off: banner noStore di sticky bar OK; caption F14 OK; chip 360dp perlu `marginEnd` (S4); nama CLDR en OK, fallback id ke en bukan kode (S4) → MO-080."
   },
   {
    "id": "HO-0222",
@@ -4276,9 +4324,9 @@ window.LT_DATA = {
    "type": "review",
    "re": "UX-007",
    "date": "2026-11-28",
-   "status": "open",
+   "status": "closed",
    "ask": "S4: label TalkBack baris bagian bill berulang (\"Your share of a bill, Your share of a bill, …\") di Home dan Transaksi.",
-   "response": ""
+   "response": "Penyebab: bill share tanpa merchant memakai `txn.type.billShare` sebagai judul & subjudul; perbaikan satu baris di `expense/common.tsx` → MO-080."
   },
   {
    "id": "HO-0227",
@@ -4355,6 +4403,50 @@ window.LT_DATA = {
    "date": "2026-11-29",
    "status": "open",
    "ask": "Tally residual (C1 ≥ 8, C2 ≥ 5, median C4 ≥ 3) diserahkan pada hari uji ke-15 bersama tally KPI §5, untuk tabel residual go/no-go G6.",
+   "response": ""
+  },
+  {
+   "id": "HO-0234",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-078, MO-016",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Perbaiki P1–P8 di `DESIGN/reviews/C7B-design-review.md` §1 (P1/P2 S2). Selesai bila jalan setelah regen i18n (rev 8 sudah digenerate) dan asersi label Jest diperbarui.",
+   "response": ""
+  },
+  {
+   "id": "HO-0235",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-079, MO-015",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "`DESIGN/reviews/C7B-design-review.md` §2: `receipt-source-draft-discard` buka `ConfirmDialog name=\"discard-draft\"` (`dialog.discardDraft.*`, destruktif) sebelum `editor.discard()`; testID `component-sheet-type-other-fee`; `bill.split.error.shares`, `bill.item.error.nameRequired`; \"Dibagi ke\" via `list()`. Selesai dengan tes.",
+   "response": ""
+  },
+  {
+   "id": "HO-0236",
+   "from": "lt-ux-designer",
+   "to": "lt-mobile-engineer",
+   "type": "request",
+   "re": "MO-080, MO-060, MO-061, UX-007",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "(a) `marginEnd: space.sm` pada `ScreenFrame` noShrink; (b) `gen-currency-names.js` tulis nama hanya bila `names.of(c)` ada (VED fallback ke en); (c) `ActivityTile` tanpa subtitle bila bill share tanpa merchant.",
+   "response": ""
+  },
+  {
+   "id": "HO-0237",
+   "from": "lt-ux-designer",
+   "to": "lt-qa-engineer",
+   "type": "deliverable",
+   "re": "MO-015, MO-016",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "testID spec baru (lihat `DESIGN/reviews/C7B-design-review.md` dan specs/screens): record-payment `-state-loading-bill`, `-state-error`, `-retry`, `-retry-save`, `-field-from-row-<i>`, `record-payment-to`, `-field-currency`; `receipt-source-state-draft`, `-draft-continue`, `-draft-discard`, `dialog-discard-draft`; `item-sheet`, `component-sheet-type-<kebab>`, `bill-items-component-row-<i>-delete`; `allocation-sheet*`; `bill-split-component-row-<i>-basis-*`; `bill-detail-state-save-failed`, `bill-detail-retry`.",
    "response": ""
   }
  ],
@@ -5968,6 +6060,16 @@ window.LT_DATA = {
    "rationale": "satu link untuk tester & Play Console; form anonim; menjalankan ulang script mengganti URL",
    "status": "accepted",
    "doc": "`SUPPORT/CLOSED_TEST_PLAYBOOK.md`"
+  },
+  {
+   "id": "DEC-T-162",
+   "date": "2026-11-29",
+   "agent": "lt-ux-designer",
+   "klass": "two-way",
+   "decision": "MICROCOPY rev 8 hanya menambah 8 key (tanpa rename/hapus); buang draf wajib konfirmasi `dialog.discardDraft.*`; nama mata uang id yang kosong fallback ke en.",
+   "rationale": "aturan stabilitas key §0; cegah kehilangan input sekali ketuk",
+   "status": "accepted",
+   "doc": "`DESIGN/specs/MICROCOPY.md`"
   }
  ],
  "worklog": [
@@ -6111,7 +6213,8 @@ window.LT_DATA = {
     "**OPS-012 (2026-11-29):** repo publik https://github.com/lordtetsu/SplitBillExpenseTracker (riwayat bersih, PR #1 baru), repo lama → `-private-archive`. CI + OpenSSL hijau. Sisa: hapus arsip (owner), `release.yml` + ENVIRONMENTS.md (HO-0227).",
     "**Siklus 7 gelombang B/C (2026-11-29):** B = Mobile, QA, Backend, UX; C = DevOps, PM, Release, Analytics (8 agent paralel, area tulis terpisah). Backend selesai: BE-006 Done, MO-077 baru (m007), kontrak sync S6–S9; HO-0228, HO-0229.",
     "**Owner (2026-11-29):** HUM-002 Done (DEC-T-160); REL-003/REL-005 tidak lagi menunggu verifikasi akun; nama app Console \"Expense Tracker\" vs \"Split Bill\" → HO-0230.",
-    "Analytics selesai: AN-001 Done, AN-002 maju (playbook rev 2, FAQ rev 3), AN-003 Blocked (REL-005); owner gate baru HUM-024 (tambah C1–C4 ke form live); HO-0231, HO-0232, HO-0233."
+    "Analytics selesai: AN-001 Done, AN-002 maju (playbook rev 2, FAQ rev 3), AN-003 Blocked (REL-005); owner gate baru HUM-024 (tambah C1–C4 ke form live); HO-0231, HO-0232, HO-0233.",
+    "UX selesai: MO-060/061 Done (re-review PASS dari kode), MO-016 butuh perubahan → MO-078, MO-015 → MO-079, kecil → MO-080; MICROCOPY rev 8 (+8 key, i18n diregen 538 key); owner gate baru HUM-025 (8 string id batch 3); HO-0234, HO-0235, HO-0236, HO-0237. Catatan: screenshot scratchpad s01–s07 sudah hilang, review berbasis kode."
    ]
   }
  ]

@@ -59,7 +59,7 @@ Order:
 5. `state.dbTooNew.ref` (`caption`, `onSurfaceVariant`; `{found}` / `{supported}` are integers, never user data; for support);
 6. sticky primary Button `state.dbTooNew.update`, icon `open_in_new` (it leaves the app), `accessibilityLabel` = `a11y.state.dbTooNew.update`.
 
-**Update action.** Try `Linking.openURL('market://details?id=' + packageName)`. If that rejects, try `Linking.openURL('https://play.google.com/store/apps/details?id=' + packageName)`. If both reject, show InfoBanner #6 (warning recipe) `state.dbTooNew.noStore` above the sticky bar, announced once. The button stays enabled, so the user can try again.
+**Update action.** Try `Linking.openURL('market://details?id=' + packageName)`. If that rejects, try `Linking.openURL('https://play.google.com/store/apps/details?id=' + packageName)`. If both reject, show InfoBanner #6 (warning recipe) `state.dbTooNew.noStore` **inside the sticky bar, directly above the Update button** (accepted cycle 7, HO-0221: it stays next to the action that failed and never scrolls away; at 200% the bar grows and the content above still scrolls), announced once. The button stays enabled, so the user can try again.
 - `packageName` comes from the runtime (`DeviceInfo`/`BuildConfig.APPLICATION_ID` via the native module), **never a hard-coded string** (RELEASE/IDENTITY R3/R6; the id is case-sensitive: `com.lord.expenseTracker`).
 - Opening Play is not a network call by this app. No offline state: if the phone is offline, Play says so.
 - When the user comes back (`AppState` → active) without updating, the screen stays as it is. After a real update the process restarts and the launch opens the DB normally. There is no in-app retry, because a retry without a new build cannot succeed.

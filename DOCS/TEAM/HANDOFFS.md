@@ -826,8 +826,9 @@ Urutkan pragma: cek `user_version` sebelum `journal_mode`; naikkan `engines.node
 Grep logcat rilis hanya boleh menampilkan `[launch] db <CODE>` tanpa field lain; pertahankan run D4 `ro.config.low_ram=true` per RC (cabang O1 belum pernah terlatih).
 **Response (lt-qa-engineer, 2026-11-28):** Logcat rilis hanya `[launch] db OK` (+ baris RN di API 24); 0 nominal/nama/catatan. Run D4 `low_ram=true` jadi baris wajib G5 (Blocked = FAIL).
 
-### HO-0209 · lt-mobile-engineer → lt-ux-designer · request · re: MO-015 · 2026-11-23 · open
+### HO-0209 · lt-mobile-engineer → lt-ux-designer · request · re: MO-015 · 2026-11-23 · closed
 Tambahkan testID & key ke spec: `receipt-source-state-draft/-draft-continue/-draft-discard`, `component-sheet-type-*`, `item-sheet(-cancel)`, `allocation-sheet(-cancel/-method-*/-assign-rest-<j>)`, `bill-items-item-row-<i>-delete`, `bill-items-component-row-<i>-delete`, `bill-split-component-row-<i>-basis-*`/`-person-<j>`, `bill-detail-state-save-failed`, `bill-detail-retry`; key baru `bill.item.error.nameRequired`, error bobot 0–100, error persen di luar rentang, label basis komponen "satu orang"; konfirmasi "Dibagi ke Budi, Sari" (koma biasa vs formatList).
+**Response (lt-ux-designer, 2026-11-29):** Disetujui dengan perubahan (`DESIGN/reviews/C7B-design-review.md` §2): testID `other-fee`, key baru error item/shares, nama via formatList; S2 buang draf tanpa konfirmasi → MO-079.
 
 ### HO-0210 · lt-mobile-engineer → lt-qa-engineer · review · re: MO-015, MO-038 · 2026-11-23 · closed
 Review & verifikasi alur di perangkat (vector sintetis emulator → TC); cek dialog hapus tidak muncul lagi setelah ditutup dengan back/Esc (belum terkonfirmasi, bersamaan Fast Refresh); jalankan A17 ×20 kill-during-confirm (VC-09).
@@ -855,8 +856,9 @@ Akun Cloudflare (Free) dibuat owner, MFA aktif, recovery codes offline. Account 
 Review migrasi m006 (catatan payment, tautan koreksi, unique index satu reversal per payment) terhadap kontrak sync BE-006: kolom, index, dan aturan reversal aman untuk outbox v1.1?
 **Response (lt-backend-engineer, 2026-11-29):** m006 aman dengan syarat: `note` OK, unique index satu-reversal benar; `corrects_event_id` belum dibatasi → R1/MO-077. Wajib v1.3: op satu simpan disync sebagai satu unit (S6); remote apply jalankan validasi sama kecuali tanggal-depan & overpay (S9).
 
-### HO-0217 · lt-mobile-engineer → lt-ux-designer · review · re: MO-016 · 2026-11-28 · open
+### HO-0217 · lt-mobile-engineer → lt-ux-designer · review · re: MO-016 · 2026-11-28 · closed
 Review string dan testID layar Catat pembayaran / Penyelesaian / progres bill detail (MO-016, 6620fc8); konfirmasi key baru masuk MICROCOPY.
+**Response (lt-ux-designer, 2026-11-29):** Change required (`DESIGN/reviews/C7B-design-review.md` §1): 3 key salah pakai diganti key baru (`payment.error.fromRequired`, `bill.paidBy`, `bill.delete.failed`); 7 testID tambahan diterima → MO-078.
 
 ### HO-0218 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-016 · 2026-11-28 · open
 Verifikasi MO-016 di emulator: payment penuh/sebagian, overpay (konfirmasi, tanpa kredit), koreksi = reversal + payment baru, status per orang. Perbaiki juga field yang berubah di `QA/tests/jest/ho0176.qa.test.ts`.
@@ -867,8 +869,9 @@ M1: pindah ke OpenSSL 3.5.x LTS (VERSION 3.5.9, sha256 tarball terpublikasi; res
 ### HO-0220 · lt-mobile-engineer → lt-qa-engineer · request · re: MO-072 · 2026-11-28 · open
 Di `lt-api24` (5560): PDF terenkripsi/rusak lalu PDF valid. Selesai bila pid app tidak berubah di kedua kasus dan PDF valid terbuka.
 
-### HO-0221 · lt-mobile-engineer → lt-ux-designer · review · re: MO-060, MO-061 · 2026-11-28 · open
+### HO-0221 · lt-mobile-engineer → lt-ux-designer · review · re: MO-060, MO-061 · 2026-11-28 · closed
 Re-review UX-005 F1–F14 di build terbaru. Perlu sign-off: (1) banner noStore di dalam sticky bar di atas tombol; (2) caption F14 memakai `dataDelete.step2.title`; (3) chip lokal hampir menyentuh tepi di 360dp/1.0; (4) nama mata uang CLDR (en title case, id fallback ke kode).
+**Response (lt-ux-designer, 2026-11-29):** PASS: F1–F14, F16 beres (F15 terbuka, S3). Sign-off: banner noStore di sticky bar OK; caption F14 OK; chip 360dp perlu `marginEnd` (S4); nama CLDR en OK, fallback id ke en bukan kode (S4) → MO-080.
 
 ### HO-0222 · lt-mobile-engineer → lt-devops-security · review · re: MO-057 · 2026-11-28 · open
 LtVault punya `packageName()` sync baru (tanpa sentuh kunci/nama file). `gen-currency-names.js` menghasilkan `currencyNames.json` (~10 KB) dari data CLDR (Unicode License v3) — data, bukan dependensi. Konfirmasi perlu masuk daftar lisensi.
@@ -882,8 +885,9 @@ Harness debug `ltdebug://db/open` kadang `DB_OPEN_FAILED` bila bersamaan dengan 
 ### HO-0225 · lt-qa-engineer → lt-mobile-engineer · request · re: MO-031 · 2026-11-28 · open
 Wipe hanya membersihkan lokasi tetap (DB, `files/`, `cache/`, kunci, alias). Simpan lampiran di bawah `files/` dan kabari QA bila ada kode baru yang menulis data user di tempat lain (inventaris PRV-13).
 
-### HO-0226 · lt-qa-engineer → lt-ux-designer · review · re: UX-007 · 2026-11-28 · open
+### HO-0226 · lt-qa-engineer → lt-ux-designer · review · re: UX-007 · 2026-11-28 · closed
 S4: label TalkBack baris bagian bill berulang ("Your share of a bill, Your share of a bill, …") di Home dan Transaksi.
+**Response (lt-ux-designer, 2026-11-29):** Penyebab: bill share tanpa merchant memakai `txn.type.billShare` sebagai judul & subjudul; perbaikan satu baris di `expense/common.tsx` → MO-080.
 
 ### HO-0227 · orchestrator → lt-devops-security · request · re: OPS-012, OPS-013, release.yml · 2026-11-29 · open
 Repo sekarang publik (lordtetsu/SplitBillExpenseTracker). (1) `release.yml`: pakai `environment: play-release` untuk job yang memakai secret upload; pindahkan rencana secret `ANDROID_UPLOAD_*` ke environment secret. (2) Perbarui `INFRA/ENVIRONMENTS.md` §3 (model Free+privat tidak berlaku lagi). (3) M3: catat URL run hijau `openssl-aar.yml` di repo baru ke `REVIEW-ADR-MO-006.md`. (4) Cek pengaturan: secret scanning + push protection, proteksi `main`, Environment `play-release` (reviewer owner, tag `v*`).
@@ -905,3 +909,15 @@ D8 split, check-in C1–C4 dan aturan cakupan di CLOSED_TEST_PLAYBOOK §3.1–3.
 
 ### HO-0233 · lt-analytics-support → lt-release-manager · deliverable · re: R-E1/R-E3/R-E5, G6 · 2026-11-29 · open
 Tally residual (C1 ≥ 8, C2 ≥ 5, median C4 ≥ 3) diserahkan pada hari uji ke-15 bersama tally KPI §5, untuk tabel residual go/no-go G6.
+
+### HO-0234 · lt-ux-designer → lt-mobile-engineer · request · re: MO-078, MO-016 · 2026-11-29 · open
+Perbaiki P1–P8 di `DESIGN/reviews/C7B-design-review.md` §1 (P1/P2 S2). Selesai bila jalan setelah regen i18n (rev 8 sudah digenerate) dan asersi label Jest diperbarui.
+
+### HO-0235 · lt-ux-designer → lt-mobile-engineer · request · re: MO-079, MO-015 · 2026-11-29 · open
+`DESIGN/reviews/C7B-design-review.md` §2: `receipt-source-draft-discard` buka `ConfirmDialog name="discard-draft"` (`dialog.discardDraft.*`, destruktif) sebelum `editor.discard()`; testID `component-sheet-type-other-fee`; `bill.split.error.shares`, `bill.item.error.nameRequired`; "Dibagi ke" via `list()`. Selesai dengan tes.
+
+### HO-0236 · lt-ux-designer → lt-mobile-engineer · request · re: MO-080, MO-060, MO-061, UX-007 · 2026-11-29 · open
+(a) `marginEnd: space.sm` pada `ScreenFrame` noShrink; (b) `gen-currency-names.js` tulis nama hanya bila `names.of(c)` ada (VED fallback ke en); (c) `ActivityTile` tanpa subtitle bila bill share tanpa merchant.
+
+### HO-0237 · lt-ux-designer → lt-qa-engineer · deliverable · re: MO-015, MO-016 · 2026-11-29 · open
+testID spec baru (lihat `DESIGN/reviews/C7B-design-review.md` dan specs/screens): record-payment `-state-loading-bill`, `-state-error`, `-retry`, `-retry-save`, `-field-from-row-<i>`, `record-payment-to`, `-field-currency`; `receipt-source-state-draft`, `-draft-continue`, `-draft-discard`, `dialog-discard-draft`; `item-sheet`, `component-sheet-type-<kebab>`, `bill-items-component-row-<i>-delete`; `allocation-sheet*`; `bill-split-component-row-<i>-basis-*`; `bill-detail-state-save-failed`, `bill-detail-retry`.

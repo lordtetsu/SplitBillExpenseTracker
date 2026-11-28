@@ -63,7 +63,7 @@ Added in cycle 6 (UX-005 F1–F5, HO-0184). Read the scale with `useWindowDimens
 **L1 · AppBar title (#1).**
 - Root screens use the title key `app.shortName`: Home, the onboarding steps, DbKeyMissing, DbOpenFailed and DbSchemaTooNew. `app.name` stays as the launcher and store name only.
 - Title `<Text>`: `numberOfLines={2}`, `ellipsizeMode="tail"`, `textBreakStrategy="simple"`, `android_hyphenationFrequency="none"`, `accessibilityLabel={title}`, style `{flex: 1, flexShrink: 1, minWidth: 0}`. The app bar `minHeight` stays 64, and the bar grows for a second line.
-- End slot (local-only chip, actions): `flexShrink: 0`. At `fontScale >= 1.3` the local-only chip renders **icon-only**: a `smartphone` icon (`icon.md`, `allowFontScaling={false}`) on a 32×32 `surfaceContainerHighest` tile, `radius.xs`, in a 48×48 Pressable. Its `accessibilityLabel` (`a11y.privacy.localOnly.chip`) and testID `appbar-local-only-chip` do not change.
+- End slot (local-only chip, actions): `flexShrink: 0`. The text chip gets `marginEnd: space.sm` so its visible edge sits 16 dp from the screen edge (app bar padding 8 + 8), in line with the screen margin; the icon-only tile already sits 16 dp in, because it is centered in a 48 dp target (cycle 7, HO-0221). At `fontScale >= 1.3` the local-only chip renders **icon-only**: a `smartphone` icon (`icon.md`, `allowFontScaling={false}`) on a 32×32 `surfaceContainerHighest` tile, `radius.xs`, in a 48×48 Pressable. Its `accessibilityLabel` (`a11y.privacy.localOnly.chip`) and testID `appbar-local-only-chip` do not change.
 - Result at 200% / 360 dp: the title gets ~270 dp, and "Split Bill" fits on one line. A longer nested title ("Set up your preferences") wraps at a word boundary and never mid-word.
 
 **L2 · BottomTabBar (#14).**
