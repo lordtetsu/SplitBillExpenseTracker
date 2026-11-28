@@ -32,6 +32,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | HUM-021 | (Opsional, saat closed test) foto 1 struk Anda dengan mode 200 MP lewat app; laporkan hanya diterima/error/crash | owner | MO-031 | Todo | |
 | HUM-022 | (Opsional) ajukan issue upstream op-sqlite soal `load_extension` dengan draft di `INFRA/security/REVIEW-cycle5.md` §2.4 | owner | — | Todo | |
 | HUM-023 | Setujui batch 2 string id (35 string + kategori bawaan + 2 pertanyaan) di `DESIGN/specs/HUM-006-id-review.md` §7 | owner | UX-006 | Done | Owner 2026-11-23: "setuju batch 2 + ikut rekomendasi" — 35 string id + kategori bawaan disetujui; Q1 "Minggu", Q2 "Kebutuhan dapur"/"Belanja" (sesuai MICROCOPY rev 7, tanpa perubahan string) |
+| HUM-024 | Tambah pertanyaan check-in C1–C4 secara manual ke Google Form closed test yang sudah live (setelah Q8, semua opsional, teks persis `SUPPORT/CLOSED_TEST_PLAYBOOK.md` §3.1). **Jangan jalankan ulang script** (membuat form + link baru) | owner | HUM-014 | Todo | Sebelum closed test D8 (~Apr 2027) |
 
 ## F0 — Align
 
@@ -41,7 +42,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | PM-002 | Traceability matrix PRD → task → acceptance | lt-product-manager | PM-001 | Review | `DOCS/TEAM/product/TRACEABILITY.md` |
 | PM-003 | User stories v1.0 Given/When/Then | lt-product-manager | PM-001 | Done | `MONEY_RULES.md` rev 3 (R3-1..R3-8: basis adjustment setelah diskon, BILL_TOO_LARGE subtotal, I8 → I8a/I8b, tanggal FX); money-ref 82/82, `03366f5cdd61cfda` OK |
 | QA-001 | Test strategy + device/locale matrix | lt-qa-engineer | PM-001 | Done | TEST_STRATEGY §6 matriks emulator + §6.1 residual R-E1..R-E7 untuk PM |
-| AN-001 | KPI v1.0 dari Play Console (tanpa SDK analytics) | lt-analytics-support | PM-001 | Review | FAQ rev 2 (16 penggantian UX, rewrite DevOps, teks persis PM, entri policy+kontak), EVENT_TAXONOMY aturan 7–9, KPI "rasio basis terpasang"; DevOps konfirmasi 2 penyesuaian kata (HO-0125) |
+| AN-001 | KPI v1.0 dari Play Console (tanpa SDK analytics) | lt-analytics-support | PM-001 | Done | FAQ rev 2 (16 penggantian UX, rewrite DevOps, teks persis PM, entri policy+kontak), EVENT_TAXONOMY aturan 7–9, KPI "rasio basis terpasang"; DevOps konfirmasi 2 penyesuaian kata (HO-0125); review DevOps/PM/UX ditutup (HO-0083, HO-0097, HO-0102) → Done 2026-11-29 |
 
 ## F1 — Foundation & spikes
 
@@ -172,8 +173,8 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | REL-004 | Store listing en/id: screenshot, feature graphic | lt-release-manager | PM-004, QA-005 | Todo | |
 | REL-005 | Internal → closed → produksi, staged rollout, rollback | lt-release-manager | OPS-004, REL-003, HUM-002 | In progress | `RELEASE/G6-GO-NO-GO.md` (template owner, id); TRACKS §3 memakai Group & Form aktif; ROLLBACK.md belum |
 | MO-043 | Release build siap store | lt-mobile-engineer | QA-005, OPS-004 | Todo | |
-| AN-002 | Monitoring peluncuran & support (vitals, email, FAQ) | lt-analytics-support | AN-001, REL-005 | In progress | `SUPPORT/CLOSED_TEST_PLAYBOOK.md`, `SUPPORT/FAQ.md` (draft) |
-| AN-003 | Review mingguan `ANALYTICS/reports/<date>.md` (mulai closed test) | lt-analytics-support | REL-005 | Todo | |
+| AN-002 | Monitoring peluncuran & support (vitals, email, FAQ) | lt-analytics-support | AN-001, REL-005 | In progress | `SUPPORT/CLOSED_TEST_PLAYBOOK.md` rev 2 (D8 dipecah 2a/2b/2c, check-in C1–C4, aturan cakupan, balasan support §4), `SUPPORT/FAQ.md` rev 3, form script + RECRUITMENT_KIT H+8 diperbarui, `ANALYTICS/KPI.md` §1.2. Monitoring vitals menunggu build closed (REL-005) |
+| AN-003 | Review mingguan `ANALYTICS/reports/<date>.md` (mulai closed test) | lt-analytics-support | REL-005 | Blocked | Butuh build closed-track terbit (REL-005); template di KPI.md §4 |
 | AN-004 | `SUPPORT/PLAYBOOK.md`, `REVIEW_REPLIES.md`, `INCIDENT_RUNBOOK.md` | lt-analytics-support | AN-001 | Todo | |
 | REL-007 | TARGET_AUDIENCE.md (13+), jawaban Financial features, Ads/Advertising ID | lt-release-manager | REL-003 | Todo | |
 | OPS-008 | Jalankan OPS-005-PLAN di D3, tulis `INFRA/security/OPS-005-RESULTS.md` (C1–C5) | lt-devops-security | MO-030, MO-037, OPS-004 | Todo | |

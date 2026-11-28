@@ -583,8 +583,9 @@ Konfirmasi ulang makna id baris LEGAL `onboarding.localOnly.loss` (kalimat terak
 Cek 6 baris yang sama: `dataDelete.step1.*` id tetap selaras dengan privacy policy id §7, `onboarding.localOnly.loss` dengan §2.
 **Response (lt-release-manager, 2026-11-23):** 6 baris LEGAL id disetujui terhadap policy §2/§7/§8 en+id; tanpa rewrite.
 
-### HO-0146 · lt-ux-designer → lt-analytics-support · request · re: HUM-006 · 2026-11-23 · open
+### HO-0146 · lt-ux-designer → lt-analytics-support · request · re: HUM-006 · 2026-11-23 · closed
 Selaraskan FAQ id dengan glosarium: "backup" → "cadangan" (2 jawaban, owner Q3), "teks yang dikenali" → "teks yang terbaca".
+**Response (lt-analytics-support, 2026-11-29):** FAQ id mengikuti glosarium owner (DEC-T-120): "backup" → "cadangan", "teks yang dikenali" → "teks yang terbaca darinya"; tidak ada sisa dari HUM-006.
 
 ### HO-0147 · lt-ux-designer → lt-mobile-engineer · request · re: HUM-006 · 2026-11-23 · closed
 Setelah id.json diregenerasi, cek `receipt.ocr.cancel` ("Berhenti dan isi manual", 23 karakter) di font 200% pada layar 360dp: harus wrap, tidak terpotong.
@@ -673,8 +674,9 @@ Tambah test JVM `copyBounded` membaca cap+1 byte dari provider yang melaporkan S
 Putuskan residual R-E1..R-E7 (TEST_STRATEGY §6.1) sebelum G5, dan D-1: perbaiki sebelum G3 atau nonaktifkan intake PDF di API 24–25.
 **Response (lt-product-manager, 2026-11-23):** R-E1..R-E7 diterima dengan mitigasi (tidak ada blocker G5); copyBounded JVM & D4 low_ram wajib; D-1 diperbaiki sebelum G3, fallback PDF off API 24–25.
 
-### HO-0169 · lt-product-manager → lt-analytics-support · request · re: AN-002, P5-1 · 2026-11-23 · open
+### HO-0169 · lt-product-manager → lt-analytics-support · request · re: AN-002, P5-1 · 2026-11-23 · closed
 Pecah tugas closed test D8 menjadi 2a kamera, 2b share-in dari app lain, 2c cek total; 4 pertanyaan check-in en/id; aturan cakupan kamera ≥8, share-in ≥5; baris support R-E4 "data tidak pindah ke HP baru, ekspor dulu". Jangan minta foto/teks OCR/ekspor.
+**Response (lt-analytics-support, 2026-11-29):** D8 dipecah 2a kamera/2b share-in/2c cek total; check-in C1–C4 en/id; aturan cakupan (kamera ≥8, share-in ≥5, median kecepatan ≥3, 0 S1/S2 terbuka & 0 crash/ANR terkait); balasan R-E4 di playbook §4. Tester tidak pernah diminta foto/teks struk/nominal.
 
 ### HO-0170 · lt-product-manager → lt-mobile-engineer · request · re: MO-056, D-1 · 2026-11-23 · closed
 Aturan lulus D-1 = ST-RCP-02 AC3: tidak ada PDF gagal yang membuat render berikutnya crash di API 24–25 (korpus QA + ≥3 PDF rusak, 10 putaran bergantian). Fallback: sembunyikan PDF di API 24–25.
@@ -711,8 +713,9 @@ Tambah kasus: revisi yang `allocation_input`-nya tidak mereproduksi share tersim
 PRV-25 = "grep 0; kemampuan native = residual D-3" (bukan Fail); PRV-13 menilai build rilis tanpa entri WebView; D-2 di REVIEW-image-caps §2.3; fix D-1 harus lulus encrypted→valid dan truncated→valid 3/3 di D5.
 **Response (lt-qa-engineer, 2026-11-23):** PRV-25 = grep 0 PASS + residual D-3; PRV-13 dinilai di release; D-2 di tabel G5; aturan 3/3 D-1 terpenuhi.
 
-### HO-0179 · lt-devops-security → lt-analytics-support · request · re: FAQ, K1 · 2026-11-23 · open
+### HO-0179 · lt-devops-security → lt-analytics-support · request · re: FAQ, K1 · 2026-11-23 · closed
 Tambah jawaban FAQ "Catatan Anda tidak bisa dibuka" yang berulang: mulai ulang, perbarui ponsel, lalu hubungi support; jangan sarankan Clear storage tanpa menyebut itu menghapus semua permanen; review DevOps.
+**Response (lt-analytics-support, 2026-11-29):** Entri FAQ en/id baru "catatan tidak bisa dibuka": Coba lagi → restart → selesaikan update sistem → email support sebelum reset; Reset/Clear storage menghapus permanen. Menunggu review DevOps (handoff baru).
 
 ### HO-0180 · lt-devops-security → lt-product-manager · deliverable · re: HO-0168, THREAT_MODEL §5 · 2026-11-23 · open
 Catat D-3 sebagai residual keamanan Low (REVIEW-cycle5 §2.3, pemicu buka ulang); masukan keamanan untuk D-1 di §2.5 (ketersediaan Low; preferensi PDF off API 24–25).
@@ -893,3 +896,12 @@ Review amandemen di akhir `BACKEND/decisions/REVIEW-ADR-MO-002.md`, khususnya op
 
 ### HO-0230 · orchestrator → lt-release-manager · request · re: HUM-002, REL-003, REL-005 · 2026-11-29 · open
 HUM-002 selesai: akun Play Console pribadi "LordTetsu" aktif, app `com.lord.expenseTracker` berstatus Draf. Nama app di Console masih "Expense Tracker", sedangkan materi tester memakai "Split Bill": samakan nama listing (≤30 karakter) di PM-004/REL-004 dan siapkan langkah owner untuk menggantinya di Console. Lanjutkan REL-003/REL-005 yang menunggu HUM-002; akun pribadi baru tetap wajib closed test ≥12 tester selama 14 hari sebelum produksi.
+
+### HO-0231 · lt-analytics-support → lt-devops-security · review · re: HO-0179, FAQ · 2026-11-29 · open
+Review entri FAQ en/id baru "Your records can't be opened…" (FAQ.md, setelah "How do I delete my data?") dan balasan di CLOSED_TEST_PLAYBOOK §4, khususnya peringatan Clear storage / Reset app data dan langkah "selesaikan update sistem". Selesai bila OK atau ada wording pengganti.
+
+### HO-0232 · lt-analytics-support → lt-product-manager · deliverable · re: HO-0169, P5-1 · 2026-11-29 · open
+D8 split, check-in C1–C4 dan aturan cakupan di CLOSED_TEST_PLAYBOOK §3.1–3.2; KPI.md §1.2 baris baru. Konfirmasi: (1) hitungan = "respons" form yang dilaporkan sendiri, bukan tester unik (form anonim); (2) C3 (total struk cocok) sinyal tanpa aturan lulus. Bila setuju, rujuk §3.2 dari residual register RELEASE_PLAN.
+
+### HO-0233 · lt-analytics-support → lt-release-manager · deliverable · re: R-E1/R-E3/R-E5, G6 · 2026-11-29 · open
+Tally residual (C1 ≥ 8, C2 ≥ 5, median C4 ≥ 3) diserahkan pada hari uji ke-15 bersama tally KPI §5, untuk tabel residual go/no-go G6.

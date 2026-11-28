@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T17:13:37.687Z",
+ "generatedAt": "2026-11-28T17:15:01.293Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -273,6 +273,18 @@ window.LT_DATA = {
    "ready": false
   },
   {
+   "id": "HUM-024",
+   "title": "Tambah pertanyaan check-in C1–C4 secara manual ke Google Form closed test yang sudah live (setelah Q8, semua opsional, teks persis `SUPPORT/CLOSED_TEST_PLAYBOOK.md` §3.1). **Jangan jalankan ulang script** (membuat form + link baru)",
+   "owner": "owner",
+   "depends": [
+    "HUM-014"
+   ],
+   "status": "Todo",
+   "evidence": "Sebelum closed test D8 (~Apr 2027)",
+   "section": "Owner gates",
+   "ready": true
+  },
+  {
    "id": "PM-001",
    "title": "Release train + scope MVP v1.0",
    "owner": "lt-product-manager",
@@ -325,8 +337,8 @@ window.LT_DATA = {
    "depends": [
     "PM-001"
    ],
-   "status": "Review",
-   "evidence": "FAQ rev 2 (16 penggantian UX, rewrite DevOps, teks persis PM, entri policy+kontak), EVENT_TAXONOMY aturan 7–9, KPI \"rasio basis terpasang\"; DevOps konfirmasi 2 penyesuaian kata (HO-0125)",
+   "status": "Done",
+   "evidence": "FAQ rev 2 (16 penggantian UX, rewrite DevOps, teks persis PM, entri policy+kontak), EVENT_TAXONOMY aturan 7–9, KPI \"rasio basis terpasang\"; DevOps konfirmasi 2 penyesuaian kata (HO-0125); review DevOps/PM/UX ditutup (HO-0083, HO-0097, HO-0102) → Done 2026-11-29",
    "section": "F0 — Align",
    "ready": false
   },
@@ -1629,7 +1641,7 @@ window.LT_DATA = {
     "REL-005"
    ],
    "status": "In progress",
-   "evidence": "`SUPPORT/CLOSED_TEST_PLAYBOOK.md`, `SUPPORT/FAQ.md` (draft)",
+   "evidence": "`SUPPORT/CLOSED_TEST_PLAYBOOK.md` rev 2 (D8 dipecah 2a/2b/2c, check-in C1–C4, aturan cakupan, balasan support §4), `SUPPORT/FAQ.md` rev 3, form script + RECRUITMENT_KIT H+8 diperbarui, `ANALYTICS/KPI.md` §1.2. Monitoring vitals menunggu build closed (REL-005)",
    "section": "F6 — Store release",
    "ready": false
   },
@@ -1640,8 +1652,8 @@ window.LT_DATA = {
    "depends": [
     "REL-005"
    ],
-   "status": "Todo",
-   "evidence": "",
+   "status": "Blocked",
+   "evidence": "Butuh build closed-track terbit (REL-005); template di KPI.md §4",
    "section": "F6 — Store release",
    "ready": false
   },
@@ -1655,7 +1667,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "F6 — Store release",
-   "ready": false
+   "ready": true
   },
   {
    "id": "REL-007",
@@ -3384,9 +3396,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "HUM-006",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Selaraskan FAQ id dengan glosarium: \"backup\" → \"cadangan\" (2 jawaban, owner Q3), \"teks yang dikenali\" → \"teks yang terbaca\".",
-   "response": ""
+   "response": "FAQ id mengikuti glosarium owner (DEC-T-120): \"backup\" → \"cadangan\", \"teks yang dikenali\" → \"teks yang terbaca darinya\"; tidak ada sisa dari HUM-006."
   },
   {
    "id": "HO-0147",
@@ -3637,9 +3649,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "AN-002, P5-1",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Pecah tugas closed test D8 menjadi 2a kamera, 2b share-in dari app lain, 2c cek total; 4 pertanyaan check-in en/id; aturan cakupan kamera ≥8, share-in ≥5; baris support R-E4 \"data tidak pindah ke HP baru, ekspor dulu\". Jangan minta foto/teks OCR/ekspor.",
-   "response": ""
+   "response": "D8 dipecah 2a kamera/2b share-in/2c cek total; check-in C1–C4 en/id; aturan cakupan (kamera ≥8, share-in ≥5, median kecepatan ≥3, 0 S1/S2 terbuka & 0 crash/ANR terkait); balasan R-E4 di playbook §4. Tester tidak pernah diminta foto/teks struk/nominal."
   },
   {
    "id": "HO-0170",
@@ -3747,9 +3759,9 @@ window.LT_DATA = {
    "type": "request",
    "re": "FAQ, K1",
    "date": "2026-11-23",
-   "status": "open",
+   "status": "closed",
    "ask": "Tambah jawaban FAQ \"Catatan Anda tidak bisa dibuka\" yang berulang: mulai ulang, perbarui ponsel, lalu hubungi support; jangan sarankan Clear storage tanpa menyebut itu menghapus semua permanen; review DevOps.",
-   "response": ""
+   "response": "Entri FAQ en/id baru \"catatan tidak bisa dibuka\": Coba lagi → restart → selesaikan update sistem → email support sebelum reset; Reset/Clear storage menghapus permanen. Menunggu review DevOps (handoff baru)."
   },
   {
    "id": "HO-0180",
@@ -4310,6 +4322,39 @@ window.LT_DATA = {
    "date": "2026-11-29",
    "status": "open",
    "ask": "HUM-002 selesai: akun Play Console pribadi \"LordTetsu\" aktif, app `com.lord.expenseTracker` berstatus Draf. Nama app di Console masih \"Expense Tracker\", sedangkan materi tester memakai \"Split Bill\": samakan nama listing (≤30 karakter) di PM-004/REL-004 dan siapkan langkah owner untuk menggantinya di Console. Lanjutkan REL-003/REL-005 yang menunggu HUM-002; akun pribadi baru tetap wajib closed test ≥12 tester selama 14 hari sebelum produksi.",
+   "response": ""
+  },
+  {
+   "id": "HO-0231",
+   "from": "lt-analytics-support",
+   "to": "lt-devops-security",
+   "type": "review",
+   "re": "HO-0179, FAQ",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Review entri FAQ en/id baru \"Your records can't be opened…\" (FAQ.md, setelah \"How do I delete my data?\") dan balasan di CLOSED_TEST_PLAYBOOK §4, khususnya peringatan Clear storage / Reset app data dan langkah \"selesaikan update sistem\". Selesai bila OK atau ada wording pengganti.",
+   "response": ""
+  },
+  {
+   "id": "HO-0232",
+   "from": "lt-analytics-support",
+   "to": "lt-product-manager",
+   "type": "deliverable",
+   "re": "HO-0169, P5-1",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "D8 split, check-in C1–C4 dan aturan cakupan di CLOSED_TEST_PLAYBOOK §3.1–3.2; KPI.md §1.2 baris baru. Konfirmasi: (1) hitungan = \"respons\" form yang dilaporkan sendiri, bukan tester unik (form anonim); (2) C3 (total struk cocok) sinyal tanpa aturan lulus. Bila setuju, rujuk §3.2 dari residual register RELEASE_PLAN.",
+   "response": ""
+  },
+  {
+   "id": "HO-0233",
+   "from": "lt-analytics-support",
+   "to": "lt-release-manager",
+   "type": "deliverable",
+   "re": "R-E1/R-E3/R-E5, G6",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Tally residual (C1 ≥ 8, C2 ≥ 5, median C4 ≥ 3) diserahkan pada hari uji ke-15 bersama tally KPI §5, untuk tabel residual go/no-go G6.",
    "response": ""
   }
  ],
@@ -5913,6 +5958,16 @@ window.LT_DATA = {
    "rationale": "screenshot dashboard owner, tanpa banner verifikasi",
    "status": "accepted",
    "doc": "`RELEASE/TRACKS.md`"
+  },
+  {
+   "id": "DEC-T-161",
+   "date": "2026-11-29",
+   "agent": "lt-analytics-support",
+   "klass": "two-way",
+   "decision": "Check-in C1–C4 masuk form feedback yang ada sebagai Q8a–8d opsional; hitungan dilaporkan sebagai \"respons\", bukan tester unik; owner mengedit form live secara manual.",
+   "rationale": "satu link untuk tester & Play Console; form anonim; menjalankan ulang script mengganti URL",
+   "status": "accepted",
+   "doc": "`SUPPORT/CLOSED_TEST_PLAYBOOK.md`"
   }
  ],
  "worklog": [
@@ -6055,7 +6110,8 @@ window.LT_DATA = {
     "**Berikutnya:** OPS-012 publikasi repo (butuh konfirmasi owner), lalu gelombang B menuju G2: MO-040, QA verifikasi MO-016/MO-072, review BE m006, sign-off UX.",
     "**OPS-012 (2026-11-29):** repo publik https://github.com/lordtetsu/SplitBillExpenseTracker (riwayat bersih, PR #1 baru), repo lama → `-private-archive`. CI + OpenSSL hijau. Sisa: hapus arsip (owner), `release.yml` + ENVIRONMENTS.md (HO-0227).",
     "**Siklus 7 gelombang B/C (2026-11-29):** B = Mobile, QA, Backend, UX; C = DevOps, PM, Release, Analytics (8 agent paralel, area tulis terpisah). Backend selesai: BE-006 Done, MO-077 baru (m007), kontrak sync S6–S9; HO-0228, HO-0229.",
-    "**Owner (2026-11-29):** HUM-002 Done (DEC-T-160); REL-003/REL-005 tidak lagi menunggu verifikasi akun; nama app Console \"Expense Tracker\" vs \"Split Bill\" → HO-0230."
+    "**Owner (2026-11-29):** HUM-002 Done (DEC-T-160); REL-003/REL-005 tidak lagi menunggu verifikasi akun; nama app Console \"Expense Tracker\" vs \"Split Bill\" → HO-0230.",
+    "Analytics selesai: AN-001 Done, AN-002 maju (playbook rev 2, FAQ rev 3), AN-003 Blocked (REL-005); owner gate baru HUM-024 (tambah C1–C4 ke form live); HO-0231, HO-0232, HO-0233."
    ]
   }
  ]

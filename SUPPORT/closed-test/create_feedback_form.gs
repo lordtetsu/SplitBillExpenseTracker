@@ -69,6 +69,32 @@ function createFeedbackForm() {
       'Hapus data / Delete data',
     ]);
 
+  // Task 2 check-in C1–C4 (CLOSED_TEST_PLAYBOOK §3.1, HO-0169). Choices/scale only: never ask for photos, receipt text or amounts.
+  var tried = [
+    'Ya, berhasil / Yes, it worked',
+    'Ya, tetapi ada masalah (jelaskan di Q4) / Yes, but something went wrong (describe in Q4)',
+    'Belum dicoba / Not tried',
+  ];
+  form.addMultipleChoiceItem()
+    .setTitle('8a. Apakah Anda memotret struk dengan pilihan Kamera di Split Bill? / Did you take a photo of a receipt with the Camera option in Split Bill?')
+    .setChoiceValues(tried);
+  form.addMultipleChoiceItem()
+    .setTitle('8b. Apakah Anda membagikan foto atau PDF struk dari aplikasi lain (galeri, WhatsApp, email) ke Split Bill? / Did you share a receipt photo or PDF from another app (gallery, WhatsApp, email) into Split Bill?')
+    .setChoiceValues(tried);
+  form.addMultipleChoiceItem()
+    .setTitle('8c. Sebelum Anda memperbaiki apa pun, apakah total hasil pindai sama dengan total yang tercetak di struk? / Before you fixed anything, did the scanned total match the total printed on the receipt?')
+    .setChoiceValues([
+      'Ya / Yes',
+      'Tidak, saya harus memperbaikinya / No, I had to fix it',
+      'Total tidak terbaca / No total was found',
+      'Belum dicoba / Not tried',
+    ]);
+  form.addScaleItem()
+    .setTitle('8d. Apakah memindai struk terasa lambat? / Did scanning a receipt feel slow?')
+    .setHelpText('Lewati bila belum mencoba / Skip if not tried')
+    .setBounds(1, 5)
+    .setLabels('Sangat lambat / Very slow', 'Cepat / Fast');
+
   form.addScaleItem()
     .setTitle('9. Seberapa mungkin Anda terus memakai aplikasi ini? / How likely are you to keep using the app?')
     .setHelpText('Hanya untuk check-in / Check-in forms only')

@@ -55,6 +55,10 @@ Notes:
 | Feedback items triaged | `SUPPORT/CLOSED_TEST_PLAYBOOK.md` log | **100%** within 2 working days |
 | Open S1 at Apply for production | QA bug list | **0**; open S2 = 0 unless accepted in DECISION_LOG |
 | "Would you keep using it?" (form, 1–5) | Google Form | Median **≥ 4** |
+| Camera path tried (R-E1, Task 2a) | Form C1 (CLOSED_TEST_PLAYBOOK §3.1–3.2) | **≥ 8** "Yes" responses, 0 open S1/S2, 0 camera crashes in vitals |
+| Share-in tried (R-E5, Task 2b) | Form C2 | **≥ 5** "Yes" responses, 0 open S1/S2, 0 share-in crashes in vitals |
+| Scan speed (R-E3) | Form C4, 1–5 | Median **≥ 3**, 0 ANRs in vitals |
+| Scanned total matched (Task 2c) | Form C3 | Signal only, no target; saved wrong total = S1 |
 | Pre-launch report on each closed build | Play Console | 0 crashes |
 
 ### 1.3 Engineering KPIs from tests, not from users (PRD §12.1)

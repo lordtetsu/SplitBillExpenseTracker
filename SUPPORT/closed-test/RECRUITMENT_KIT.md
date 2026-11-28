@@ -51,7 +51,7 @@ Placeholders: `https://groups.google.com/g/split-bill-tester` = Google Group lin
 ## 5. Pengingat tugas (H+3, H+8, H+11)
 
 - **H+3:** "Coba tambah 3 pengeluaran dan bagi 1 tagihan sungguhan dengan teman, lalu isi form singkat ini: https://docs.google.com/forms/d/e/1FAIpQLSfm-W6rmSw7AA5cwHk36E67by-trXolkKuuVkTDK3NDHB6Txw/viewform"
-- **H+8:** "Coba scan 1 struk, perbaiki kalau ada yang salah baca, lalu catat siapa yang sudah bayar. Form: https://docs.google.com/forms/d/e/1FAIpQLSfm-W6rmSw7AA5cwHk36E67by-trXolkKuuVkTDK3NDHB6Txw/viewform"
+- **H+8:** "Tugas 2, tiga bagian: (a) potret 1 struk dengan pilihan **Kamera** di Split Bill; (b) dari galeri, WhatsApp, atau email, **bagikan** foto/PDF struk ke Split Bill; (c) cek apakah totalnya sama dengan struk, perbaiki yang salah baca, lalu catat siapa yang sudah bayar. Lalu jawab pertanyaan check-in di form: https://docs.google.com/forms/d/e/1FAIpQLSfm-W6rmSw7AA5cwHk36E67by-trXolkKuuVkTDK3NDHB6Txw/viewform — jangan kirim foto struk, teks struk, atau file ekspor." (teks en/id lengkap: [CLOSED_TEST_PLAYBOOK.md](../CLOSED_TEST_PLAYBOOK.md) §3.1)
 - **H+11:** "Coba ekspor data ke CSV dan buka di aplikasi spreadsheet. (Jangan pakai *Hapus semua data* — itu menghapus catatan Anda.) Form: https://docs.google.com/forms/d/e/1FAIpQLSfm-W6rmSw7AA5cwHk36E67by-trXolkKuuVkTDK3NDHB6Txw/viewform"
 
 ## 6. Hari-14: terima kasih
