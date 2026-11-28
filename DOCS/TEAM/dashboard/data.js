@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T17:12:43.678Z",
+ "generatedAt": "2026-11-28T17:13:37.687Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -25,8 +25,8 @@ window.LT_DATA = {
    "depends": [
     "HUM-001"
    ],
-   "status": "In progress",
-   "evidence": "Akun personal terdaftar, verifikasi identitas diproses; app sudah dibuat di Console dengan package `com.lord.expenseTracker` (terkunci, DEC-T-057); belum ada upload AAB",
+   "status": "Done",
+   "evidence": "Owner 2026-11-29: screenshot dashboard Play Console — akun pribadi \"LordTetsu\" aktif tanpa banner verifikasi, \"Buat aplikasi\" tersedia; app \"Expense Tracker\" `com.lord.expenseTracker` status Draf, belum ada upload",
    "section": "Owner gates",
    "ready": false
   },
@@ -125,7 +125,7 @@ window.LT_DATA = {
    "status": "Todo",
    "evidence": "",
    "section": "Owner gates",
-   "ready": false
+   "ready": true
   },
   {
    "id": "HUM-011",
@@ -4300,6 +4300,17 @@ window.LT_DATA = {
    "status": "open",
    "ask": "Review amandemen di akhir `BACKEND/decisions/REVIEW-ADR-MO-002.md`, khususnya opsi S8: \"uniqueness claim\" tersembunyi per unit agar server menolak koreksi ganda saat push (membocorkan bahwa unit adalah reversal kecuali semua unit payment membawanya). Terima/tolak/syarat sebelum desain BE-020.",
    "response": ""
+  },
+  {
+   "id": "HO-0230",
+   "from": "orchestrator",
+   "to": "lt-release-manager",
+   "type": "request",
+   "re": "HUM-002, REL-003, REL-005",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "HUM-002 selesai: akun Play Console pribadi \"LordTetsu\" aktif, app `com.lord.expenseTracker` berstatus Draf. Nama app di Console masih \"Expense Tracker\", sedangkan materi tester memakai \"Split Bill\": samakan nama listing (≤30 karakter) di PM-004/REL-004 dan siapkan langkah owner untuk menggantinya di Console. Lanjutkan REL-003/REL-005 yang menunggu HUM-002; akun pribadi baru tetap wajib closed test ≥12 tester selama 14 hari sebelum produksi.",
+   "response": ""
   }
  ],
  "decisions": [
@@ -5892,6 +5903,16 @@ window.LT_DATA = {
    "rationale": "baris immutable dan perhitungan saldo mempercayai nominal reversal",
    "status": "accepted",
    "doc": "`BACKEND/reviews/REVIEW-MIGRATION-004-006.md`"
+  },
+  {
+   "id": "DEC-T-160",
+   "date": "2026-11-29",
+   "agent": "owner",
+   "klass": "owner gate",
+   "decision": "HUM-002 Done: akun Play Console pribadi LordTetsu terverifikasi dan aktif; app Draf `com.lord.expenseTracker`.",
+   "rationale": "screenshot dashboard owner, tanpa banner verifikasi",
+   "status": "accepted",
+   "doc": "`RELEASE/TRACKS.md`"
   }
  ],
  "worklog": [
@@ -6033,7 +6054,8 @@ window.LT_DATA = {
     "**Task baru:** MO-074 (CLDR region→mata uang), MO-075 (OpenSSL 3.5 LTS, M1), MO-076 (D-QA-C7-01), OPS-013 (M3, run pertama), QA-019 (sisa API 24). Handoff baru HO-0216…HO-0226; 13 handoff ditutup.",
     "**Berikutnya:** OPS-012 publikasi repo (butuh konfirmasi owner), lalu gelombang B menuju G2: MO-040, QA verifikasi MO-016/MO-072, review BE m006, sign-off UX.",
     "**OPS-012 (2026-11-29):** repo publik https://github.com/lordtetsu/SplitBillExpenseTracker (riwayat bersih, PR #1 baru), repo lama → `-private-archive`. CI + OpenSSL hijau. Sisa: hapus arsip (owner), `release.yml` + ENVIRONMENTS.md (HO-0227).",
-    "**Siklus 7 gelombang B/C (2026-11-29):** B = Mobile, QA, Backend, UX; C = DevOps, PM, Release, Analytics (8 agent paralel, area tulis terpisah). Backend selesai: BE-006 Done, MO-077 baru (m007), kontrak sync S6–S9; HO-0228, HO-0229."
+    "**Siklus 7 gelombang B/C (2026-11-29):** B = Mobile, QA, Backend, UX; C = DevOps, PM, Release, Analytics (8 agent paralel, area tulis terpisah). Backend selesai: BE-006 Done, MO-077 baru (m007), kontrak sync S6–S9; HO-0228, HO-0229.",
+    "**Owner (2026-11-29):** HUM-002 Done (DEC-T-160); REL-003/REL-005 tidak lagi menunggu verifikasi akun; nama app Console \"Expense Tracker\" vs \"Split Bill\" → HO-0230."
    ]
   }
  ]

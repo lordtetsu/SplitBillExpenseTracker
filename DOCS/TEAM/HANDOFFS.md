@@ -890,3 +890,6 @@ Tambah m007 dengan SQL di `BACKEND/reviews/REVIEW-MIGRATION-004-006.md` §"R1 pr
 
 ### HO-0229 · lt-backend-engineer → lt-devops-security · review · re: BE-020, kontrak sync S6–S9 · 2026-11-29 · open
 Review amandemen di akhir `BACKEND/decisions/REVIEW-ADR-MO-002.md`, khususnya opsi S8: "uniqueness claim" tersembunyi per unit agar server menolak koreksi ganda saat push (membocorkan bahwa unit adalah reversal kecuali semua unit payment membawanya). Terima/tolak/syarat sebelum desain BE-020.
+
+### HO-0230 · orchestrator → lt-release-manager · request · re: HUM-002, REL-003, REL-005 · 2026-11-29 · open
+HUM-002 selesai: akun Play Console pribadi "LordTetsu" aktif, app `com.lord.expenseTracker` berstatus Draf. Nama app di Console masih "Expense Tracker", sedangkan materi tester memakai "Split Bill": samakan nama listing (≤30 karakter) di PM-004/REL-004 dan siapkan langkah owner untuk menggantinya di Console. Lanjutkan REL-003/REL-005 yang menunggu HUM-002; akun pribadi baru tetap wajib closed test ≥12 tester selama 14 hari sebelum produksi.

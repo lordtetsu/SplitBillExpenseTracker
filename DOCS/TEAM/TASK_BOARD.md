@@ -10,7 +10,7 @@ Format kolom tetap (dibaca oleh `dashboard/build.mjs`): `| ID | Task | Owner | D
 | ID | Task | Owner | Depends | Status | Evidence |
 |---|---|---|---|---|---|
 | HUM-001 | Pilih akun Play Console: organisasi lordtetsu (D-U-N-S) atau personal (closed test 12 tester / 14 hari) | owner | REL-001 | Done | Owner 2026-11-20: **akun personal** (lordtetsu belum berbadan hukum) — DEC-T-020 |
-| HUM-002 | Daftar Google Play Console **personal** + verifikasi identitas + bayar USD 25 sekali — mulai minggu ini (verifikasi ~1–2 minggu), langkah di `RELEASE/TRACKS.md` §2 | owner | HUM-001 | In progress | Akun personal terdaftar, verifikasi identitas diproses; app sudah dibuat di Console dengan package `com.lord.expenseTracker` (terkunci, DEC-T-057); belum ada upload AAB |
+| HUM-002 | Daftar Google Play Console **personal** + verifikasi identitas + bayar USD 25 sekali — mulai minggu ini (verifikasi ~1–2 minggu), langkah di `RELEASE/TRACKS.md` §2 | owner | HUM-001 | Done | Owner 2026-11-29: screenshot dashboard Play Console — akun pribadi "LordTetsu" aktif tanpa banner verifikasi, "Buat aplikasi" tersedia; app "Expense Tracker" `com.lord.expenseTracker` status Draf, belum ada upload |
 | HUM-003 | Buat repo GitHub privat dan push (langkah di HO-0001) | owner | OPS-001 | Done | Repo privat `lordtetsu/SplitBillExpenseTracker`; `team/v1.0` di-push; draft PR #1 memicu CI pertama |
 | HUM-004 | Project Google Cloud/Firebase | owner | — | Done | Owner 2026-11-20: project ID `expense-tracker-a4d87` (Spark). Dipakai untuk HUM-010 dan opsi Test Lab HUM-012; aplikasi v1.0 tidak memasang SDK Firebase (DEC-T-055) |
 | HUM-005 | Setujui release train & perubahan PD-09 (RELEASE_PLAN §1–§4) | owner | PM-001 | Done | Disetujui owner di chat 2026-11-20 |
