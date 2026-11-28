@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T22:38:30.173Z",
+ "generatedAt": "2026-11-28T23:30:10.950Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -711,6 +711,16 @@ window.LT_DATA = {
    "depends": [],
    "status": "Todo",
    "evidence": "",
+   "section": "F1 — Foundation & spikes",
+   "ready": true
+  },
+  {
+   "id": "OPS-015",
+   "title": "Triase 8 alert Dependabot (G-1): `MOBILE/Gemfile.lock` activesupport 6.1.7.10 (2 high/3 medium), concurrent-ruby 1.3.3 (1 high/2 low, dipin `< 1.3.4` template RN); npm minimatch 10.2.6 (medium). Semua tooling build/iOS, bukan runtime Android — putuskan bump atau dismiss dengan alasan sebelum G4",
+   "owner": "lt-devops-security",
+   "depends": [],
+   "status": "Todo",
+   "evidence": "https://github.com/lordtetsu/SplitBillExpenseTracker/security/dependabot",
    "section": "F1 — Foundation & spikes",
    "ready": true
   },
@@ -4672,6 +4682,17 @@ window.LT_DATA = {
    "status": "open",
    "ask": "Orang dengan tagihan [UNPAID, OVERPAID, UNPAID] mendapat badge PARTIAL padahal belum ada yang dibayar di tagihan terbuka — disengaja? (dipaku di `mo016.qa.test.ts`). Catatan copy untuk UX: `bill.overpaid.explain` menyebut \"bagian barunya\" walau tak ada revisi; content-desc nominal reversal tanpa tanda minus.",
    "response": ""
+  },
+  {
+   "id": "HO-0252",
+   "from": "orchestrator",
+   "to": "lt-devops-security",
+   "type": "request",
+   "re": "OPS-015, G-1",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Dependabot (baru aktif) melaporkan 8 alert di `main`; versi yang sama ada di `team/v1.0`: activesupport 6.1.7.10, concurrent-ruby 1.3.3 (Gemfile.lock, dipin `< 1.3.4`), minimatch 10.2.6 (package-lock). Tentukan per alert: bump (uji `bundle install` + `pod install` tidak wajib untuk v1.0 Android, tapi jangan rusak) atau dismiss dengan alasan tertulis (dev-only, tidak dikirim ke APK). Tambah `npm audit --omit=dev` di CI bila layak.",
+   "response": ""
   }
  ],
  "decisions": [
@@ -6521,7 +6542,8 @@ window.LT_DATA = {
     "UX selesai: MO-060/061 Done (re-review PASS dari kode), MO-016 butuh perubahan → MO-078, MO-015 → MO-079, kecil → MO-080; MICROCOPY rev 8 (+8 key, i18n diregen 538 key); owner gate baru HUM-025 (8 string id batch 3); HO-0234, HO-0235, HO-0236, HO-0237. Catatan: screenshot scratchpad s01–s07 sudah hilang, review berbasis kode.",
     "PM selesai: 4 handoff dijawab, PM-004 Review (draf listing en/id), PM-006 baru, owner gate HUM-026 (listing: review id, email publik, \"Tanpa iklan\"); urutan G2 ditetapkan (QA-009 jalur kritis); MO-077 wajib sebelum build G2; HO-0238, HO-0239, HO-0240, HO-0241, HO-0242, HO-0243.",
     "DevOps selesai: OPS-013/OPS-007 Done, OPS-009 Blocked (main belum di-merge), OPS-014 baru; release.yml → environment `play-release`; G-1..G-4 diterapkan orkestrator. Release selesai: v1.0.0 tidak bisa staged rollout (100% negara peluncuran), nama Play en/id ditetapkan, ROLLBACK.md, REL-008/009 Blocked; owner gate HUM-027 (ganti nama app di Console); HO-0244, HO-0245, HO-0246, HO-0247, HO-0248. HO silang DevOps↔Release soal secret repository sudah saling terpenuhi (tidak dibuat).",
-    "QA gelombang B selesai: MO-016 Done (uang lulus L1 + API 37, property 300 langkah), MO-072 Done (PDF API 24), PER-07 langkah 5 PASS; cacat baru D-QA-C7B-01 → MO-081, D-QA-C7B-02/03 → MO-078 (wajib G2); QA-019 Blocked (host sibuk); QA-021 baru; HO-0249, HO-0250, HO-0251."
+    "QA gelombang B selesai: MO-016 Done (uang lulus L1 + API 37, property 300 langkah), MO-072 Done (PDF API 24), PER-07 langkah 5 PASS; cacat baru D-QA-C7B-01 → MO-081, D-QA-C7B-02/03 → MO-078 (wajib G2); QA-019 Blocked (host sibuk); QA-021 baru; HO-0249, HO-0250, HO-0251.",
+    "Dependabot aktif → 8 alert (2 high) di tooling Ruby/iOS + minimatch; → OPS-015, HO-0252."
    ]
   }
  ]

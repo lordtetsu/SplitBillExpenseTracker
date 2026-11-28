@@ -977,3 +977,6 @@ D-QA-C7B-02 (S3): Settlements → Per tagihan, chip OVERPAID tingkat tagihan ber
 
 ### HO-0251 · lt-qa-engineer → lt-product-manager · question · re: ST-SET-03, Q-C7B-1 · 2026-11-29 · open
 Orang dengan tagihan [UNPAID, OVERPAID, UNPAID] mendapat badge PARTIAL padahal belum ada yang dibayar di tagihan terbuka — disengaja? (dipaku di `mo016.qa.test.ts`). Catatan copy untuk UX: `bill.overpaid.explain` menyebut "bagian barunya" walau tak ada revisi; content-desc nominal reversal tanpa tanda minus.
+
+### HO-0252 · orchestrator → lt-devops-security · request · re: OPS-015, G-1 · 2026-11-29 · open
+Dependabot (baru aktif) melaporkan 8 alert di `main`; versi yang sama ada di `team/v1.0`: activesupport 6.1.7.10, concurrent-ruby 1.3.3 (Gemfile.lock, dipin `< 1.3.4`), minimatch 10.2.6 (package-lock). Tentukan per alert: bump (uji `bundle install` + `pod install` tidak wajib untuk v1.0 Android, tapi jangan rusak) atau dismiss dengan alasan tertulis (dev-only, tidak dikirim ke APK). Tambah `npm audit --omit=dev` di CI bila layak.
