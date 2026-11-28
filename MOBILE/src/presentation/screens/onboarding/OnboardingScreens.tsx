@@ -1,6 +1,6 @@
 // screens/onboarding.md §1–3. MO-054 persists the R8 ack; Finish writes base currency, language,
 // format locale, time zone and week start with completion in one unit (MO-013).
-import React, {useContext, useRef, useState} from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, findNodeHandle, StyleSheet, View} from 'react-native';
 import {useRootNavigation} from '../../../navigation/types';
 import {AppText, Button, EmptyState, Icon, IconName, ListRow, ScreenFrame} from '../../components';
@@ -116,12 +116,15 @@ export function PrefsScreen() {
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const currencyRow = useRef<React.ComponentRef<typeof View>>(null);
+  const focusTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(focusTimer.current), []);
   const finish = async () => {
     if (!baseCurrency) {
       setMissing(true);
       AccessibilityInfo.announceForAccessibility(t('onboarding.prefs.baseCurrencyMissing'));
       // F13: then focus the row to fix. The delay lets TalkBack finish the announcement first.
-      setTimeout(() => {
+      clearTimeout(focusTimer.current);
+      focusTimer.current = setTimeout(() => {
         const node = findNodeHandle(currencyRow.current);
         if (node) {
           AccessibilityInfo.setAccessibilityFocus(node);
