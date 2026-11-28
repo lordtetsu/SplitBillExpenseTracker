@@ -878,3 +878,6 @@ Wipe hanya membersihkan lokasi tetap (DB, `files/`, `cache/`, kunci, alias). Sim
 
 ### HO-0226 · lt-qa-engineer → lt-ux-designer · review · re: UX-007 · 2026-11-28 · open
 S4: label TalkBack baris bagian bill berulang ("Your share of a bill, Your share of a bill, …") di Home dan Transaksi.
+
+### HO-0227 · orchestrator → lt-devops-security · request · re: OPS-012, OPS-013, release.yml · 2026-11-29 · open
+Repo sekarang publik (lordtetsu/SplitBillExpenseTracker). (1) `release.yml`: pakai `environment: play-release` untuk job yang memakai secret upload; pindahkan rencana secret `ANDROID_UPLOAD_*` ke environment secret. (2) Perbarui `INFRA/ENVIRONMENTS.md` §3 (model Free+privat tidak berlaku lagi). (3) M3: catat URL run hijau `openssl-aar.yml` di repo baru ke `REVIEW-ADR-MO-006.md`. (4) Cek pengaturan: secret scanning + push protection, proteksi `main`, Environment `play-release` (reviewer owner, tag `v*`).

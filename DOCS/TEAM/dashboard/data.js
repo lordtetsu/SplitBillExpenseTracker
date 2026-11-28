@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T16:55:17.370Z",
+ "generatedAt": "2026-11-28T17:06:58.754Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -189,8 +189,8 @@ window.LT_DATA = {
    "title": "Sebelum G6: putuskan GitHub Pro (berbayar) atau repo publik agar environment secrets, reviewer & branch protection tersedia; sampai itu berlaku model Free (`INFRA/ENVIRONMENTS.md` §3)",
    "owner": "owner",
    "depends": [],
-   "status": "In progress",
-   "evidence": "Owner 2026-11-23: **repo publik, sekarang**; author ditulis ulang ke LordTetsu (noreply); tanpa lisensi (all rights reserved). Eksekusi setelah gelombang A siklus 7 selesai (OPS-012)",
+   "status": "Done",
+   "evidence": "2026-11-29: repo publik dieksekusi via OPS-012 setelah konfirmasi akhir owner",
    "section": "Owner gates",
    "ready": false
   },
@@ -639,8 +639,8 @@ window.LT_DATA = {
    "depends": [
     "HUM-016"
    ],
-   "status": "In progress",
-   "evidence": "2026-11-24: config git lokal repo = LordTetsu noreply (commit baru & worktree agent tidak lagi memakai email kantor); file: 0 rujukan identitas lama; sisa: 37 commit lama (+ commit worktree a5855a3) ditulis ulang setelah gelombang A, lalu repo lama dihapus/diarsipkan",
+   "status": "Review",
+   "evidence": "2026-11-29: author 44 commit → LordTetsu noreply (0 rujukan identitas lama di commit/isi), gitleaks 0 leak (fingerprint di-remap, 6b0fd84); repo lama → `SplitBillExpenseTracker-private-archive` (privat); repo publik baru + PR #1 baru; secret scanning + push protection aktif; `main` dilindungi (cek gitleaks, tanpa force push/hapus); Environment `play-release` (reviewer owner, tag `v*`). CI + OpenSSL hijau di 6b0fd84. Sisa: hapus repo arsip (konfirmasi owner) + `release.yml` memakai environment",
    "section": "F1 — Foundation & spikes",
    "ready": false
   },
@@ -4255,6 +4255,17 @@ window.LT_DATA = {
    "status": "open",
    "ask": "S4: label TalkBack baris bagian bill berulang (\"Your share of a bill, Your share of a bill, …\") di Home dan Transaksi.",
    "response": ""
+  },
+  {
+   "id": "HO-0227",
+   "from": "orchestrator",
+   "to": "lt-devops-security",
+   "type": "request",
+   "re": "OPS-012, OPS-013, release.yml",
+   "date": "2026-11-29",
+   "status": "open",
+   "ask": "Repo sekarang publik (lordtetsu/SplitBillExpenseTracker). (1) `release.yml`: pakai `environment: play-release` untuk job yang memakai secret upload; pindahkan rencana secret `ANDROID_UPLOAD_*` ke environment secret. (2) Perbarui `INFRA/ENVIRONMENTS.md` §3 (model Free+privat tidak berlaku lagi). (3) M3: catat URL run hijau `openssl-aar.yml` di repo baru ke `REVIEW-ADR-MO-006.md`. (4) Cek pengaturan: secret scanning + push protection, proteksi `main`, Environment `play-release` (reviewer owner, tag `v*`).",
+   "response": ""
   }
  ],
  "decisions": [
@@ -5817,6 +5828,16 @@ window.LT_DATA = {
    "rationale": "rebuild menimpa file; timer melewati teardown Jest di CI",
    "status": "accepted",
    "doc": "`.github/workflows/openssl-aar.yml`"
+  },
+  {
+   "id": "DEC-T-157",
+   "date": "2026-11-29",
+   "agent": "owner",
+   "klass": "owner gate",
+   "decision": "**OPS-012 dieksekusi atas konfirmasi akhir owner:** riwayat ditulis ulang (author LordTetsu), repo lama diarsipkan privat, repo publik baru tanpa lisensi; secret scanning, push protection, proteksi `main`, Environment `play-release` aktif. Hapus repo arsip menunggu konfirmasi terpisah.",
+   "rationale": "DEC-T-150; fitur keamanan GitHub gratis untuk repo publik",
+   "status": "accepted",
+   "doc": "`INFRA/ENVIRONMENTS.md`"
   }
  ],
  "worklog": [
@@ -5956,7 +5977,8 @@ window.LT_DATA = {
     "**Gelombang A selesai (2026-11-28):** Mobile #1 MO-016 → Review (6620fc8). Mobile #2 di-merge (89fd7eb): MO-064/057/071 Done, MO-060/061/072 Review. DevOps: ADR-MO-006 Accepted, EXC-OPS-001 CLOSED, OPS-010/011 Done (43f8967). QA: F-R8-1 CLOSED, MO-015 Done (66.000 di perangkat, VC-09 20/20), HO-0188 PASS, 1 defect S3 D-QA-C7-01 → MO-076.",
     "**CI:** OpenSSL AAR rebuild gagal di 43f8967 (pin-check membaca rebuild Linux) → diperbaiki d992da3, hijau di 89fd7eb. CI 89fd7eb gagal karena timer F13 melewati teardown Jest → diperbaiki 379d60d.",
     "**Task baru:** MO-074 (CLDR region→mata uang), MO-075 (OpenSSL 3.5 LTS, M1), MO-076 (D-QA-C7-01), OPS-013 (M3, run pertama), QA-019 (sisa API 24). Handoff baru HO-0216…HO-0226; 13 handoff ditutup.",
-    "**Berikutnya:** OPS-012 publikasi repo (butuh konfirmasi owner), lalu gelombang B menuju G2: MO-040, QA verifikasi MO-016/MO-072, review BE m006, sign-off UX."
+    "**Berikutnya:** OPS-012 publikasi repo (butuh konfirmasi owner), lalu gelombang B menuju G2: MO-040, QA verifikasi MO-016/MO-072, review BE m006, sign-off UX.",
+    "**OPS-012 (2026-11-29):** repo publik https://github.com/lordtetsu/SplitBillExpenseTracker (riwayat bersih, PR #1 baru), repo lama → `-private-archive`. CI + OpenSSL hijau. Sisa: hapus arsip (owner), `release.yml` + ENVIRONMENTS.md (HO-0227)."
    ]
   }
  ]
