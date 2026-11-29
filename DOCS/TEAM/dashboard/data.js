@@ -1,5 +1,5 @@
 window.LT_DATA = {
- "generatedAt": "2026-11-28T23:49:04.815Z",
+ "generatedAt": "2026-11-29T01:11:53.209Z",
  "meta": {
   "phase": "F2 Local-first core",
   "nextGate": "G2 (QA)",
@@ -1305,7 +1305,7 @@ window.LT_DATA = {
     "MO-044"
    ],
    "status": "Review",
-   "evidence": "b2af9df: OpenSSL **3.5.9** LTS (gpg VALIDSIG, sha256 resmi), `.comment` dibuang, 2 build identik AAR `f07b51d4…`; runtime `cipher_provider_version` = 3.5.9; DB dari 3.6.5 terbuka utuh; PER-04 release lt-api36 + lowram OK; M2 ukuran AAR −144 KB. Menunggu `openssl-aar.yml` hijau + review DevOps",
+   "evidence": "b2af9df: OpenSSL **3.5.9** LTS (gpg VALIDSIG, sha256 resmi), `.comment` dibuang, 2 build identik AAR `f07b51d4…`; runtime `cipher_provider_version` = 3.5.9; DB dari 3.6.5 terbuka utuh; PER-04 release lt-api36 + lowram OK; M2 ukuran AAR −144 KB. `openssl-aar.yml` hijau (rebuild Linux cocok): https://github.com/lordtetsu/SplitBillExpenseTracker/actions/runs/46203413408. Menunggu review DevOps (HO-0255)",
    "section": "F2 — Local-first core",
    "ready": false
   },
@@ -6609,7 +6609,8 @@ window.LT_DATA = {
     "DevOps selesai: OPS-013/OPS-007 Done, OPS-009 Blocked (main belum di-merge), OPS-014 baru; release.yml → environment `play-release`; G-1..G-4 diterapkan orkestrator. Release selesai: v1.0.0 tidak bisa staged rollout (100% negara peluncuran), nama Play en/id ditetapkan, ROLLBACK.md, REL-008/009 Blocked; owner gate HUM-027 (ganti nama app di Console); HO-0244, HO-0245, HO-0246, HO-0247, HO-0248. HO silang DevOps↔Release soal secret repository sudah saling terpenuhi (tidak dibuat).",
     "QA gelombang B selesai: MO-016 Done (uang lulus L1 + API 37, property 300 langkah), MO-072 Done (PDF API 24), PER-07 langkah 5 PASS; cacat baru D-QA-C7B-01 → MO-081, D-QA-C7B-02/03 → MO-078 (wajib G2); QA-019 Blocked (host sibuk); QA-021 baru; HO-0249, HO-0250, HO-0251.",
     "Dependabot aktif → 8 alert (2 high) di tooling Ruby/iOS + minimatch; → OPS-015, HO-0252.",
-    "Mobile gelombang B selesai (b2af9df): MO-076/070/075/077 Review dengan bukti; OpenSSL runtime 3.5.9; temuan calon S1 PRV-14 (kill di tengah wipe → lampiran tertinggal) → MO-069 + QA; HO-0253, HO-0254, HO-0255, HO-0256, HO-0257. Gate ulang orkestrator: lint/tsc/jest 294/i18n/gradle (JDK 17) lulus."
+    "Mobile gelombang B selesai (b2af9df): MO-076/070/075/077 Review dengan bukti; OpenSSL runtime 3.5.9; temuan calon S1 PRV-14 (kill di tengah wipe → lampiran tertinggal) → MO-069 + QA; HO-0253, HO-0254, HO-0255, HO-0256, HO-0257. Gate ulang orkestrator: lint/tsc/jest 294/i18n/gradle (JDK 17) lulus.",
+    "**Siklus 7 ditutup (2026-11-29):** CI + OpenSSL AAR rebuild hijau di bcc373e (3.5.9 cocok di Linux). Gate G2 belum: sisa jalur PM = QA-009, MO-078 (S2 UX), verifikasi MO-076/077, MO-040, QA-003. Owner gates terbuka: HUM-007, HUM-024..027, hapus repo arsip. Keputusan owner tertunda: merge `team/v1.0` → `main` (saran: setelah G2)."
    ]
   }
  ]
