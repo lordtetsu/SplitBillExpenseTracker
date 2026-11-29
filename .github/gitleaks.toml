@@ -1,0 +1,23 @@
+# gitleaks 8.30.1 config (HO-0185). Default rules unchanged; two narrow false-positive allowlists.
+# Each allowlist needs path AND secret shape AND rule to match, so a real token in these files still fails CI.
+[extend]
+useDefault = true
+
+# QA run reports: "API 36, `hw.ramSize=2048`" trips generic-api-key on the word "API".
+# Only Android/emulator property assignments with a short value (<= 8 chars) are skipped.
+[[allowlists]]
+description = "Emulator/device properties in QA reports"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^QA/reports/[^/]+\.md$''']
+regexTarget = "secret"
+regexes = ['''^(?:hw|ro|dalvik|persist|disk|vm)\.[A-Za-z0-9_.]+=[A-Za-z0-9]{1,8}$''']
+
+# CocoaPods SPEC CHECKSUMS are SHA-1 hashes of podspecs ("React-cxxstableapi: <sha1>"), not credentials.
+[[allowlists]]
+description = "CocoaPods spec checksums"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(?:^|/)Podfile\.lock$''']
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{40}$''']

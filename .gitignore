@@ -31,3 +31,44 @@
 **/.env
 **/.env.*
 !**/.env.example
+# Cloudflare Wrangler local secrets (ADR-BE-001)
+**/.dev.vars
+**/.dev.vars.*
+
+# Signing & service credentials (never commit)
+**/*.jks
+**/*.keystore
+!MOBILE/android/app/debug.keystore
+**/*service-account*.json
+**/play-*.json
+**/*.p12
+**/*.pfx
+**/*.pem
+**/*.key
+**/*.p8
+**/*.mobileprovision
+**/keystore.properties
+**/signing.properties
+**/credentials.json
+**/client_secret*.json
+# Firebase config is injected by CI from secrets, not committed
+**/google-services.json
+**/GoogleService-Info.plist
+**/.secrets
+**/*.secret
+
+# Build outputs & IDE
+**/*.apk
+**/*.aab
+**/*.hprof
+**/.idea/
+**/*.iml
+
+# Agent worktrees (orchestrator merges branches)
+.claude/worktrees/
+
+# Watchman transient cookies
+**/.watchman-cookie-*
+
+# Generated OCR dev/gate sets (regenerate from seed, see QA/tools/ocr-set/README.md)
+QA/fixtures/ocr-set/

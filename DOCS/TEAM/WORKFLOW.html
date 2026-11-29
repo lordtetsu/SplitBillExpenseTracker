@@ -1,0 +1,299 @@
+<title>Lordtetsu Team Workflow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: ledger-like document — phase timeline, swimlane matrix, cycle loop, handoff map, release pipeline, infra stack */
+:root{
+  --bg:#f5f8f8; --panel:#ffffff; --ink:#0e1a24; --muted:#56656d; --line:#d5dfe0;
+  --accent:#006a61; --accent-soft:#d9f2ee; --gate:#a35a00; --gate-soft:#fff0db; --human:#8a1c3b; --human-soft:#fbe3ea;
+  --c1:#0f6fa8; --c2:#9b3fb5; --c3:#127a4a; --c4:#b4570c; --c5:#c0263f; --c6:#3b4fc4; --c7:#7a6a00; --c8:#00838f;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1326; --panel:#131b2e; --ink:#dae2fd; --muted:#a3b0c2; --line:#2d3449;
+  --accent:#6bd8cb; --accent-soft:#12332f; --gate:#ffb95f; --gate-soft:#3a2a10; --human:#ff8fab; --human-soft:#3b1624;
+  --c1:#6cb8ff; --c2:#d69bf0; --c3:#5fd39a; --c4:#ffad66; --c5:#ff8094; --c6:#9aa8ff; --c7:#e3cf4f; --c8:#5fd6e0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1326; --panel:#131b2e; --ink:#dae2fd; --muted:#a3b0c2; --line:#2d3449;
+  --accent:#6bd8cb; --accent-soft:#12332f; --gate:#ffb95f; --gate-soft:#3a2a10; --human:#ff8fab; --human-soft:#3b1624;
+  --c1:#6cb8ff; --c2:#d69bf0; --c3:#5fd39a; --c4:#ffad66; --c5:#ff8094; --c6:#9aa8ff; --c7:#e3cf4f; --c8:#5fd6e0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.1}
+h2{font-size:22px;margin-bottom:6px}
+.lede{color:var(--muted);max-width:68ch;margin:8px 0 0}
+.eyebrow{font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 16px;max-width:72ch}
+code,.id{font-family:var(--f-mono);font-size:.86em}
+section{min-width:0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+
+/* phase timeline */
+.phases{display:grid;grid-template-columns:repeat(8,minmax(130px,1fr));min-width:1060px}
+.ph{padding:14px 12px;border-right:1px solid var(--line);display:grid;gap:6px;align-content:start}
+.ph:last-child{border-right:0}
+.ph b{font:700 15px var(--f-display)}
+.ph .k{font:500 12px var(--f-mono);color:var(--muted)}
+.ph p{margin:0;font-size:13px;color:var(--muted)}
+.gate{display:inline-block;font:500 11.5px var(--f-mono);background:var(--gate-soft);color:var(--gate);border:1px solid var(--gate);border-radius:4px;padding:2px 6px;width:max-content}
+
+/* agent chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.chip:focus-visible,.chip:hover{outline:2px solid var(--accent);outline-offset:1px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* swimlane */
+table{border-collapse:collapse;width:100%}
+.lane{min-width:1180px}
+.lane th,.lane td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left;font-size:12.5px}
+.lane thead th{font:600 12px var(--f-mono);color:var(--muted);background:var(--bg);position:sticky;top:0}
+.lane tbody th{width:150px;font:600 13px var(--f-body);background:var(--panel)}
+.lane tbody th span{display:block;font:500 11px var(--f-mono);color:var(--muted)}
+.lane td{color:var(--ink)}
+.lane tr{transition:opacity .2s}
+.lane.filtered tr.row:not(.on){opacity:.28}
+.lane td.g{background:var(--gate-soft)}
+.lane td.g::after{content:attr(data-gate);display:block;margin-top:6px;font:500 11px var(--f-mono);color:var(--gate)}
+.bar{display:block;width:4px;height:100%;}
+
+/* cycle loop */
+.loop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;position:relative}
+.step::before{counter-increment:s;content:counter(s);font:700 13px var(--f-mono);color:var(--accent);background:var(--accent-soft);border-radius:6px;width:26px;height:26px;display:grid;place-items:center}
+.step h3{font-size:15px}
+.step p{margin:0;font-size:13px;color:var(--muted)}
+.back{margin-top:10px;font:500 13px var(--f-mono);color:var(--accent)}
+
+/* handoffs */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+.ho{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+.ho .who{font:600 12px var(--f-mono);white-space:nowrap}
+.ho .t{display:inline-block;font:500 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px}
+.ho[hidden]{display:none}
+
+/* decision classes */
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:8px;align-content:start}
+.card h3{font-size:16px}
+.card p,.card li{font-size:13.5px;color:var(--muted);margin:0}
+.card ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.card.hum{border-color:var(--human);background:var(--human-soft)}
+.card.hum h3{color:var(--human)}
+
+/* pipeline */
+.pipe{display:flex;align-items:stretch;min-width:1100px}
+.st{flex:1;padding:14px 12px;border-right:1px solid var(--line);display:grid;gap:5px;align-content:start;position:relative}
+.st:last-child{border-right:0}
+.st b{font:700 14px var(--f-display)}
+.st p{margin:0;font-size:12.5px;color:var(--muted)}
+.st .by{font:500 11px var(--f-mono);color:var(--accent)}
+.st.h{background:var(--human-soft)}
+.st.h .by{color:var(--human)}
+
+/* infra */
+.infra td,.infra th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:13.5px;vertical-align:top}
+.infra th{font:600 12px var(--f-mono);color:var(--muted);background:var(--bg)}
+.infra{min-width:720px}
+.paid{color:var(--human);font-weight:600}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;font-size:13px}
+.files div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.files code{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.lane tr{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">lordtetsu · Split Bill &amp; Expense Tracker</div>
+  <h1>Alur kerja tim AI dari requirement sampai Play Store</h1>
+  <p class="lede">Delapan agent spesialis bekerja dalam siklus yang dijalankan orkestrator <code>/lordtetsu-team</code>. Setiap siklus memilih task siap, menjalankan agent secara paralel, mencatat hasil ke ledger, lalu memeriksa gate fase. Owner (manusia) hanya dipanggil untuk keputusan yang butuh uang, identitas legal, atau rilis produksi.</p>
+</header>
+
+<section>
+  <h2>Fase dan gate</h2>
+  <p class="sub">Fase boleh overlap bila dependensinya sudah jelas. Gate hanya lulus dengan verdict pemilik gate dan bukti yang bisa diperiksa.</p>
+  <div class="scroll"><div class="phases">
+    <div class="ph"><span class="k">F0</span><b>Align</b><p>Release train, MVP v1.0, traceability, user stories.</p><span class="gate">G0 · PM</span></div>
+    <div class="ph"><span class="k">F1</span><b>Foundation</b><p>Repo &amp; CI, ADR stack, DB terenkripsi, tokens, threat model, package name.</p><span class="gate">G1 · DevOps+BE+MO</span></div>
+    <div class="ph"><span class="k">F2</span><b>Local-first core</b><p>Guest onboarding, expense/income, money domain, split, ledger offline.</p><span class="gate">G2 · QA</span></div>
+    <div class="ph"><span class="k">F3</span><b>Bill &amp; merchant</b><p>Kamera/galeri/PDF, OCR review, merchant lokal, export CSV/JSON.</p><span class="gate">G3 · QA</span></div>
+    <div class="ph"><span class="k">F4</span><b>Cloud &amp; social</b><p>Google sign-in, sync, friend, assignment, push generik.</p><span class="gate">G4 · Security</span></div>
+    <div class="ph"><span class="k">F5</span><b>Hardening</b><p>Lokalisasi 9 bahasa, RTL, aksesibilitas, performa, privacy.</p><span class="gate">G5 · QA</span></div>
+    <div class="ph"><span class="k">F6</span><b>Store release</b><p>Signing, listing, Data safety, internal → closed → produksi.</p><span class="gate">G6 · Release</span></div>
+    <div class="ph"><span class="k">F7</span><b>Post-launch</b><p>Vitals, crash/ANR, review, support, hotfix, v1.1.</p><span class="gate">Berkelanjutan</span></div>
+  </div></div>
+</section>
+
+<section>
+  <h2>Swimlane: siapa mengerjakan apa di tiap fase</h2>
+  <p class="sub">Pilih agent untuk menyorot lajurnya dan menyaring peta handoff di bawah. Sel berwarna oranye menandai agent pemegang gate di fase itu.</p>
+  <div class="chips" id="chips" role="group" aria-label="Sorot agent"></div>
+  <div class="scroll">
+  <table class="lane" id="lane">
+    <thead><tr><th>Agent</th><th>F0 Align</th><th>F1 Foundation</th><th>F2 Core</th><th>F3 Bill</th><th>F4 Cloud</th><th>F5 Hardening</th><th>F6 Release</th><th>F7 Post-launch</th></tr></thead>
+    <tbody id="lanebody"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Satu siklus orkestrator</h2>
+  <p class="sub">Agent tidak saling memanggil langsung. Mereka menulis handoff di Cycle Report; orkestrator memberi nomor, mencatat, dan mengirimkannya ke agent tujuan di siklus berikutnya. Hanya orkestrator yang menulis ledger, sehingga agent paralel tidak bentrok.</p>
+  <div class="loop">
+    <div class="step"><h3>Baca keadaan</h3><p>TASK_BOARD, handoff <code>open</code>, DECISION_LOG, <code>git status</code>.</p></div>
+    <div class="step"><h3>Pilih task siap</h3><p>Dependensi <code>Done</code>, bukan HUM. Urutan: gate aktif &gt; P0 &gt; review/bug &gt; lainnya.</p></div>
+    <div class="step"><h3>Dispatch paralel</h3><p>Maks 4 agent per gelombang, area tulis tidak tumpang tindih. Handoff ikut dikirim ke agent tujuan.</p></div>
+    <div class="step"><h3>Agent bekerja</h3><p>Baca manual tim + aturan folder, kerjakan sampai ada bukti (test, build, dokumen), tulis ADR bila one-way door.</p></div>
+    <div class="step"><h3>Cycle Report</h3><p>Status task, task baru, handoff, jawaban handoff, keputusan, file berubah, risiko.</p></div>
+    <div class="step"><h3>Tulis ledger</h3><p>Update board, nomori HO-nnnn, catat DEC-T-nnn. Klaim Done tanpa bukti jadi <code>Review</code> + handoff ke QA.</p></div>
+    <div class="step"><h3>Cek gate</h3><p>Verdict pemilik gate + bukti → fase maju, dicatat di DECISION_LOG.</p></div>
+    <div class="step"><h3>WORKLOG + commit</h3><p>Pindai rahasia, commit <code>chore(team): cycle n</code>. Push lewat <code>github-push</code>.</p></div>
+  </div>
+  <div class="back">↺ ulangi sampai: tidak ada task siap selain owner gate · ada veto keamanan · jumlah siklus tercapai → lapor ke owner</div>
+</section>
+
+<section>
+  <h2>Peta interaksi antar-agent</h2>
+  <p class="sub">Handoff utama yang mengalir di antara peran. Tipe: request, review, question, deliverable, escalation.</p>
+  <div class="hgrid" id="hgrid"></div>
+</section>
+
+<section>
+  <h2>Siapa boleh memutuskan apa</h2>
+  <div class="cols3">
+    <div class="card"><h3>Two-way door</h3><p>Mudah dibalik. Agent memutuskan sendiri dan mencatatnya di Cycle Report.</p><ul><li>Struktur kode dan komponen</li><li>Tooling dev, urutan task</li><li>Wording non-legal</li></ul></div>
+    <div class="card"><h3>One-way door</h3><p>Sulit dibalik. ADR, review oleh satu agent terkait, lalu putus. Tercatat di DECISION_LOG.</p><ul><li>applicationId <code>com.lordtetsu.*</code></li><li>Vendor backend, skema data finansial, kripto</li><li>Kebijakan privasi, potong scope rilis</li></ul></div>
+    <div class="card hum"><h3>Owner gate (HUM)</h3><p>Agent menyiapkan sampai tinggal klik, owner yang mengeksekusi.</p><ul><li>Bayar Play Console (USD 25, sekali)</li><li>Akun Google Cloud/Firebase, D-U-N-S</li><li>Repo publik, kredensial produksi</li><li>Persetujuan rilis produksi</li></ul></div>
+  </div>
+  <p class="sub" style="margin-top:12px">Wewenang khusus: PM memutus konflik scope/prioritas · DevOps-Security memegang veto keamanan · QA memegang verdict lulus/tidak lulus gate kualitas.</p>
+</section>
+
+<section>
+  <h2>Pipeline rilis ke Google Play</h2>
+  <p class="sub">Dari commit sampai pengguna. Kotak merah muda adalah langkah owner.</p>
+  <div class="scroll"><div class="pipe">
+    <div class="st"><span class="by">Mobile · Backend</span><b>Pull request</b><p>Fitur + test unit, ADR bila perlu dependency.</p></div>
+    <div class="st"><span class="by">DevOps · QA</span><b>CI PR</b><p>lint, tsc, Jest, gitleaks, audit dependensi.</p></div>
+    <div class="st"><span class="by">DevOps</span><b>Main build</b><p>APK debug + Maestro E2E di emulator.</p></div>
+    <div class="st"><span class="by">Release</span><b>Tag v*</b><p>versionCode dari CI, AAB ditandatangani upload key dari secrets.</p></div>
+    <div class="st"><span class="by">Release · QA</span><b>Internal track</b><p>Upload via Play Developer API, smoke test RC.</p></div>
+    <div class="st"><span class="by">Release</span><b>Closed testing</b><p>Tester tertutup; akun personal baru wajib lewat sini sebelum produksi.</p></div>
+    <div class="st h"><span class="by">Owner</span><b>Go / no-go</b><p>G4 + G5 + G6 lulus, owner menyetujui produksi.</p></div>
+    <div class="st"><span class="by">Release</span><b>Staged rollout</b><p>Produksi bertahap, siap halt.</p></div>
+    <div class="st"><span class="by">Analytics · Support</span><b>Monitor</b><p>Vitals, crash-free, review → bug/hotfix kembali ke PR.</p></div>
+  </div></div>
+</section>
+
+<section>
+  <h2>Infrastruktur, gratis dulu</h2>
+  <p class="sub">Default yang akan divalidasi agent lewat ADR. Batas free tier berubah-ubah, jadi DevOps mencatat batas terbaru beserta tanggal pengecekan di <code>INFRA/COST.md</code>.</p>
+  <div class="scroll">
+  <table class="infra">
+    <thead><tr><th>Kebutuhan</th><th>Pilihan default</th><th>Pemilik</th><th>Biaya</th></tr></thead>
+    <tbody>
+      <tr><td>Source &amp; CI/CD</td><td>GitHub + GitHub Actions, Dependabot, gitleaks</td><td>DevOps</td><td>Gratis (kuota menit)</td></tr>
+      <tr><td>Backend, DB, Auth Google</td><td>Supabase Free, Firebase Spark, atau Cloudflare Workers + D1/R2 (diputuskan BE-002)</td><td>Backend</td><td>Gratis</td></tr>
+      <tr><td>Push notification</td><td>Firebase Cloud Messaging</td><td>Backend · DevOps</td><td>Gratis</td></tr>
+      <tr><td>Crash reporting</td><td>Firebase Crashlytics atau Sentry free, PII di-scrub</td><td>Analytics · DevOps</td><td>Gratis</td></tr>
+      <tr><td>Analytics (opt-in)</td><td>Firebase Analytics atau PostHog free</td><td>Analytics</td><td>Gratis</td></tr>
+      <tr><td>Privacy policy &amp; support page</td><td>GitHub Pages</td><td>Release · DevOps</td><td>Gratis</td></tr>
+      <tr><td>Signing</td><td>Play App Signing + upload key di GitHub secrets</td><td>Release</td><td>Gratis</td></tr>
+      <tr><td>E2E testing</td><td>Maestro di emulator Android pada CI</td><td>QA</td><td>Gratis</td></tr>
+      <tr><td>Akun developer Google Play</td><td>Play Console</td><td>Owner</td><td class="paid">USD 25 sekali</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Di mana semuanya terdokumentasi</h2>
+  <div class="files">
+    <div><code>DOCS/TEAM/README.md</code><br>Manual tim: peran, fase, hak keputusan, protokol.</div>
+    <div><code>DOCS/TEAM/TASK_BOARD.md</code><br>Semua task, owner, status, bukti.</div>
+    <div><code>DOCS/TEAM/HANDOFFS.md</code><br>Log interaksi antar-agent.</div>
+    <div><code>DOCS/TEAM/DECISION_LOG.md</code><br>Keputusan dan link ADR.</div>
+    <div><code>DOCS/TEAM/WORKLOG.md</code><br>Ringkasan tiap siklus.</div>
+    <div><code>*/decisions/ADR-*.md</code><br>ADR per area: BACKEND, MOBILE, INFRA.</div>
+    <div><code>QA/reports/</code><br>Hasil test nyata per run.</div>
+    <div><code>RELEASE/play/</code><br>Listing, Data safety, rating, izin.</div>
+  </div>
+</section>
+</div>
+
+<script>
+const AG=[
+ ["pm","Product Manager","lt-product-manager","--c1",
+  ["Release train, MVP v1.0, user stories","Tutup DEC-* terbuka, prioritas backlog","Terima vertical slice, perbaiki stories","Terima flow bill/merchant","Negosiasi scope dengan Security","Scope freeze RC","Copy listing, go/no-go bersama owner","Prioritas feedback, rencana v1.1"],{0:"G0"}],
+ ["ux","UI/UX Designer","lt-ux-designer","--c2",
+  ["Audit mockup Ledger Flow","Design tokens RN, komponen, flow v1.0","Spec onboarding, expense, split; design review","State receipt review & OCR","Flow sign-in, friend, assignment","Audit aksesibilitas & RTL","Screenshot store, feature graphic, ikon","Perbaikan UX dari feedback"],{}],
+ ["mo","Mobile Engineer","lt-mobile-engineer","--c3",
+  ["Estimasi & risiko teknis","Toolchain, ADR arsitektur, spike DB terenkripsi, theme","Domain money/split/ledger, offline, i18n","Kamera, OCR, PDF, export","Google sign-in, sync, push","Performa, ukuran APK, a11y","Release build, applicationId baru","Hotfix"],{1:"G1"}],
+ ["be","Backend Engineer","lt-backend-engineer","--c4",
+  ["Risiko & dependensi","ADR stack free-tier, konvensi API","Kontrak API, skeleton service","Kontrak merchant catalog","Verifikasi Google, RLS, sync, assignment, FCM","Uji abuse & beban","Migrasi produksi, backup","Insiden, kapasitas"],{1:"G1"}],
+ ["qa","QA Engineer","lt-qa-engineer","--c5",
+  ["Test strategy, matriks device/locale","Harness Jest, setup Maestro di CI","Invariant finansial, verdict G2","Kasus OCR/PDF, verdict G3","Uji authz/IDOR bersama Security","Regression penuh, verdict G5","Smoke RC di internal track","Regression hotfix"],{2:"G2",3:"G3",5:"G5"}],
+ ["ops","DevOps & Security","lt-devops-security","--c6",
+  ["Hygiene repo, .gitignore","CI, bootstrap infra, COST.md, threat model","Artefak build debug","Batas storage & upload","Secrets, security review, verdict G4","Scan dependensi, checklist pentest","Workflow AAB → Play API","Monitoring, alert, biaya"],{1:"G1",4:"G4"}],
+ ["rel","Release Manager","lt-release-manager","--c7",
+  ["Riset track & timeline Play","Package name, signing plan, HUM gates","Versioning di CI","Deklarasi izin","Draft Data safety, jalur hapus akun","Privacy policy live, content rating","Internal → closed → produksi, verdict G6","Staged rollout, rilis hotfix"],{6:"G6"}],
+ ["an","Analytics & Support","lt-analytics-support","--c8",
+  ["KPI dari PRD §12","Event taxonomy, pilih tool","Kebutuhan UX consent","Spec instrumentasi","Minta ADR crash reporting","FAQ, playbook, runbook insiden","Dashboard siap, template balasan review","Laporan mingguan, triage, loop feedback"],{}]
+];
+const HO=[
+ ["pm","ux","deliverable","Stories + flow yang perlu didesain"],
+ ["pm","mo","deliverable","Stories dengan acceptance criteria"],
+ ["pm","be","deliverable","Stories dengan acceptance criteria"],
+ ["pm","qa","deliverable","Acceptance criteria siap diuji"],
+ ["pm","rel","deliverable","Copy listing & negara target"],
+ ["pm","an","request","Definisi KPI yang bisa diukur opt-in"],
+ ["ux","mo","deliverable","TOKENS.md, screen spec, komponen"],
+ ["ux","rel","deliverable","Aset store: screenshot, feature graphic"],
+ ["mo","be","question","Kesepakatan kontrak API (schema tertulis)"],
+ ["be","mo","deliverable","OpenAPI/schema + environment dev"],
+ ["mo","ops","review","Review keamanan ADR (DB, kripto, native)"],
+ ["be","ops","review","Review keamanan stack, RLS, auth"],
+ ["mo","qa","review","Fitur siap diverifikasi"],
+ ["be","qa","review","Endpoint siap diuji authz/idempotency"],
+ ["qa","mo","request","Bug S1–S4 dengan langkah reproduksi"],
+ ["qa","be","request","Bug S1–S4 dengan langkah reproduksi"],
+ ["qa","pm","deliverable","Verdict gate G2 / G3 / G5"],
+ ["ops","mo","deliverable","Status CI, nama secret, veto keamanan"],
+ ["ops","rel","deliverable","Upload key di secrets, URL GitHub Pages"],
+ ["rel","mo","request","Ubah applicationId, versi, signing config"],
+ ["rel","ops","request","Workflow AAB ke Play Developer API"],
+ ["an","mo","request","ADR SDK analytics/crash + toggle consent"],
+ ["an","rel","deliverable","Input Data safety dari event taxonomy"],
+ ["an","pm","deliverable","Insight pasca-rilis untuk prioritas"],
+ ["an","mo","request","Crash/ANR teratas sebagai bug"],
+ ["rel","owner","escalation","HUM: Play Console, D-U-N-S, rilis produksi"],
+ ["ops","owner","escalation","HUM: akun Google Cloud/Firebase, repo"],
+ ["*","pm","escalation","Konflik scope/prioritas"]
+];
+const name=k=>k==="owner"?"Owner":k==="*"?"Semua":AG.find(a=>a[0]===k)[1];
+const col=k=>k==="owner"?"var(--human)":k==="*"?"var(--muted)":`var(${AG.find(a=>a[0]===k)[3]})`;
+const body=document.getElementById("lanebody"),chips=document.getElementById("chips"),hg=document.getElementById("hgrid"),lane=document.getElementById("lane");
+AG.forEach(([k,n,id,c,cells,gates])=>{
+  const tr=document.createElement("tr");tr.className="row";tr.dataset.k=k;
+  tr.innerHTML=`<th style="box-shadow:inset 4px 0 0 var(${c})">${n}<span>${id}</span></th>`+cells.map((t,i)=>gates[i]?`<td class="g" data-gate="Gate ${gates[i]}">${t}</td>`:`<td>${t}</td>`).join("");
+  body.appendChild(tr);
+  const b=document.createElement("button");b.className="chip";b.type="button";b.dataset.k=k;b.setAttribute("aria-pressed","false");
+  b.innerHTML=`<span class="dot" style="background:var(${c})"></span>${n}`;chips.appendChild(b);
+});
+HO.forEach(([f,t,ty,txt])=>{
+  const d=document.createElement("div");d.className="ho";d.dataset.f=f;d.dataset.t=t;
+  d.innerHTML=`<span class="who"><span style="color:${col(f)}">${name(f)}</span> → <span style="color:${col(t)}">${name(t)}</span></span><span>${txt}<span class="t">${ty}</span></span>`;
+  hg.appendChild(d);
+});
+let sel=null;
+chips.addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  sel=sel===b.dataset.k?null:b.dataset.k;
+  chips.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===sel)));
+  lane.classList.toggle("filtered",!!sel);
+  body.querySelectorAll("tr").forEach(r=>r.classList.toggle("on",r.dataset.k===sel));
+  hg.querySelectorAll(".ho").forEach(h=>h.hidden=!!sel&&h.dataset.f!==sel&&h.dataset.t!==sel&&h.dataset.f!=="*");
+});
+</script>

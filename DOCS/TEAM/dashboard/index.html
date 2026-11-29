@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lordtetsu Team Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: operations board — needs-you strip, phase progress, agent lanes, kanban, handoffs, decisions, worklog */
+:root{
+  --bg:#f3f7f7; --panel:#fff; --ink:#0e1a24; --muted:#5a6a71; --line:#d6e0e1;
+  --accent:#006a61; --accent-soft:#d9f2ee;
+  --done:#127a4a; --review:#9a5b00; --ready:#0f6fa8; --wait:#8a979c; --blocked:#c0263f; --prog:#6b3fb5;
+  --human:#8a1c3b; --human-soft:#fbe3ea;
+  --c1:#0f6fa8; --c2:#9b3fb5; --c3:#127a4a; --c4:#b4570c; --c5:#c0263f; --c6:#3b4fc4; --c7:#7a6a00; --c8:#00838f;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1326; --panel:#131b2e; --ink:#dae2fd; --muted:#a3b0c2; --line:#2d3449; --accent:#6bd8cb; --accent-soft:#12332f;
+  --done:#5fd39a; --review:#ffb95f; --ready:#6cb8ff; --wait:#7d8aa0; --blocked:#ff8094; --prog:#c9a2ff; --human:#ff8fab; --human-soft:#3b1624;
+  --c1:#6cb8ff; --c2:#d69bf0; --c3:#5fd39a; --c4:#ffad66; --c5:#ff8094; --c6:#9aa8ff; --c7:#e3cf4f; --c8:#5fd6e0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1326; --panel:#131b2e; --ink:#dae2fd; --muted:#a3b0c2; --line:#2d3449; --accent:#6bd8cb; --accent-soft:#12332f;
+  --done:#5fd39a; --review:#ffb95f; --ready:#6cb8ff; --wait:#7d8aa0; --blocked:#ff8094; --prog:#c9a2ff; --human:#ff8fab; --human-soft:#3b1624;
+  --c1:#6cb8ff; --c2:#d69bf0; --c3:#5fd39a; --c4:#ffad66; --c5:#ff8094; --c6:#9aa8ff; --c7:#e3cf4f; --c8:#5fd6e0; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding-block:24px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,3.4vw,32px)}
+h2{font-size:18px}
+.mono{font-family:var(--f-mono);font-size:12px}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+section{display:grid;gap:12px;min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.head .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.pill b{font-weight:600}
+.path{font-size:13px;color:var(--muted);max-width:90ch}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:2px}
+.tile .n{font:700 26px var(--f-display)}
+.tile .l{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.sw{width:9px;height:9px;border-radius:2px;flex:none}
+
+/* needs you */
+.needs{border:1px solid var(--human);background:var(--human-soft);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.needs h2{color:var(--human)}
+.needs ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.needs li{font-size:13.5px}
+
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.ph{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.ph.active{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.ph h3{font-size:14px}
+.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
+.stack span{display:block;height:100%}
+.ph .c{font-size:12px;color:var(--muted)}
+
+/* agents */
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.agent{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px;align-content:start;box-shadow:inset 4px 0 0 var(--ac)}
+.agent h3{font-size:15px}
+.agent .id{font:500 11px var(--f-mono);color:var(--muted)}
+.counts{display:flex;flex-wrap:wrap;gap:6px}
+.cnt{font-size:11.5px;border-radius:4px;padding:1px 6px;border:1px solid currentColor}
+.agent ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.agent li{font-size:12.5px;display:grid;grid-template-columns:auto 1fr;gap:8px}
+
+/* filters + kanban */
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font:500 12.5px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.chip:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dot{width:9px;height:9px;border-radius:50%}
+input[type=search]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0;width:220px;max-width:100%}
+.kanban-wrap{overflow-x:auto}
+.kanban{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:10px;min-width:1340px}
+.col{background:color-mix(in srgb,var(--panel) 60%,var(--bg));border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px;align-content:start}
+.col h3{font-size:13px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--sc);padding-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:4px;box-shadow:inset 3px 0 0 var(--ac)}
+.card .t{font-size:12.5px}
+.card .m{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:11px;color:var(--muted)}
+.card .ev{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.empty{font-size:12px;color:var(--muted);padding:6px 2px}
+
+/* handoffs */
+.ho{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.ho summary{cursor:pointer;padding:9px 12px;display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;list-style:none}
+.ho summary::-webkit-details-marker{display:none}
+.ho .route{font-size:13px;min-width:0}
+.ho .body{padding:0 12px 12px 92px;font-size:13px;display:grid;gap:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ho .resp{border-left:3px solid var(--done);padding-left:8px;color:var(--muted)}
+.tag{font:500 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted)}
+.st-open{color:var(--review);border-color:var(--review)}
+.st-closed{color:var(--done);border-color:var(--done)}
+.hos{display:grid;gap:6px}
+
+/* decisions */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:12.5px}
+th{font:600 11.5px var(--f-mono);color:var(--muted);background:var(--bg)}
+td.id{font-family:var(--f-mono);white-space:nowrap}
+.worklog{display:grid;gap:10px}
+.wl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.wl ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px;font-size:13px}
+footer{font-size:12px;color:var(--muted)}
+@media (max-width:560px){.ho .body{padding-left:12px}.ho summary{grid-template-columns:60px minmax(0,1fr)}.ho summary .tag:last-child{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <p class="muted" id="nodata" hidden>Data belum dibuat. Jalankan <code>node DOCS/TEAM/dashboard/build.mjs</code> lalu muat ulang halaman ini.</p>
+</div>
+<script src="data.js"></script>
+<script>
+(function(){
+const D = window.LT_DATA;
+const app = document.getElementById('app');
+if (!D) { document.getElementById('nodata').hidden = false; return; }
+
+const AG = {
+  'lt-product-manager':['Product Manager','--c1'], 'lt-ux-designer':['UI/UX Designer','--c2'],
+  'lt-mobile-engineer':['Mobile Engineer','--c3'], 'lt-backend-engineer':['Backend Engineer','--c4'],
+  'lt-qa-engineer':['QA Engineer','--c5'], 'lt-devops-security':['DevOps & Security','--c6'],
+  'lt-release-manager':['Release Manager','--c7'], 'lt-analytics-support':['Analytics & Support','--c8'],
+  'owner':['Owner (Anda)','--human'], 'orchestrator':['Orkestrator','--accent']
+};
+const nm = k => (AG[k]||[k])[0];
+const ac = k => `var(${(AG[k]||[0,'--muted'])[1]})`;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g,'$1').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const bucket = t => t.status==='Todo' ? (t.ready?'Ready':'Waiting') : t.status;
+const COLS = [['Ready','Siap dikerjakan','--ready'],['Waiting','Menunggu dependensi','--wait'],['In progress','Sedang dikerjakan','--prog'],['Review','Review','--review'],['Blocked','Blocked','--blocked'],['Done','Selesai','--done']];
+const T = D.tasks, cnt = f => T.filter(f).length;
+
+// header + tiles
+const openHO = D.handoffs.filter(h=>h.status==='open');
+const pendingDec = D.decisions.filter(d=>d.status==='Pending');
+const ownerNow = T.filter(t=>t.owner==='owner' && t.ready);
+let h = `<header class="head"><div style="display:grid;gap:6px;min-width:0">
+  <span class="mono" style="color:var(--accent)">LORDTETSU · SPLIT BILL &amp; EXPENSE TRACKER</span>
+  <h1>Lordtetsu Team Board</h1>
+  <p class="path">Jalur v1.0: ${md(D.meta.path)}</p></div>
+  <div class="meta"><span class="pill">Fase <b>${esc(D.meta.phase)}</b></span><span class="pill">Gate <b>${esc(D.meta.nextGate)}</b></span>
+  <span class="pill">Data: ${new Date(D.generatedAt).toLocaleString('id-ID')}</span><a class="pill" href="../WORKFLOW.html">Alur kerja tim →</a></div></header>`;
+h += `<section class="tiles">${[
+  ['Selesai',cnt(t=>t.status==='Done'),'--done'],['Review',cnt(t=>t.status==='Review'),'--review'],
+  ['Siap dikerjakan',cnt(t=>t.ready&&t.owner!=='owner'),'--ready'],['Menunggu',cnt(t=>t.status==='Todo'&&!t.ready),'--wait'],
+  ['Blocked',cnt(t=>t.status==='Blocked'),'--blocked'],['Handoff terbuka',openHO.length,'--accent'],
+  ['Keputusan pending',pendingDec.length,'--review'],['Owner gate siap',ownerNow.length,'--human']
+].map(([l,n,c])=>`<div class="tile"><span class="n">${n}</span><span class="l"><span class="sw" style="background:var(${c})"></span>${l}</span></div>`).join('')}</section>`;
+
+// needs you
+const toOwner = openHO.filter(x=>x.to==='owner');
+if (ownerNow.length || toOwner.length) {
+  h += `<section class="needs"><h2>Butuh tindakan Anda</h2><ul>${ownerNow.map(t=>`<li><b class="mono">${t.id}</b> ${md(t.title)}</li>`).join('')}${toOwner.map(x=>`<li><b class="mono">${x.id}</b> dari ${esc(nm(x.from))} · re ${esc(x.re)}: ${md(x.ask.split('\n')[0]).slice(0,260)}</li>`).join('')}</ul></section>`;
+}
+
+// phases
+const secs = [...new Set(T.map(t=>t.section))];
+const ORDER = ['Done','Review','In progress','Ready','Waiting','Blocked'];
+const colorOf = b => `var(${COLS.find(c=>c[0]===b)[2]})`;
+h += `<section><h2>Progres per fase</h2><div class="phases">${secs.map(s=>{
+  const ts=T.filter(t=>t.section===s), n=ts.length, d=ts.filter(t=>t.status==='Done').length;
+  const bar=ORDER.map(b=>{const k=ts.filter(t=>bucket(t)===b).length;return k?`<span title="${b}: ${k}" style="width:${k/n*100}%;background:${colorOf(b)}"></span>`:''}).join('');
+  const active = D.meta.phase && s.startsWith(D.meta.phase.split(' ')[0]);
+  return `<div class="ph${active?' active':''}"><h3>${esc(s)}</h3><div class="stack" role="img" aria-label="${d} dari ${n} selesai">${bar}</div><span class="c">${d}/${n} selesai · ${ts.filter(t=>t.status==='Review').length} review · ${ts.filter(t=>t.ready).length} siap</span></div>`;
+}).join('')}</div></section>`;
+
+// agents
+const agentKeys = Object.keys(AG).filter(k=>k!=='orchestrator');
+h += `<section><h2>Per agent</h2><div class="agents">${agentKeys.map(k=>{
+  const ts=T.filter(t=>t.owner===k); if(!ts.length) return '';
+  const act=ts.filter(t=>['In progress','Review','Blocked'].includes(t.status)||t.ready);
+  const inbox=openHO.filter(x=>x.to===k).length;
+  return `<div class="agent" style="--ac:${ac(k)}"><div><h3>${nm(k)}</h3><span class="id">${k}</span></div>
+  <div class="counts">${COLS.map(([b,l,c])=>{const n=ts.filter(t=>bucket(t)===b).length;return n?`<span class="cnt" style="color:var(${c})">${l} ${n}</span>`:''}).join('')}${inbox?`<span class="cnt" style="color:var(--accent)">Inbox ${inbox}</span>`:''}</div>
+  <ul>${act.length?act.map(t=>`<li><span class="mono" style="color:${colorOf(bucket(t))}">${t.id}</span><span>${md(t.title)}</span></li>`).join(''):'<li class="muted"><span></span><span>Tidak ada task aktif</span></li>'}</ul></div>`;
+}).join('')}</div></section>`;
+
+// kanban
+h += `<section><h2>Papan task</h2><div class="filters" id="filters" role="group" aria-label="Filter agent"><button class="chip" type="button" data-k="" aria-pressed="true">Semua</button>${agentKeys.filter(k=>T.some(t=>t.owner===k)).map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false"><span class="dot" style="background:${ac(k)}"></span>${nm(k)}</button>`).join('')}<label class="mono muted" for="q" style="margin-left:6px">Cari</label><input type="search" id="q" placeholder="ID atau judul"></div><div class="kanban-wrap"><div class="kanban" id="kanban"></div></div></section>`;
+
+// handoffs
+h += `<section><h2>Handoff antar-agent</h2><div class="filters" id="hof" role="group" aria-label="Filter status handoff"><button class="chip" type="button" data-s="open" aria-pressed="true">Terbuka (${openHO.length})</button><button class="chip" type="button" data-s="" aria-pressed="false">Semua (${D.handoffs.length})</button></div><div class="hos" id="hos"></div></section>`;
+
+// decisions
+h += `<section><h2>Keputusan</h2><div class="tbl"><table><thead><tr><th>ID</th><th>Agent</th><th>Kelas</th><th>Keputusan</th><th>Alasan</th><th>Status</th></tr></thead><tbody>${D.decisions.slice().reverse().map(d=>`<tr><td class="id">${d.id}</td><td style="white-space:nowrap"><span class="dot" style="display:inline-block;background:${ac(d.agent)}"></span> ${esc(nm(d.agent))}</td><td>${esc(d.klass)}</td><td>${md(d.decision)}</td><td class="muted">${md(d.rationale)}</td><td><span class="tag ${d.status==='Pending'?'st-open':'st-closed'}">${esc(d.status)}</span></td></tr>`).join('')}</tbody></table></div></section>`;
+
+// worklog
+h += `<section><h2>Worklog</h2><div class="worklog">${D.worklog.slice().reverse().map(w=>`<div class="wl"><h3 style="font-size:14px">${esc(w.title)}</h3><ul>${w.items.map(i=>`<li>${md(i).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')}</li>`).join('')}</ul></div>`).join('')}</div></section>`;
+h += `<footer>Sumber: DOCS/TEAM/TASK_BOARD.md, HANDOFFS.md, DECISION_LOG.md, WORKLOG.md. Perbarui dengan <code>node DOCS/TEAM/dashboard/build.mjs</code>.</footer>`;
+app.innerHTML = h;
+
+// interactivity
+let who = '', q = '', hs = 'open';
+const kan = document.getElementById('kanban'), hos = document.getElementById('hos');
+function drawKanban(){
+  const ts = T.filter(t=>(!who||t.owner===who)&&(!q||(t.id+' '+t.title).toLowerCase().includes(q)));
+  kan.innerHTML = COLS.map(([b,l,c])=>{const xs=ts.filter(t=>bucket(t)===b);
+    return `<div class="col" style="--sc:var(${c})"><h3>${l}<span class="mono">${xs.length}</span></h3>${xs.length?xs.map(t=>`<div class="card" style="--ac:${ac(t.owner)}"><span class="mono">${t.id}</span><span class="t">${md(t.title)}</span><span class="m"><span>${esc(nm(t.owner))}</span><span>${esc(t.section.split(' —')[0])}</span>${t.depends.length?`<span>← ${t.depends.map(esc).join(', ')}</span>`:''}</span>${t.evidence?`<span class="ev">${md(t.evidence)}</span>`:''}</div>`).join(''):'<div class="empty">Kosong</div>'}</div>`}).join('');
+}
+function drawHO(){
+  const xs = D.handoffs.filter(x=>!hs||x.status===hs).filter(x=>!who||x.from===who||x.to===who);
+  hos.innerHTML = xs.length ? xs.map(x=>`<details class="ho"><summary><span class="mono">${x.id}</span><span class="route"><b style="color:${ac(x.from)}">${esc(nm(x.from))}</b> → <b style="color:${ac(x.to)}">${esc(nm(x.to))}</b> <span class="tag">${esc(x.type)}</span> <span class="muted">re ${esc(x.re)}</span></span><span class="tag st-${x.status}">${esc(x.status)}</span></summary><div class="body"><div>${md(x.ask)}</div>${x.response?`<div class="resp">${md(x.response)}</div>`:''}</div></details>`).join('') : '<div class="empty">Tidak ada handoff untuk filter ini.</div>';
+}
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;who=b.dataset.k;document.querySelectorAll('#filters .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawKanban();drawHO();});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();drawKanban();});
+document.getElementById('hof').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;hs=b.dataset.s;document.querySelectorAll('#hof .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawHO();});
+drawKanban(); drawHO();
+})();
+</script>
+</body>
+</html>

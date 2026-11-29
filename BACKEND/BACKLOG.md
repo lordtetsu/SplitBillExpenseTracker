@@ -29,7 +29,7 @@
 
 ## P0 — Sync and shared obligations
 
-- [ ] **BE-020 — Encrypted object and sync control plane** (`Not started`; depends on BE-010–013): accept/store opaque encrypted payloads only; implement stable IDs, entity revisions, cursor sync, idempotency keys, retry safety, quota, integrity metadata, and revoked-device handling.
+- [ ] **BE-020 — Encrypted object and sync control plane** (`Not started`; depends on BE-010–013): accept/store opaque encrypted payloads only; implement stable IDs, entity revisions, cursor sync, idempotency keys, retry safety, quota, integrity metadata, and revoked-device handling. Must follow the sync contract S1–S9 in `decisions/REVIEW-ADR-MO-002.md` (S6 atomic units, S7 causal order, S8 append-only uniqueness conflicts, S9 remote validation).
 - [ ] **BE-021 — Invitation and friend lifecycle** (`Not started`; depends on BE-010, BE-012, BE-014): mutual friend acceptance, explicit selected-identifier lookup, generic unregistered invitations, block/unlink/report, anti-enumeration, and minimal retention. Never ingest a full address book.
 - [ ] **BE-022 — Assignment state machine** (`Not started`; depends on BE-020–021): pending/accepted/disputed/revision/settled/withdrawn transitions; recipient approval before projection; one pending assignment per obligation/recipient/revision; idempotent retries; server-side validation and audit.
 - [ ] **BE-023 — Payment/revision event consistency** (`Not started`; depends on BE-022): append-only ledger events and compensating reversals; no last-write-wins; recipient-specific reapproval and overpayment behavior; never imply that a ledger reversal reversed an external transfer.

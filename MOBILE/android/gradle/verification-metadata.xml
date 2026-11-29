@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-MO-004 / HO-0080 C2, ADR-MO-006 / MO-044: pin the OpenSSL prefab AAR used by op-sqlite (SQLCipher).
+     op-sqlite's io.github.ronickg:openssl is substituted (android/build.gradle) with our own
+     com.lord.thirdparty:openssl, built by scripts/openssl/build-openssl-aar.sh into android/third-party-maven.
+     Both groups are excluded from the trust regex: a changed AAR fails the build, and so does a fall-back to
+     ronickg (it has no entry any more). Every other group is trusted, so the rest of the build is unaffected. -->
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification"
+                       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                       xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
+   <configuration>
+      <verify-metadata>true</verify-metadata>
+      <verify-signatures>true</verify-signatures>
+      <keyring-format>armored</keyring-format>
+      <key-servers enabled="false"/>
+      <trusted-artifacts>
+         <trust group="^(?!(io[.]github[.]ronickg|com[.]lord[.]thirdparty)$).*$" regex="true" reason="Scope verification to the OpenSSL artifact only"/>
+      </trusted-artifacts>
+   </configuration>
+   <components>
+      <component group="com.lord.thirdparty" name="openssl" version="3.5.9-lt1">
+         <artifact name="openssl-3.5.9-lt1.aar">
+            <sha256 value="f07b51d4c3517234ada187eec4692eef96918d9ffede7e3819bcc1c089a26781" origin="build-openssl-aar.sh, reproduced twice (ADR-MO-006 §5, MO-075)"/>
+         </artifact>
+         <artifact name="openssl-3.5.9-lt1.pom">
+            <sha256 value="3fcf83625e905182209aa526f2e4e150c5f48e5ade4062cf14d5515c01d836bf" origin="build-openssl-aar.sh"/>
+         </artifact>
+      </component>
+   </components>
+</verification-metadata>

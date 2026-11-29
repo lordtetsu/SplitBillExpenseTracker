@@ -1,0 +1,31 @@
+# Security review: ADR-BE-001 (backend stack: Cloudflare Workers + D1 + R2)
+
+- **Handoff:** HO-0048 (lt-backend-engineer → lt-devops-security) · re: BE-002
+- **Reviewer:** lt-devops-security · **Date:** 2026-11-20
+- **Reviewed:** `BACKEND/decisions/ADR-BE-001-backend-stack.md` (Proposed, 2026-11-20), §4 decision, §6 security/ops, §7 upgrade trigger, and the §7 threat deltas (`THREAT_MODEL_v1.3_DELTAS.md`, now merged into `INFRA/security/THREAT_MODEL.md` §7)
+- **Not re-verified here:** the vendor free-tier numbers in ADR §2. They are taken as stated (checked by BE 2026-11-20). OPS-003 (`INFRA/COST.md`) re-verifies them from the vendor pages.
+
+## Verdict: ACCEPT, with conditions (no veto)
+
+Security does not object to the vendor choice. Rejecting Firebase (no server code on Spark) and Supabase Free (pauses after 7 days idle, no backups) is sound. For an E2EE ciphertext router, losing RLS is an acceptable trade **only if** authz is provably tested. Conditions S1–S3 are therefore **G4 blockers**: v1.3 cannot pass G4 without them. The other conditions are required before the train named in the table.
+
+## Conditions
+
+| # | Area | Condition | When | Blocks |
+|---|---|---|---|---|
+| **S1** | Authz without RLS | (a) The authz-matrix suite (owner / other account / anonymous / revoked device / expired session) covers **100% of routes**. A route-table test fails CI when a route has no matrix entry. (b) Handlers never get the D1/R2 binding directly. A test or lint rule fails when a handler module imports the env binding; only the repository layer may. (c) The repository API takes `account_id` as a required, non-optional parameter, and no query exists without it. (d) If (a) is below 100% at G4, DevOps-Sec may require switching to the runner-up (Supabase Pro + RLS) as ADR §4 already allows. | v1.3 code | **G4** |
+| **S2** | Operator access (threat C8) | The Cloudflare account has hardware-key or TOTP MFA, owner-held, plus recovery codes stored offline. CI deploys with a **scoped API token** limited to Workers Scripts Edit and D1 Edit on this account only (never the Global API Key), stored as a GitHub secret used only by the deploy job. Production deploys run only from CI on a tag. No `wrangler deploy` from laptops to prod. | before the first prod deploy (v1.1) | **G4** |
+| **S3** | Session/token handling (C1, C2) | ID-token verification checks `iss`, `aud`, `exp`, `iat` and the signature against cached Google JWKS with rotation. It binds to `sub` only. The session token is opaque, stored hashed, and never logged. The JOSE library (`jose` or WebCrypto) is chosen in a v1.3 ADR and gets a supply-chain review like `REVIEW-op-sqlite-openssl.md`. | v1.3 | **G4** |
+| S4 | Environment separation | Use separate Workers per environment (`wrangler.toml` `[env.staging]`, `[env.production]`) with **separate D1 databases and R2 buckets**. No prod data in staging. Secrets are set per environment with `wrangler secret put --env <env>`. See `INFRA/ENVIRONMENTS.md` §4. | v1.1 | v1.1 release |
+| S5 | Logging (C16, F1) | Workers Logs/observability either off, or on with head sampling. Never log request bodies, `Authorization`, cookies or query strings that carry tokens. No Tail Workers or Logpush to third parties without a review. The FX endpoint logs only status and latency. | v1.1 | v1.1 release |
+| S6 | Rate limiting on Free (C10, F4) | ADR §9 leaves open whether the Workers Rate Limiting binding exists on Free. **Do not use KV as a counter on Free**: KV allows 1,000 writes per day (ADR §2), so a KV counter would exhaust itself. If the binding is not available, use a Durable Object (SQLite-backed, Free) or a D1 counter bucketed per minute. The client must treat a 429 or 5xx from FX as "rates unavailable" (rows stay `CONVERSION_PENDING`) and never retry in a tight loop (exponential backoff, at most 1 attempt per date per hour). | v1.1 | v1.1 release |
+| S7 | Fail-closed cap = availability risk | Over-limit on Free returns errors for **all** users (ADR §2). That is acceptable for v1.1 FX, which is non-blocking. For v1.3 the ADR's default "upgrade before v1.3 GA" becomes a hard requirement: an owner gate, Workers Paid. Alert at 60% of the daily cap (cron metric check or Cloudflare notification), owned by OPS-003. | v1.3 | v1.3 GA |
+| S8 | Data residency / disclosure | D1 location hints are best-effort and Workers run globally. Server-side personal data (C3: Google `sub`, email, device list) can therefore be processed outside Indonesia. Release and PM must reflect the processing location and cross-border transfer in the privacy policy before v1.3. Whether Indonesian PDP law requires more than disclosure is **not assessed here**. That is an owner or legal question: log it as a HUM task before v1.3. | v1.3 | REL-002 update |
+| S9 | Deletion and backups (C11) | The 7-day (Free) / 30-day (Paid) D1 Time Travel window means "deleted" rows are recoverable by the operator for that long. Disclose it as backup retention in the privacy policy and the Play data-deletion answers. R2 objects are deleted, not versioned. | v1.3 | REL-003 |
+| S10 | Supply chain for the Worker | `wrangler`, `jose` and any other npm dependency get a `package-lock.json`, `npm ci`, Dependabot (add `/BACKEND` to `.github/dependabot.yml` when the package exists) and the same gitleaks scan. No secrets in `wrangler.toml` (only bindings and IDs). Use `.dev.vars` for local secrets. The root `.gitignore` excludes `**/.dev.vars*` (added in this review). | v1.1 | v1.1 release |
+
+## Notes on ADR text (no change required, for accuracy)
+
+- ADR §6 says "no IP retention beyond platform defaults". Platform defaults are **not zero**: Cloudflare keeps request metadata in its own logs and analytics. The privacy policy and Data safety (HO-0052) must not say "we don't keep IP addresses". Say "processed by our hosting provider (Cloudflare) for security and delivery".
+- ADR §5 v1.1: "Per-IP rate limit". Mobile carriers in Indonesia use CGNAT, so many users share one IP. Set the per-IP limit generously (it protects the shared cap, not individual users), and key the v1.3 limits per account/session instead.
+- The FX daily-table design (F1) is the right privacy choice. Keep it at v1.3 too: do not add per-pair endpoints for convenience.

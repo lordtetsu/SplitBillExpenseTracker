@@ -19,3 +19,21 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// MO-044 / ADR-MO-006: op-sqlite's SQLCipher hard-codes io.github.ronickg:openssl:3.6.2-3. Swap it for our
+// libcrypto-only OpenSSL 3.5.9 (3.5 LTS) prefab AAR, built by MOBILE/scripts/openssl/build-openssl-aar.sh and pinned in
+// gradle/verification-metadata.xml. That group resolves only from the in-repo repo, never from a remote one.
+allprojects {
+    repositories {
+        exclusiveContent {
+            forRepository { maven { url = uri("$rootDir/third-party-maven") } }
+            filter { includeGroup("com.lord.thirdparty") }
+        }
+    }
+    configurations.configureEach {
+        resolutionStrategy.dependencySubstitution {
+            substitute(module("io.github.ronickg:openssl")).using(module("com.lord.thirdparty:openssl:3.5.9-lt1"))
+                .because("MO-044/MO-075: OpenSSL 3.5 LTS (3.5.9), libcrypto only, provenance we control (EXC-OPS-001)")
+        }
+    }
+}

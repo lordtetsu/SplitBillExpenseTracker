@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan Privasi – Split Bill &amp; Catat Pengeluaran</title>
+<meta name="description" content="Kebijakan privasi aplikasi Android Split Bill &amp; Catat Pengeluaran (Split Bill &amp; Expense Tracker) oleh LordTetsu.">
+<link rel="alternate" hreflang="en" href="../">
+<link rel="alternate" hreflang="id" href="./">
+<style>
+  :root { --bg:#f8fafc; --fg:#0f172a; --muted:#475569; --card:#ffffff; --line:#e2e8f0; --accent:#0f766e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b1220; --fg:#e2e8f0; --muted:#94a3b8; --card:#111a2e; --line:#1e293b; --accent:#5eead4; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:46rem; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.75rem; line-height:1.25; margin:0 0 4px; }
+  h2 { font-size:1.2rem; margin:32px 0 8px; }
+  .meta, .lang { color:var(--muted); font-size:.9rem; }
+  .summary { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  th, td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:6px 8px 6px 0; }
+  a { color:var(--accent); }
+  code { font-size:.9em; }
+</style>
+</head>
+<body>
+<main>
+
+<p class="lang"><a href="../" hreflang="en" lang="en">Read in English</a></p>
+<h1>Kebijakan Privasi</h1>
+<p class="meta">Split Bill &amp; Expense Tracker (Android, paket <code>com.lord.expenseTracker</code>) · Versi 1.0 · Berlaku sejak <time datetime="2026-11-20">20 November 2026</time></p>
+
+<div class="summary">
+<p><strong>Ringkasnya:</strong></p>
+<ul>
+  <li>Tagihan, struk, nominal, nama, dan catatan Anda hanya tersimpan di ponsel Anda. Pengembang tidak menerimanya. Tidak ada akun dan tidak ada cadangan cloud.</li>
+  <li>Aplikasi membaca struk di ponsel Anda dengan Google ML Kit. ML Kit mengirim metrik penggunaan dan diagnostik, detail perangkat dan aplikasi, serta pengenal untuk instalasi aplikasi ini ke Google. Gambar struk dan teks yang terbaca darinya tidak dikirim.</li>
+  <li>Tidak ada iklan, dan pengembang tidak menambahkan alat analitik atau pelaporan crash.</li>
+  <li>Anda bisa mengekspor data kapan saja dan menghapus semuanya di aplikasi.</li>
+</ul>
+</div>
+
+<h2>1. Pihak yang bertanggung jawab</h2>
+<p>Aplikasi ini diterbitkan di Google Play dengan nama developer <strong>LordTetsu</strong>. LordTetsu adalah nama developer seorang pengembang perorangan yang berdomisili di <strong>Indonesia</strong>. Orang ini bertanggung jawab atas aplikasi dan kebijakan ini, dan di bawah ini disebut "pengembang". LordTetsu bukan perusahaan. Detail pengembang yang telah diverifikasi Google ditampilkan di halaman aplikasi di Google Play.</p>
+<p>Kontak privasi: <a href="mailto:tetsulord@gmail.com">tetsulord@gmail.com</a></p>
+
+<h2>2. Data yang tetap di ponsel Anda</h2>
+<p>Semua yang Anda isi atau tambahkan di aplikasi disimpan di penyimpanan privat aplikasi di ponsel Anda. Pengembang tidak menerimanya. Ini termasuk:</p>
+<ul>
+  <li>tagihan, item, pengeluaran, pemasukan, pembayaran, nominal, mata uang, kategori, dan tanggal;</li>
+  <li>nama orang yang berbagi tagihan dengan Anda, dan catatan Anda;</li>
+  <li>foto struk dan file PDF yang Anda tambahkan, serta teks yang terbaca darinya;</li>
+  <li>pengaturan Anda (bahasa, format, zona waktu, mata uang dasar).</li>
+</ul>
+<p>Versi ini tidak punya akun, login, server, maupun cadangan cloud. Aplikasi juga menonaktifkan cadangan Android dan transfer antarperangkat untuk datanya. Jika aplikasi dihapus, ponsel di-reset, atau ponsel hilang, data ini hilang kecuali Anda sudah mengekspor salinannya.</p>
+
+<h2>3. Data yang dikirim keluar dari ponsel: Google ML Kit</h2>
+<p>Untuk membaca struk, aplikasi memakai <strong>pengenal teks Google ML Kit</strong> yang berjalan di ponsel Anda. Menurut <a href="https://developers.google.com/ml-kit/android-data-disclosure">pengungkapan data ML Kit</a> dari Google, ML Kit mengirim data berikut ke Google:</p>
+<ul>
+  <li>informasi perangkat: produsen, model, versi dan build Android, serta perangkat keras machine learning yang tersedia;</li>
+  <li>informasi aplikasi: nama paket dan versi aplikasi;</li>
+  <li>pengenal untuk instalasi aplikasi ini;</li>
+  <li>metrik kinerja (misalnya waktu pemrosesan), konfigurasi (misalnya format dan resolusi gambar), ukuran input dan output, versi fitur, jenis peristiwa, dan kode error.</li>
+</ul>
+<table>
+  <tr><th scope="row">Tujuan</th><td>Diagnostik dan analitik penggunaan ML Kit oleh Google.</td></tr>
+  <tr><th scope="row">Tidak dikirim</th><td>Gambar struk Anda dan teks yang dikenali darinya (<a href="https://developers.google.com/ml-kit/terms">ketentuan ML Kit</a>). Data lain yang Anda isi di aplikasi juga tidak dikirim.</td></tr>
+  <tr><th scope="row">Keamanan</th><td>Dikirim lewat koneksi terenkripsi (HTTPS).</td></tr>
+  <tr><th scope="row">Berbagi</th><td>Google menyatakan tidak mentransfer data ini ke pihak ketiga. Pengembang tidak menerimanya.</td></tr>
+  <tr><th scope="row">Pilihan</th><td>Aplikasi tidak bisa mematikan pengiriman ini. Anda selalu bisa mengetik tagihan secara manual alih-alih memindai struk.</td></tr>
+  <tr><th scope="row">Penyimpanan dan penghapusan</th><td>Google menyimpan dan mengelola data ini sesuai <a href="https://policies.google.com/privacy?hl=id">Kebijakan Privasi Google</a>. Pengembang tidak dapat mengakses atau menghapusnya.</td></tr>
+</table>
+<p>Aplikasi tidak membuat koneksi jaringan lain. Aplikasi tidak menjual data dan tidak membagikan data kepada siapa pun untuk iklan.</p>
+
+<h2>4. Google Play</h2>
+<p>Google Play menangani unduhan dan pembaruan. Jika Anda mengizinkan ponsel membagikan data penggunaan dan diagnostik ke Google, Google Play juga mengumpulkan laporan crash dan kinerja ("Android vitals"). Google memprosesnya sesuai kebijakan privasinya sendiri. Pengembang hanya melihat laporan ringkasan di Google Play Console yang tidak mengidentifikasi Anda.</p>
+
+<h2>5. Izin</h2>
+<ul>
+  <li><strong>Internet:</strong> hanya dipakai oleh ML Kit untuk metrik di bagian 3.</li>
+  <li><strong>Kamera:</strong> aplikasi meminta aplikasi kamera di ponsel Anda untuk memotret struk. Fotonya disimpan di penyimpanan privat aplikasi. Sebagian aplikasi kamera juga menyimpan salinannya sendiri di galeri; periksa pengaturan aplikasi kamera Anda.</li>
+  <li><strong>Foto dan file:</strong> Anda memilih satu gambar atau PDF lewat pemilih Android. Aplikasi hanya bisa melihat file yang Anda pilih.</li>
+  <li>Aplikasi tidak memakai lokasi, kontak, mikrofon, atau ID iklan.</li>
+</ul>
+
+<h2>6. Ekspor dan berbagi</h2>
+<p>Anda bisa mengekspor data sebagai CSV atau JSON, lalu menyimpan file itu atau mengirimnya ke aplikasi lain. <strong>File ekspor tidak dienkripsi.</strong> File itu masuk ke tempat atau aplikasi yang Anda pilih, tetap ada meski aplikasi ini dihapus, dan tunduk pada ketentuan privasi tempat atau aplikasi tersebut.</p>
+
+<h2>7. Penyimpanan dan penghapusan data</h2>
+<ul>
+  <li>Data di ponsel Anda disimpan sampai Anda menghapusnya. Anda bisa menghapus satu catatan atau file struk, atau memakai <em>Pengaturan → Hapus semua data</em> untuk menghapus semua yang disimpan aplikasi. Menghapus aplikasi juga menghapus data tersebut.</li>
+  <li>Menghapus data di aplikasi tidak menghapus file yang sudah Anda ekspor.</li>
+  <li>Pengembang tidak menyimpan salinan data Anda, jadi tidak ada yang perlu dihapus oleh pengembang. Untuk metrik ML Kit, lihat bagian 3.</li>
+</ul>
+
+<h2>8. Keamanan</h2>
+<p>Data disimpan di penyimpanan privat aplikasi di ponsel Anda dan dilindungi sandbox aplikasi Android. Tetap aktifkan kunci layar ponsel, karena siapa pun yang bisa membuka kunci ponsel Anda bisa membuka aplikasi ini. Tidak ada metode penyimpanan yang sepenuhnya aman.</p>
+
+<h2>9. Anak-anak</h2>
+<p>Aplikasi ini ditujukan untuk pengguna berusia 13 tahun ke atas dan tidak ditujukan untuk anak di bawah 13 tahun. Pengembang tidak dengan sengaja mengumpulkan data pribadi anak, dan tidak menerima data apa pun yang diisi di aplikasi. Orang tua atau wali yang memiliki pertanyaan dapat menghubungi pengembang.</p>
+
+<h2>10. Hak Anda</h2>
+<p>Bergantung pada tempat tinggal Anda (misalnya UU Pelindungan Data Pribadi di Indonesia atau GDPR di Uni Eropa), Anda mungkin berhak mengakses, memperbaiki, menghapus, atau memindahkan data pribadi Anda, atau menolak pemrosesannya. Semua data aplikasi Anda ada di ponsel Anda dan di bawah kendali Anda. Anda bisa melihat dan mengubahnya di aplikasi, mengekspornya (bagian 6), dan menghapusnya (bagian 7). Untuk metrik ML Kit, gunakan alat privasi Google. Untuk pertanyaan atau keluhan privasi lain, kirim email ke <a href="mailto:tetsulord@gmail.com">tetsulord@gmail.com</a>. Anda juga dapat menghubungi otoritas pelindungan data setempat.</p>
+
+<h2>11. Situs ini</h2>
+<p>Halaman ini di-host di GitHub Pages. GitHub dapat mencatat data teknis seperti alamat IP saat Anda berkunjung (lihat <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>). Pengembang tidak memakai cookie, analitik, atau pelacakan di halaman ini.</p>
+
+<h2>12. Perubahan kebijakan ini</h2>
+<p>Jika cara aplikasi menangani data berubah, halaman ini diperbarui sebelum versi aplikasi baru dirilis. Versi mendatang mungkin menambah fitur opsional yang mengirim data keluar dari ponsel, misalnya kurs mata uang, login, atau sinkronisasi. Setiap perubahan dicatat di bawah dengan tanggal berlaku baru dan disebutkan di catatan rilis aplikasi.</p>
+<table>
+  <thead><tr><th scope="col">Versi</th><th scope="col">Berlaku</th><th scope="col">Perubahan</th></tr></thead>
+  <tbody><tr><td>1.0</td><td><time datetime="2026-11-20">20 November 2026</time></td><td>Versi pertama, untuk aplikasi versi 1.0.</td></tr></tbody>
+</table>
+
+<h2>13. Kontak</h2>
+<p>LordTetsu (nama developer), Indonesia · <a href="mailto:tetsulord@gmail.com">tetsulord@gmail.com</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,123 @@
+name: Release
+
+# OPS-004 / HO-0038. Tag vX.Y.Z or vX.Y.Z-rc.N -> signed AAB -> workflow artifact -> Play INTERNAL track.
+# Production, closed and open tracks are never touched from CI: promotion is done by the owner in Play Console.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+      - 'v*.*.*-rc.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Signed AAB + Play internal
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Public repo (OPS-012, HO-0227): release secrets are ENVIRONMENT secrets of `play-release`, which requires the
+    # owner's approval and only deploys refs matching tag `v*` (INFRA/ENVIRONMENTS.md §3). ci.yml fails if any other
+    # workflow references them.
+    environment: play-release
+    if: startsWith(github.ref, 'refs/tags/v')
+    env:
+      # Secrets cannot be used in `if:`; expose presence only (never the value).
+      HAS_PLAY_SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      AAB: MOBILE/android/app/build/outputs/bundle/release/app-release.aab
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Only tags on main or release/* may be signed (defence in depth: the environment checks the tag name only).
+      - name: Tag must be on main or release/*
+        run: |
+          for b in $(git branch -r --format='%(refname:short)' | grep -E '^origin/(main|release/.+)$'); do
+            git merge-base --is-ancestor "$GITHUB_SHA" "$b" && { echo "on $b"; exit 0; }
+          done
+          echo "::error::$GITHUB_REF_NAME is not on main or release/*"; exit 1
+
+      - name: Version from tag
+        run: |
+          RELEASE/scripts/version-from-tag.sh --self-test
+          out="$(RELEASE/scripts/version-from-tag.sh "$GITHUB_REF_NAME")"
+          echo "$out" | sed -n -e 's/^VERSION_NAME=/LT_VERSION_NAME=/p' -e 's/^VERSION_CODE=/LT_VERSION_CODE=/p' >> "$GITHUB_ENV"
+          echo "$out"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: MOBILE/.nvmrc
+          cache: npm
+          cache-dependency-path: MOBILE/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      # v5 = MIT + node24 (v6 caching has separate ToS). Read-only: a release never writes the shared cache.
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+      - run: npm ci
+        working-directory: MOBILE
+
+      - name: Decode upload keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::ANDROID_UPLOAD_KEYSTORE_BASE64 secret missing in environment play-release (HUM-009)"; exit 1; }
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.p12"
+          test -s "$RUNNER_TEMP/upload.p12"
+
+      # Gradle fails on its own if any LT_UPLOAD_* is empty and never falls back to the debug key (MO-006).
+      - name: bundleRelease
+        working-directory: MOBILE/android
+        env:
+          LT_UPLOAD_STORE_FILE: ${{ runner.temp }}/upload.p12
+          LT_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          LT_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          LT_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.p12"
+
+      # Public info only: compare the SHA-256 with RELEASE/SIGNING.md §3. Refuse a debug-signed bundle.
+      - name: Verify signature
+        run: |
+          jarsigner -verify "$AAB" | grep -q "jar verified" || { echo "::error::AAB is not signed"; exit 1; }
+          cert="$(keytool -printcert -jarfile "$AAB")"
+          if echo "$cert" | grep -q "CN=Android Debug"; then echo "::error::AAB is signed with the debug key"; exit 1; fi
+          {
+            echo "### $GITHUB_REF_NAME (versionCode $LT_VERSION_CODE)"
+            echo '```'
+            echo "$cert" | grep -E "Owner:|SHA256:"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: aab-${{ github.ref_name }}
+          path: ${{ env.AAB }}
+          retention-days: 14
+          if-no-files-found: error
+
+      # Skipped until HUM-010 stores PLAY_SERVICE_ACCOUNT_JSON. The first upload is manual (it creates the app's Play App Signing).
+      # Third-party action handling the Play credential: pinned to the v1.1.5 commit.
+      - name: Upload to Play internal track
+        if: env.HAS_PLAY_SA == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.lord.expenseTracker
+          releaseFiles: ${{ env.AAB }}
+          track: internal
+          # Draft until the app has completed its first manual internal release; then set repo variable PLAY_INTERNAL_STATUS=completed.
+          status: ${{ vars.PLAY_INTERNAL_STATUS || 'draft' }}

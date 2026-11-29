@@ -8,3 +8,11 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+
+# op-sqlite: JNI entry points are resolved by class/method name from libop-sqlite.so (ADR-MO-004).
+-keep class com.op.sqlite.** { *; }
+
+# ML Kit / Firebase components (F-R8-1, MO-068): ComponentDiscovery instantiates every registrar named in the
+# merged manifest by reflection through its no-arg constructor. firebase-components' consumer rule keeps the
+# classes only, and R8 full mode no longer keeps <init>() implicitly: release logged NoSuchMethodException: <init> [].
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

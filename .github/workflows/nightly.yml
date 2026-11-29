@@ -1,0 +1,140 @@
+name: Nightly
+
+# OPS-006 / HO-0035, QA/TEST_STRATEGY.md §3 and §5.
+# Budget (INFRA/README.md): weekdays only, and the scheduled run does nothing when main had no commit in 24 h.
+on:
+  schedule:
+    - cron: '0 19 * * 1-5' # 02:00 WIB (UTC+7), Tue-Sat local
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Run even if main has no new commits
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Decide what runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      run: ${{ steps.g.outputs.run }}
+      e2e: ${{ steps.g.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: g
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+        run: |
+          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if [ "$FORCE" = "true" ] || [ "$age" -lt 90000 ]; then run=true; else run=false; fi
+          # Emulator job stays off until QA commits Maestro flows (QA/e2e/maestro/*.yaml).
+          if ls QA/e2e/maestro/*.yaml >/dev/null 2>&1; then e2e=$run; else e2e=false; fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"; echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
+          echo "HEAD age ${age}s -> run=$run e2e=$e2e"
+
+  properties:
+    name: Jest with 10k property runs
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: MOBILE
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: MOBILE/.nvmrc
+          cache: npm
+          cache-dependency-path: MOBILE/package-lock.json
+      - run: npm ci
+      # Contract with the test setup (handoff to QA/MO): fast-check reads FC_NUM_RUNS and FC_SEED.
+      - name: Jest (seed printed; log kept on failure)
+        run: |
+          export FC_NUM_RUNS=10000 FC_SEED=$(( $(od -An -N4 -tu4 /dev/urandom) % 2147483647 ))
+          echo "FC_SEED=$FC_SEED" | tee "$RUNNER_TEMP/jest.log"
+          set -o pipefail
+          npm test -- --ci 2>&1 | tee -a "$RUNNER_TEMP/jest.log"
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: property-failure-${{ github.run_id }}
+          path: ${{ runner.temp }}/jest.log
+          retention-days: 14
+
+  e2e:
+    name: Maestro P0 on API 36 emulator
+    needs: gate
+    if: needs.gate.outputs.e2e == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: MOBILE/.nvmrc
+          cache: npm
+          cache-dependency-path: MOBILE/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+      - run: npm ci
+        working-directory: MOBILE
+      - run: ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64
+        working-directory: MOBILE/android
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install Maestro (pinned, TEST_STRATEGY §5)
+        env:
+          MAESTRO_VERSION: 2.12.0
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      # shortcut: debug APK loads JS from Metro; switch to a bundled e2e variant once MO provides one.
+      - name: Start Metro
+        working-directory: MOBILE
+        run: nohup npx react-native start > "$RUNNER_TEMP/metro.log" 2>&1 &
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disk-size: 6G
+          disable-animations: true
+          script: |
+            adb reverse tcp:8081 tcp:8081
+            adb install -r MOBILE/android/app/build/outputs/apk/debug/app-debug.apk
+            maestro test QA/e2e/maestro --include-tags P0 --format junit --output "$RUNNER_TEMP/maestro-junit.xml"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: maestro-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/maestro-junit.xml
+            ${{ runner.temp }}/metro.log
+            ~/.maestro/tests/
+          retention-days: 7
+          if-no-files-found: ignore
